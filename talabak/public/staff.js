@@ -15,7 +15,7 @@
     if (!res.ok) {
       if (res.status === 403 && data.reauth && !retried) { await ST.reauth(data.totp); return ST.api(method, url, body, raw, true); }
       if (res.status === 403 && data.setup_2fa) renderTotpSetup();
-      if (res.status === 401 && ST.me && url !== '/api/auth/reauth') { ST.me = null; renderLogin('انتهت الجلسة، سجّل الدخول من جديد.'); }
+      if (res.status === 401 && ST.me && !['/api/auth/reauth', '/api/auth/password'].includes(url)) { ST.me = null; renderLogin('انتهت الجلسة، سجّل الدخول من جديد.'); }
       if (res.status === 403 && data.must_change) { renderMustChange(); }
       const e = new Error(data.error || 'حدث خطأ'); e.status = res.status; e.data = data; throw e;
     }
