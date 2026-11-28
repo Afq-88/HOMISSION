@@ -311,4 +311,15 @@
   };
 
   ST.renderLogin = renderLogin; ST.renderMustChange = renderMustChange;
+
+  // زر «إظهار/إخفاء» لكل حقل كلمة مرور (يُحقن تلقائيًا في كل نموذج؛ يمنع أخطاء النسخ مع كلمات المرور المؤقتة الطويلة)
+  (function () {
+    const decorate = root => root.querySelectorAll('input[type=password]:not([data-eye])').forEach(inp => {
+      inp.dataset.eye = '1'; const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-ghost btn-sm'; b.textContent = 'إظهار'; b.setAttribute('aria-label', 'إظهار كلمة المرور'); b.style.marginTop = '6px';
+      b.onclick = () => { const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; b.textContent = show ? 'إخفاء' : 'إظهار'; b.setAttribute('aria-label', show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'); };
+      inp.insertAdjacentElement('afterend', b);
+    });
+    new MutationObserver(() => decorate(document)).observe(document.documentElement, { childList: true, subtree: true });
+    decorate(document);
+  })();
 })();
