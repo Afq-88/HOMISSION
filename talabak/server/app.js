@@ -25,6 +25,8 @@ function rateLimit(key, max, windowMs) {
   if (arr.length >= max) { hits.set(key, arr); return false; }
   arr.push(now); hits.set(key, arr); return true;
 }
+const rateFull = (key, max, windowMs) => { const now = Date.now(); return (hits.get(key) || []).filter(t => now - t < windowMs).length >= max; };
+const rateHit = key => { const arr = hits.get(key) || []; arr.push(Date.now()); hits.set(key, arr); };
 setInterval(() => { const now = Date.now(); for (const [k, v] of hits) if (!v.some(t => now - t < 3600e3)) hits.delete(k); }, 600e3).unref();
 
 const clientIp = req => (cfg.TRUST_PROXY && req.headers['x-forwarded-for'] ? String(req.headers['x-forwarded-for']).split(',')[0].trim() : req.socket.remoteAddress) || '?';
@@ -105,14 +107,16 @@ const DUMMY = U.hashPassword('dummy-password-1');
 function login(req, res, body) {
   const username = U.clean(body.username, 40).toLowerCase(), password = typeof body.password === 'string' ? body.password : '';
   const ip = clientIp(req);
-  if (!rateLimit('login:' + ip + ':' + username, 6, 15 * 60e3) || !rateLimit('login:' + ip, 40, 15 * 60e3) || !rateLimit('loginuser:' + username, 25, 15 * 60e3)) throw new HttpError(429, 'محاولات كثيرة. انتظر ١٥ دقيقة ثم حاول مجددًا.');
+  // الحدّ على المحاولات الفاشلة فقط (الدخول الناجح لا يُحسب، فلا يُقفل موظفون يدخلون من جهاز مشترك)
+  const LK = [['login:' + ip + ':' + username, 6], ['login:' + ip, 40], ['loginuser:' + username, 25]], failHit = () => LK.forEach(([k]) => rateHit(k));
+  if (LK.some(([k, m]) => rateFull(k, m, 15 * 60e3))) throw new HttpError(429, 'محاولات كثيرة. انتظر ١٥ دقيقة ثم حاول مجددًا.');
   const u = db.prepare('SELECT * FROM users WHERE username=?').get(username);
   const ok = U.verifyPassword(password, u ? u.pass_hash : DUMMY);
-  if (!u || !ok || !u.active) { audit('محاولة دخول', 'login_failed', { username, ip }); throw new HttpError(401, 'اسم المستخدم أو كلمة المرور غير صحيحة'); }
+  if (!u || !ok || !u.active) { failHit(); audit('محاولة دخول', 'login_failed', { username, ip }); throw new HttpError(401, 'اسم المستخدم أو كلمة المرور غير صحيحة'); }
   if (u.totp_enabled) {
     const code = U.clean(body.code, 24);
     if (!code) throw new HttpError(401, 'أدخل رمز التحقق من تطبيق المصادقة', { need_code: true });
-    if (!checkSecondFactor(u, code)) { audit('محاولة دخول', 'login_failed_2fa', { username, ip }); throw new HttpError(401, 'رمز التحقق غير صحيح أو مستخدم', { need_code: true }); }
+    if (!checkSecondFactor(u, code)) { failHit(); audit('محاولة دخول', 'login_failed_2fa', { username, ip }); throw new HttpError(401, 'رمز التحقق غير صحيح أو مستخدم', { need_code: true }); }
   }
   const t = U.token(); const now = new Date();
   db.prepare('INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES(?,?,?,?)').run(U.sha256(t), u.id, now.toISOString(), new Date(now.getTime() + cfg.SESSION_HOURS * 3600e3).toISOString());

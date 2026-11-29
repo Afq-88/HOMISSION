@@ -1,0 +1,28 @@
+/* لوحة الموظفين — تحسينات التنسيق (تُحمَّل بعد app.css و theme.css): خط موحّد مع صفحة الزائر، ترويسة مضغوطة للجوال، تمرير القوائم والجداول. */
+@import url(/fonts/fonts.css);
+body { font-family: "IBM Plex Sans Arabic", "Segoe UI", "SF Arabic", "Geeza Pro", Tahoma, system-ui, sans-serif; }
+h1, h2, h3, .brand b { font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif; }
+input, select, textarea, button { font-family: inherit; }
+.brand img { background: #fff; border-radius: 50%; padding: 4px; box-shadow: 0 3px 0 #b3b00b; }
+.top .wrap { padding-block: 14px; gap: 12px; }
+main.wrap h1 { font-size: clamp(24px, 3.4vw, 30px); margin: 4px 0 16px; }
+.card { border-radius: 20px; }
+.nav .wrap { scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%); -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%); }
+.nav .wrap::-webkit-scrollbar { display: none; } .nav a { scroll-snap-align: center; }
+.tbl-wrap { border-radius: 14px; -webkit-overflow-scrolling: touch; }
+.hint, .def-note { line-height: 1.7; }
+
+@media (max-width: 700px) {
+  .top .wrap { padding-block: 9px; gap: 8px; flex-wrap: nowrap; }
+  .brand { gap: 10px; min-width: 0; } .brand img { height: 42px; width: 42px; } .brand b { font-size: 18px; white-space: nowrap; } .brand small { display: none; }
+  .top .who { display: none; }
+  #livetxt { display: none; } .live { padding: 8px; } #soundbtn, #logout { padding-inline: 10px; min-height: 40px; }
+  .nav a { padding: 8px 14px; min-height: 40px; font-size: 15px; }
+  main.wrap { padding-inline: 14px; }
+  .tbl { min-width: 520px; }
+  .card { padding: 16px; border-radius: 18px; }
+  .filters { grid-template-columns: 1fr 1fr; gap: 10px; } .filters .field:first-child { grid-column: 1 / -1; }
+  .btn { min-height: 48px; }
+  input, select, textarea { font-size: 16px; } /* يمنع تكبير iOS التلقائي عند التركيز */
+}
+@media (max-width: 420px) { .brand b { font-size: 17px; } .stat b, .stat .n { font-size: 26px; } }

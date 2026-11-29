@@ -82,6 +82,7 @@
     since = -1; poll(); route();
   };
   window.addEventListener('hashchange', route);
+  window.addEventListener('hashchange', () => setTimeout(() => { const a = document.querySelector('.nav a.on'); if (a) a.scrollIntoView({ inline: 'center', block: 'nearest' }); }, 60));
   (async function init() {
     try { const r = await ST.api('GET', '/api/auth/me'); if (r.user) { ST.me = r.user; ST.start(); } else ST.renderLogin(); }
     catch (e) { ST.app.innerHTML = `<div class="notice bad">${ST.esc(e.message)}</div>`; }

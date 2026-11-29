@@ -18,7 +18,7 @@
     // الترجمة: النص العربي هو المفتاح (واجهة الزائر فقط؛ الموظف والتعديل عربي دائمًا)
     const T = (str, p) => { const r = (fancy && window.I18N) ? I18N.t(str) : str; return p ? r.replace(/\{(\w+)\}/g, (m, k) => (p[k] != null ? p[k] : m)) : r; };
     const WIDE = ['radio', 'multicheck', 'textarea', 'phone']; let fi = 0;
-    const NUM = n => (L() === 'ar' ? K.num(n) : String(n));
+    const NUM = n => (K && L() === 'ar' ? K.num(n) : String(n));
     const L = () => (fancy && window.I18N ? I18N.lang() : 'ar');
     const countryName = c => { if (c.cc === '0') return T(c.name); if (L() === 'ar') return c.name; try { return new Intl.DisplayNames([I18N.loc()], { type: 'region' }).of(c.iso) || c.name; } catch { return c.name; } };
     const trVal = v => String(v).split('، ').map(x => T(x)).join(L() === 'ar' ? '، ' : ', ');
@@ -129,7 +129,12 @@
     }
 
     // ---------- الشاشات ----------
+    function stepperLegacy() {
+      const p = (st.step - 1) / 3;
+      return `<div class="route" style="--p:${p}" role="group" aria-label="${esc(T('خطوات التسجيل'))}"><div class="line"></div><div class="fill"></div>${BUS('bus')}<ol>${STEPS.map((label, i) => `<li class="${i + 1 < st.step ? 'done' : ''} ${i + 1 === st.step ? 'cur' : ''}" ${i + 1 === st.step ? 'aria-current="step"' : ''}><i>${i + 1 < st.step ? '✓' : (fancy ? NUM(i + 1) : i + 1)}</i><span>${esc(T(label))}</span></li>`).join('')}</ol></div>`;
+    }
     function stepper() {
+      if (!fancy) return stepperLegacy();
       const p = (st.step - 1) / 3, from = st.pPrev != null ? st.pPrev : p;
       return `<div class="trip" style="--p:${from}" data-to="${p}" role="group" aria-label="${esc(T('خطوات التسجيل'))}"><div class="trk"><i></i></div>${BUS('tbus')}<ol>${STEPS.map((label, i) => `<li class="${i + 1 < st.step ? 'done' : ''} ${i + 1 === st.step ? 'cur' : ''}" ${i + 1 === st.step ? 'aria-current="step"' : ''}><b>${i + 1 < st.step ? '✓' : NUM(i + 1)}</b><span>${esc(T(label))}</span></li>`).join('')}</ol></div>`;
     }
@@ -152,7 +157,7 @@
     function stepService() {
       if (fancy) {
         return `<div class="sec-h"><h2>${esc(T('ما الذي تحتاجه اليوم؟'))}</h2><p>${esc(T('اختر خدمة واحدة للبدء. لا نطلب في هذه المرحلة أي مستندات شخصية.'))}</p></div>
-          <div class="routes">${cfg.services.map((sv, i) => { const [c1, c2] = K.lineOf(sv.id); return `<button type="button" class="rt" data-tile="${sv.id}" aria-pressed="${st.service === sv.id}" style="--lc:${c1};--lc2:${c2};--i:${i}"><span class="rt-art" aria-hidden="true"><span class="plq">${NUM(i + 1)}</span>${K.icon(sv.id)}</span><span class="rt-body"><b>${esc(T(sv.label))}</b><small>${esc(T(sv.desc || ''))}</small></span><span class="rt-go" aria-hidden="true">${fwdArrow()}</span></button>`; }).join('')}</div>${st.errors.service ? `<div class="err-msg" role="alert">${esc(st.errors.service)}</div>` : ''}`;
+          <div class="routes">${cfg.services.map((sv, i) => { const [c1, c2] = K.lineOf(sv.id); return `<button type="button" class="rcard" data-tile="${sv.id}" aria-pressed="${st.service === sv.id}" style="--lc:${c1};--lc2:${c2};--i:${i}"><span class="rt-art" aria-hidden="true"><span class="plq">${NUM(i + 1)}</span>${K.icon(sv.id)}</span><span class="rt-body"><b>${esc(T(sv.label))}</b><small>${esc(T(sv.desc || ''))}</small></span><span class="rt-go" aria-hidden="true">${fwdArrow()}</span></button>`; }).join('')}</div>${st.errors.service ? `<div class="err-msg" role="alert">${esc(st.errors.service)}</div>` : ''}`;
       }
       return `<h1>ما الخدمة التي تهمّك؟</h1><p class="lead">اختر خدمة واحدة للبدء. لا تتطلب هذه المرحلة أي مستندات شخصية.</p>
         <div class="tiles">${cfg.services.map(s => `<button type="button" class="tile photo" data-tile="${s.id}" aria-pressed="${st.service === s.id}"><span class="phw"><span class="ph" style="--img:url(${esc(s.img || '')})"></span></span><span class="ic" aria-hidden="true">${s.icon || '•'}</span><span class="tb"><b>${esc(s.label)}</b><small>${esc(s.desc || '')}</small></span></button>`).join('')}</div>${st.errors.service ? `<div class="err-msg" role="alert">${esc(st.errors.service)}</div>` : ''}`;
@@ -286,11 +291,11 @@
     function setVal(scope, key, value) {
       (scope === 'c' ? st.common : st.fields)[key] = value; st.dirty = true; delete st.errors[scope + '.' + key]; st.netError = null; st.idem = null;
     }
-    let leaving = false, autoT = null, autoMs = 1500;
+    let leaving = false, autoT = null, autoMs = 1500, idleT = null;
     function go(step) {
       if (leaving) return;
       const dir = step > st.step ? 'fwd' : (step < st.step ? 'back' : '');
-      const apply = () => { leaving = false; clearTimeout(autoT); autoT = null; st.pPrev = fancy && dir ? (st.step - 1) / 3 : null; st.anim = dir; st.step = step; st.showErr = false; render(); toTop(); };
+      const apply = () => { leaving = false; clearTimeout(autoT); autoT = null; clearTimeout(idleT); st.pPrev = fancy && dir ? (st.step - 1) / 3 : null; st.anim = dir; st.step = step; st.showErr = false; render(); toTop(); };
       const box = fancy && dir && st.screen === 'form' && !matchMedia('(prefers-reduced-motion: reduce)').matches ? root.querySelector('.stepbox') : null;
       if (!box) return apply();
       leaving = true; clearTimeout(autoT); autoT = null; box.classList.add('leaving', 'to-' + dir); setTimeout(apply, 270); // خروج هادئ للبطاقة ثم دخول الخطوة التالية
@@ -314,10 +319,10 @@
       d.dataset.state = n > 0 ? 'wait' : (autoT ? 'auto' : 'ready'); d.style.setProperty('--auto-ms', autoMs + 'ms');
     }
     function autoCancel() { clearTimeout(autoT); autoT = null; setDock(); }
-    function autoCheck(fast) {
+    function autoCheck(fast, force) {
       clearTimeout(autoT); autoT = null;
       if (!fancy || st.screen !== 'form' || (st.step !== 2 && st.step !== 3) || st.submitting || leaving) return setDock();
-      const ae = document.activeElement, typing = !fast && ae && root.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+      const ae = document.activeElement, typing = !fast && !force && ae && root.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
       if (!typing && Object.keys(validate(stepFields())).length === 0) { autoMs = fast ? 180 : 1500; autoT = setTimeout(() => { autoT = null; next(); }, autoMs); }
       setDock();
     }
@@ -424,7 +429,7 @@
     }
 
     // ---------- وضع الجهاز اللوحي المشترك ----------
-    function wipe() { clearTimeout(autoT); autoT = null; clearTimeout(idleTimer); clearTimeout(warnTimer); clearInterval(countTimer); const m = document.getElementById('idle-modal'); if (m) m.remove(); st = fresh(); if (mode === 'kiosk' && fancy && window.I18N && I18N.lang() !== 'ar') { I18N.set('ar', { persist: false }); return; } render(); window.scrollTo(0, 0); }
+    function wipe() { clearTimeout(autoT); autoT = null; clearTimeout(idleT); clearTimeout(idleTimer); clearTimeout(warnTimer); clearInterval(countTimer); const m = document.getElementById('idle-modal'); if (m) m.remove(); st = fresh(); if (mode === 'kiosk' && fancy && window.I18N && I18N.lang() !== 'ar') { I18N.set('ar', { persist: false }); return; } render(); window.scrollTo(0, 0); }
     function armIdle() {
       if (mode !== 'kiosk' || st.screen === 'welcome') return;
       clearTimeout(idleTimer); clearTimeout(warnTimer);
@@ -506,9 +511,9 @@
       if (!el.dataset.k) return;
       setVal(el.dataset.s, el.dataset.k, el.value);
       const wrapEl = el.closest('.field'); if (wrapEl) { wrapEl.classList.remove('invalid'); const m = wrapEl.querySelector('.err-msg'); if (m) m.remove(); }
-      if (fancy) autoCancel();
+      if (fancy) { clearTimeout(idleT); autoCancel(); idleT = setTimeout(() => autoCheck(false, true), 1800); } // كتابة متوقفة ٢ ثانية والخطوة مكتملة ← عدّ تنازلي ثم انتقال
     });
-    root.addEventListener('focusin', e => { if (fancy && e.target.dataset && e.target.dataset.k !== undefined) autoCancel(); });
+    root.addEventListener('focusin', e => { if (fancy && e.target.dataset && e.target.dataset.k !== undefined) { clearTimeout(idleT); autoCancel(); } });
     root.addEventListener('keydown', e => { // Enter: الحقل التالي، وعند آخر حقل نُكمل فورًا إن كانت الخطوة مكتملة
       if (!fancy || e.key !== 'Enter' || e.isComposing) return; const el = e.target; if (!(el.matches && el.matches('input[data-k]'))) return; e.preventDefault();
       const list = [...root.querySelectorAll('.stepbox [data-k]')].filter(x => !x.disabled && x.offsetParent && x.matches('input,select,textarea')), i = list.indexOf(el);

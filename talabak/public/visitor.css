@@ -84,23 +84,23 @@ html[dir=ltr] .tbus { transform: none; translate: -50% 0; scale: -1 1; } .tbus .
 /* ---------- اختيار الخدمة ---------- */
 .sec-h { text-align: center; margin-bottom: 22px; } .sec-h h2 { font-size: clamp(24px, 4.2vw, 34px); } .sec-h p { color: var(--muted); margin: 4px auto 0; max-width: 46ch; }
 .routes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.rt { --lc: #2b338c; --lc2: #161b55; position: relative; display: flex; flex-direction: column; text-align: start; padding: 0; border: 2px solid var(--line); border-radius: 22px; background: #fff; cursor: pointer; overflow: hidden; color: var(--ink); transition: transform .35s var(--ease), box-shadow .35s var(--ease), border-color .25s; animation: rise .55s var(--ease) both; animation-delay: calc(var(--i, 0) * 60ms + 120ms); }
-.rt:hover { transform: translateY(-5px); box-shadow: 0 18px 40px rgba(20, 23, 63, .16); border-color: var(--lc); } .rt:active { transform: translateY(-1px) scale(.985); }
-.rt.picked { animation: pick .32s var(--ease) both; } @keyframes pick { 50% { transform: scale(.96); } to { transform: scale(1.02); } }
-.rt[aria-pressed=true] { border-color: var(--lc); box-shadow: 0 0 0 4px color-mix(in srgb, var(--lc) 24%, transparent); }
+.rcard { --lc: #2b338c; --lc2: #161b55; position: relative; display: flex; flex-direction: column; text-align: start; padding: 0; border: 2px solid var(--line); border-radius: 22px; background: #fff; cursor: pointer; overflow: hidden; color: var(--ink); transition: transform .35s var(--ease), box-shadow .35s var(--ease), border-color .25s; animation: rise .55s var(--ease) both; animation-delay: calc(var(--i, 0) * 60ms + 120ms); }
+.rcard:hover { transform: translateY(-5px); box-shadow: 0 18px 40px rgba(20, 23, 63, .16); border-color: var(--lc); } .rcard:active { transform: translateY(-1px) scale(.985); }
+.rcard.picked { animation: pick .32s var(--ease) both; } @keyframes pick { 50% { transform: scale(.96); } to { transform: scale(1.02); } }
+.rcard[aria-pressed=true] { border-color: var(--lc); box-shadow: 0 0 0 4px color-mix(in srgb, var(--lc) 24%, transparent); }
 .rt-art { display: block; position: relative; height: 124px; overflow: hidden; color: var(--lc2); background: linear-gradient(135deg, var(--lc), var(--lc2)); }
 .rt-art svg { position: absolute; inset: 12px 0 0; margin: auto; width: 72%; max-width: 190px; height: calc(100% - 12px); filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .22)); transition: transform .5s var(--ease); }
-.rt:hover .rt-art svg { transform: scale(1.07) translateY(-3px); }
+.rcard:hover .rt-art svg { transform: scale(1.07) translateY(-3px); }
 .plq { position: absolute; top: 11px; inset-inline-start: 11px; z-index: 2; min-width: 38px; height: 34px; padding: 0 8px; border-radius: 9px; background: #fff; color: var(--lc2); font-family: var(--f-kufi); font-weight: 700; font-size: 20px; line-height: 34px; text-align: center; border-bottom: 3px solid var(--gold); box-shadow: 0 3px 10px rgba(0, 0, 0, .22); }
 .rt-body { display: block; padding: 14px 16px 16px; } .rt-body b { display: block; font-size: 19px; line-height: 1.4; font-weight: 700; } .rt-body small { display: block; color: var(--muted); font-size: 14px; line-height: 1.55; margin-top: 2px; }
 .rt-go { position: absolute; bottom: 12px; inset-inline-end: 12px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--lc) 12%, white); color: var(--lc); font-weight: 800; opacity: 0; transform: translateX(calc(var(--d) * 8px)); transition: .3s var(--ease); }
-.rt:hover .rt-go, .rt:focus-visible .rt-go { opacity: 1; transform: none; }
-.rt[aria-pressed=true]::before { content: "✓"; position: absolute; z-index: 3; top: 11px; inset-inline-end: 11px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--ok); color: #fff; font-weight: 800; animation: stamp .45s var(--ease) both; } @keyframes stamp { from { transform: scale(2.2) rotate(-25deg); opacity: 0; } }
-.rt:hover .a-wheel { animation: spin .7s linear infinite; } .rt:hover .a-gear { animation: spin 3.2s linear infinite; }
-.rt:hover .a-wrench { animation: wob .9s ease-in-out infinite alternate; transform-origin: 82px 46px; } .rt:hover .a-waves { animation: waves 1.2s ease-in-out infinite; } .rt:hover .a-card { animation: nudge 1s ease-in-out infinite alternate; }
-.rt:hover .a-hook { animation: swing 1.1s ease-in-out infinite alternate; transform-origin: 56px 14px; } .rt:hover .a-boom { animation: lift 1.4s ease-in-out infinite alternate; transform-origin: 40px 52px; }
-.rt:hover .a-star { animation: spin 2.2s linear infinite; transform-box: fill-box; transform-origin: center; } .rt:hover .a-sparks { animation: twinkle .9s ease-in-out infinite; }
-.rt:hover .a-chat1 { animation: nudge 1s ease-in-out infinite alternate; } .rt:hover .a-chat2 { animation: nudge 1s ease-in-out -.5s infinite alternate; }
+.rcard:hover .rt-go, .rcard:focus-visible .rt-go { opacity: 1; transform: none; }
+.rcard[aria-pressed=true]::before { content: "✓"; position: absolute; z-index: 3; top: 11px; inset-inline-end: 11px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--ok); color: #fff; font-weight: 800; animation: stamp .45s var(--ease) both; } @keyframes stamp { from { transform: scale(2.2) rotate(-25deg); opacity: 0; } }
+.rcard:hover .a-wheel { animation: spin .7s linear infinite; } .rcard:hover .a-gear { animation: spin 3.2s linear infinite; }
+.rcard:hover .a-wrench { animation: wob .9s ease-in-out infinite alternate; transform-origin: 82px 46px; } .rcard:hover .a-waves { animation: waves 1.2s ease-in-out infinite; } .rcard:hover .a-card { animation: nudge 1s ease-in-out infinite alternate; }
+.rcard:hover .a-hook { animation: swing 1.1s ease-in-out infinite alternate; transform-origin: 56px 14px; } .rcard:hover .a-boom { animation: lift 1.4s ease-in-out infinite alternate; transform-origin: 40px 52px; }
+.rcard:hover .a-star { animation: spin 2.2s linear infinite; transform-box: fill-box; transform-origin: center; } .rcard:hover .a-sparks { animation: twinkle .9s ease-in-out infinite; }
+.rcard:hover .a-chat1 { animation: nudge 1s ease-in-out infinite alternate; } .rcard:hover .a-chat2 { animation: nudge 1s ease-in-out -.5s infinite alternate; }
 @keyframes wob { to { transform: rotate(14deg); } } @keyframes waves { 50% { opacity: .35; transform: translateX(3px); } } @keyframes nudge { to { transform: translateY(-4px); } } @keyframes swing { to { transform: rotate(14deg); } } @keyframes lift { to { transform: rotate(-9deg); } } @keyframes twinkle { 50% { opacity: .25; } }
 
 /* ---------- رأس الخدمة + الحقول ---------- */
@@ -141,7 +141,7 @@ html[dir=ltr] .tbus { transform: none; translate: -50% 0; scale: -1 1; } .tbus .
 .visitor .btn-sm { min-height: 42px; padding: 4px 16px; font-size: 15px; border-radius: 12px; box-shadow: none; }
 .visitor .btn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .45) 50%, transparent 65%); transform: translateX(calc(var(--d) * -120%)); }
 .visitor .btn-sign:hover::after, .visitor .btn-primary:hover::after { transform: translateX(calc(var(--d) * 120%)); transition: transform .8s var(--ease); }
-.visitor .btn:focus-visible, .visitor .rt:focus-visible, .visitor .chip:focus-visible { outline: 4px solid rgba(43, 51, 140, .4); outline-offset: 3px; }
+.visitor .btn:focus-visible, .visitor .rcard:focus-visible, .visitor .chip:focus-visible { outline: 4px solid rgba(43, 51, 140, .4); outline-offset: 3px; }
 .visitor .actions { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; align-items: center; } .visitor .actions .grow { flex: 1; }
 .visitor .spinner { width: 20px; height: 20px; border: 3px solid rgba(0, 0, 0, .2); border-top-color: var(--ink); border-radius: 50%; animation: spin .7s linear infinite; }
 
@@ -164,13 +164,13 @@ html[dir=ltr] .tbus { transform: none; translate: -50% 0; scale: -1 1; } .tbus .
 .visitor .receipt::before { display: none; }
 .visitor .receipt { padding: 0; --lc: #2b338c; --lc2: #14173f; background: #fff; border-radius: 28px; overflow: hidden; border: 0; position: relative; box-shadow: var(--shadow); animation: print 1.1s var(--ease) both .25s; } @keyframes print { from { clip-path: inset(0 0 100% 0); transform: translateY(-40px); } to { clip-path: inset(0 0 0 0); transform: none; } }
 .visitor .receipt .rt { background: linear-gradient(135deg, var(--lc), var(--lc2)); color: #fff; text-align: center; padding: 26px 22px 24px; position: relative; overflow: hidden; }
-.visitor .receipt .rt b { font-family: var(--f-kufi); font-size: 24px; position: relative; } .visitor .receipt .rt .lead { color: rgba(255, 255, 255, .85); margin: 0; position: relative; font-size: 15px; }
-.visitor .receipt .ref { position: relative; margin-top: 14px; background: var(--gold); color: var(--ink); font-family: var(--f-kufi); font-weight: 700; font-size: clamp(22px, 7vw, 38px); letter-spacing: 1.5px; white-space: nowrap; border-radius: 16px; padding: 10px; direction: ltr; box-shadow: 0 6px 0 var(--gold2); user-select: all; }
+.visitor .receipt .rt b { display: block; font-family: var(--f-kufi); font-size: 24px; position: relative; } .visitor .receipt .rt .lead { color: rgba(255, 255, 255, .85); margin: 0; position: relative; font-size: 15px; }
+.visitor .receipt .ref { position: relative; margin-top: 14px; background: var(--gold); color: var(--ink); font-family: var(--f-kufi); font-weight: 700; font-size: clamp(18px, 6vw, 36px); letter-spacing: .5px; white-space: nowrap; border-radius: 16px; padding: 10px 6px; direction: ltr; box-shadow: 0 6px 0 var(--gold2); user-select: all; }
 .visitor .receipt .rline { display: flex; align-items: center; gap: 10px; padding: 16px 22px 0; color: var(--muted); font-size: 14px; font-weight: 600; } .visitor .receipt .rline .tr { flex: 1; height: 4px; border-radius: 4px; position: relative; background: repeating-linear-gradient(90deg, var(--line) 0 9px, transparent 9px 16px); } .visitor .receipt .rline .tr svg { position: absolute; top: -20px; width: 40px; animation: ride 4s ease-in-out infinite alternate; } @keyframes ride { from { left: 0; } to { left: calc(100% - 40px); } }
 .visitor .receipt .rb { padding: 14px 24px 8px; } .visitor .receipt dl { margin: 0; display: grid; grid-template-columns: 34% 1fr; gap: 8px 12px; } .visitor .receipt dt { color: var(--muted); } .visitor .receipt dd { margin: 0; font-weight: 600; word-break: break-word; }
 .visitor .receipt .tear { position: relative; border-top: 3px dashed var(--line); margin: 12px 0 0; } .visitor .receipt .tear::before, .visitor .receipt .tear::after { content: ""; position: absolute; top: -19px; width: 34px; height: 34px; border-radius: 50%; background: var(--paper); } .visitor .receipt .tear::before { inset-inline-start: -18px; } .visitor .receipt .tear::after { inset-inline-end: -18px; }
 .visitor .receipt .rf { padding: 16px 24px 24px; } .visitor .receipt .conf { background: #e8f5ee; border-radius: 16px; padding: 14px 18px; margin: 0; } .visitor .receipt .barcode { height: 36px; margin-top: 14px; opacity: .85; border-radius: 3px; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 5px, var(--ink) 5px 6px, transparent 6px 10px, var(--ink) 10px 13px, transparent 13px 16px); }
-.visitor .rlogo { position: absolute; z-index: 2; top: 14px; inset-inline-start: 16px; width: 50px; height: 50px; border-radius: 50%; background: #fff; padding: 5px; box-shadow: 0 3px 10px rgba(0, 0, 0, .25); }
+.visitor .rlogo { position: relative; z-index: 2; display: block; width: 54px; height: 54px; margin: 0 auto 10px; border-radius: 50%; background: #fff; padding: 5px; box-shadow: 0 3px 10px rgba(0, 0, 0, .25); }
 .conf-ar { margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(0, 0, 0, .2); font-size: 14px; opacity: .85; text-align: right; }
 .cf { position: fixed; z-index: 99; width: 12px; height: 12px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); pointer-events: none; }
 
@@ -202,13 +202,13 @@ body.kiosk .langbtn { min-height: 56px; font-size: 18px; }
 @media (max-width: 640px) {
   body.visitor { font-size: 16px; } .brand span { display: none; } .brand { padding: 6px; } .fgrid { grid-template-columns: 1fr; } .visitor .phone-row { grid-template-columns: 128px 1fr; }
   .band { padding: 98px 0 108px; border-radius: 0 0 30px 30px; } .band.big { padding: 100px 0 110px; min-height: 0; } .shell { margin-top: -54px; } .brand small { display: none; } .brand { padding-inline-end: 14px; } .langbtn span { max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .routes { grid-template-columns: 1fr; gap: 12px; } .rt { flex-direction: row; align-items: stretch; border-radius: 20px; } .rt-art { width: 112px; height: auto; min-height: 116px; flex: none; } .rt-art svg { inset: 8px 0; height: calc(100% - 16px); width: 88%; } .plq { top: 8px; min-width: 32px; height: 28px; line-height: 28px; font-size: 16px; } .rt-go { display: none; } .rt-body { align-self: center; } .rt-body b { font-size: 18px; }
+  .routes { grid-template-columns: 1fr; gap: 12px; } .rcard { flex-direction: row; align-items: stretch; border-radius: 20px; } .rt-art { width: 112px; height: auto; min-height: 116px; flex: none; } .rt-art svg { inset: 8px 0; height: calc(100% - 16px); width: 88%; } .plq { top: 8px; min-width: 32px; height: 28px; line-height: 28px; font-size: 16px; } .rt-go { display: none; } .rt-body { align-self: center; } .rt-body b { font-size: 18px; }
   .trip { margin-bottom: 20px; } .trip li { width: 64px; } .trip li span { font-size: 12px; } .trk { inset-inline: 32px; } .tbus { inset-inline-start: calc(32px + (100% - 64px) * var(--p)); width: 40px; }
   .visitor .review li { flex-direction: column; gap: 0; } .visitor .review li b { flex: none; } .dock { gap: 10px; } .dk-msg { flex-basis: 100%; } .dock .btn { flex: 1; } .visitor .actions .btn { flex: 1 1 42%; min-width: 0; padding-inline: 14px; font-size: 16px; } .visitor .receipt dl { grid-template-columns: 1fr; gap: 0; } .visitor .receipt dd { margin-bottom: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .band-bus { animation: none; left: 36%; } .bus, .bus .wheel, .eyebrow i, .b-title, .b-title::after, .b-sub, .b-chips, .band .btn, .rt, .receipt .rline .tr svg, .stepbox, .stepbox .field, .stepbox .card, .stepbox .notice { animation: none !important; }
-  .visitor .receipt { animation: none; } .rt:hover .a-wheel, .rt:hover .a-gear { animation: none; } .trk i, .tbus { transition: none; } .dock[data-state=auto] .dk-bar i { animation-duration: 1.5s !important; }
+  .band-bus { animation: none; left: 36%; } .bus, .bus .wheel, .eyebrow i, .b-title, .b-title::after, .b-sub, .b-chips, .band .btn, .rcard, .receipt .rline .tr svg, .stepbox, .stepbox .field, .stepbox .card, .stepbox .notice { animation: none !important; }
+  .visitor .receipt { animation: none; } .rcard:hover .a-wheel, .rcard:hover .a-gear { animation: none; } .trk i, .tbus { transition: none; } .dock[data-state=auto] .dk-bar i { animation-duration: 1.5s !important; }
 }
 @media print {
   body.visitor { background: #fff; } body.visitor::before, .vhead, .band, .trip, .actions, .dock, .foot, .no-print, .drive, .okbar, .cf, .langwrap { display: none !important; }
