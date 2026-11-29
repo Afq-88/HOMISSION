@@ -1,0 +1,13 @@
+{
+  "title": "خط المباركية المجاني",
+  "destination_label": "مهرجان فخر الصناعات الوطنية",
+  "status": "reconstructed_from_user_sketch_not_operator_verified",
+  "coordinate_order": "longitude,latitude",
+  "crs": "WGS84 (EPSG:4326)",
+  "map_source": "OpenStreetMap contributors",
+  "map_source_url": "https://www.openstreetmap.org/copyright",
+  "route_source": "User annotated map, matched to OpenStreetMap directed street network; not GPS or official operator route",
+  "stop_accuracy": "Approximate: inferred from screenshot and snapped to road nodes",
+  "event_label_note": "User-selected display label at the same drop-off coordinate; event location not independently verified",
+  "service_info_source": "User supplied video; current service times not verified"
+}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>خط المباركية المجاني — خمسة نماذج بصرية</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/route/mub.css">
+<link rel="stylesheet" href="/route/gallery.css">
+</head>
+<body>
+<header class="g-head"><div class="g-in"><div><h1>خط المباركية المجاني</h1><p>خمسة نماذج بصرية لعرض المسار على خريطة حقيقية — كل نموذج قسم مستقل قابل للتضمين، بنفس البيانات الجغرافية.</p></div></div>
+<nav class="g-tabs" id="tabs" aria-label="النماذج"></nav></header>
+<main class="g-main"><div id="stage" aria-live="polite"></div>
+<section class="g-embed"><h2>طريقة التضمين</h2><p>أضف الملفات مرة واحدة ثم ضع عنصرًا لكل قسم. لا قوائم تنقل ولا واجهة موقع مفروضة، والأنماط محصورة في <code>.mub</code>.</p>
+<pre dir="ltr">&lt;link rel="stylesheet" href="/fonts/fonts.css"&gt;   &lt;!-- اختياري: الخط العربي --&gt;
+&lt;link rel="stylesheet" href="/route/mub.css"&gt;
+&lt;script src="/route/data.js"&gt;&lt;/script&gt;    &lt;!-- الشوارع والمسارين --&gt;
+&lt;script src="/route/service.js"&gt;&lt;/script&gt; &lt;!-- معلومات الخدمة (قابلة للتحديث) --&gt;
+&lt;script src="/route/mub-core.js"&gt;&lt;/script&gt;&lt;script src="/route/mub-ui.js"&gt;&lt;/script&gt;
+&lt;script src="/route/pulse.js"&gt;&lt;/script&gt;       &lt;!-- النموذج المطلوب فقط --&gt;
+
+&lt;div data-mub="pulse"&gt;&lt;/div&gt;   &lt;!-- pulse | darb | paper | atlas | orbit --&gt;
+&lt;!-- اختياري: data-mub-mode="out|back|both" لتحديد الاتجاه المبدئي --&gt;</pre></section></main>
+<script src="/route/data.js"></script><script src="/route/service.js"></script><script src="/route/mub-core.js"></script><script src="/route/mub-ui.js"></script>
+<script src="/route/pulse.js"></script><script src="/route/darb.js"></script><script src="/route/paper.js"></script><script src="/route/atlas.js"></script><script src="/route/orbit.js"></script>
+<script src="/route/gallery.js"></script>
+</body>
+</html>
