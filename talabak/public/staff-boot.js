@@ -62,7 +62,7 @@
     if (name === '' && !typing && ST.routes['']) ST.routes['']();
   }
   async function poll() {
-    if (!ST.me || ST.me.must_change) return;
+    if (!ST.me || ST.me.must_change || ST.me.needs_2fa) return; // لا استطلاع أثناء شاشات الإعداد الإجباري
     try {
       const d = await ST.api('GET', '/api/staff/live?since=' + since);
       fails = 0; lastOk = Date.now(); setLive(true, d);

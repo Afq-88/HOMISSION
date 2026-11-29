@@ -14,9 +14,9 @@
     let data = {}; try { data = await res.json(); } catch { /* */ }
     if (!res.ok) {
       if (res.status === 403 && data.reauth && !retried) { await ST.reauth(data.totp); return ST.api(method, url, body, raw, true); }
-      if (res.status === 403 && data.setup_2fa) renderTotpSetup();
+      if (res.status === 403 && data.setup_2fa && !document.getElementById('tf')) renderTotpSetup(); // لا نعيد رسم شاشة الإعداد (وإلا تتغير الأسرار وتُمسح الكتابة)
       if (res.status === 401 && ST.me && !['/api/auth/reauth', '/api/auth/password'].includes(url)) { ST.me = null; renderLogin('انتهت الجلسة، سجّل الدخول من جديد.'); }
-      if (res.status === 403 && data.must_change) { renderMustChange(); }
+      if (res.status === 403 && data.must_change && !document.getElementById('pf')) { renderMustChange(); }
       const e = new Error(data.error || 'حدث خطأ'); e.status = res.status; e.data = data; throw e;
     }
     return data;
