@@ -37,6 +37,8 @@
       const sheet = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], inSheet = (p, e = 0) => p[0] > x0 + e && p[0] < x1 - e && p[1] > y0 + e && p[1] < y1 - e;
       const bl = ctx.BLD.map((b, i) => { let cx = 0, cy = 0; b.forEach(p => { cx += p[0]; cy += p[1]; }); cx /= b.length; cy /= b.length; const hh = hash(i); return { b, cx, cy, h: 5 + (hh % 17) * 1.15, pal: PAL[(hh >>> 5) % PAL.length], i }; }).filter(o => inSheet([o.cx, o.cy], 6));
       const g = M.el('g', {}, svg), gGround = M.el('g', {}, g), gRoute = M.el('g', {}, g), gLab = M.el('g', {}, g), gMove = M.el('g', {}, g);
+      let grow = (M.reduced() || ctx.host.classList.contains('mub-in')) ? 1 : 0, rp = grow; // مدخل العرض: نمو المباني ثم رسم الشريط
+      const backOut = t => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
       const f1 = n => n.toFixed(1), pts = a => a.map(q => f1(q[0]) + ',' + f1(q[1])).join(' ');
       function drawGround() {
         let s = '';
@@ -50,8 +52,10 @@
         s += '</g>';
         // مباني: من الخلف للأمام
         const arr = bl.map(o => ({ o, y: tilt([o.cx, o.cy], 0)[1] })).sort((a, b) => a.y - b.y);
-        for (const { o } of arr) {
-          const hpx = o.h * kpx * 0.55, base = o.b.map(p => tilt(p, 0)), roof = o.b.map(p => tilt(p, hpx)), n = o.b.length;
+        for (let ai = 0; ai < arr.length; ai++) { const o = arr[ai].o;
+          const gt = Math.max(0, Math.min(1, grow * 1.9 - (ai / arr.length) * 0.9)), hg = gt <= 0 ? 0 : backOut(gt);
+          if (grow <= 0) continue;
+          const hpx = o.h * kpx * 0.55 * hg, base = o.b.map(p => tilt(p, 0)), roof = o.b.map(p => tilt(p, hpx)), n = o.b.length;
           if (u < .98) { s += `<polygon points="${pts(base.map(q => [q[0] + 3 * (1 - u), q[1] + 2.5 * (1 - u)]))}" fill="#3c4b44" opacity=".16"/>`;
             for (let i = 0; i < n - 1; i++) { const a = base[i], b = base[i + 1], ra = roof[i], rb = roof[i + 1]; const face = (b[0] - a[0]) * 1 + 0; s += `<polygon points="${pts([a, b, rb, ra])}" fill="${(b[0] > a[0]) ? o.pal[1] : o.pal[2]}" stroke="${o.pal[1]}" stroke-width=".4"/>`; } }
           s += `<polygon points="${pts(roof)}" fill="${o.pal[0]}" stroke="${o.pal[1]}" stroke-width="${u < .98 ? .6 : .8}"/>`;
@@ -60,18 +64,21 @@
         gGround.innerHTML = s;
       }
       function ribbon(dir, col, dashed) {
-        const P = ctx.R[dir].map(m => tilt(m, 7 * kpx * 0.55)), d = 'M' + P.map(q => f1(q[0]) + ' ' + f1(q[1])).join('L'), lift = (1 - u);
+        const frac = dir === 'out' ? Math.min(1, rp * 1.6) : Math.max(0, Math.min(1, (rp - .55) * 2.2)); if (frac <= 0) return '';
+        const src = [], tot = frac * ctx.LEN[dir]; for (let i = 0; i < ctx.R[dir].length; i++) { if (ctx.C[dir][i] <= tot) src.push(ctx.R[dir][i]); else { const q = ctx.pointAt(dir, tot); src.push([q.x, q.y]); break; } }
+        if (src.length < 2) return '';
+        const P = src.map(m => tilt(m, 7 * kpx * 0.55)), d = 'M' + P.map(q => f1(q[0]) + ' ' + f1(q[1])).join('L'), lift = (1 - u);
         let s = `<path d="${d}" fill="none" stroke="#1d3a33" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity=".25" filter="url(#pp-sh2)" transform="translate(0 ${f1(14 * lift + 3)})"/>`;
         s += `<path d="${d}" fill="none" stroke="#fff" stroke-width="${dashed ? 9 : 12}" stroke-linecap="round" stroke-linejoin="round"/>`;
         s += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${dashed ? 5.4 : 8}" stroke-linecap="round" stroke-linejoin="round" ${dashed ? 'stroke-dasharray="12 7"' : ''}/>`;
-        M.along(top, dir, dashed ? 58 : 66, dashed ? 24 : 30).forEach(a => { const m = [ctx.pointAt(dir, a.d).x, ctx.pointAt(dir, a.d).y], q = tilt(m, 7 * kpx * 0.55), p2 = ctx.pointAt(dir, Math.min(ctx.LEN[dir], a.d + 4)), q2 = tilt([p2.x, p2.y], 7 * kpx * 0.55), ang = Math.atan2(q2[1] - q[1], q2[0] - q[0]) * 180 / Math.PI;
+        M.along(top, dir, dashed ? 58 : 66, dashed ? 24 : 30).filter(a => a.d <= tot).forEach(a => { const m = [ctx.pointAt(dir, a.d).x, ctx.pointAt(dir, a.d).y], q = tilt(m, 7 * kpx * 0.55), p2 = ctx.pointAt(dir, Math.min(ctx.LEN[dir], a.d + 4)), q2 = tilt([p2.x, p2.y], 7 * kpx * 0.55), ang = Math.atan2(q2[1] - q[1], q2[0] - q[0]) * 180 / Math.PI;
           s += `<path d="${dashed ? 'M4 -4.6L-3.4 0L4 4.6' : 'M-4.6 -5L3.4 0L-4.6 5'}" transform="translate(${f1(q[0])} ${f1(q[1])}) rotate(${f1(ang)})" fill="none" stroke="${dashed ? '#fff' : '#fff'}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`; });
         return s;
       }
       function pin(m, col, label, lab) { const q0 = tilt(m, 0), q1 = tilt(m, 26 * (1 - u) + 6), R = 13;
         return `<ellipse cx="${f1(q0[0])}" cy="${f1(q0[1] + 2)}" rx="9" ry="${f1(4 + 3 * u)}" fill="#1d3a33" opacity=".35"/><path d="M${f1(q0[0])} ${f1(q0[1])}L${f1(q1[0])} ${f1(q1[1])}" stroke="${INK}" stroke-width="2.6"/>` +
           `<g transform="translate(${f1(q1[0])} ${f1(q1[1] - R)})"><path d="M0 ${R + 8}C-${R * 1.7} ${R * .2} -${R} -${R} 0 -${R}S${R * 1.7} ${R * .2} 0 ${R + 8}Z" transform="translate(0 -${R * .05}) scale(.9)" fill="${col}" stroke="${INK}" stroke-width="2.4"/><circle r="5" cy="2" fill="${INK}"/>${lab === 'drop' ? '<path d="M0 -3.6l1.1 2.4 2.6.3-1.9 1.8.5 2.6L0 3.1l-2.3 1.3.5-2.6-1.9-1.8 2.6-.3z" transform="translate(0 2) scale(.8)" fill="#ffcb05"/>' : ''}</g>`; }
-      function drawRoute() { const m = ctx.state.mode; gRoute.innerHTML = `<g style="opacity:${m === 'back' ? .18 : 1};transition:opacity .4s">${ribbon('out', RED, false)}</g><g style="opacity:${m === 'out' ? .18 : 1};transition:opacity .4s">${ribbon('back', TEAL, true)}</g>` + pin(ctx.START, '#ffcb05', '', 'start') + pin(ctx.DROP, '#ffcb05', '', 'drop'); }
+      function drawRoute() { const m = ctx.state.mode; gRoute.innerHTML = `<g style="opacity:${m === 'back' ? .18 : 1};transition:opacity .4s">${ribbon('out', RED, false)}</g><g style="opacity:${m === 'out' ? .18 : 1};transition:opacity .4s">${ribbon('back', TEAL, true)}</g>` + (grow > .5 ? pin(ctx.START, '#ffcb05', '', 'start') : '') + (rp > .97 ? pin(ctx.DROP, '#ffcb05', '', 'drop') : ''); }
       function labels() {
         gLab.innerHTML = ''; const s = proj(ctx.START), d = proj(ctx.DROP), s1 = tilt(ctx.START, 38 * (1 - u)), d1 = tilt(ctx.DROP, 38 * (1 - u));
         const obst = ctx.sample(ctx.R.out.concat(ctx.R.back).map(m => tilt(m, 7 * kpx * .55)), 5).concat([s1, d1]);
@@ -86,13 +93,14 @@
       // العلامة المتحركة
       const mvG = M.el('g', { opacity: 0 }, gMove); let lastL = null;
       function place() { if (!lastL) { mvG.setAttribute('opacity', 0); return; } const p = ctx.pointAt(lastL.dir, lastL.d), q = tilt([p.x, p.y], 7 * kpx * .55 + 8); mvG.innerHTML = `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="13" fill="#fff" stroke="${lastL.dir === 'out' ? RED : TEAL}" stroke-width="4"/><circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="4.5" fill="${INK}"/>`; mvG.setAttribute('opacity', 1); }
-      redraw(true);
+      redraw(grow >= 1);
       const foot = M.html('div', 'pp-foot', '', root); const cap = M.html('div', 'mub-caption pp-cap', '', foot); M.bindCaption(ctx, cap); foot.appendChild(M.legendEl('pp-leg', { out: RED, back: TEAL, ow: 5, bw: 4 }));
       foot.appendChild(M.factsEl(ctx, 'pp-facts')); foot.appendChild(M.notesEl(ctx, 'pp-notes', { short: sc === 'sm' })); root.appendChild(M.liveEl());
       // تبديل العرض
       let anim = null; const setTop = on => { const to = on ? 1 : 0, from = u; view.setAttribute('aria-pressed', String(on)); view.querySelector('span').textContent = on ? 'عرض مجسّم' : 'عرض علوي'; if (anim) cancelAnimationFrame(anim);
         if (M.reduced()) { u = to; redraw(true); return; } const t0 = performance.now(); gLab.innerHTML = ''; const step = now => { const t = Math.min(1, (now - t0) / 750); u = lerp(from, to, ease(t)); redraw(false); if (t < 1) anim = requestAnimationFrame(step); else { anim = null; redraw(true); } }; anim = requestAnimationFrame(step); };
       view.onclick = () => setTop(u < .5);
+      ctx.on('intro', () => { if (grow >= 1) return; const t0 = performance.now(); gLab.innerHTML = ''; const step = now => { const t = now - t0; grow = Math.min(1, t / 1900); rp = Math.max(0, Math.min(1, (t - 1100) / 2600)); redraw(false); if (rp < 1 || grow < 1) requestAnimationFrame(step); else { grow = rp = 1; redraw(true); gLab.style.animation = 'mub-fade .8s both'; } }; requestAnimationFrame(step); });
       if (sc === 'sm' && ctx.opts.top !== false) { /* الهاتف: يبدأ مجسّمًا ويتيح العرض العلوي بزر واضح */ }
       ctx.on('mode', () => { drawRoute(); lastL = null; place(); });
       ctx.on('progress', L => { lastL = L; place(); });

@@ -141,18 +141,36 @@
   const designs = {};
   function register(name, def) { designs[name] = def; }
 
+  // ---------- مدخل العرض: يبدأ عند ظهور القسم على الشاشة (مرة واحدة) ----------
+  let uid = 0;
+  function whenVisible(host, cb) {
+    let done = false; const go = () => { if (done) return; done = true; host.classList.add('mub-in'); cb && cb(); };
+    if (reduced() || !window.IntersectionObserver) return go();
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); setTimeout(go, 120); } }, { threshold: 0.28 }); io.observe(host); setTimeout(go, 6000);
+  }
+  // يكشف مسارًا تدريجيًا بقناع يُرسم على امتداد الخط (بدل تحريك الخط نفسه فتبقى أنماطه المتقطعة سليمة)
+  function revealPath(svg, target, d, o) {
+    const vb = svg.viewBox.baseVal, id = 'mubm' + (++uid), defs = svg.querySelector('defs') || el('defs', {}, svg);
+    const m = el('mask', { id, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: vb.width, height: vb.height }, defs);
+    const p = el('path', { d, fill: 'none', stroke: '#fff', 'stroke-width': (o && o.w) || 36, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: 1000, class: 'mub-draw' }, m);
+    p.style.setProperty('--dur', ((o && o.dur) || 2.2) + 's'); p.style.setProperty('--delay', ((o && o.delay) || 0.5) + 's');
+    target.setAttribute('mask', `url(#${id})`); p.addEventListener('animationend', () => { target.removeAttribute('mask'); m.remove(); });
+    return p;
+  }
+  const rv = (node, delay, cls) => { if (node) { node.classList.add(cls || 'rv'); node.style.setProperty('--rd', (delay || 0) + 's'); } return node; };
+
   function mount(host, name, opts) {
     const def = designs[name]; if (!def) { host.textContent = 'تصميم غير معروف: ' + name; return null; }
     host.classList.add('mub', 'mub-' + name); host.setAttribute('dir', 'rtl'); host.setAttribute('lang', 'ar'); host.innerHTML = '';
     const ctx = makeCtx(host, name, opts || {}); host.__mub = ctx;
     const ready = (document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 900))]) : Promise.resolve());
-    ready.then(() => { def.build(ctx); ctx.emit('mode'); wire(ctx); watchSize(ctx, def); });
+    ready.then(() => { def.build(ctx); ctx.emit('mode'); wire(ctx); watchSize(ctx, def); host.classList.remove('mub-in'); whenVisible(host, () => ctx.emit('intro')); });
     return ctx;
   }
 
   function makeCtx(host, name, opts) {
     const ctx = {
-      host, name, opts, data: D, service: S, R, C, LEN, START, DROP, fit, routePts, pathD, el, html, esc, toM, pointAt, runAt, drawBase, placeLabels, drawLabels, streetLabelItems, sample, measure, FACTS, DIRS, fmtKm, reduced, ROADS, BLD, MAJOR, cum,
+      host, name, opts, data: D, service: S, R, C, LEN, START, DROP, fit, routePts, pathD, el, html, esc, toM, pointAt, runAt, drawBase, revealPath, rv, placeLabels, drawLabels, streetLabelItems, sample, measure, FACTS, DIRS, fmtKm, reduced, ROADS, BLD, MAJOR, cum,
       state: { mode: opts.mode || 'both', tracking: false, prog: 0, dir: null }, subs: {},
       on(ev, fn) { (this.subs[ev] = this.subs[ev] || []).push(fn); return this; }, emit(ev, a) { (this.subs[ev] || []).forEach(f => f(a)); },
       setMode(m) { if (!DIRS[m]) return; this.stopTrack(); this.state.mode = m; this.state.prog = 0; this.state.dir = null; this.emit('mode', m); this.emit('progress', null); },
@@ -197,7 +215,7 @@
   }
   function watchSize(ctx, def) {
     if (!def.rebuild || !window.ResizeObserver) return; let cls = null, t = null;
-    const ro = new ResizeObserver(() => { const w = ctx.host.clientWidth, c = w < 640 ? 'sm' : w < 980 ? 'md' : 'lg'; if (cls === null) { cls = c; return; } if (c === cls) return; cls = c; clearTimeout(t); t = setTimeout(() => { ctx.stopTrack(); ctx.subs = {}; ctx.host.innerHTML = ''; def.build(ctx); ctx.emit('mode'); wire(ctx); }, 150); });
+    const ro = new ResizeObserver(() => { const w = ctx.host.clientWidth, c = w < 640 ? 'sm' : w < 980 ? 'md' : 'lg'; if (cls === null) { cls = c; return; } if (c === cls) return; cls = c; clearTimeout(t); t = setTimeout(() => { ctx.stopTrack(); ctx.subs = {}; ctx.host.innerHTML = ''; def.build(ctx); ctx.emit('mode'); wire(ctx); ctx.host.classList.add('mub-in'); }, 150); });
     ro.observe(ctx.host);
   }
   const sizeClass = host => { const w = host.clientWidth || 800; return w < 640 ? 'sm' : w < 980 ? 'md' : 'lg'; };

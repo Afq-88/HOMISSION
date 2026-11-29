@@ -18,7 +18,7 @@
       const mapw = M.html('div', 'd-map', '', root);
       const aw = M.fit ? 0 : 0, topPad = 118, pad = { t: topPad, b: 78, l: 46, r: 46 };
       const proj = M.fit(ctx.routePts(), W, H, pad);
-      const svg = M.el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'خريطة بوابة السوق لمسار ' + M.mapName(ctx), class: 'd-svg' }, mapw);
+      const svg = M.el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'd-svg d-open', role: 'img', 'aria-label': 'خريطة بوابة السوق لمسار ' + M.mapName(ctx) }, mapw);
       const defs = M.el('defs', {}, svg);
       // شكل البوابة (قوس مدبّب)
       const ay = 170, gate = `M0 ${H} L0 ${ay} C0 ${ay - 80} ${W * .30} 46 ${W / 2} 0 C${W * .70} 46 ${W} ${ay - 80} ${W} ${ay} L${W} ${H} Z`;
@@ -27,11 +27,12 @@
       const pat = M.el('pattern', { id: 'd-pat', width: 36, height: 36, patternUnits: 'userSpaceOnUse' }, defs); M.el('path', { d: star(12, 6), transform: 'translate(18 18)', fill: 'none', stroke: COPPER, 'stroke-width': 1.1, opacity: .55 }, pat); M.el('path', { d: 'M0 0L36 36M36 0L0 36', stroke: COPPER, 'stroke-width': .5, opacity: .22 }, pat);
       M.el('path', { d: gate, fill: '#f7efdc' }, svg);
       const gm = M.el('g', { 'clip-path': 'url(#d-clip)' }, svg);
-      ctx.drawBase(gm, proj, {
+      const baseG = ctx.drawBase(gm, proj, {
         casing: true,
         building: i => ({ fill: i % 3 ? '#ecdcb7' : '#e4d0a4', stroke: '#c7ae7b', sw: .8 }),
         road: (k) => k === 'footway' || k === 'steps' || k === 'pedestrian' || k === 'track' ? { stroke: '#dcc79a', w: .7, dash: '2 3', op: .8 } : k === 'service' ? { stroke: '#dcc79a', w: 1.2 } : ctx.MAJOR[k] ? { stroke: '#fbf4e2', casing: '#cdb381', cw: 2.4, w: k === 'motorway' ? 8 : 5 } : { stroke: '#fbf4e2', casing: '#d6bf8c', cw: 2, w: 3 },
       });
+      ctx.rv(baseG, .35, 'rv-paper');
       const gOut = M.el('g', { class: 'd-out' }, gm), gBack = M.el('g', { class: 'd-back' }, gm), dO = ctx.pathD(ctx.R.out, proj), dB = ctx.pathD(ctx.R.back, proj);
       M.el('path', { d: dO, fill: 'none', stroke: '#fff9ea', 'stroke-width': 11, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: .9 }, gOut);
       M.el('path', { d: dO, fill: 'none', stroke: COPPER, 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: .28 }, gOut);
@@ -41,6 +42,7 @@
       M.el('path', { d: dB, fill: 'none', stroke: GREEN, 'stroke-width': 4.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': '.1 8' }, gBack);
       M.el('path', { d: dB, fill: 'none', stroke: GREEN, 'stroke-width': 1.4, 'stroke-linecap': 'round', opacity: .5 }, gBack);
       M.along(proj, 'back', 58, 26).forEach(a => M.el('path', { d: 'M4 -5L-4 0L4 5', transform: `translate(${a.x.toFixed(1)} ${a.y.toFixed(1)}) rotate(${a.ang.toFixed(1)})`, fill: 'none', stroke: GREEN, 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, gBack));
+      ctx.revealPath(svg, gOut, dO, { w: 30, dur: 2.6, delay: 1.0 }); ctx.revealPath(svg, gBack, dB, { w: 30, dur: 2.4, delay: 2.9 });
       M.el('rect', { width: W, height: H, filter: 'url(#d-grain)', opacity: 1, 'pointer-events': 'none' }, gm);
       // الإطار: خطان نحاسيان وحزام هندسي
       M.el('path', { d: gate, fill: 'none', stroke: COPPER, 'stroke-width': 5 }, svg);
@@ -55,7 +57,7 @@
         points: [{ text: 'الركوب: ' + S.boarding, anchor: s, size: 13, prefer: [[1, 1], [0, 1], [-1, 1], [1, 0]], gap: 22, style: { plate: GREEN, fill: '#fff', weight: 700, rx: 6 } },
           { text: S.destination, anchor: d, size: 14, prefer: [[0, -1], [1, -1], [-1, -1], [1, 0], [-1, 0]], gap: 24, style: { plate: COPPER, fill: '#fff8e8', weight: 800, rx: 6, plateStroke: '#7a3b17', plateSw: 1.5 } }],
         streets: ctx.streetLabelItems(proj, W, H, sc === 'sm' ? 6 : 11).map(i => ({ text: i.text, pts: i.pts, clear: 7 })) });
-      ctx.drawLabels(svg, labs.map(l => { if (l.kind === 'point' && l.text === S.destination) l.text = '★ ' + l.text; return l; }), { point: {}, street: { fill: '#6b5233', halo: '#f7efdc', haloW: 3.4, size: sc === 'sm' ? 11 : 12.5, weight: 600 } });
+      ctx.rv(ctx.drawLabels(svg, labs.map(l => { if (l.kind === 'point' && l.text === S.destination) l.text = '★ ' + l.text; return l; }), { point: {}, street: { fill: '#6b5233', halo: '#f7efdc', haloW: 3.4, size: sc === 'sm' ? 11 : 12.5, weight: 600 } }), 3.4);
       const mv = M.el('g', { opacity: 0 }, svg); M.el('circle', { r: 14, fill: '#fff', stroke: COPPER, 'stroke-width': 3 }, mv); const tri = M.el('path', { d: 'M-4 -5L6 0L-4 5Z', fill: COPPER }, mv);
       const note = M.html('div', 'd-notes', '', mapw); note.appendChild(M.notesEl(ctx, '', { short: true }));
       root.appendChild(M.liveEl());
