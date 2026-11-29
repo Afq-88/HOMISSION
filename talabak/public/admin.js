@@ -87,17 +87,39 @@
   // ================= الخدمات والحقول =================
   R['admin/services'] = async function () {
     const { services } = await ST.api('GET', '/api/admin/services');
-    app.innerHTML = `<h1 style="margin-top:0">الخدمات وحقولها</h1><p class="lead">فعّل الخدمات أو عطّلها، وعدّل أسماء الحقول، وحدّد الحقل «مطلوبًا للإرسال» أو «مطلوبًا للإحالة» (يُحتسب الطلب ناقصًا إن بقي فارغًا أو «غير محدد حاليًا»). تسري التعديلات على الطلبات الجديدة.</p>
-      <form id="sf">${services.map((s, i) => `<div class="card" style="margin-bottom:12px"><div class="row-actions" style="justify-content:space-between"><h2 style="margin:0">${esc(s.icon || '')} ${esc(s.label)}</h2><label class="sw"><input type="checkbox" data-s="${i}" data-p="active" ${s.active !== false ? 'checked' : ''}> مفعّلة</label></div>
-        <div class="field"><label>اسم الخدمة</label><input data-s="${i}" data-p="label" value="${esc(s.label)}"></div>
-        <div class="field"><label>الإدارة المسؤولة (تُصنَّف إليها طلباتها تلقائيًا)</label><select data-s="${i}" data-p="dept_id">${ST.cfg.departments.filter(d => d.active || d.id === s.dept_id).map(d => `<option value="${d.id}" ${s.dept_id === d.id ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select></div>
-        ${s.notice !== undefined ? `<div class="field"><label>التنبيه المعروض للزائر</label><input data-s="${i}" data-p="notice" value="${esc(s.notice)}"></div>` : ''}
-        ${tbl(['الحقل', 'ظاهر', 'مطلوب للإرسال', 'مطلوب للإحالة (قائمة التحقق)'], s.fields.map((f, j) => `<tr><td><input data-s="${i}" data-f="${j}" data-p="label" value="${esc(f.label)}" style="min-height:40px"><small class="mono">${esc(f.key)}</small></td>
-          <td><input type="checkbox" data-s="${i}" data-f="${j}" data-p="active" ${f.active !== false ? 'checked' : ''}></td><td><input type="checkbox" data-s="${i}" data-f="${j}" data-p="required" ${f.required ? 'checked' : ''} ${f.type === 'multicheck' ? 'disabled' : ''}></td><td><input type="checkbox" data-s="${i}" data-f="${j}" data-p="ready" ${f.ready || f.required ? 'checked' : ''}></td></tr>`))}</div>`).join('')}
-        <div class="actions"><button class="btn btn-primary">حفظ التعديلات</button></div></form>`;
-    app.querySelector('#sf').addEventListener('input', onEdit); app.querySelector('#sf').addEventListener('change', onEdit);
-    function onEdit(e) { const t = e.target, d = t.dataset; if (d.s === undefined) return; const v = t.type === 'checkbox' ? t.checked : (d.p === 'dept_id' ? +t.value : t.value); const tgt = d.f !== undefined ? services[+d.s].fields[+d.f] : services[+d.s]; tgt[d.p] = v; }
-    app.querySelector('#sf').onsubmit = async e => { e.preventDefault(); try { await ST.api('PUT', '/api/admin/services', { services }); ST.toast('تم حفظ الخدمات'); } catch (err) { ST.toast(err.message, true); } };
+    const KEY = 'acc_services'; let open = {}; try { open = JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch { /* */ }
+    const keep = () => { try { sessionStorage.setItem(KEY, JSON.stringify(open)); } catch { /* */ } };
+    const deptName = s => ((ST.cfg.departments || []).find(d => d.id === s.dept_id) || {}).name || 'غير مصنّفة';
+    const counts = s => { const f = s.fields.filter(x => x.active !== false); return `${f.length} حقل · ${f.filter(x => x.required).length} مطلوب للإرسال`; };
+    const chev = '<svg class="acc-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    const acc = (s, i) => { const o = !!open[s.id];
+      return `<section class="acc ${o ? 'open' : ''} ${s.active === false ? 'off' : ''}" data-id="${esc(s.id)}" data-i="${i}">
+        <div class="acc-h"><button type="button" class="acc-t" aria-expanded="${o}" aria-controls="acc-b${i}"><span class="acc-ic" aria-hidden="true">${esc(s.icon || '•')}</span><span class="acc-n"><b>${esc(s.label)}</b><small>${esc(deptName(s))} · ${counts(s)}</small></span>${chev}</button>
+          <label class="sw acc-sw"><input type="checkbox" data-s="${i}" data-p="active" ${s.active !== false ? 'checked' : ''}> <span>${s.active !== false ? 'مفعّلة' : 'معطّلة'}</span></label></div>
+        <div class="acc-b" id="acc-b${i}"><div class="acc-in"><div class="acc-pad">
+          <div class="sgrid"><div class="field"><label>اسم الخدمة</label><input data-s="${i}" data-p="label" value="${esc(s.label)}"></div>
+          <div class="field"><label>الإدارة المسؤولة <span class="opt">تُصنَّف إليها طلباتها تلقائيًا</span></label><select data-s="${i}" data-p="dept_id">${ST.cfg.departments.filter(d => d.active || d.id === s.dept_id).map(d => `<option value="${d.id}" ${s.dept_id === d.id ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select></div>
+          ${s.notice !== undefined ? `<div class="field w2"><label>التنبيه المعروض للزائر</label><input data-s="${i}" data-p="notice" value="${esc(s.notice)}"></div>` : ''}</div>
+          ${tbl(['الحقل', 'ظاهر', 'مطلوب للإرسال', 'مطلوب للإحالة'], s.fields.map((f, j) => `<tr><td><input data-s="${i}" data-f="${j}" data-p="label" value="${esc(f.label)}" style="min-height:42px"><small class="mono">${esc(f.key)}</small></td>
+            <td class="c"><input type="checkbox" data-s="${i}" data-f="${j}" data-p="active" ${f.active !== false ? 'checked' : ''}></td><td class="c"><input type="checkbox" data-s="${i}" data-f="${j}" data-p="required" ${f.required ? 'checked' : ''} ${f.type === 'multicheck' ? 'disabled' : ''}></td><td class="c"><input type="checkbox" data-s="${i}" data-f="${j}" data-p="ready" ${f.ready || f.required ? 'checked' : ''}></td></tr>`))}
+        </div></div></div></section>`; };
+    app.innerHTML = `<div class="ph"><div><h1>الخدمات وحقولها</h1><p class="lead">اضغط على أي خدمة لفتحها. فعّل الخدمات أو عطّلها، وعدّل أسماء الحقول، وحدّد الحقل «مطلوبًا للإرسال» أو «مطلوبًا للإحالة» (يُحتسب الطلب ناقصًا إن بقي فارغًا أو «غير محدد حاليًا»). تسري التعديلات على الطلبات الجديدة.</p></div>
+      <div class="row-actions"><button type="button" class="btn btn-ghost btn-sm" data-all="1">فتح الكل</button><button type="button" class="btn btn-ghost btn-sm" data-all="0">طيّ الكل</button></div></div>
+      <form id="sf">${services.map(acc).join('')}<div class="actions sticky-actions"><button class="btn btn-primary">حفظ التعديلات</button></div></form>`;
+    const form = app.querySelector('#sf');
+    const setOpen = (el, on) => { el.classList.toggle('open', on); el.querySelector('.acc-t').setAttribute('aria-expanded', String(on)); open[el.dataset.id] = on; keep(); };
+    form.addEventListener('click', e => { const t = e.target.closest('.acc-t'); if (t) setOpen(t.closest('.acc'), !t.closest('.acc').classList.contains('open')); });
+    app.querySelectorAll('[data-all]').forEach(b => b.onclick = () => form.querySelectorAll('.acc').forEach(el => setOpen(el, b.dataset.all === '1')));
+    form.addEventListener('input', onEdit); form.addEventListener('change', onEdit);
+    function onEdit(e) {
+      const t = e.target, d = t.dataset; if (d.s === undefined) return;
+      const v = t.type === 'checkbox' ? t.checked : (d.p === 'dept_id' ? +t.value : t.value); const tgt = d.f !== undefined ? services[+d.s].fields[+d.f] : services[+d.s]; tgt[d.p] = v;
+      const el = t.closest('.acc'), sv = services[+d.s]; if (!el) return;
+      if (d.f === undefined && d.p === 'label') el.querySelector('.acc-n b').textContent = v;
+      if (d.f === undefined && d.p === 'active') { el.classList.toggle('off', !v); el.querySelector('.acc-sw span').textContent = v ? 'مفعّلة' : 'معطّلة'; }
+      el.querySelector('.acc-n small').textContent = `${deptName(sv)} · ${counts(sv)}`;
+    }
+    form.onsubmit = async e => { e.preventDefault(); try { await ST.api('PUT', '/api/admin/services', { services }); ST.toast('تم حفظ الخدمات'); } catch (err) { ST.toast(err.message, true); } };
   };
 
   // ================= الإعدادات =================
@@ -107,18 +129,19 @@
     const ta = (k, label, hint = '') => `<div class="field"><label>${label}</label><textarea name="${k}">${esc(s[k])}</textarea>${hint ? `<div class="hint">${hint}</div>` : ''}</div>`;
     const sw = (k, label) => `<label class="sw"><input type="checkbox" name="${k}" ${s[k] ? 'checked' : ''}> ${label}</label>`;
     app.innerHTML = `<h1 style="margin-top:0">إعدادات الفعالية</h1><form id="setf">
-      <div class="card"><h2>الفعالية والترقيم</h2><div class="filters">${inp('event_name', 'اسم الفعالية')}${inp('ref_prefix', 'بادئة الرقم المرجعي')}${inp('event_code', 'رمز الفعالية', 'text', 'مثال: EX26 → KPTC-EX26-000123')}${inp('event_start', 'تاريخ البداية', 'date')}${inp('event_end', 'تاريخ النهاية', 'date')}</div>
+      <div class="card"><h2>الفعالية والترقيم</h2><div class="sgrid c3">${inp('event_name', 'اسم الفعالية')}${inp('ref_prefix', 'بادئة الرقم المرجعي')}${inp('event_code', 'رمز الفعالية', 'text', 'مثال: EX26 → KPTC-EX26-000123')}${inp('event_start', 'تاريخ البداية', 'date')}${inp('event_end', 'تاريخ النهاية', 'date')}</div>
         <p class="def-note">تغيير «رمز الفعالية» عند فعالية جديدة يبدأ ترقيمًا جديدًا من ١، ويبقى سجل الفعالية السابقة محفوظًا ويمكن تصفيته في التقارير.</p>
         ${sw('accepting', 'استقبال الطلبات مفتوح (أوقفه عند إقفال الفعالية)')}
         <div style="margin-top:8px">${sw('require_2fa', 'المصادقة الثنائية إلزامية لكل الموظفين والمديرين (يوصى بإبقائها مفعّلة)')}</div>${ta('closed_message', 'رسالة الإيقاف')}</div>
       <div class="card" style="margin-top:12px"><h2>قنوات رسمية (لا تُعرض إلا إن أُدخلت)</h2>${inp('official_channel_text', 'وصف قناة المتابعة الرسمية (يظهر في بطاقة الاستلام)', 'text', 'مثال: رقم خدمة العملاء الرسمي ...')}${inp('official_channel_url', 'رابط / رقم القناة')}${inp('emergency_number', 'رقم الاستجابة الطارئة الرسمي (يظهر مع الأوناش فقط)')}
         ${ta('response_promise', 'عبارة مدة الاستجابة (اتركها فارغة إن لم تُعتمد)', 'لا يعد النظام العميل بمدة استجابة إلا بما تكتبه هنا.')}
         ${sw('whatsapp_link_enabled', 'إظهار زر «فتح واتساب» للموظف بعد اعتماد القناة (يفتح النص دون إرساله)')}${inp('public_base_url', 'رابط النشر العام (لصفحة QR)', 'url', 'مثال: https://talabak.example.com')}</div>
-      <div class="card" style="margin-top:12px"><h2>الجهاز اللوحي (وضع الجناح)</h2><div class="filters">${inp('kiosk_idle_seconds', 'مهلة الخمول قبل المسح (ثانية)', 'number')}${inp('kiosk_warn_seconds', 'التحذير قبل المسح بـ (ثانية)', 'number')}${inp('rate_limit_per_10min', 'حد الإرسال لكل جهاز / ١٠ دقائق', 'number')}</div></div>
+      <div class="card" style="margin-top:12px"><h2>الجهاز اللوحي (وضع الجناح)</h2><div class="sgrid c3">${inp('kiosk_idle_seconds', 'مهلة الخمول قبل المسح (ثانية)', 'number')}${inp('kiosk_warn_seconds', 'التحذير قبل المسح بـ (ثانية)', 'number')}${inp('rate_limit_per_10min', 'حد الإرسال لكل جهاز / ١٠ دقائق', 'number')}</div></div>
       <div class="card" style="margin-top:12px"><h2>النصوص</h2>${ta('privacy_text', 'بيان الخصوصية المختصر')}${ta('followup_template', 'قالب رسالة المتابعة', 'المتغيرات: {name} {ref} {service} {event} {missing}')}</div>
-      <div class="card" style="margin-top:12px"><h2>الاحتفاظ والأرشفة والحذف</h2><div class="filters">${inp('retention_archive_days', 'أرشفة الطلبات المنتهية بعد (يوم)', 'number')}${inp('retention_anonymize_days', 'إخفاء هوية الطلبات المنتهية بعد (يوم)', 'number')}${inp('retention_delete_days', 'حذف المؤرشف نهائيًا بعد (يوم)', 'number')}</div>
+      <div class="card" style="margin-top:12px"><h2>الاحتفاظ والأرشفة والحذف</h2><div class="sgrid c3">${inp('retention_archive_days', 'أرشفة الطلبات المنتهية بعد (يوم)', 'number')}${inp('retention_anonymize_days', 'إخفاء هوية الطلبات المنتهية بعد (يوم)', 'number')}${inp('retention_delete_days', 'حذف المؤرشف نهائيًا بعد (يوم)', 'number')}</div>
         <div class="row-actions"><button type="button" class="btn btn-primary btn-sm" data-anon>إخفاء هوية الطلبات المنتهية (يمحو الأسماء والهواتف والنصوص الحرة ويُبقي الإحصاءات)</button><button type="button" class="btn btn-ghost btn-sm" data-ret="archive">معاينة / تنفيذ الأرشفة</button><button type="button" class="btn btn-ghost btn-sm" data-ret="delete">معاينة / تنفيذ الحذف</button></div><p class="def-note">لا يُنفَّذ شيء تلقائيًا: تظهر المعاينة أولًا ثم يؤكد المدير. الحذف لا يمس إلا الطلبات المؤرشفة.</p></div>
       <div class="actions"><button class="btn btn-primary">حفظ الإعدادات</button></div></form>`;
+    const nm = app.querySelector('[name=event_name]'); if (nm) nm.closest('.field').classList.add('span2');
     app.querySelector('#setf').onsubmit = async e => {
       e.preventDefault(); const f = e.target, body = {};
       for (const el of f.elements) { if (!el.name) continue; body[el.name] = el.type === 'checkbox' ? el.checked : el.value; }

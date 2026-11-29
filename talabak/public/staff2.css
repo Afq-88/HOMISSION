@@ -29,3 +29,92 @@ main.wrap h1 { font-size: clamp(24px, 3.4vw, 30px); margin: 4px 0 16px; }
 
 .credit { text-align: center; font-size: 13px; color: var(--muted); padding: 6px 16px 26px; opacity: .85; letter-spacing: .3px; }
 @media print { .credit { display: none; } }
+
+/* ======================================================================
+   راحة بصرية وتوازن — لوحة الموظفين
+   ====================================================================== */
+:root { --d: 1; } html[dir=rtl] { --d: -1; }
+body { background: #f4f5fb; }
+body::before { opacity: .975; }
+main.wrap { padding-top: 22px !important; }
+.lead { color: var(--muted); }
+
+/* رأس الصفحة: عنوان + إجراءات */
+.ph { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.ph h1 { margin: 0 0 4px !important; } .ph .lead { margin: 0; max-width: 64ch; line-height: 1.75; font-size: 15.5px; }
+
+/* بطاقات */
+.card { border: 1px solid #e5e8f3; border-radius: 20px; padding: 22px 24px; box-shadow: 0 1px 2px rgba(20, 23, 63, .05), 0 10px 28px rgba(20, 23, 63, .07); }
+.card > h2 { display: flex; align-items: center; gap: 10px; font-size: 19px; margin: 0 0 16px; }
+.card > h2::before { content: ""; width: 6px; height: 22px; border-radius: 4px; background: var(--sign); flex: none; }
+.card + .card { margin-top: 16px; }
+
+/* حقول موحّدة */
+.field { margin-bottom: 16px; min-width: 0; } .field > label { display: block; font-weight: 700; font-size: 15px; margin-bottom: 7px; }
+.field .opt { font-weight: 400; font-size: 12.5px; color: var(--muted); background: #eef0f8; padding: 0 9px; border-radius: 99px; margin-inline-start: 6px; }
+.field .hint { margin-top: 6px; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { background: #fafbff; border: 2px solid #e1e4f1; border-radius: 14px; outline: none; transition: border-color .2s, box-shadow .2s, background .2s; }
+input:not([type=checkbox]):not([type=radio]):focus, select:focus, textarea:focus { border-color: var(--indigo); background: #fff; box-shadow: 0 0 0 4px rgba(53, 55, 143, .14); }
+textarea { min-height: 104px; line-height: 1.7; }
+input[type=checkbox] { accent-color: var(--indigo); }
+/* التواريخ على iOS: لا تنهار الشبكة ولا ينعكس ترتيب «19 Nov 2026» */
+input[type=date], input[type=time] { -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; direction: ltr; text-align: center; min-height: 48px; }
+input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-and-time-value { text-align: center; margin: 0; min-width: 0; }
+input[type=date]::-webkit-calendar-picker-indicator { opacity: .6; }
+
+/* شبكة المرشّحات والنماذج: لا تتداخل أبدًا */
+.filters { grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 14px 16px; align-items: end; }
+.filters .field { min-width: 0; margin: 0; } .filters .row-actions { grid-column: 1 / -1; justify-content: flex-end; padding-top: 2px; }
+.sgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 2px 22px; align-items: start; }
+.sgrid .field.w2 { grid-column: 1 / -1; }
+.def-note { line-height: 1.75; margin: 6px 0 14px; }
+
+/* مؤشرات وبطاقات الطلبات */
+.kpis { gap: 14px; margin: 6px 0 18px; }
+.kpi { border: 1px solid #e5e8f3; border-radius: 18px; padding: 14px 18px; box-shadow: 0 1px 2px rgba(20, 23, 63, .04); transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .2s; }
+.kpi:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(20, 23, 63, .12); } .kpi.on { border-color: var(--indigo); background: #eef0fb; }
+.kpi b { font-size: 30px; }
+.rq { border-radius: 16px; padding: 14px 18px; transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s; }
+.rq:not(.head):hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(20, 23, 63, .1); }
+.badge { padding: 3px 12px; }
+
+/* جداول */
+.tbl-wrap { border: 1px solid #e5e8f3; border-radius: 16px; background: #fff; }
+.tbl th { background: #f1f3fb; font-size: 14px; padding: 11px 12px; position: sticky; top: 0; } .tbl td { padding: 11px 12px; } .tbl tbody tr:nth-child(even) { background: #fafbff; } .tbl tbody tr:hover { background: #f3f4fc; }
+.tbl td.c, .tbl th:not(:first-child) { text-align: center; } .tbl td.c input[type=checkbox] { width: 22px; height: 22px; }
+.tbl td small.mono { display: block; margin-top: 3px; color: var(--muted); font-size: 12.5px; }
+
+/* مفاتيح التبديل (بدل مربعات الاختيار) */
+.sw { gap: 10px; font-weight: 600; }
+.sw input[type=checkbox] { -webkit-appearance: none; appearance: none; flex: none; width: 46px; height: 27px; border-radius: 99px; background: #cdd1e6; position: relative; cursor: pointer; transition: background .25s var(--ease); margin: 0; }
+.sw input[type=checkbox]::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: inset-inline-start .25s var(--ease); }
+.sw input[type=checkbox]:checked { background: var(--indigo); } .sw input[type=checkbox]:checked::after { inset-inline-start: 22px; }
+.sw input[type=checkbox]:focus-visible { outline: 3px solid rgba(53, 55, 143, .4); outline-offset: 2px; }
+
+/* ======= الأقسام القابلة للطي (الخدمات والحقول) ======= */
+.acc { background: #fff; border: 1px solid #e3e6f2; border-radius: 20px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(20, 23, 63, .04); transition: box-shadow .3s var(--ease), border-color .3s; overflow: hidden; }
+.acc.open { border-color: #c5cae9; box-shadow: 0 12px 32px rgba(20, 23, 63, .11); }
+.acc-h { display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 18px; }
+.acc-t { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; background: none; border: 0; text-align: start; cursor: pointer; padding: 10px 8px; min-height: 66px; border-radius: 14px; color: inherit; font: inherit; transition: background .2s; }
+.acc-t:hover { background: #f5f6fd; } .acc-t:focus-visible { outline: 3px solid rgba(53, 55, 143, .35); outline-offset: 2px; }
+.acc-ic { width: 48px; height: 48px; display: grid; place-items: center; font-size: 25px; border-radius: 15px; background: #eef0fb; flex: none; transition: transform .3s var(--ease), background .3s; }
+.acc.open .acc-ic { background: var(--sign); transform: rotate(-6deg) scale(1.05); }
+.acc-n { min-width: 0; } .acc-n b { display: block; font-size: 18px; line-height: 1.4; } .acc-n small { display: block; color: var(--muted); font-size: 13.5px; }
+.acc.off .acc-n b, .acc.off .acc-ic { opacity: .5; }
+.acc-chev { margin-inline-start: auto; flex: none; color: var(--muted); transition: transform .4s var(--ease), color .2s; } .acc.open .acc-chev { transform: rotate(180deg); color: var(--indigo); }
+.acc-sw { flex: none; }
+.acc-b { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .42s var(--ease); } .acc.open .acc-b { grid-template-rows: 1fr; }
+.acc-in { overflow: hidden; min-height: 0; } .acc:not(.open) .acc-in { visibility: hidden; transition: visibility 0s .42s; }
+.acc-pad { margin: 0 18px; padding: 20px 4px 22px; border-top: 1px dashed #e0e3f2; opacity: 0; transform: translateY(-6px); transition: opacity .35s var(--ease) .08s, transform .35s var(--ease) .08s; } .acc.open .acc-pad { opacity: 1; transform: none; }
+.sticky-actions { position: sticky; bottom: 0; z-index: 6; margin-top: 8px; padding: 14px 0 16px; background: linear-gradient(to top, #f4f5fb 72%, rgba(244, 245, 251, 0)); }
+
+@media (max-width: 700px) {
+  .card { padding: 18px 16px; } .ph { align-items: stretch; } .ph .row-actions { width: 100%; } .ph .row-actions .btn { flex: 1; }
+  .acc-h { padding-inline: 6px 12px; gap: 6px; } .acc-t { min-height: 60px; gap: 10px; } .acc-ic { width: 42px; height: 42px; font-size: 22px; } .acc-n b { font-size: 16.5px; } .acc-n small { font-size: 12.5px; } .acc-sw span { display: none; }
+  .acc-pad { margin: 0 12px; } .sgrid { grid-template-columns: 1fr; } .filters .row-actions .btn { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .acc-b, .acc-pad, .acc-chev, .acc-ic, .kpi, .rq { transition: none !important; } }
+
+.sgrid.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .sgrid .field.span2 { grid-column: span 2; }
+@media (max-width: 860px) { .sgrid.c3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .sgrid.c3 { grid-template-columns: 1fr; } .sgrid .field.span2 { grid-column: auto; } }
