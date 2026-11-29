@@ -15,7 +15,7 @@
   function chrome() { // النصوص الثابتة خارج النموذج
     document.getElementById('appname').textContent = T('طلبك معنا');
     document.title = T('طلبك معنا') + ' — ' + T('شركة النقل العام الكويتية');
-    const ev = document.getElementById('evname'); ev.textContent = cfg ? T(cfg.event.name) + ' — ' + T('شركة النقل العام الكويتية') : T('شركة النقل العام الكويتية');
+    const ev = document.getElementById('evname'); ev.textContent = T('شركة النقل العام الكويتية');
     if (cfg) foot.innerHTML = `<div class="foot-logo"><img src="/brand/logo.png" width="150" height="64" alt="KPTC"></div><p>🔒 ${esc(T(cfg.privacy_text))}</p><p>${esc(T('هذا النموذج لتسجيل الاهتمام بالخدمة ومتابعته؛ تسجيل الطلب لا يُعد تأكيدًا للحجز أو تفعيلًا للخدمة، وتخضع الأسعار والتوافر للتأكيد من الجهة المختصة.'))}</p>`;
     document.getElementById('langcur').textContent = I18N.info().name;
     const menu = document.getElementById('langmenu');

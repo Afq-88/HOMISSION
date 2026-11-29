@@ -6,7 +6,7 @@
   const nd = s => String(s ?? '').replace(/[٠-٩]/g, c => AR.indexOf(c)).replace(/[۰-۹]/g, c => FA.indexOf(c)).replace(/٫/g, '.');
   const UNK = '__unknown__';
   const STEPS = ['الخدمة', 'التفاصيل', 'التواصل', 'المراجعة'];
-  const BUS = cls => `<svg class="${cls}" viewBox="0 0 92 46" aria-hidden="true"><rect x="2" y="6" width="88" height="29" rx="8" fill="#2b338c"/><rect x="2" y="24" width="88" height="5" fill="#ffc93c"/><rect x="7" y="10" width="15" height="14" rx="3" fill="#cfe6ff"/><rect x="26" y="11" width="14" height="10" rx="2" fill="#cfe6ff"/><rect x="44" y="11" width="14" height="10" rx="2" fill="#cfe6ff"/><rect x="62" y="11" width="14" height="10" rx="2" fill="#cfe6ff"/><circle cx="24" cy="37" r="7" fill="#14173f"/><circle cx="68" cy="37" r="7" fill="#14173f"/><circle cx="24" cy="37" r="3" fill="#ffc93c"/><circle cx="68" cy="37" r="3" fill="#ffc93c"/></svg>`;
+  const BUS = cls => `<svg class="${cls}" viewBox="0 0 92 46" aria-hidden="true"><rect x="2" y="6" width="88" height="29" rx="8" fill="#35378f"/><rect x="2" y="24" width="88" height="5" fill="#ffcb05"/><rect x="7" y="10" width="15" height="14" rx="3" fill="#cfe6ff"/><rect x="26" y="11" width="14" height="10" rx="2" fill="#cfe6ff"/><rect x="44" y="11" width="14" height="10" rx="2" fill="#cfe6ff"/><rect x="62" y="11" width="14" height="10" rx="2" fill="#cfe6ff"/><circle cx="24" cy="37" r="7" fill="#14173f"/><circle cx="68" cy="37" r="7" fill="#14173f"/><circle cx="24" cy="37" r="3" fill="#ffcb05"/><circle cx="68" cy="37" r="3" fill="#ffcb05"/></svg>`;
   const empty = v => v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length);
   const fmtDate = iso => { try { return new Date(iso).toLocaleString((window.I18N && document.body.classList.contains('visitor') && I18N.lang() !== 'ar') ? I18N.loc() + '-u-nu-latn' : 'ar-KW-u-nu-latn', { timeZone: 'Asia/Kuwait', dateStyle: 'long', timeStyle: 'short' }); } catch { return iso; } };
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''));
@@ -207,7 +207,7 @@
     function receiptHtml(r) {
       const lc = fancy ? K.lineOf(st.service) : null;
       return `<div class="receipt" id="receipt" ${lc ? `style="--lc:${lc[0]};--lc2:${lc[1]}"` : ''}>
-        <div class="rt">${fancy ? '<img class="rlogo" src="/brand/logo-mark.png" alt="">' : ''}<b>${esc(T(r.event_name))}</b><p class="lead">${esc(T('شركة النقل العام الكويتية — بطاقة استلام طلب'))}</p><div class="ref" aria-label="${esc(T('رقم الطلب'))}">${esc(r.ref)}</div></div>
+        <div class="rt">${fancy ? '<img class="rlogo" src="/brand/logo-light-mark.png" alt="">' : ''}<b>${esc(T(r.event_name))}</b><p class="lead">${esc(T('شركة النقل العام الكويتية — بطاقة استلام طلب'))}</p><div class="ref" aria-label="${esc(T('رقم الطلب'))}">${esc(r.ref)}</div></div>
         ${fancy ? `<div class="rline" aria-hidden="true"><span>${esc(T('جناح KPTC'))}</span><span class="tr">${K.bus()}</span><span>${esc(T('فريق المتابعة'))}</span></div>` : ''}
         <div class="rb"><dl><dt>${esc(T('تاريخ الاستلام'))}</dt><dd>${esc(fmtDate(r.received_at))}</dd><dt>${esc(T('نوع الخدمة'))}</dt><dd>${esc(T(r.service))}</dd><dt>${esc(T('الاسم'))}</dt><dd>${esc(r.customer)}</dd><dt>${esc(T('الهاتف'))}</dt><dd><bdi dir="ltr">${esc(r.phone_masked)}</bdi></dd>
         ${r.summary.map(x => `<dt>${esc(T(x.label))}</dt><dd>${esc(trVal(x.value))}</dd>`).join('')}</dl>
@@ -277,7 +277,7 @@
     // ماسات ملوّنة تتساقط عند نجاح الحفظ
     function celebrate() {
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const colors = ['#eae71a', '#2e6fd8', '#ffffff', '#6c47d8', '#17a37b', '#f0901f'], w = innerWidth;
+      const colors = ['#ffcb05', '#2e6fd8', '#ffffff', '#6c47d8', '#17a37b', '#f0901f'], w = innerWidth;
       for (let i = 0; i < 46; i++) {
         const d = document.createElement('span'); d.className = 'cf'; d.style.background = colors[i % colors.length]; d.style.left = (w / 2 + (Math.random() - .5) * Math.min(w, 420)) + 'px'; d.style.top = '120px';
         const s = 0.7 + Math.random() * 1.1; d.style.width = d.style.height = (12 * s) + 'px'; document.body.appendChild(d);
@@ -407,7 +407,7 @@
       const conf = L() === 'ar' ? r.confirmation : T(CONFIRM, { ref: r.ref });
       const rows = [{ gap: 110 }, { t: T(r.event_name), s: 34, b: 1, col: '#14173f' }, { t: T('شركة النقل العام الكويتية — بطاقة استلام طلب'), s: 24, col: '#5f5e78' }, { gap: 10 }, { ref: r.ref }, { gap: 6 },
         { kv: [T('تاريخ الاستلام'), fmtDate(r.received_at)] }, { kv: [T('نوع الخدمة'), T(r.service)] }, { kv: [T('الاسم'), r.customer] }, ...r.summary.map(x => ({ kv: [T(x.label), trVal(x.value)] })), { gap: 14 },
-        { t: T('الخطوة التالية'), s: 26, b: 1, col: '#2b338c' }, { t: trNext(r.next_step), s: 24 }, ...(r.channel_text ? [{ t: T('قناة المتابعة الرسمية') + ': ' + r.channel_text + ' ' + (r.channel_url || ''), s: 24 }] : []), { gap: 14 }, { box: conf }];
+        { t: T('الخطوة التالية'), s: 26, b: 1, col: '#35378f' }, { t: trNext(r.next_step), s: 24 }, ...(r.channel_text ? [{ t: T('قناة المتابعة الرسمية') + ': ' + r.channel_text + ' ' + (r.channel_url || ''), s: 24 }] : []), { gap: 14 }, { box: conf }];
       let y = 40; const draw = [];
       for (const row of rows) {
         if (row.gap) { y += row.gap; continue; }
@@ -417,10 +417,10 @@
         g.font = `${row.b ? 'bold ' : ''}${row.s}px ${font}`; const ls = wrap(g, row.t, W - 2 * M); draw.push({ type: 't', y, ls, row }); y += (row.s + 14) * ls.length;
       }
       const H = y + 40; c.height = H; const g2 = c.getContext('2d'); g2.direction = rtl ? 'rtl' : 'ltr'; g2.textAlign = al; g2.textBaseline = 'top';
-      g2.fillStyle = '#fff'; g2.fillRect(0, 0, W, H); g2.fillStyle = '#eae71a'; g2.fillRect(0, 0, W, 14); g2.strokeStyle = '#2b338c'; g2.lineWidth = 4; g2.strokeRect(2, 2, W - 4, H - 4);
+      g2.fillStyle = '#fff'; g2.fillRect(0, 0, W, H); g2.fillStyle = '#ffcb05'; g2.fillRect(0, 0, W, 14); g2.strokeStyle = '#35378f'; g2.lineWidth = 4; g2.strokeRect(2, 2, W - 4, H - 4);
       if (logo) { const lh = 84, lw = logo.width / logo.height * lh; g2.drawImage(logo, rtl ? W - M - lw : M, 34, lw, lh); }
       for (const d of draw) {
-        if (d.type === 'ref') { g2.fillStyle = '#f3f2ec'; g2.fillRect(M, d.y, W - 2 * M, 84); g2.fillStyle = '#2b338c'; g2.font = `bold 46px ${font}`; g2.textAlign = 'center'; g2.fillText(d.text, W / 2, d.y + 18); g2.textAlign = al; }
+        if (d.type === 'ref') { g2.fillStyle = '#f3f2ec'; g2.fillRect(M, d.y, W - 2 * M, 84); g2.fillStyle = '#35378f'; g2.font = `bold 46px ${font}`; g2.textAlign = 'center'; g2.fillText(d.text, W / 2, d.y + 18); g2.textAlign = al; }
         else if (d.type === 'kv') { g2.font = `24px ${font}`; g2.fillStyle = '#5f5e78'; g2.fillText(d.k, X0, d.y); g2.fillStyle = '#14173f'; g2.font = `bold 24px ${font}`; d.ls.forEach((l, i) => g2.fillText(l, d.stack ? X0 : XV, d.y + (d.stack ? 38 : 0) + i * 38)); }
         else if (d.type === 'box') { g2.fillStyle = '#e4f4ec'; g2.fillRect(M, d.y, W - 2 * M, d.ls.length * 38 + 28); g2.fillStyle = '#14173f'; g2.font = `24px ${font}`; d.ls.forEach((l, i) => g2.fillText(l, rtl ? W - M - 20 : M + 20, d.y + 14 + i * 38)); }
         else { g2.font = `${d.row.b ? 'bold ' : ''}${d.row.s}px ${font}`; g2.fillStyle = d.row.col || '#14173f'; d.ls.forEach((l, i) => g2.fillText(l, X0, d.y + i * (d.row.s + 14))); }

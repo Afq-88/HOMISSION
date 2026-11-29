@@ -1,6 +1,6 @@
 :root {
-  --indigo: #2b338c; --indigo-2: #3a44b0; --deep: #1b2160; --ink: #14173f;
-  --sign: #ffc93c; --gold: #b3b00b; --paper: #f3f2ec; --paper-2: #faf9f5; --card: #ffffff;
+  --indigo: #35378f; --indigo-2: #4649a8; --deep: #25276a; --ink: #14173f;
+  --sign: #ffcb05; --gold: #c79a00; --paper: #f3f2ec; --paper-2: #faf9f5; --card: #ffffff;
   --line: #e0ded4; --line-2: #cfccbf; --muted: #5f5e78;
   --ok: #1e7f55; --ok-bg: #e4f4ec; --warn: #9a6a00; --warn-bg: #fff4d6; --bad: #b3261e; --bad-bg: #fde8e6;
   --radius: 14px; --shadow: 0 1px 2px rgba(20, 19, 58, .06), 0 6px 20px rgba(20, 19, 58, .06);
