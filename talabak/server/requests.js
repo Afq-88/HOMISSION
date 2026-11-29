@@ -1,4 +1,5 @@
 'use strict';
+const P = require('./perms');
 const { db, tx, nextCounter, audit, getSettings, getServices } = require('./db');
 const S = require('./services');
 const { clean, normDigits, HttpError, kuwaitToday, isDate, maskPhone } = require('./util');
@@ -78,7 +79,7 @@ function createRequest(input, { source, createdBy = null, idemKey = null, isTest
 // ---------- الاستعلام ----------
 function filters(q, user) {
   const where = [], p = {};
-  if (user.role !== 'admin') { where.push('(r.assigned_to = :uid OR (r.assigned_to IS NULL AND (:udept IS NULL OR r.dept_id = :udept)))'); p.uid = user.id; p.udept = user.dept_id || null; }
+  if (!P.can(user, 'requests.all')) { where.push('(r.assigned_to = :uid OR (r.assigned_to IS NULL AND (:udept IS NULL OR r.dept_id = :udept)))'); p.uid = user.id; p.udept = user.dept_id || null; }
   if (q.dept && /^\d+$/.test(q.dept)) { where.push('r.dept_id = :dept'); p.dept = +q.dept; }
   if (q.tag) { where.push('r.tag = :tag'); p.tag = clean(q.tag, 30); }
   const s = clean(q.q, 80);
@@ -96,7 +97,7 @@ function filters(q, user) {
   if (q.event) { where.push('r.event_code = :event'); p.event = clean(q.event, 30); }
   if (q.assigned === 'me') { where.push('r.assigned_to = :uid2'); p.uid2 = user.id; }
   else if (q.assigned === 'none') where.push('r.assigned_to IS NULL');
-  else if (q.assigned && /^\d+$/.test(q.assigned) && user.role === 'admin') { where.push('r.assigned_to = :asg'); p.asg = +q.assigned; }
+  else if (q.assigned && /^\d+$/.test(q.assigned) && P.can(user, 'requests.all')) { where.push('r.assigned_to = :asg'); p.asg = +q.assigned; }
   const from = clean(q.from, 10), to = clean(q.to, 10);
   if (isDate(from)) { where.push(`date(r.received_at, ${OFF}) >= :from`); p.from = from; }
   if (isDate(to)) { where.push(`date(r.received_at, ${OFF}) <= :to`); p.to = to; }
@@ -126,7 +127,7 @@ function listRequests(q, user, { forExport = false } = {}) {
   return { total, page, size, rows };
 }
 
-function canAccess(user, r) { return user.role === 'admin' || r.assigned_to === user.id || (r.assigned_to == null && (!user.dept_id || r.dept_id === user.dept_id)); }
+function canAccess(user, r) { return P.can(user, 'requests.all') || r.assigned_to === user.id || (r.assigned_to == null && (!user.dept_id || r.dept_id === user.dept_id)); }
 
 function getRequest(id, user) {
   const r = db.prepare(`${BASE} WHERE r.id=?`).get(id);
@@ -137,7 +138,7 @@ function getRequest(id, user) {
   x.history = db.prepare('SELECT id,actor,action,detail,created_at FROM audit WHERE request_id=? ORDER BY id DESC LIMIT 200').all(id)
     .map(h => ({ ...h, detail: h.detail ? JSON.parse(h.detail) : null }));
   x.similar = db.prepare(`SELECT id, ref, status, received_at, is_dup FROM requests WHERE id!=? AND phone_e164=? AND service=? AND svc_date=? ORDER BY id`).all(id, r.phone_e164, r.service, r.svc_date)
-    .filter(s => user.role === 'admin' || true);
+    
   return x;
 }
 
@@ -148,7 +149,7 @@ function updateRequest(id, patch, user) {
     const cur = db.prepare('SELECT * FROM requests WHERE id=?').get(id);
     if (!cur) throw new HttpError(404, 'الطلب غير موجود');
     if (!canAccess(user, cur)) throw new HttpError(403, 'هذا الطلب مسند لموظف آخر');
-    const admin = user.role === 'admin';
+    const canAssign = P.can(user, 'requests.assign'), canManage = P.can(user, 'requests.manage');
     const set = {}, changes = {};
     const services = getServices();
     const svc = services.find(s => s.id === cur.service);
@@ -161,10 +162,10 @@ function updateRequest(id, patch, user) {
         const u = db.prepare('SELECT id FROM users WHERE id=? AND active=1').get(to);
         if (!u) throw new HttpError(422, 'المستخدم غير موجود أو معطل');
       }
-      if (!admin && to !== null && to !== user.id) throw new HttpError(403, 'يمكنك إسناد الطلب لنفسك فقط');
-      if (!admin && to === null && cur.assigned_to !== user.id) throw new HttpError(403, 'لا يمكنك تعديل الإسناد');
+      if (!canAssign && to !== null && to !== user.id) throw new HttpError(403, 'يمكنك إسناد الطلب لنفسك فقط');
+      if (!canAssign && to === null && cur.assigned_to !== user.id) throw new HttpError(403, 'لا يمكنك تعديل الإسناد');
       if (to !== cur.assigned_to) { set.assigned_to = to; changes.assigned_to = [cur.assigned_to, to]; }
-    } else if (cur.assigned_to == null && !admin) {
+    } else if (cur.assigned_to == null && !canAssign) {
       set.assigned_to = user.id; changes.assigned_to = [null, user.id]; // يصبح مسؤولًا عند أول تحديث
     }
 
@@ -246,10 +247,10 @@ function updateRequest(id, patch, user) {
     }
 
     // --- للمدير فقط ---
-    if ('is_test' in patch) { if (!admin) throw new HttpError(403, 'للمدير فقط'); set.is_test = patch.is_test ? 1 : 0; changes.is_test = [cur.is_test, set.is_test]; }
-    if ('archived' in patch) { if (!admin) throw new HttpError(403, 'للمدير فقط'); set.archived = patch.archived ? 1 : 0; changes.archived = [cur.archived, set.archived]; }
+    if ('is_test' in patch) { if (!canManage) throw new HttpError(403, 'ليست لديك صلاحية تصنيف الطلب كتجريبي'); set.is_test = patch.is_test ? 1 : 0; changes.is_test = [cur.is_test, set.is_test]; }
+    if ('archived' in patch) { if (!canManage) throw new HttpError(403, 'ليست لديك صلاحية الأرشفة'); set.archived = patch.archived ? 1 : 0; changes.archived = [cur.archived, set.archived]; }
     if ('is_dup' in patch) {
-      if (!admin) throw new HttpError(403, 'معالجة المكرر للمدير فقط');
+      if (!canManage) throw new HttpError(403, 'ليست لديك صلاحية معالجة المكرر');
       const flag = patch.is_dup ? 1 : 0;
       if (flag !== cur.is_dup) {
         set.is_dup = flag; changes.is_dup = [cur.is_dup, flag];
@@ -283,7 +284,7 @@ function addContact(id, body, user) {
     if (!canAccess(user, cur)) throw new HttpError(403, 'هذا الطلب مسند لموظف آخر');
     const now = new Date().toISOString();
     db.prepare('INSERT INTO contact_log(request_id,user_id,kind,summary,created_at) VALUES(?,?,?,?,?)').run(id, user.id, kind, summary, now);
-    if (cur.assigned_to == null && user.role !== 'admin') db.prepare('UPDATE requests SET assigned_to=? WHERE id=?').run(user.id, id);
+    if (cur.assigned_to == null && !P.can(user, 'requests.assign')) db.prepare('UPDATE requests SET assigned_to=? WHERE id=?').run(user.id, id);
     db.prepare('UPDATE requests SET updated_at=? WHERE id=?').run(now, id);
     audit(user, 'contact', { kind }, id);
     return getRequest(id, user);
@@ -358,7 +359,7 @@ function deleteRequest(id, user) {
 }
 
 function statsFor(user) {
-  const today = kuwaitToday(cfg.TZ_OFFSET_HOURS), admin = user.role === 'admin';
+  const today = kuwaitToday(cfg.TZ_OFFSET_HOURS), admin = P.can(user, 'requests.all');
   const scope = admin ? '1=1' : '(assigned_to=@uid OR (assigned_to IS NULL AND (@udept IS NULL OR dept_id=@udept)))';
   const mine = 'assigned_to=@uid', pick = admin ? scope : mine;
   const q = w => {

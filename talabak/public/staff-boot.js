@@ -16,7 +16,7 @@
     const [name, arg] = parse();
     if (name === '') ST.clearUnread();
     const fn = ST.routes[name];
-    if (!fn || (name.startsWith('admin/') && !ST.isAdmin())) { ST.app.innerHTML = '<div class="notice bad">الصفحة غير متاحة.</div>'; return; }
+    if (!fn || (ST.ROUTE_PERM[name] && !ST.can(ST.ROUTE_PERM[name])) || (name.startsWith('admin/') && !ST.ROUTE_PERM[name] && !ST.isAdmin())) { ST.app.innerHTML = '<div class="notice bad">الصفحة غير متاحة.</div>'; return; }
     try { await fn(arg); } catch (e) { if (e.status === 401 || (e.data && e.data.must_change)) return; ST.app.innerHTML = `<div class="notice bad" role="alert">${ST.esc(e.message)}</div>`; }
     window.scrollTo(0, 0);
   }
@@ -49,7 +49,7 @@
     if (ok && d && d.kiosks) t += ` · أجهزة الجناح ${d.kiosks.online}/${d.kiosks.total}`;
     liveTxt.textContent = t;
   }
-  liveBtn.onclick = () => { if (ST.isAdmin() && !liveBtn.classList.contains('off')) location.hash = '#/admin/kiosks'; else poll(); };
+  liveBtn.onclick = () => { if (ST.can('kiosks.manage') && !liveBtn.classList.contains('off')) location.hash = '#/admin/kiosks'; else poll(); };
   function onNew(items) {
     unread += items.length; document.title = `(${unread}) ${BASE_TITLE}`;
     items.forEach(i => ST.fresh.add(i.id)); setTimeout(() => items.forEach(i => ST.fresh.delete(i.id)), 20000);

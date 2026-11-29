@@ -38,6 +38,7 @@
   ST.qs = o => Object.entries(o).filter(([, v]) => v !== '' && v != null).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
   const isAdmin = () => ST.me && ST.me.role === 'admin';
   ST.isAdmin = isAdmin;
+  const can = k => !!ST.me && (ST.me.role === 'admin' || (ST.me.perms || []).includes(k)); ST.can = can;
   const badge = s => `<span class="badge s-${s}">${esc(ST.cfg.statuses[s] || s)}</span>`;
   ST.badge = badge;
   const svcLabel = id => { const s = ST.cfg.all_services.find(x => x.id === id); return s ? s.label : id; };
@@ -118,16 +119,17 @@
   };
 
   // ---------- الإطار ----------
-  const NAV = [['#/', 'الطلبات'], ['#/new', '＋ تسجيل طلب']];
+  const NAV = [['#/', 'الطلبات', null], ['#/new', '＋ تسجيل طلب', 'requests.create']];
   const deptChip = (name, color) => name ? `<span class="dept" style="--dc:${esc(color || '#35378f')}">${esc(name)}</span>` : '';
   ST.deptChip = deptChip;
-  const ADMIN_NAV = [['#/admin/reports', 'التقارير'], ['#/admin/kiosks', 'أجهزة الجناح'], ['#/admin/poster', 'ملصق QR'], ['#/admin/departments', 'الإدارات'], ['#/admin/duplicates', 'المكررات'], ['#/admin/users', 'المستخدمون'], ['#/admin/reps', 'المندوبون'], ['#/admin/services', 'الخدمات والحقول'], ['#/admin/settings', 'الإعدادات'], ['#/admin/links', 'الروابط'], ['#/admin/backups', 'النسخ الاحتياطي'], ['#/admin/audit', 'السجل']];
+  const ADMIN_NAV = [['#/admin/reports', 'التقارير', 'reports.view'], ['#/admin/kiosks', 'أجهزة الجناح', 'kiosks.manage'], ['#/admin/poster', 'ملصق QR', 'kiosks.manage'], ['#/admin/departments', 'الإدارات', 'departments.manage'], ['#/admin/duplicates', 'المكررات', 'duplicates.manage'], ['#/admin/users', 'المستخدمون', 'users.manage'], ['#/admin/reps', 'المندوبون', 'kiosks.manage'], ['#/admin/services', 'الخدمات والحقول', 'services.manage'], ['#/admin/settings', 'الإعدادات', 'settings.manage'], ['#/admin/links', 'الروابط', 'kiosks.manage'], ['#/admin/backups', 'النسخ الاحتياطي', 'backups.manage'], ['#/admin/audit', 'السجل', 'audit.view']];
+  ST.ROUTE_PERM = { new: 'requests.create', 'admin/reports': 'reports.view', 'admin/kiosks': 'kiosks.manage', 'admin/poster': 'kiosks.manage', 'admin/departments': 'departments.manage', 'admin/duplicates': 'duplicates.manage', 'admin/users': 'users.manage', 'admin/reps': 'kiosks.manage', 'admin/services': 'services.manage', 'admin/settings': 'settings.manage', 'admin/links': 'kiosks.manage', 'admin/backups': 'backups.manage', 'admin/audit': 'audit.view' };
   ST.shell = function () {
     document.getElementById('who').textContent = `${ST.me.display_name} · ${isAdmin() ? 'مدير' : 'موظف'}`;
     document.getElementById('logout').hidden = false;
     const cur = location.hash || '#/';
     const link = ([h, t]) => `<a href="${h}" class="${cur === h || (h !== '#/' && cur.startsWith(h)) || (h === '#/' && cur.startsWith('#/r/')) ? 'on' : ''}">${t}</a>`;
-    document.getElementById('navin').innerHTML = NAV.map(link).join('') + (isAdmin() ? '<span class="sep"></span>' + ADMIN_NAV.map(link).join('') : '') + '<span class="sep"></span><a href="#" id="chpw">كلمة المرور</a>';
+    const adm = ADMIN_NAV.filter(x => can(x[2])); document.getElementById('navin').innerHTML = NAV.filter(x => !x[2] || can(x[2])).map(link).join('') + (adm.length ? '<span class="sep"></span>' + adm.map(link).join('') : '') + '<span class="sep"></span><a href="#" id="chpw">كلمة المرور</a>';
     document.getElementById('nav').hidden = false;
     document.getElementById('chpw').onclick = e => { e.preventDefault(); ST.changePassword(); };
   };
@@ -154,7 +156,7 @@
         <div class="field"><label>المصدر</label><select name="source"><option value="">الكل</option>${Object.entries(ST.cfg.sources).map(([k, v]) => `<option value="${k}" ${filt.source === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
         <div class="field"><label>من تاريخ</label><input type="date" name="from" value="${filt.from}"></div>
         <div class="field"><label>إلى تاريخ</label><input type="date" name="to" value="${filt.to}"></div>
-        ${isAdmin() ? `<div class="field"><label>العرض</label><select name="archived"><option value="">النشطة</option><option value="1" ${filt.archived === '1' ? 'selected' : ''}>المؤرشفة</option><option value="all" ${filt.archived === 'all' ? 'selected' : ''}>الكل</option></select></div>` : ''}
+        ${can('requests.manage') ? `<div class="field"><label>العرض</label><select name="archived"><option value="">النشطة</option><option value="1" ${filt.archived === '1' ? 'selected' : ''}>المؤرشفة</option><option value="all" ${filt.archived === 'all' ? 'selected' : ''}>الكل</option></select></div>` : ''}
         <div class="row-actions"><button class="btn btn-primary btn-sm">تطبيق</button><button type="button" class="btn btn-ghost btn-sm" data-reset>مسح</button></div></form></div>
       <div class="rq head" aria-hidden="true"><span>رقم الطلب</span><span>العميل</span><span>الخدمة</span><span>الحالة</span><span>المسؤول</span><span>المتابعة</span></div>
       ${res.rows.length ? res.rows.map(r => `<a class="rq ${ST.fresh.has(r.id) ? 'fresh' : ''}" ${r.dept_color ? `style="--dc:${esc(r.dept_color)}"` : ''} href="#/r/${r.id}"><span><b class="mono">${esc(r.ref.replace('KPTC-', ''))}</b><small>${esc(fmtDate(r.received_at))}</small></span>
@@ -249,17 +251,24 @@
           ${finals.includes(form.status) ? `<div class="field"><label>نتيجة الطلب <span class="req">*</span></label><select data-f="outcome"><option value="">— اختر —</option>${Object.entries(ST.cfg.outcomes).map(([k, v]) => `<option value="${k}" ${form.outcome === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
           <div class="field"><label>توضيح النتيجة ${ST.cfg.note_required.includes(form.outcome) ? '<span class="req">*</span>' : '<span class="opt">اختياري</span>'}</label><input data-f="outcome_note" value="${esc(form.outcome_note)}" placeholder="مثال: مرجع إفادة الجهة المختصة"></div>` : ''}
           ${form.status === 'referred' || r.referred_to ? `<div class="field"><label>الجهة المحال إليها ${form.status === 'referred' ? '<span class="req">*</span>' : ''}</label><input data-f="referred_to" value="${esc(form.referred_to)}" placeholder="اسم الإدارة / الجهة">${r.referred_at ? `<div class="hint">تاريخ الإحالة: ${esc(fmtDate(r.referred_at))}</div>` : ''}</div>` : ''}
-          <div class="field"><label>المسؤول عن المتابعة</label>${isAdmin() ? `<select data-f="assigned_to"><option value="">— غير مسند —</option>${users.map(u => `<option value="${u.id}" ${form.assigned_to == u.id ? 'selected' : ''}>${esc(u.display_name)}</option>`).join('')}</select>` : `<label class="sw"><input type="checkbox" data-take ${mine ? 'checked' : ''}> أنا المسؤول عن هذا الطلب</label>`}</div>
+          <div class="field"><label>المسؤول عن المتابعة</label>${can('requests.assign') ? `<select data-f="assigned_to"><option value="">— غير مسند —</option>${users.map(u => `<option value="${u.id}" ${form.assigned_to == u.id ? 'selected' : ''}>${esc(u.display_name)}</option>`).join('')}</select>` : `<label class="sw"><input type="checkbox" data-take ${mine ? 'checked' : ''}> أنا المسؤول عن هذا الطلب</label>`}</div>
           <div class="field"><label>الخطوة التالية المطلوبة</label><input data-f="next_action" value="${esc(form.next_action)}" placeholder="مثال: الاتصال لتأكيد عدد الركاب"></div>
           <div class="field"><label>موعد المتابعة المقبلة</label><input type="date" data-f="follow_up_date" value="${esc(form.follow_up_date)}"></div>
           <div class="actions" style="margin-top:6px"><button class="btn btn-primary" data-act="save">حفظ التحديث</button></div>
           <div class="hint" style="margin-top:8px">الإحالة وحدها لا تعني إتمام الخدمة، والطلب المسجل ليس عملية بيع.</div></div>
         <div class="card noprint"><h2>رسالة متابعة</h2><p class="lead">يجهّز النظام نص الرسالة فقط؛ لا يرسلها.</p><button class="btn btn-ghost" data-act="msg">تجهيز نص الرسالة</button></div>
-        ${isAdmin() ? `<div class="card noprint"><h2>إجراءات المدير</h2><div class="row-actions"><button class="btn btn-ghost btn-sm" data-act="archive">${r.archived ? 'إلغاء الأرشفة' : 'أرشفة'}</button><button class="btn btn-ghost btn-sm" data-act="test">${r.is_test ? 'إزالة وسم التجريبي' : 'وسم تجريبي'}</button>
+        ${(can('requests.manage') || can('requests.delete')) ? `<div class="card noprint"><h2>إجراءات إدارية</h2><div class="row-actions"><button class="btn btn-ghost btn-sm" data-act="archive">${r.archived ? 'إلغاء الأرشفة' : 'أرشفة'}</button><button class="btn btn-ghost btn-sm" data-act="test">${r.is_test ? 'إزالة وسم التجريبي' : 'وسم تجريبي'}</button>
           ${r.is_dup ? '<button class="btn btn-ghost btn-sm" data-act="undup">إلغاء تصنيف المكرر</button>' : (r.similar.length || r.dup_of ? '<button class="btn btn-ghost btn-sm" data-act="dup">تصنيف كمكرر</button>' : '')}
           ${r.archived || r.is_test ? '<button class="btn btn-danger btn-sm" data-act="del">حذف نهائي</button>' : ''}</div></div>` : ''}
         <div class="card"><h2>سجل التغييرات</h2><ul class="log">${r.history.map(h => `<li><b>${esc(ACT[h.action] || h.action)}</b> <small>— ${esc(h.actor || '')} · ${esc(fmtDate(h.created_at))}</small><br><small>${esc(histText(h))}</small></li>`).join('')}</ul></div>
       </div></div>`;
+      if (!can('requests.edit')) { // مشاهدة فقط: نُعطّل التعديل ونُخفي أزراره، والخادم يرفضه أيضًا
+        app.querySelectorAll('[data-f]').forEach(el => { el.disabled = true; });
+        app.querySelectorAll('[data-act="save"], [data-act="edit"], [data-act="msg"], #cf').forEach(el => { const box = el.closest('form, .actions') || el; if (el.id === 'cf' || el.dataset.act === 'edit') el.remove(); else box.remove(); });
+        const hint = document.createElement('div'); hint.className = 'notice info'; hint.textContent = 'لديك صلاحية المشاهدة فقط على هذا الطلب.'; const first = app.querySelector('.cols'); if (first) first.before(hint);
+      }
+      if (!can('requests.manage')) app.querySelectorAll('[data-act="archive"], [data-act="test"], [data-act="dup"], [data-act="undup"]').forEach(el => el.remove());
+      if (!can('requests.delete')) app.querySelectorAll('[data-act="del"]').forEach(el => el.remove());
     }
     draw();
     const reload = async (msg) => { if (msg) ST.toast(msg); ST.routes['r'](id); };
@@ -282,7 +291,7 @@
       if (a === 'save') {
         const body = { dept_id: form.dept_id === '' ? null : +form.dept_id, status: form.status, next_action: form.next_action, follow_up_date: form.follow_up_date, referred_to: form.referred_to };
         if (finals.includes(form.status)) { body.outcome = form.outcome; body.outcome_note = form.outcome_note; }
-        if (isAdmin()) body.assigned_to = form.assigned_to === '' ? null : +form.assigned_to;
+        if (can('requests.assign')) body.assigned_to = form.assigned_to === '' ? null : +form.assigned_to;
         return patch(body);
       }
       if (a === 'copyphone') return ST.copy('+' + r.phone_e164);

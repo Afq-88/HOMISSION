@@ -94,7 +94,7 @@
 
   // ================= المندوبون الميدانيون (روابط شخصية) =================
   R['admin/reps'] = async function () {
-    const { users } = await ST.api('GET', '/api/admin/users'); const { base } = await baseUrl();
+    const { users } = await ST.api('GET', '/api/admin/reps'); const { base } = await baseUrl();
     const link = u => `${base}/?s=web&rep=${u.ref_code}`;
     app.innerHTML = `<h1 style="margin-top:0">روابط المندوبين الميدانيين</h1>
       <div class="notice info">لكل موظف رابط ورمز QR شخصي لاستخدامه <b>خارج مبنى الشركة</b> (زيارات العملاء، الشركات، المدارس، الفعاليات الأخرى). أي طلب يصل عبر الرابط يُسند إلى صاحبه تلقائيًا ويُميَّز مصدره «رابط مندوب ميداني»، فيظهر في قائمته مباشرة مع تنبيه فوري.</div>

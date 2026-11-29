@@ -118,6 +118,7 @@ ensureColumn('requests', 'dept_id', 'INTEGER REFERENCES departments(id)');
 ensureColumn('requests', 'tag', 'TEXT');
 ensureColumn('users', 'dept_id', 'INTEGER REFERENCES departments(id)');
 ensureColumn('users', 'ref_code', 'TEXT');
+ensureColumn('users', 'perms', 'TEXT');
 ensureColumn('users', 'totp_secret', 'TEXT');
 ensureColumn('users', 'totp_enabled', 'INTEGER NOT NULL DEFAULT 0');
 ensureColumn('users', 'totp_last_step', 'INTEGER NOT NULL DEFAULT 0');

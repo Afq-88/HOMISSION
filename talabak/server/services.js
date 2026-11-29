@@ -248,36 +248,103 @@ function displayValue(f, v) {
   return String(v);
 }
 
-// يتحقق من صحة تعريف الخدمات عند حفظها من لوحة المدير
-function sanitizeServices(list, current) {
+// يتحقق من صحة تعريف الخدمات عند حفظها من لوحة المدير.
+// يدعم: تعديل الأسماء والتفعيل، إضافة/إخفاء/حذف/ترتيب خيارات الحقول، إضافة وحذف وترتيب حقول مخصصة، وإضافة وحذف خدمات مخصصة.
+const FIELD_TYPES = ['text', 'textarea', 'number', 'date', 'time', 'select', 'radio', 'multicheck'];
+const HAS_OPTS = ['select', 'radio', 'multicheck'];
+const rid = (prefix, taken, n = 5) => { for (let i = 0; i < 50; i++) { const v = prefix + Math.random().toString(36).slice(2, 2 + n); if (!taken.has(v)) { taken.add(v); return v; } } throw new Error('تعذّر توليد معرّف'); };
+const cl = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+const refsOf = (fields, key) => fields.filter(x => x.showIf && x.showIf.key === key).flatMap(x => ('eq' in x.showIf ? [x.showIf.eq] : (x.showIf.in || [])));
+
+function sanitizeOptions(f, inOpts, siblings) {
+  const have = new Set((f.options || []).map(x => x.v)), taken = new Set(have), seen = new Set(), out = [];
+  for (const uo of (Array.isArray(inOpts) ? inOpts : [])) {
+    const l = cl(uo && uo.l, 80); if (!l) continue;
+    let v = uo && typeof uo.v === 'string' && have.has(uo.v) ? uo.v : rid('x_', taken, 5);
+    if (seen.has(v)) continue; seen.add(v);
+    out.push(uo.active === false ? { v, l, active: false } : { v, l });
+  }
+  for (const r of refsOf(siblings, f.key)) if (have.has(r) && !seen.has(r)) throw new Error(`لا يمكن حذف خيار من «${f.label}» لأنه يتحكم بظهور حقل آخر. يمكنك إخفاؤه بدلًا من حذفه.`);
+  if (!out.length) throw new Error(`«${f.label}» يجب أن يبقى فيه خيار واحد على الأقل`);
+  if (f.required && !out.some(x => x.active !== false)) throw new Error(`«${f.label}» مطلوب، فأبقِ فيه خيارًا ظاهرًا واحدًا على الأقل`);
+  return out;
+}
+
+function updateField(f, uf, siblings) {
+  const nf = { ...f, active: uf.active !== false };
+  const lb = cl(uf.label, 100); if (lb) nf.label = lb;
+  if (typeof uf.required === 'boolean' && f.type !== 'multicheck') nf.required = uf.required;
+  if (typeof uf.ready === 'boolean') nf.ready = uf.ready;
+  if (typeof uf.hint === 'string') { const h = uf.hint.trim().slice(0, 160); if (h) nf.hint = h; else delete nf.hint; }
+  if (typeof uf.placeholder === 'string' && ['text', 'textarea', 'number'].includes(f.type)) { const p = uf.placeholder.trim().slice(0, 100); if (p) nf.placeholder = p; else delete nf.placeholder; }
+  if (typeof uf.unknownOk === 'boolean' && f.type !== 'multicheck') nf.unknownOk = uf.unknownOk;
+  if (HAS_OPTS.includes(f.type) && Array.isArray(uf.options)) nf.options = sanitizeOptions(nf, uf.options, siblings);
+  if (nf.required && nf.active === false) nf.required = false; // حقل مخفي لا يكون مطلوبًا
+  return nf;
+}
+
+function newField(uf, taken) {
+  const type = FIELD_TYPES.includes(uf.type) ? uf.type : 'text', label = cl(uf.label, 100);
+  if (!label) throw new Error('اكتب اسمًا لكل حقل جديد');
+  const nf = { key: rid('c_', taken, 6), label, type, custom: true, active: uf.active !== false };
+  if (typeof uf.required === 'boolean' && type !== 'multicheck') nf.required = uf.required && nf.active;
+  if (uf.ready === true) nf.ready = true;
+  const h = cl(uf.hint, 160); if (h) nf.hint = h;
+  const ph = cl(uf.placeholder, 100); if (ph && ['text', 'textarea', 'number'].includes(type)) nf.placeholder = ph;
+  if (uf.unknownOk === true && type !== 'multicheck') nf.unknownOk = true;
+  if (type === 'text') nf.max = 200;
+  if (type === 'number') { nf.min = 0; nf.max = 1000000; }
+  if (HAS_OPTS.includes(type)) nf.options = sanitizeOptions({ key: nf.key, label, options: [], required: nf.required }, uf.options, []);
+  return nf;
+}
+
+function sanitizeFields(curFields, inFields) {
+  const takenKeys = new Set(curFields.map(f => f.key)), byKey = Object.fromEntries(curFields.map(f => [f.key, f]));
+  const out = [], used = new Set(), list = Array.isArray(inFields) ? inFields : [];
+  for (const uf of list) {
+    if (!uf) continue;
+    const cur = byKey[uf.key];
+    if (cur) { if (used.has(cur.key)) continue; used.add(cur.key); out.push(updateField(cur, uf, curFields)); }
+    else if (uf.custom === true) out.push(newField(uf, takenKeys));
+  }
+  for (const f of curFields) if (!used.has(f.key) && !f.custom) out.push(f); // الحقول الأساسية لا تُحذف
+  // حقل مشروط يجب أن يأتي بعد الحقل الذي يتحكم بظهوره
+  out.forEach((f, i) => { if (f.showIf) { const j = out.findIndex(x => x.key === f.showIf.key); if (j > i) throw new Error(`لا يمكن وضع «${f.label}» قبل «${out[j].label}» لأن ظهوره يعتمد عليه`); } });
+  return out;
+}
+
+function updateService(cur, upd) {
+  const out = { ...cur, active: upd.active !== false };
+  if (Number.isInteger(upd.dept_id)) out.dept_id = upd.dept_id;
+  const lb = cl(upd.label, 80); if (lb) out.label = lb;
+  if (typeof upd.desc === 'string') out.desc = upd.desc.trim().slice(0, 160);
+  if (typeof upd.notice === 'string') out.notice = upd.notice.trim().slice(0, 300);
+  const ic = cl(upd.icon, 8); if (ic) out.icon = ic;
+  out.fields = sanitizeFields(cur.fields, upd.fields);
+  return out;
+}
+
+function sanitizeServices(list, current, usage = {}) {
   if (!Array.isArray(list)) throw new Error('صيغة غير صحيحة');
-  const byId = Object.fromEntries(current.map(s => [s.id, s]));
-  return current.map(cur => {
-    const upd = list.find(s => s && s.id === cur.id);
-    if (!upd) return cur;
-    const out = { ...cur, active: upd.active !== false };
-    if (Number.isInteger(upd.dept_id)) out.dept_id = upd.dept_id;
-    if (typeof upd.label === 'string' && upd.label.trim()) out.label = upd.label.trim().slice(0, 80);
-    if (typeof upd.desc === 'string') out.desc = upd.desc.trim().slice(0, 160);
-    if (typeof upd.notice === 'string') out.notice = upd.notice.trim().slice(0, 300);
-    out.fields = cur.fields.map(f => {
-      const uf = (upd.fields || []).find(x => x && x.key === f.key);
-      if (!uf) return f;
-      const nf = { ...f, active: uf.active !== false };
-      if (typeof uf.label === 'string' && uf.label.trim()) nf.label = uf.label.trim().slice(0, 100);
-      if (typeof uf.required === 'boolean' && f.type !== 'multicheck') nf.required = uf.required;
-      if (typeof uf.ready === 'boolean') nf.ready = uf.ready;
-      if (typeof uf.hint === 'string') nf.hint = uf.hint.slice(0, 160);
-      if (Array.isArray(uf.options) && f.options) {
-        nf.options = f.options.map(op => {
-          const uo = uf.options.find(x => x && x.v === op.v);
-          return uo && typeof uo.l === 'string' && uo.l.trim() ? { v: op.v, l: uo.l.trim().slice(0, 80) } : op;
-        });
-      }
-      return nf;
-    });
-    return out;
-  });
+  const taken = new Set(current.map(s => s.id)), result = [], handled = new Set();
+  for (const upd of list) {
+    if (!upd) continue;
+    const cur = current.find(s => s.id === upd.id);
+    if (cur) { if (handled.has(cur.id)) continue; handled.add(cur.id); result.push(updateService(cur, upd)); }
+    else if (upd.custom === true) {
+      const label = cl(upd.label, 80); if (!label) throw new Error('اكتب اسمًا للخدمة الجديدة');
+      const svc = { id: rid('c_', taken, 6), label, desc: cl(upd.desc, 160), icon: cl(upd.icon, 8) || '📋', active: upd.active !== false, custom: true, dept_id: Number.isInteger(upd.dept_id) ? upd.dept_id : undefined, fields: [] };
+      const nt = new Set(); svc.fields = (Array.isArray(upd.fields) ? upd.fields : []).filter(f => f && f.custom === true).map(f => newField(f, nt));
+      const nt2 = cl(upd.notice, 300); if (nt2) svc.notice = nt2;
+      if (svc.dept_id === undefined) delete svc.dept_id;
+      result.push(svc);
+    }
+  }
+  for (const cur of current) if (!handled.has(cur.id)) {
+    if (!cur.custom) result.push(cur);
+    else if ((usage[cur.id] || 0) > 0) throw new Error(`لا يمكن حذف الخدمة «${cur.label}» لأن لها ${usage[cur.id]} طلبًا مسجَّلًا. عطّلها بدلًا من حذفها.`);
+  }
+  return result;
 }
 
 module.exports = { UNKNOWN, UNKNOWN_LABEL, DEFAULT_SERVICES, OUTCOMES, NOTE_REQUIRED_OUTCOMES, STATUSES, FINAL_STATUSES, SOURCES, PUBLIC_SOURCES, PARTY, CHANNELS, PREF_TIMES, validateRequest, validateServiceFields, validateCommon, computeMissing, summarize, displayValue, sanitizeServices, isEmpty };

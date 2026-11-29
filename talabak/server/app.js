@@ -7,6 +7,7 @@ const { verifyAudit, db, audit, getSettings, setSetting, getServices, setService
 const S = require('./services');
 const U = require('./util');
 const R = require('./requests');
+const P = require('./perms');
 const REP = require('./reports');
 const { runBackup, listBackups, FILE_RE } = require('./backup');
 const T = require('./totp');
@@ -90,7 +91,7 @@ function sessionUser(req) {
   return row; // مدة الجلسة مطلقة (SESSION_HOURS) ولا تتجدد بالنشاط
 }
 const needs2fa = u => !!getSettings().require_2fa && !u.totp_enabled;
-const publicUser = u => ({ id: u.id, username: u.username, display_name: u.display_name, role: u.role, must_change: !!u.must_change, dept_id: u.dept_id || null, totp: !!u.totp_enabled, needs_2fa: needs2fa(u) });
+const publicUser = u => ({ id: u.id, username: u.username, display_name: u.display_name, role: u.role, must_change: !!u.must_change, dept_id: u.dept_id || null, totp: !!u.totp_enabled, needs_2fa: needs2fa(u), perms: P.userPerms(u) });
 // العامل الثاني: رمز TOTP (لا يُقبل مرتين) أو رمز استرداد يُستهلك
 function checkSecondFactor(u, code) {
   const secret = SECRETS.open(u.totp_secret);
@@ -153,7 +154,7 @@ function sanitizeSettings(input) {
 
 function publicConfig() {
   const s = getSettings();
-  const services = getServices().filter(x => x.active !== false).map(x => ({ ...x, fields: x.fields.filter(f => f.active !== false) }));
+  const services = getServices().filter(x => x.active !== false).map(x => ({ ...x, fields: x.fields.filter(f => f.active !== false).map(f => (f.options ? { ...f, options: f.options.filter(op => op.active !== false) } : f)) }));
   return {
     event: { name: s.event_name, start: s.event_start, end: s.event_end, accepting: s.accepting, closed_message: s.closed_message },
     base_url: s.public_base_url || '', privacy_text: s.privacy_text, emergency_number: s.emergency_number, kiosk: { idle: s.kiosk_idle_seconds, warn: s.kiosk_warn_seconds },
@@ -166,7 +167,7 @@ function publicConfig() {
 // ---------- المسارات ----------
 const routes = [];
 const route = (method, pattern, opts, fn) => routes.push({ method, re: new RegExp('^' + pattern.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '$'), opts, fn });
-const needAdmin = { auth: 'admin' }, needUser = { auth: 'user' };
+const needAdmin = { auth: 'admin' }, needUser = { auth: 'user' }, need = k => ({ auth: 'user', perm: k });
 
 route('GET', '/healthz', {}, (c) => { db.prepare('SELECT 1').get(); return { ok: true }; });
 route('GET', '/api/public/config', {}, () => publicConfig());
@@ -248,18 +249,18 @@ route('POST', '/api/auth/password', { auth: 'user', allowSetup: true }, c => {
 // ----- الموظف -----
 route('GET', '/api/staff/config', needUser, c => {
   const s = getSettings();
-  const users = c.user.role === 'admin' ? db.prepare('SELECT id, display_name, role, dept_id FROM users WHERE active=1 ORDER BY display_name').all() : [{ id: c.user.id, display_name: c.user.display_name, role: c.user.role, dept_id: c.user.dept_id || null }];
+  const users = P.can(c.user, 'requests.assign') ? db.prepare('SELECT id, display_name, role, dept_id FROM users WHERE active=1 ORDER BY display_name').all() : [{ id: c.user.id, display_name: c.user.display_name, role: c.user.role, dept_id: c.user.dept_id || null }];
   return { ...publicConfig(), departments: db.prepare('SELECT id,name,color,active FROM departments ORDER BY sort,id').all(), all_services: getServices(), statuses: S.STATUSES, outcomes: S.OUTCOMES, note_required: S.NOTE_REQUIRED_OUTCOMES, sources: S.SOURCES, users,
     settings: { event_code: s.event_code, whatsapp_link_enabled: s.whatsapp_link_enabled, public_base_url: s.public_base_url }, me: publicUser(c.user) };
 });
 route('GET', '/api/staff/stats', needUser, c => R.statsFor(c.user));
 route('GET', '/api/staff/live', needUser, c => {
   const out = R.liveFeed(c.user, c.query.since === undefined ? -1 : parseInt(c.query.since, 10));
-  if (c.user.role === 'admin') { const cut = new Date(Date.now() - 25e3).toISOString(); const k = db.prepare('SELECT COUNT(*) total, SUM(last_seen>?) online FROM kiosk_devices').get(cut); out.kiosks = { total: k.total, online: k.online || 0 }; }
+  if (P.can(c.user, 'kiosks.manage')) { const cut = new Date(Date.now() - 25e3).toISOString(); const k = db.prepare('SELECT COUNT(*) total, SUM(last_seen>?) online FROM kiosk_devices').get(cut); out.kiosks = { total: k.total, online: k.online || 0 }; }
   return out;
 });
 route('GET', '/api/staff/requests', needUser, c => R.listRequests(c.query, c.user));
-route('POST', '/api/staff/requests', needUser, c => {
+route('POST', '/api/staff/requests', need('requests.create'), c => {
   const key = String(c.req.headers['idempotency-key'] || '').trim();
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(key)) throw new HttpError(400, 'مفتاح الإرسال مفقود');
   const body = { ...c.body, assisted_by: c.user.display_name };
@@ -269,31 +270,48 @@ route('POST', '/api/staff/requests', needUser, c => {
   return { ok: true, replay: r.replay, id: r.row.id, receipt: R.receiptFor(r.row, r.settings) };
 });
 route('GET', '/api/staff/requests/:id', needUser, c => R.getRequest(+c.params.id, c.user));
-route('PATCH', '/api/staff/requests/:id', needUser, c => R.updateRequest(+c.params.id, c.body, c.user));
-route('POST', '/api/staff/requests/:id/contacts', needUser, c => R.addContact(+c.params.id, c.body, c.user));
-route('GET', '/api/staff/requests/:id/message', needUser, c => R.followupMessage(+c.params.id, c.user));
+route('PATCH', '/api/staff/requests/:id', need('requests.edit'), c => R.updateRequest(+c.params.id, c.body, c.user));
+route('POST', '/api/staff/requests/:id/contacts', need('requests.edit'), c => R.addContact(+c.params.id, c.body, c.user));
+route('GET', '/api/staff/requests/:id/message', need('requests.edit'), c => R.followupMessage(+c.params.id, c.user));
 
 // ----- المدير -----
-route('GET', '/api/admin/users', needAdmin, () => ({ users: db.prepare('SELECT id,username,display_name,role,active,must_change,created_at,last_login,dept_id,ref_code,totp_enabled FROM users ORDER BY id').all() }));
-route('POST', '/api/admin/users', needAdmin, c => {
+route('GET', '/api/admin/perms', need('users.manage'), () => ({ catalog: P.CATALOG, presets: P.PRESETS, default_staff: P.DEFAULT_STAFF }));
+route('GET', '/api/admin/reps', need('kiosks.manage'), () => ({ users: db.prepare('SELECT id,username,display_name,role,ref_code,active FROM users WHERE active=1 ORDER BY id').all() }));
+route('GET', '/api/admin/users', need('users.manage'), c => ({ users: db.prepare('SELECT id,username,display_name,role,active,must_change,created_at,last_login,dept_id,ref_code,totp_enabled,perms FROM users ORDER BY id').all()
+  .map(u => ({ ...u, perms: undefined, eff: P.userPerms(u), custom_perms: u.perms ? true : false, locked: u.role === 'admin' && c.user.role !== 'admin' })) }));
+// لا يمنح المستخدم غيرَه صلاحية لا يملكها (إلا المدير)
+function checkGrant(actor, perms) {
+  if (actor.role === 'admin') return;
+  const have = new Set(P.userPerms(actor)), bad = perms.filter(k => !have.has(k));
+  if (bad.length) throw new HttpError(403, 'لا يمكنك منح صلاحيات لا تملكها: ' + bad.map(k => (P.CATALOG.find(x => x.k === k) || {}).l || k).join('، '));
+}
+route('POST', '/api/admin/users', need('users.manage'), c => {
   needReauth(c);
   const username = U.clean(c.body.username, 32).toLowerCase(), display = U.clean(c.body.display_name, 80), role = c.body.role === 'admin' ? 'admin' : 'staff';
+  if (role === 'admin' && c.user.role !== 'admin') throw new HttpError(403, 'إنشاء مدير نظام للمدير فقط');
   if (!/^[a-z0-9._-]{3,32}$/.test(username)) throw new HttpError(422, 'اسم المستخدم: ٣–٣٢ حرفًا إنجليزيًا أو أرقامًا (. _ -)');
   if (display.length < 2) throw new HttpError(422, 'أدخل اسم العرض');
   if (db.prepare('SELECT 1 FROM users WHERE username=?').get(username)) throw new HttpError(409, 'اسم المستخدم مستخدم مسبقًا');
+  const perms = role === 'staff' && Array.isArray(c.body.perms) ? P.sanitize(c.body.perms) : null; if (perms) checkGrant(c.user, perms);
+  const dept = c.body.dept_id ? +c.body.dept_id : null; if (dept && !db.prepare('SELECT 1 FROM departments WHERE id=?').get(dept)) throw new HttpError(422, 'الإدارة غير موجودة');
   const pw = U.strongPassword();
-  const info = db.prepare('INSERT INTO users(username,display_name,role,pass_hash,must_change,created_at) VALUES(?,?,?,?,1,?)').run(username, display, role, U.hashPassword(pw), new Date().toISOString());
-  audit(c.user, 'user_create', { username, role });
+  const info = db.prepare('INSERT INTO users(username,display_name,role,pass_hash,must_change,created_at,perms,dept_id) VALUES(?,?,?,?,1,?,?,?)').run(username, display, role, U.hashPassword(pw), new Date().toISOString(), perms ? JSON.stringify(perms) : null, dept);
+  audit(c.user, 'user_create', { username, role, perms });
   c.status = 201; return { id: info.lastInsertRowid, username, temp_password: pw, note: 'تُعرض كلمة المرور المؤقتة مرة واحدة فقط، وسيُطلب تغييرها عند أول دخول.' };
 });
-route('PATCH', '/api/admin/users/:id', needAdmin, c => {
-  if ('role' in c.body || 'active' in c.body) needReauth(c);
+route('PATCH', '/api/admin/users/:id', need('users.manage'), c => {
+  if ('role' in c.body || 'active' in c.body || 'perms' in c.body) needReauth(c);
   const id = +c.params.id, u = db.prepare('SELECT * FROM users WHERE id=?').get(id);
   if (!u) throw new HttpError(404, 'المستخدم غير موجود');
+  if (u.role === 'admin' && c.user.role !== 'admin') throw new HttpError(403, 'لا يمكنك تعديل حساب مدير النظام');
   const set = {};
   if (typeof c.body.display_name === 'string' && U.clean(c.body.display_name, 80).length >= 2) set.display_name = U.clean(c.body.display_name, 80);
-  if (c.body.role && ['admin', 'staff'].includes(c.body.role)) set.role = c.body.role;
+  if (c.body.role && ['admin', 'staff'].includes(c.body.role)) { if (c.user.role !== 'admin' && c.body.role !== u.role) throw new HttpError(403, 'تغيير نوع الحساب للمدير فقط'); set.role = c.body.role; }
   if ('active' in c.body) set.active = c.body.active ? 1 : 0;
+  if ('perms' in c.body) {
+    if (id === c.user.id) throw new HttpError(409, 'لا يمكنك تعديل صلاحياتك بنفسك');
+    if (c.body.perms === null) set.perms = null; else { const list = P.sanitize(c.body.perms); checkGrant(c.user, list); set.perms = JSON.stringify(list); }
+  }
   if ('dept_id' in c.body) {
     const dv = c.body.dept_id === null || c.body.dept_id === '' ? null : +c.body.dept_id;
     if (dv !== null && !db.prepare('SELECT 1 FROM departments WHERE id=?').get(dv)) throw new HttpError(422, 'الإدارة غير موجودة');
@@ -305,29 +323,28 @@ route('PATCH', '/api/admin/users/:id', needAdmin, c => {
   if (!Object.keys(set).length) return { ok: true };
   db.prepare(`UPDATE users SET ${Object.keys(set).map(k => k + '=@' + k).join(',')} WHERE id=@id`).run({ ...set, id });
   if (set.active === 0 || set.role) db.prepare('DELETE FROM sessions WHERE user_id=?').run(id);
-  if (set.dept_id !== undefined && Object.keys(set).length === 1) { /* لا حاجة لإنهاء الجلسات */ }
   audit(c.user, 'user_update', { id, ...set }); return { ok: true };
 });
-route('POST', '/api/admin/users/:id/reset-2fa', needAdmin, c => {
-  needReauth(c); const id = +c.params.id; if (!db.prepare('SELECT 1 FROM users WHERE id=?').get(id)) throw new HttpError(404, 'المستخدم غير موجود');
+route('POST', '/api/admin/users/:id/reset-2fa', need('users.manage'), c => {
+  needReauth(c); const id = +c.params.id, tu = db.prepare('SELECT role FROM users WHERE id=?').get(id); if (!tu) throw new HttpError(404, 'المستخدم غير موجود'); if (tu.role === 'admin' && c.user.role !== 'admin') throw new HttpError(403, 'لا يمكنك تعديل حساب مدير النظام');
   db.prepare("UPDATE users SET totp_secret=NULL, totp_enabled=0, totp_last_step=0, recovery='[]' WHERE id=?").run(id); db.prepare('DELETE FROM sessions WHERE user_id=?').run(id);
   audit(c.user, 'totp_reset', { id }); return { ok: true };
 });
-route('POST', '/api/admin/users/:id/reset', needAdmin, c => {
+route('POST', '/api/admin/users/:id/reset', need('users.manage'), c => {
   needReauth(c);
-  const id = +c.params.id; if (!db.prepare('SELECT 1 FROM users WHERE id=?').get(id)) throw new HttpError(404, 'المستخدم غير موجود');
+  const id = +c.params.id, tu = db.prepare('SELECT role FROM users WHERE id=?').get(id); if (!tu) throw new HttpError(404, 'المستخدم غير موجود'); if (tu.role === 'admin' && c.user.role !== 'admin') throw new HttpError(403, 'لا يمكنك تعديل حساب مدير النظام');
   const pw = U.strongPassword();
   db.prepare('UPDATE users SET pass_hash=?, must_change=1 WHERE id=?').run(U.hashPassword(pw), id);
   db.prepare('DELETE FROM sessions WHERE user_id=?').run(id);
   audit(c.user, 'user_reset_password', { id }); return { temp_password: pw };
 });
-route('POST', '/api/admin/users/:id/refcode', needAdmin, c => {
+route('POST', '/api/admin/users/:id/refcode', need('kiosks.manage'), c => {
   const id = +c.params.id; if (!db.prepare('SELECT 1 FROM users WHERE id=?').get(id)) throw new HttpError(404, 'المستخدم غير موجود');
   const code = newRefCode(); db.prepare('UPDATE users SET ref_code=? WHERE id=?').run(code, id); audit(c.user, 'refcode_regen', { id }); return { ref_code: code };
 });
 // ----- الإدارات -----
-route('GET', '/api/admin/departments', needAdmin, () => ({ departments: db.prepare(`SELECT d.*, (SELECT COUNT(*) FROM requests r WHERE r.dept_id=d.id) requests FROM departments d ORDER BY sort,id`).all() }));
-route('POST', '/api/admin/departments', needAdmin, c => {
+route('GET', '/api/admin/departments', need('departments.manage'), () => ({ departments: db.prepare(`SELECT d.*, (SELECT COUNT(*) FROM requests r WHERE r.dept_id=d.id) requests FROM departments d ORDER BY sort,id`).all() }));
+route('POST', '/api/admin/departments', need('departments.manage'), c => {
   const name = U.clean(c.body.name, 60), color = /^#[0-9a-fA-F]{6}$/.test(c.body.color || '') ? c.body.color : '#2e2c78';
   if (name.length < 2) throw new HttpError(422, 'أدخل اسم الإدارة');
   if (db.prepare('SELECT 1 FROM departments WHERE name=?').get(name)) throw new HttpError(409, 'الاسم مستخدم');
@@ -335,7 +352,7 @@ route('POST', '/api/admin/departments', needAdmin, c => {
   const info = db.prepare('INSERT INTO departments(name,color,sort) VALUES(?,?,?)').run(name, color, max);
   audit(c.user, 'dept_create', { name }); c.status = 201; return { id: info.lastInsertRowid };
 });
-route('PATCH', '/api/admin/departments/:id', needAdmin, c => {
+route('PATCH', '/api/admin/departments/:id', need('departments.manage'), c => {
   const id = +c.params.id, d = db.prepare('SELECT * FROM departments WHERE id=?').get(id); if (!d) throw new HttpError(404, 'الإدارة غير موجودة');
   const set = {};
   if (typeof c.body.name === 'string' && U.clean(c.body.name, 60).length >= 2) set.name = U.clean(c.body.name, 60);
@@ -347,19 +364,19 @@ route('PATCH', '/api/admin/departments/:id', needAdmin, c => {
   db.prepare(`UPDATE departments SET ${Object.keys(set).map(k => k + '=@' + k).join(',')} WHERE id=@id`).run({ ...set, id });
   audit(c.user, 'dept_update', { id, ...set }); return { ok: true };
 });
-route('DELETE', '/api/admin/departments/:id', needAdmin, c => {
+route('DELETE', '/api/admin/departments/:id', need('departments.manage'), c => {
   const id = +c.params.id;
   const used = db.prepare('SELECT (SELECT COUNT(*) FROM requests WHERE dept_id=@i)+(SELECT COUNT(*) FROM users WHERE dept_id=@i) n').get({ i: id }).n + getServices().filter(x => x.dept_id === id).length;
   if (used) throw new HttpError(409, 'الإدارة مرتبطة بطلبات أو خدمات أو مستخدمين؛ عطّلها بدل حذفها.');
   db.prepare('DELETE FROM departments WHERE id=?').run(id); audit(c.user, 'dept_delete', { id }); return { ok: true };
 });
 // ----- أجهزة الجناح والتحكم عن بعد -----
-route('GET', '/api/admin/kiosks', needAdmin, () => {
+route('GET', '/api/admin/kiosks', need('kiosks.manage'), () => {
   const cut = Date.now() - 25e3;
   return { kiosks: db.prepare('SELECT * FROM kiosk_devices ORDER BY last_seen DESC').all().map(d => ({ ...d, pending: JSON.parse(d.pending || '[]'), online: new Date(d.last_seen).getTime() > cut,
     requests: db.prepare("SELECT COUNT(*) n FROM requests WHERE tag=? AND is_test=0").get(d.id).n })) };
 });
-route('POST', '/api/admin/kiosks/:id', needAdmin, c => {
+route('POST', '/api/admin/kiosks/:id', need('kiosks.manage'), c => {
   const id = c.params.id, d = db.prepare('SELECT * FROM kiosk_devices WHERE id=?').get(id); if (!d) throw new HttpError(404, 'الجهاز غير موجود');
   const b = c.body, act = b.action;
   if (act === 'rename') { const n = U.clean(b.name, 40); if (n.length < 2) throw new HttpError(422, 'اسم قصير'); db.prepare('UPDATE kiosk_devices SET name=? WHERE id=?').run(n, id); }
@@ -371,48 +388,50 @@ route('POST', '/api/admin/kiosks/:id', needAdmin, c => {
   else throw new HttpError(422, 'أمر غير معروف');
   audit(c.user, 'kiosk_' + act, { id, name: d.name }); return { ok: true };
 });
-route('GET', '/api/admin/settings', needAdmin, () => ({ settings: getSettings(), defaults_note: Object.keys(DEFAULT_SETTINGS) }));
-route('PUT', '/api/admin/settings', needAdmin, c => {
+route('GET', '/api/admin/settings', need('settings.manage'), () => ({ settings: getSettings(), defaults_note: Object.keys(DEFAULT_SETTINGS) }));
+route('PUT', '/api/admin/settings', need('settings.manage'), c => {
   needReauth(c);
   const clean = sanitizeSettings(c.body); const before = getSettings();
   for (const [k, v] of Object.entries(clean)) setSetting(k, v);
   audit(c.user, 'settings_update', Object.fromEntries(Object.keys(clean).filter(k => JSON.stringify(before[k]) !== JSON.stringify(clean[k])).map(k => [k, [before[k], clean[k]]])));
   return { settings: getSettings() };
 });
-route('GET', '/api/admin/services', needAdmin, () => ({ services: getServices() }));
-route('PUT', '/api/admin/services', needAdmin, c => {
-  const cur = getServices(); const next = S.sanitizeServices(c.body.services, cur);
+route('GET', '/api/admin/services', need('services.manage'), () => ({ services: getServices() }));
+route('PUT', '/api/admin/services', need('services.manage'), c => {
+  const cur = getServices(); let next;
+  const usage = Object.fromEntries(db.prepare('SELECT service, COUNT(*) n FROM requests GROUP BY service').all().map(r => [r.service, r.n]));
+  try { next = S.sanitizeServices(c.body.services, cur, usage); } catch (e) { throw new HttpError(422, e.message); }
   if (!next.some(s => s.active)) throw new HttpError(422, 'يجب إبقاء خدمة واحدة على الأقل مفعّلة');
   for (const sv of next) if (sv.dept_id && !db.prepare('SELECT 1 FROM departments WHERE id=?').get(sv.dept_id)) throw new HttpError(422, 'إدارة غير موجودة في الخدمة: ' + sv.label);
   setServices(next); audit(c.user, 'services_update', null); return { services: next };
 });
-route('GET', '/api/admin/reports/summary', needAdmin, c => REP.summary(c.query));
-route('GET', '/api/admin/reports/pivot', needAdmin, c => REP.pivot(c.query));
-route('GET', '/api/admin/export/pivot.csv', needAdmin, c => {
+route('GET', '/api/admin/reports/summary', need('reports.view'), c => REP.summary(c.query));
+route('GET', '/api/admin/reports/pivot', need('reports.view'), c => REP.pivot(c.query));
+route('GET', '/api/admin/export/pivot.csv', need('export.data'), c => {
   const { csv, count } = REP.pivotCsv(c.query); audit(c.user, 'export', { kind: 'pivot', by: c.query.by });
   return { raw: csv, type: 'text/csv; charset=utf-8', headers: { 'Content-Disposition': `attachment; filename="talabak-report-${U.kuwaitToday()}.csv"`, 'X-Row-Count': String(count) } };
 });
-route('GET', '/api/admin/export/requests.csv', needAdmin, c => {
-  const pii = c.query.pii === '1'; if (pii) needReauth(c);
+route('GET', '/api/admin/export/requests.csv', need('export.data'), c => {
+  const pii = c.query.pii === '1'; if (pii) { if (!P.can(c.user, 'export.pii')) throw new HttpError(403, 'ليست لديك صلاحية تصدير بيانات التواصل'); needReauth(c); }
   const { csv, count } = REP.requestsCsv(c.query, c.user, pii);
   audit(c.user, 'export', { kind: 'requests', pii, count, filters: c.query });
   return { raw: csv, type: 'text/csv; charset=utf-8', headers: { 'Content-Disposition': `attachment; filename="talabak-requests${pii ? '-with-contacts' : ''}-${U.kuwaitToday()}.csv"`, 'X-Row-Count': String(count) } };
 });
-route('GET', '/api/admin/export/summary.csv', needAdmin, c => {
+route('GET', '/api/admin/export/summary.csv', need('export.data'), c => {
   const { csv, count } = REP.summaryCsv(REP.summary(c.query));
   audit(c.user, 'export', { kind: 'summary' });
   return { raw: csv, type: 'text/csv; charset=utf-8', headers: { 'Content-Disposition': `attachment; filename="talabak-summary-${U.kuwaitToday()}.csv"`, 'X-Row-Count': String(count) } };
 });
-route('GET', '/api/admin/duplicates', needAdmin, c => ({ groups: R.duplicateGroups(c.query.event || getSettings().event_code) }));
-route('POST', '/api/admin/retention', needAdmin, c => {
+route('GET', '/api/admin/duplicates', need('duplicates.manage'), c => ({ groups: R.duplicateGroups(c.query.event || getSettings().event_code) }));
+route('POST', '/api/admin/retention', need('privacy.manage'), c => {
   if (c.body.dryRun === false) needReauth(c);
   const s = getSettings();
   const a = c.body.archive ? s.retention_archive_days : null, d = c.body.delete ? s.retention_delete_days : null;
   return R.applyRetention(c.user, { archiveDays: a, deleteDays: d, dryRun: c.body.dryRun !== false });
 });
-route('DELETE', '/api/admin/requests/:id', needAdmin, c => { needReauth(c); R.deleteRequest(+c.params.id, c.user); return { ok: true }; });
-route('GET', '/api/admin/backups', needAdmin, () => ({ backups: listBackups(), dir: cfg.BACKUP_DIR }));
-route('GET', '/api/admin/backups/:file/download', needAdmin, c => {
+route('DELETE', '/api/admin/requests/:id', need('requests.delete'), c => { needReauth(c); R.deleteRequest(+c.params.id, c.user); return { ok: true }; });
+route('GET', '/api/admin/backups', need('backups.manage'), () => ({ backups: listBackups(), dir: cfg.BACKUP_DIR }));
+route('GET', '/api/admin/backups/:file/download', need('backups.manage'), c => {
   needReauth(c);
   const f = c.params.file;
   if (!FILE_RE.test(f)) throw new HttpError(400, 'اسم الملف غير صالح');
@@ -421,13 +440,13 @@ route('GET', '/api/admin/backups/:file/download', needAdmin, c => {
   audit(c.user, 'backup_download', { file: f });
   return { sendFile: full, type: 'application/octet-stream', headers: { 'Content-Disposition': `attachment; filename="${f}"` } };
 });
-route('POST', '/api/admin/backups', needAdmin, c => { const b = runBackup('manual'); audit(c.user, 'backup', b); c.status = 201; return b; });
-route('GET', '/api/admin/audit/verify', needAdmin, () => verifyAudit());
-route('POST', '/api/admin/anonymize', needAdmin, c => {
+route('POST', '/api/admin/backups', need('backups.manage'), c => { const b = runBackup('manual'); audit(c.user, 'backup', b); c.status = 201; return b; });
+route('GET', '/api/admin/audit/verify', need('audit.view'), () => verifyAudit());
+route('POST', '/api/admin/anonymize', need('privacy.manage'), c => {
   const dry = c.body.dryRun !== false; if (!dry) needReauth(c);
   return R.anonymize(c.user, { days: getSettings().retention_anonymize_days, dryRun: dry });
 });
-route('GET', '/api/admin/audit', needAdmin, c => {
+route('GET', '/api/admin/audit', need('audit.view'), c => {
   const limit = Math.min(500, parseInt(c.query.limit, 10) || 100);
   return { rows: db.prepare('SELECT id,request_id,actor,action,detail,created_at FROM audit ORDER BY id DESC LIMIT ?').all(limit).map(r => ({ ...r, detail: r.detail ? JSON.parse(r.detail) : null })) };
 });
@@ -474,6 +493,7 @@ async function handle(req, res) {
       if (user.must_change && !matched.opts.allowSetup) throw new HttpError(403, 'يجب تغيير كلمة المرور أولًا', { must_change: true });
       if (!user.must_change && needs2fa(user) && !matched.opts.allowSetup) throw new HttpError(403, 'يجب تفعيل المصادقة الثنائية أولًا', { setup_2fa: true });
       if (auth === 'admin' && user.role !== 'admin') throw new HttpError(403, 'هذه الصلاحية للمدير فقط');
+      if (matched.opts.perm && !P.can(user, matched.opts.perm)) throw new HttpError(403, 'ليست لديك صلاحية لهذا الإجراء' + ((P.CATALOG.find(x => x.k === matched.opts.perm) || {}).l ? ': ' + P.CATALOG.find(x => x.k === matched.opts.perm).l : ''));
     }
     const body = unsafe ? await readBody(req) : {};
     const c = { req, res, user, query, params, body, status: 200 };

@@ -66,22 +66,64 @@
         ${tbl(['الطلب', 'الاسم', 'الحالة', 'الاستلام'], g.requests.map(r => `<tr><td><a class="mono" href="#/r/${r.id}">${esc(r.ref)}</a></td><td>${esc(r.name)}</td><td>${ST.badge(r.status)}</td><td>${esc(ST.fmtDate(r.received_at))}</td></tr>`))}</div>`).join('') : '<div class="notice ok">لا توجد مجموعات مكررة غير معالجة.</div>'}`;
   };
 
-  // ================= المستخدمون =================
+  // ================= المستخدمون والصلاحيات =================
   R['admin/users'] = async function () {
-    const { users } = await ST.api('GET', '/api/admin/users');
-    app.innerHTML = `<h1 style="margin-top:0">المستخدمون والصلاحيات</h1>
-      <div class="card"><h2>إضافة مستخدم</h2><p class="lead">الموظف المرتبط بإدارة يرى الطلبات غير المسندة الخاصة بإدارته فقط (إضافة إلى المسندة إليه)؛ وغير المرتبط يرى كل غير المسندة. تُولَّد كلمة مرور مؤقتة تُعرض مرة واحدة فقط، ويُطلب من المستخدم تغييرها عند أول دخول.</p>
-        <form id="uf" class="filters"><div class="field"><label>اسم المستخدم (إنجليزي)</label><input name="username" dir="ltr" required pattern="[-A-Za-z0-9._]{3,32}" autocapitalize="off"></div><div class="field"><label>الاسم المعروض</label><input name="display_name" required></div>
-        <div class="field"><label>الصلاحية</label><select name="role"><option value="staff">موظف</option><option value="admin">مدير النظام</option></select></div><button class="btn btn-primary">إنشاء</button></form></div>
-      <div class="card" style="margin-top:12px">${tbl(['المستخدم', 'الاسم', 'الصلاحية', 'الإدارة', 'الحالة', '٢FA', 'آخر دخول', ''], users.map(u => `<tr><td class="mono">${esc(u.username)}</td><td>${esc(u.display_name)}</td><td>${u.role === 'admin' ? 'مدير' : 'موظف'}</td><td><select data-udept="${u.id}" style="min-height:40px"><option value="">— كل الإدارات —</option>${ST.cfg.departments.map(d => `<option value="${d.id}" ${u.dept_id === d.id ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select></td><td>${u.active ? '<span class="badge s-ready">نشط</span>' : '<span class="badge red">معطل</span>'}${u.must_change ? ' <span class="badge gold">لم يغيّر كلمة المرور</span>' : ''}</td><td>${u.totp_enabled ? '<span class="badge s-ready">مفعّلة</span>' : '<span class="badge gold">غير مفعّلة</span>'}</td><td>${u.last_login ? esc(ST.fmtDate(u.last_login)) : '—'}</td>
-        <td><div class="row-actions"><button class="btn btn-ghost btn-sm" data-r2fa="${u.id}">إعادة تعيين 2FA</button><button class="btn btn-ghost btn-sm" data-reset="${u.id}">إعادة تعيين كلمة المرور</button><button class="btn btn-ghost btn-sm" data-toggle="${u.id}" data-active="${u.active}">${u.active ? 'تعطيل' : 'تفعيل'}</button><button class="btn btn-ghost btn-sm" data-role="${u.id}" data-r="${u.role === 'admin' ? 'staff' : 'admin'}">${u.role === 'admin' ? 'تحويل لموظف' : 'ترقية لمدير'}</button></div></td></tr>`))}</div>`;
-    const showPw = (title, user, pw) => { const m = ST.modal(`<h2>${esc(title)}</h2><p>المستخدم: <b class="mono">${esc(user)}</b></p><div class="receipt" style="padding:12px"><div class="ref" style="font-size:24px">${esc(pw)}</div></div><div class="notice warn">انسخ كلمة المرور الآن وسلّمها للمستخدم بصورة آمنة. لن تظهر مرة أخرى.</div><div class="actions"><button class="btn btn-primary" data-c>نسخ</button><button class="btn btn-ghost" data-close>تم</button></div>`); m.el.querySelector('[data-c]').onclick = () => ST.copy(pw); };
-    app.querySelector('#uf').onsubmit = async e => { e.preventDefault(); const f = e.target; try { const r = await ST.api('POST', '/api/admin/users', { username: f.username.value, display_name: f.display_name.value, role: f.role.value }); showPw('تم إنشاء المستخدم', r.username, r.temp_password); R['admin/users'](); } catch (err) { ST.toast(err.message, true); } };
+    const [{ users }, pm] = await Promise.all([ST.api('GET', '/api/admin/users'), ST.api('GET', '/api/admin/perms')]);
+    const { catalog, presets } = pm, me = ST.me, iAdmin = me.role === 'admin', depts = ST.cfg.departments || [];
+    const groups = [...new Set(catalog.map(x => x.g))];
+    const presetOf = u => { if (u.role === 'admin') return 'مدير النظام'; const e = [...u.eff].sort().join(); const p = presets.find(x => [...x.perms].sort().join() === e); return p ? p.name : 'مخصّص'; };
+    const initial = n => esc((n || '?').trim().charAt(0));
+    const showPw = (title, user, pw) => { const m = ST.modal(`<h2>${esc(title)}</h2><p>المستخدم: <b class="mono">${esc(user)}</b></p><div class="receipt" style="padding:12px"><div class="ref" style="font-size:24px">${esc(pw)}</div></div><div class="notice warn">انسخ كلمة المرور الآن وسلّمها للمستخدم بصورة آمنة. لن تظهر مرة أخرى.</div><div class="actions"><button class="btn btn-primary" data-cp>نسخ</button><button class="btn btn-ghost" data-close>إغلاق</button></div>`); m.el.querySelector('[data-cp]').onclick = () => ST.copy(pw); };
+    // محرّر الصلاحيات (يُستخدم للإضافة والتعديل)
+    function permBox(sel, role, canGrant) {
+      const mine = new Set(me.perms);
+      return `<div class="perm-presets"><span>قوالب جاهزة:</span>${presets.map(p => `<button type="button" class="chip" data-preset="${p.id}">${esc(p.name)}</button>`).join('')}<button type="button" class="chip" data-preset="none">بلا صلاحيات</button></div>
+        <div class="perm-groups">${groups.map(g => `<fieldset class="perm-g"><legend>${esc(g)}</legend>${catalog.filter(x => x.g === g).map(x => { const dis = role === 'admin' || (!iAdmin && !mine.has(x.k)); return `<label class="perm ${dis ? 'dis' : ''}" title="${!iAdmin && !mine.has(x.k) ? 'لا تملك هذه الصلاحية فلا يمكنك منحها' : ''}"><input type="checkbox" data-perm="${x.k}" ${sel.has(x.k) || role === 'admin' ? 'checked' : ''} ${dis ? 'disabled' : ''}><span><b>${esc(x.l)}</b>${x.d ? `<small>${esc(x.d)}</small>` : ''}</span></label>`; }).join('')}</fieldset>`).join('')}</div>`;
+    }
+    function wirePerms(root, getRole) {
+      root.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => { const p = b.dataset.preset === 'none' ? [] : presets.find(x => x.id === b.dataset.preset).perms; root.querySelectorAll('[data-perm]').forEach(c => { if (!c.disabled) c.checked = p.includes(c.dataset.perm); }); });
+    }
+    const readPerms = root => [...root.querySelectorAll('[data-perm]:checked')].map(c => c.dataset.perm);
+    const deptSel = v => `<select name="dept_id"><option value="">— كل الإدارات —</option>${depts.filter(d => d.active || d.id === v).map(d => `<option value="${d.id}" ${v === d.id ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select>`;
+
+    function editor(u) {
+      const isNew = !u, role0 = u ? u.role : 'staff', sel = new Set(u ? u.eff : presets[0].perms), self = u && u.id === me.id;
+      const m = ST.modal(`<h2>${isNew ? 'إضافة مستخدم' : 'الصلاحيات — ' + esc(u.display_name)}</h2>
+        <form id="pe"><div class="sgrid">
+          ${isNew ? `<div class="field"><label>اسم المستخدم (إنجليزي)</label><input name="username" dir="ltr" required pattern="[\w.\-]{3,32}" autocapitalize="off"></div>` : `<div class="field"><label>اسم المستخدم</label><input value="${esc(u.username)}" dir="ltr" disabled></div>`}
+          <div class="field"><label>الاسم المعروض</label><input name="display_name" value="${esc(u ? u.display_name : '')}" required></div>
+          <div class="field"><label>الإدارة <span class="opt">تحدّد الطلبات التي يراها</span></label>${deptSel(u ? u.dept_id : null)}</div>
+          <div class="field"><label>نوع الحساب</label><select name="role" ${(!iAdmin || self) ? 'disabled' : ''}><option value="staff" ${role0 === 'staff' ? 'selected' : ''}>موظف (بصلاحيات محددة)</option><option value="admin" ${role0 === 'admin' ? 'selected' : ''}>مدير النظام (كل الصلاحيات)</option></select></div></div>
+        <div id="pbox">${permBox(sel, role0)}</div>
+        ${self ? '<div class="notice info">لا يمكنك تعديل صلاحياتك بنفسك.</div>' : ''}
+        <div class="actions"><button class="btn btn-primary" ${self && !isNew ? 'disabled' : ''}>${isNew ? 'إنشاء المستخدم' : 'حفظ الصلاحيات'}</button><button type="button" class="btn btn-ghost" data-close>إلغاء</button></div></form>`, { wide: true });
+      const f = m.el.querySelector('#pe'), box = m.el.querySelector('#pbox');
+      const rewire = () => wirePerms(box, () => f.role.value);
+      rewire();
+      f.role.onchange = () => { const cur = new Set(readPerms(box)); box.innerHTML = permBox(cur, f.role.value); rewire(); };
+      f.onsubmit = async e => {
+        e.preventDefault(); const role = f.role.disabled ? role0 : f.role.value, body = { display_name: f.display_name.value, dept_id: f.dept_id.value === '' ? null : +f.dept_id.value };
+        try {
+          if (isNew) { const r = await ST.api('POST', '/api/admin/users', { ...body, username: f.username.value, role, perms: role === 'staff' ? readPerms(box) : undefined }); m.close(); showPw('تم إنشاء المستخدم', r.username, r.temp_password); }
+          else { if (role !== u.role) body.role = role; if (role === 'staff' && !self) body.perms = readPerms(box); await ST.api('PATCH', '/api/admin/users/' + u.id, body); m.close(); ST.toast('تم حفظ التعديلات'); }
+          R['admin/users']();
+        } catch (err) { ST.toast(err.message, true); }
+      };
+    }
+
+    app.innerHTML = `<div class="ph"><div><h1>المستخدمون والصلاحيات</h1><p class="lead">حدّد لكل موظف ما يستطيع رؤيته وفعله بدقة. المدير يملك كل الصلاحيات دائمًا. الموظف المرتبط بإدارة يرى طلبات إدارته والمسندة له فقط، ما لم تمنحه «عرض كل الطلبات». تُولَّد كلمة مرور مؤقتة تُعرض مرة واحدة ويُطلب تغييرها عند أول دخول.</p></div>
+      <div class="row-actions"><button class="btn btn-primary" data-new>＋ إضافة مستخدم</button></div></div>
+      <div class="ulist">${users.map(u => `<div class="ucard ${u.active ? '' : 'off'}">
+        <span class="uav" aria-hidden="true">${initial(u.display_name)}</span>
+        <div class="uinfo"><b>${esc(u.display_name)}</b><small class="mono">${esc(u.username)}</small></div>
+        <div class="umeta"><span class="badge ${u.role === 'admin' ? 'gold' : ''}">${esc(presetOf(u))}</span>${u.dept_id ? `<span class="dept" style="--dc:${esc((depts.find(d => d.id === u.dept_id) || {}).color || '#35378f')}">${esc((depts.find(d => d.id === u.dept_id) || {}).name || '')}</span>` : '<span class="muted">كل الإدارات</span>'}${u.totp_enabled ? '<span class="badge s-ready">2FA ✓</span>' : '<span class="badge s-needs_info">بلا 2FA</span>'}${u.active ? '' : '<span class="badge s-closed">معطّل</span>'}</div>
+        <div class="uact">${u.locked ? '<small class="muted">حساب مدير — للمدير فقط</small>' : `<button class="btn btn-primary btn-sm" data-edit="${u.id}">الصلاحيات</button><details class="more"><summary class="btn btn-ghost btn-sm">المزيد</summary><div class="more-m"><button data-r2fa="${u.id}">إعادة تعيين 2FA</button><button data-reset="${u.id}">إعادة تعيين كلمة المرور</button><button data-toggle="${u.id}" data-active="${u.active ? 1 : 0}">${u.active ? 'تعطيل الحساب' : 'تفعيل الحساب'}</button></div></details>`}</div>
+        <small class="ulast">${u.last_login ? 'آخر دخول: ' + esc(ST.fmtDate(u.last_login)) : 'لم يدخل بعد'}</small></div>`).join('')}</div>`;
+    app.querySelector('[data-new]').onclick = () => editor(null);
+    app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editor(users.find(x => x.id == b.dataset.edit)));
     app.querySelectorAll('[data-reset]').forEach(b => b.onclick = async () => { const u = users.find(x => x.id == b.dataset.reset); if (await ST.confirm(`إعادة تعيين كلمة مرور «${u.display_name}»؟ ستنتهي جلساته الحالية.`)) { try { const r = await ST.api('POST', `/api/admin/users/${u.id}/reset`); showPw('كلمة مرور مؤقتة جديدة', u.username, r.temp_password); } catch (err) { ST.toast(err.message, true); } } });
-    app.querySelectorAll('[data-udept]').forEach(sel => sel.onchange = async () => { try { await ST.api('PATCH', '/api/admin/users/' + sel.dataset.udept, { dept_id: sel.value === '' ? null : +sel.value }); ST.toast('تم حفظ إدارة المستخدم'); } catch (err) { ST.toast(err.message, true); } });
     app.querySelectorAll('[data-r2fa]').forEach(b => b.onclick = async () => { if (await ST.confirm('إعادة تعيين المصادقة الثنائية (مثلًا عند ضياع الجوال)؟ سيُطلب من المستخدم تفعيلها من جديد.')) { try { await ST.api('POST', `/api/admin/users/${b.dataset.r2fa}/reset-2fa`); ST.toast('تمت إعادة التعيين'); R['admin/users'](); } catch (err) { ST.toast(err.message, true); } } });
     app.querySelectorAll('[data-toggle]').forEach(b => b.onclick = async () => { try { await ST.api('PATCH', '/api/admin/users/' + b.dataset.toggle, { active: b.dataset.active !== '1' }); R['admin/users'](); } catch (err) { ST.toast(err.message, true); } });
-    app.querySelectorAll('[data-role]').forEach(b => b.onclick = async () => { try { await ST.api('PATCH', '/api/admin/users/' + b.dataset.role, { role: b.dataset.r }); R['admin/users'](); } catch (err) { ST.toast(err.message, true); } });
   };
 
   // ================= الخدمات والحقول =================
@@ -89,37 +131,97 @@
     const { services } = await ST.api('GET', '/api/admin/services');
     const KEY = 'acc_services'; let open = {}; try { open = JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch { /* */ }
     const keep = () => { try { sessionStorage.setItem(KEY, JSON.stringify(open)); } catch { /* */ } };
+    const optOpen = new Set(); let tmp = 0;
+    const TYPES = { text: 'نص قصير', textarea: 'نص طويل', number: 'رقم', date: 'تاريخ', time: 'وقت', select: 'قائمة منسدلة', radio: 'اختيار واحد', multicheck: 'اختيارات متعددة' };
+    const hasOpts = f => ['select', 'radio', 'multicheck'].includes(f.type);
+    const sid = s => s.id || (s._t = s._t || 'n' + (++tmp));
     const deptName = s => ((ST.cfg.departments || []).find(d => d.id === s.dept_id) || {}).name || 'غير مصنّفة';
-    const counts = s => { const f = s.fields.filter(x => x.active !== false); return `${f.length} حقل · ${f.filter(x => x.required).length} مطلوب للإرسال`; };
+    const counts = s => { const f = s.fields.filter(x => x.active !== false); return `${f.length} حقل · ${f.filter(x => x.required).length} مطلوب`; };
+    const locked = (s, f, o) => !!o.v && s.fields.some(x => x.showIf && x.showIf.key === f.key && (('eq' in x.showIf && x.showIf.eq === o.v) || (x.showIf.in || []).includes(o.v)));
     const chev = '<svg class="acc-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-    const acc = (s, i) => { const o = !!open[s.id];
-      return `<section class="acc ${o ? 'open' : ''} ${s.active === false ? 'off' : ''}" data-id="${esc(s.id)}" data-i="${i}">
-        <div class="acc-h"><button type="button" class="acc-t" aria-expanded="${o}" aria-controls="acc-b${i}"><span class="acc-ic" aria-hidden="true">${esc(s.icon || '•')}</span><span class="acc-n"><b>${esc(s.label)}</b><small>${esc(deptName(s))} · ${counts(s)}</small></span>${chev}</button>
+    const mv = (act, i, extra = '') => `<span class="mvb"><button type="button" class="ib" data-act="${act}-up" ${extra} aria-label="للأعلى">▲</button><button type="button" class="ib" data-act="${act}-down" ${extra} aria-label="للأسفل">▼</button></span>`;
+    const optsPanel = (s, i, f, j) => `<div class="opts"><div class="opts-h"><b>خيارات «${esc(f.label)}»</b><small>أعد الترتيب بالأسهم. «إخفاء» يُبقي الطلبات القديمة سليمة، أما الحذف فنهائي (الطلبات القديمة تُظهر القيمة المخزّنة).</small></div>
+      ${f.options.map((o, k) => `<div class="orow ${o.active === false ? 'off' : ''}">${mv('opt', i, `data-s="${i}" data-f="${j}" data-o="${k}"`)}<input data-s="${i}" data-f="${j}" data-o="${k}" data-p="l" value="${esc(o.l)}" aria-label="نص الخيار">
+        <label class="sw mini"><input type="checkbox" data-s="${i}" data-f="${j}" data-o="${k}" data-p="active" ${o.active !== false ? 'checked' : ''}> <span>ظاهر</span></label>
+        <button type="button" class="ib del" data-act="opt-del" data-s="${i}" data-f="${j}" data-o="${k}" ${locked(s, f, o) ? 'disabled title="يتحكم بظهور حقل آخر — يمكنك إخفاؤه فقط"' : 'title="حذف الخيار"'}>🗑</button></div>`).join('')}
+      <div class="oadd"><input data-newopt="${i}:${j}" placeholder="اكتب خيارًا جديدًا ثم اضغط Enter أو «إضافة»"><button type="button" class="btn btn-primary btn-sm" data-act="opt-add" data-s="${i}" data-f="${j}">＋ إضافة</button></div></div>`;
+    const fieldRow = (s, i, f, j) => { const oo = optOpen.has(i + ':' + j) && hasOpts(f);
+      return `<div class="frow ${f.active === false ? 'off' : ''} ${oo ? 'oo' : ''}"><div class="fl">${mv('fld', i, `data-s="${i}" data-f="${j}"`)}
+        <div class="fmain"><input data-s="${i}" data-f="${j}" data-p="label" value="${esc(f.label)}" aria-label="اسم الحقل"><small>${TYPES[f.type] || f.type}${f.custom ? ' <i class="tag">مخصّص</i>' : ''}${f.showIf ? ' <i class="tag">مشروط</i>' : ''}${f.key ? ` <span class="mono">${esc(f.key)}</span>` : ''}</small></div>
+        <div class="ftog"><label class="sw mini"><input type="checkbox" data-s="${i}" data-f="${j}" data-p="active" ${f.active !== false ? 'checked' : ''}> <span>ظاهر</span></label>
+          <label class="sw mini"><input type="checkbox" data-s="${i}" data-f="${j}" data-p="required" ${f.required ? 'checked' : ''} ${f.type === 'multicheck' || f.active === false ? 'disabled' : ''}> <span>مطلوب</span></label>
+          <label class="sw mini" title="يُحتسب الطلب ناقصًا حتى يُملأ"><input type="checkbox" data-s="${i}" data-f="${j}" data-p="ready" ${f.ready || f.required ? 'checked' : ''}> <span>للإحالة</span></label></div>
+        <div class="fbtns">${hasOpts(f) ? `<button type="button" class="btn btn-ghost btn-sm" data-act="opt-toggle" data-s="${i}" data-f="${j}" aria-expanded="${oo}">الخيارات (${f.options.length}) ${oo ? '▴' : '▾'}</button>` : ''}${f.custom ? `<button type="button" class="ib del" data-act="fld-del" data-s="${i}" data-f="${j}" title="حذف الحقل">🗑</button>` : ''}</div></div>${oo ? optsPanel(s, i, f, j) : ''}</div>`; };
+    const acc = (s, i) => { const o = !!open[sid(s)];
+      return `<section class="acc ${o ? 'open' : ''} ${s.active === false ? 'off' : ''}" data-i="${i}">
+        <div class="acc-h">${mv('svc', i, `data-s="${i}"`)}<button type="button" class="acc-t" aria-expanded="${o}" aria-controls="acc-b${i}"><span class="acc-ic" aria-hidden="true">${esc(s.icon || '•')}</span><span class="acc-n"><b>${esc(s.label)}${s.custom ? ' <i class="tag">مخصّصة</i>' : ''}</b><small>${esc(deptName(s))} · ${counts(s)}</small></span>${chev}</button>
           <label class="sw acc-sw"><input type="checkbox" data-s="${i}" data-p="active" ${s.active !== false ? 'checked' : ''}> <span>${s.active !== false ? 'مفعّلة' : 'معطّلة'}</span></label></div>
         <div class="acc-b" id="acc-b${i}"><div class="acc-in"><div class="acc-pad">
           <div class="sgrid"><div class="field"><label>اسم الخدمة</label><input data-s="${i}" data-p="label" value="${esc(s.label)}"></div>
           <div class="field"><label>الإدارة المسؤولة <span class="opt">تُصنَّف إليها طلباتها تلقائيًا</span></label><select data-s="${i}" data-p="dept_id">${ST.cfg.departments.filter(d => d.active || d.id === s.dept_id).map(d => `<option value="${d.id}" ${s.dept_id === d.id ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select></div>
+          <div class="field"><label>الأيقونة <span class="opt">رمز تعبيري</span></label><input data-s="${i}" data-p="icon" value="${esc(s.icon || '')}" maxlength="8" style="max-width:120px;text-align:center;font-size:22px"></div>
+          <div class="field"><label>وصف مختصر يظهر للزائر</label><input data-s="${i}" data-p="desc" value="${esc(s.desc || '')}" maxlength="160"></div>
           ${s.notice !== undefined ? `<div class="field w2"><label>التنبيه المعروض للزائر</label><input data-s="${i}" data-p="notice" value="${esc(s.notice)}"></div>` : ''}</div>
-          ${tbl(['الحقل', 'ظاهر', 'مطلوب للإرسال', 'مطلوب للإحالة'], s.fields.map((f, j) => `<tr><td><input data-s="${i}" data-f="${j}" data-p="label" value="${esc(f.label)}" style="min-height:42px"><small class="mono">${esc(f.key)}</small></td>
-            <td class="c"><input type="checkbox" data-s="${i}" data-f="${j}" data-p="active" ${f.active !== false ? 'checked' : ''}></td><td class="c"><input type="checkbox" data-s="${i}" data-f="${j}" data-p="required" ${f.required ? 'checked' : ''} ${f.type === 'multicheck' ? 'disabled' : ''}></td><td class="c"><input type="checkbox" data-s="${i}" data-f="${j}" data-p="ready" ${f.ready || f.required ? 'checked' : ''}></td></tr>`))}
+          <div class="frows"><div class="frows-h"><b>الحقول</b><small>الحقل المشروط (🔗) يجب أن يبقى بعد الحقل الذي يتحكم بظهوره.</small></div>
+          ${s.fields.map((f, j) => fieldRow(s, i, f, j)).join('') || '<div class="muted" style="padding:10px">لا حقول بعد.</div>'}</div>
+          <div class="row-actions" style="margin-top:14px"><button type="button" class="btn btn-ghost btn-sm" data-act="fld-add" data-s="${i}">＋ إضافة حقل</button>${s.custom ? `<button type="button" class="btn btn-ghost btn-sm del" data-act="svc-del" data-s="${i}">🗑 حذف الخدمة</button>` : ''}</div>
         </div></div></div></section>`; };
-    app.innerHTML = `<div class="ph"><div><h1>الخدمات وحقولها</h1><p class="lead">اضغط على أي خدمة لفتحها. فعّل الخدمات أو عطّلها، وعدّل أسماء الحقول، وحدّد الحقل «مطلوبًا للإرسال» أو «مطلوبًا للإحالة» (يُحتسب الطلب ناقصًا إن بقي فارغًا أو «غير محدد حاليًا»). تسري التعديلات على الطلبات الجديدة.</p></div>
-      <div class="row-actions"><button type="button" class="btn btn-ghost btn-sm" data-all="1">فتح الكل</button><button type="button" class="btn btn-ghost btn-sm" data-all="0">طيّ الكل</button></div></div>
-      <form id="sf">${services.map(acc).join('')}<div class="actions sticky-actions"><button class="btn btn-primary">حفظ التعديلات</button></div></form>`;
-    const form = app.querySelector('#sf');
-    const setOpen = (el, on) => { el.classList.toggle('open', on); el.querySelector('.acc-t').setAttribute('aria-expanded', String(on)); open[el.dataset.id] = on; keep(); };
-    form.addEventListener('click', e => { const t = e.target.closest('.acc-t'); if (t) setOpen(t.closest('.acc'), !t.closest('.acc').classList.contains('open')); });
-    app.querySelectorAll('[data-all]').forEach(b => b.onclick = () => form.querySelectorAll('.acc').forEach(el => setOpen(el, b.dataset.all === '1')));
+    const form = document.createElement('form'); form.id = 'sf';
+    app.innerHTML = `<div class="ph"><div><h1>الخدمات وحقولها</h1><p class="lead">اضغط على أي خدمة لفتحها. عدّل الأسماء وخيارات القوائم (إضافة وإخفاء وحذف وترتيب)، وأضف حقولًا جديدة أو خدمات كاملة، وحدّد الحقل «مطلوبًا للإرسال» أو «للإحالة». تسري التعديلات على الطلبات الجديدة ولا تمس الطلبات المسجَّلة.</p></div>
+      <div class="row-actions"><button type="button" class="btn btn-primary btn-sm" data-act="svc-add">＋ خدمة جديدة</button><button type="button" class="btn btn-ghost btn-sm" data-all="1">فتح الكل</button><button type="button" class="btn btn-ghost btn-sm" data-all="0">طيّ الكل</button></div></div><div id="sf-wrap"></div>`;
+    const wrap = app.querySelector('#sf-wrap'); wrap.appendChild(form);
+    const paint = () => { form.innerHTML = services.map(acc).join('') + '<div class="actions sticky-actions"><button class="btn btn-primary">حفظ التعديلات</button></div>'; };
+    paint();
+    const swap = (arr, a, b) => { if (a < 0 || b < 0 || a >= arr.length || b >= arr.length) return; [arr[a], arr[b]] = [arr[b], arr[a]]; };
+    form.addEventListener('click', async e => {
+      const t = e.target.closest('.acc-t'); if (t) { const el = t.closest('.acc'), sv = services[+el.dataset.i]; const on = !el.classList.contains('open'); el.classList.toggle('open', on); t.setAttribute('aria-expanded', String(on)); open[sid(sv)] = on; keep(); return; }
+      const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; const act = b.dataset.act, i = +b.dataset.s, j = +b.dataset.f, k = +b.dataset.o;
+      const sv = services[i], f = sv && sv.fields[j];
+      if (act === 'svc-up' || act === 'svc-down') { swap(services, i, i + (act.endsWith('up') ? -1 : 1)); return paint(); }
+      if (act === 'fld-up' || act === 'fld-down') { swap(sv.fields, j, j + (act.endsWith('up') ? -1 : 1)); return paint(); }
+      if (act === 'opt-up' || act === 'opt-down') { swap(f.options, k, k + (act.endsWith('up') ? -1 : 1)); return paint(); }
+      if (act === 'opt-toggle') { const key = i + ':' + j; optOpen.has(key) ? optOpen.delete(key) : optOpen.add(key); return paint(); }
+      if (act === 'opt-add') { const inp = form.querySelector(`[data-newopt="${i}:${j}"]`), v = (inp.value || '').trim(); if (!v) return inp.focus(); f.options.push({ l: v.slice(0, 80) }); paint(); const n = form.querySelector(`[data-newopt="${i}:${j}"]`); if (n) n.focus(); return; }
+      if (act === 'opt-del') { if (await ST.confirm(`حذف الخيار «${f.options[k].l}» نهائيًا؟ الطلبات القديمة تُظهر القيمة المخزّنة فقط. للاحتفاظ به بلا ظهور استخدم «إخفاء».`, 'حذف', true)) { f.options.splice(k, 1); paint(); } return; }
+      if (act === 'fld-del') { if (await ST.confirm(`حذف الحقل «${f.label}»؟ الطلبات القديمة تحتفظ ببياناتها لكنها لن تظهر في الملخص.`, 'حذف', true)) { sv.fields.splice(j, 1); paint(); } return; }
+      if (act === 'svc-del') { if (await ST.confirm(`حذف الخدمة «${sv.label}»؟ لا يمكن حذف خدمة لها طلبات مسجَّلة (عطّلها بدلًا من ذلك).`, 'حذف', true)) { services.splice(i, 1); paint(); } return; }
+      if (act === 'fld-add') return addFieldModal(sv, i);
+    });
+    app.querySelector('[data-act="svc-add"]').onclick = () => addServiceModal();
+    app.querySelectorAll('[data-all]').forEach(a => a.onclick = () => form.querySelectorAll('.acc').forEach(el => { const on = a.dataset.all === '1'; el.classList.toggle('open', on); el.querySelector('.acc-t').setAttribute('aria-expanded', String(on)); open[sid(services[+el.dataset.i])] = on; keep(); }));
+    form.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.newopt !== undefined) { e.preventDefault(); const [i, j] = e.target.dataset.newopt.split(':'); form.querySelector(`[data-act="opt-add"][data-s="${i}"][data-f="${j}"]`).click(); } });
     form.addEventListener('input', onEdit); form.addEventListener('change', onEdit);
     function onEdit(e) {
-      const t = e.target, d = t.dataset; if (d.s === undefined) return;
-      const v = t.type === 'checkbox' ? t.checked : (d.p === 'dept_id' ? +t.value : t.value); const tgt = d.f !== undefined ? services[+d.s].fields[+d.f] : services[+d.s]; tgt[d.p] = v;
-      const el = t.closest('.acc'), sv = services[+d.s]; if (!el) return;
-      if (d.f === undefined && d.p === 'label') el.querySelector('.acc-n b').textContent = v;
+      const t = e.target, d = t.dataset; if (d.s === undefined || d.p === undefined) return; const sv = services[+d.s]; if (!sv) return;
+      const v = t.type === 'checkbox' ? t.checked : (d.p === 'dept_id' ? +t.value : t.value);
+      if (d.o !== undefined) { const o = sv.fields[+d.f].options[+d.o]; if (d.p === 'active') { if (v) delete o.active; else o.active = false; t.closest('.orow').classList.toggle('off', !v); } else o[d.p] = v; return; }
+      const tgt = d.f !== undefined ? sv.fields[+d.f] : sv; tgt[d.p] = v;
+      if (d.f !== undefined && d.p === 'active') { const row = t.closest('.frow'); row.classList.toggle('off', !v); const rq = row.querySelector('[data-p="required"]'); if (rq && tgt.type !== 'multicheck') { rq.disabled = !v; if (!v) { rq.checked = false; tgt.required = false; } } }
+      const el = t.closest('.acc'); if (!el) return;
+      if (d.f === undefined && d.p === 'label') el.querySelector('.acc-n b').firstChild.textContent = v;
+      if (d.f === undefined && d.p === 'icon') el.querySelector('.acc-ic').textContent = v || '•';
       if (d.f === undefined && d.p === 'active') { el.classList.toggle('off', !v); el.querySelector('.acc-sw span').textContent = v ? 'مفعّلة' : 'معطّلة'; }
       el.querySelector('.acc-n small').textContent = `${deptName(sv)} · ${counts(sv)}`;
     }
-    form.onsubmit = async e => { e.preventDefault(); try { await ST.api('PUT', '/api/admin/services', { services }); ST.toast('تم حفظ الخدمات'); } catch (err) { ST.toast(err.message, true); } };
+    function addFieldModal(sv, i) {
+      const m = ST.modal(`<h2>إضافة حقل إلى «${esc(sv.label)}»</h2><form id="nf2"><div class="field"><label>اسم الحقل (يراه الزائر)</label><input name="label" required maxlength="100"></div>
+        <div class="sgrid"><div class="field"><label>نوع الحقل</label><select name="type">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
+        <div class="field"><label>&nbsp;</label><label class="sw"><input type="checkbox" name="required"> <span>مطلوب للإرسال</span></label></div></div>
+        <div class="field" id="nf-opts" hidden><label>الخيارات <span class="opt">خيار في كل سطر</span></label><textarea name="opts" rows="5" placeholder="مثال:&#10;شهر واحد&#10;٣ أشهر"></textarea></div>
+        <div class="field"><label>نص مساعد <span class="opt">اختياري</span></label><input name="hint" maxlength="160"></div>
+        <div class="actions"><button class="btn btn-primary">إضافة الحقل</button><button type="button" class="btn btn-ghost" data-close>إلغاء</button></div></form>`);
+      const f = m.el.querySelector('#nf2'); f.type.onchange = () => { m.el.querySelector('#nf-opts').hidden = !['select', 'radio', 'multicheck'].includes(f.type.value); f.required.disabled = f.type.value === 'multicheck'; };
+      f.onsubmit = e => { e.preventDefault(); const type = f.type.value, nf = { custom: true, label: f.label.value.trim(), type, required: f.required.checked && type !== 'multicheck', hint: f.hint.value.trim() };
+        if (['select', 'radio', 'multicheck'].includes(type)) { nf.options = f.opts.value.split('\n').map(x => x.trim()).filter(Boolean).map(l => ({ l })); if (!nf.options.length) return ST.toast('أضف خيارًا واحدًا على الأقل (سطر لكل خيار)', true); }
+        sv.fields.push(nf); open[sid(sv)] = true; keep(); m.close(); paint(); ST.toast('أُضيف الحقل — اضغط «حفظ التعديلات» لتفعيله'); };
+    }
+    function addServiceModal() {
+      const m = ST.modal(`<h2>خدمة جديدة</h2><form id="ns"><div class="sgrid"><div class="field"><label>اسم الخدمة</label><input name="label" required maxlength="80"></div><div class="field"><label>الأيقونة <span class="opt">رمز تعبيري</span></label><input name="icon" value="📋" maxlength="8" style="max-width:120px;text-align:center;font-size:22px"></div>
+        <div class="field"><label>الإدارة المسؤولة</label><select name="dept_id">${ST.cfg.departments.filter(d => d.active).map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select></div><div class="field"><label>وصف مختصر يظهر للزائر</label><input name="desc" maxlength="160"></div></div>
+        <p class="hint">تُنشأ الخدمة بلا حقول؛ افتحها بعد الإضافة وأضف حقولها. تظهر للزائر فور الحفظ.</p><div class="actions"><button class="btn btn-primary">إضافة</button><button type="button" class="btn btn-ghost" data-close>إلغاء</button></div></form>`);
+      const f = m.el.querySelector('#ns'); f.onsubmit = e => { e.preventDefault(); const sv = { custom: true, active: true, label: f.label.value.trim(), icon: f.icon.value.trim() || '📋', desc: f.desc.value.trim(), dept_id: +f.dept_id.value, fields: [] }; services.push(sv); open[sid(sv)] = true; keep(); m.close(); paint(); ST.toast('أُضيفت الخدمة — اضغط «حفظ التعديلات» لتفعيلها'); };
+    }
+    form.onsubmit = async e => { e.preventDefault(); try { await ST.api('PUT', '/api/admin/services', { services }); ST.toast('تم حفظ الخدمات'); R['admin/services'](); } catch (err) { ST.toast(err.message, true); } };
   };
 
   // ================= الإعدادات =================

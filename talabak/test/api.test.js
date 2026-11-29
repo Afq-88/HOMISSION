@@ -567,3 +567,98 @@ test('i18n: القواميس تغطي كل النصوص العربية في وا
   const { execFileSync } = require('node:child_process');
   execFileSync(process.execPath, [require('node:path').join(__dirname, '../scripts/i18n-keys.js'), '--check'], { stdio: 'pipe' });
 });
+
+// ================= محرّر الخيارات والحقول والخدمات =================
+test('الخدمات: إخفاء/إضافة/إعادة تسمية خيار، وحماية الخيار المتحكِّم بحقل آخر', async () => {
+  const boss = await loginAs('boss');
+  const get = async () => (await call('GET', '/api/admin/services', null, { cookie: boss })).data.services;
+  let services = await get();
+  const sub = services.find(s => s.id === 'subscriptions'), dur = sub.fields.find(f => f.key === 'duration');
+  dur.options = dur.options.filter(o => o.v !== '1m').map(o => (o.v === '6m' ? { ...o, active: false } : o.v === '12m' ? { ...o, l: 'سنة كاملة' } : o)).concat([{ l: 'أسبوعان' }]);
+  let r = await call('PUT', '/api/admin/services', { services }, { cookie: boss }); assert.equal(r.status, 200, JSON.stringify(r.data));
+  const saved = r.data.services.find(s => s.id === 'subscriptions').fields.find(f => f.key === 'duration');
+  const added = saved.options.find(o => o.l === 'أسبوعان'); assert.match(added.v, /^x_/);
+  assert.ok(!saved.options.some(o => o.v === '1m'));
+  // الزائر لا يرى المخفي ولا المحذوف، ويرى الجديد والمعاد تسميته
+  const pub = (await call('GET', '/api/public/config')).data.services.find(s => s.id === 'subscriptions').fields.find(f => f.key === 'duration');
+  assert.ok(!pub.options.some(o => o.v === '6m' || o.v === '1m'));
+  assert.ok(pub.options.some(o => o.v === added.v) && pub.options.some(o => o.l === 'سنة كاملة'));
+  // الإرسال بالخيار الجديد ينجح، وبالمحذوف يفشل
+  const ok = await submit({ ...common({ phone: '55540001' }), service: 'subscriptions', fields: { kind: 'new', duration: added.v } }); assert.equal(ok.status, 201, JSON.stringify(ok.data));
+  const bad = await submit({ ...common({ phone: '55540002' }), service: 'subscriptions', fields: { kind: 'new', duration: '1m' } }); assert.equal(bad.status, 422);
+  assert.ok(ok.data.receipt.summary.some(x => x.value.includes('أسبوعان')));
+  // حذف خيار يتحكم بظهور حقل آخر مرفوض (يمكن إخفاؤه)
+  services = await get();
+  const ch = services.find(s => s.id === 'charter'), st = ch.fields.find(f => f.key === 'service_type');
+  st.options = st.options.filter(o => o.v !== 'once');
+  r = await call('PUT', '/api/admin/services', { services }, { cookie: boss }); assert.equal(r.status, 422); assert.ok(r.data.error.includes('يتحكم'));
+  // حقل مطلوب لا يُترك بلا خيار ظاهر
+  services = await get(); const st2 = services.find(s => s.id === 'charter').fields.find(f => f.key === 'service_type'); st2.options = st2.options.map(o => ({ ...o, active: false }));
+  assert.equal((await call('PUT', '/api/admin/services', { services }, { cookie: boss })).status, 422);
+});
+
+test('الخدمات: حقول مخصصة وخدمة مخصصة وترتيب الحقول المشروطة', async () => {
+  const boss = await loginAs('boss');
+  let services = (await call('GET', '/api/admin/services', null, { cookie: boss })).data.services;
+  const oth = services.find(s => s.id === 'other');
+  oth.fields.push({ custom: true, label: 'مدينة الإقامة', type: 'select', required: true, options: [{ l: 'الكويت' }, { l: 'حولي' }] }, { custom: true, label: 'عدد الأفراد', type: 'number' });
+  services.push({ custom: true, label: 'خدمة الاختبار', icon: '🧪', desc: 'وصف', dept_id: oth.dept_id, fields: [{ custom: true, label: 'ملاحظة سريعة', type: 'text' }] });
+  let r = await call('PUT', '/api/admin/services', { services }, { cookie: boss }); assert.equal(r.status, 200, JSON.stringify(r.data));
+  const o2 = r.data.services.find(s => s.id === 'other'), cf = o2.fields.find(f => f.label === 'مدينة الإقامة'), svc = r.data.services.find(s => s.custom);
+  assert.match(cf.key, /^c_/); assert.match(svc.id, /^c_/);
+  // الإرسال: الحقل المخصص المطلوب
+  const miss = await submit({ ...common({ phone: '55540011' }), service: 'other', fields: { title: 't', description: 'd' } }); assert.equal(miss.status, 422);
+  const good = await submit({ ...common({ phone: '55540012' }), service: 'other', fields: { title: 't', description: 'd', [cf.key]: cf.options[1].v } }); assert.equal(good.status, 201, JSON.stringify(good.data));
+  assert.ok(good.data.receipt.summary.some(x => x.label === 'مدينة الإقامة' && x.value === 'حولي'));
+  const s2 = await submit({ ...common({ phone: '55540013' }), service: svc.id, fields: { [svc.fields[0].key]: 'مرحبا' } }); assert.equal(s2.status, 201, JSON.stringify(s2.data));
+  // حذف خدمة لها طلبات مرفوض، والتعطيل مقبول
+  const without = r.data.services.filter(s => s.id !== svc.id);
+  assert.equal((await call('PUT', '/api/admin/services', { services: without }, { cookie: boss })).status, 422);
+  // ترتيب: وضع حقل مشروط قبل الحقل المتحكِّم مرفوض
+  services = (await call('GET', '/api/admin/services', null, { cookie: boss })).data.services;
+  const ch = services.find(s => s.id === 'charter'); const i = ch.fields.findIndex(f => f.key === 'trip_date'), j = ch.fields.findIndex(f => f.key === 'service_type');
+  const [moved] = ch.fields.splice(i, 1); ch.fields.splice(j, 0, moved);
+  assert.equal((await call('PUT', '/api/admin/services', { services }, { cookie: boss })).status, 422);
+  // حذف الحقل المخصص يُبقي الطلبات القديمة سليمة
+  services = (await call('GET', '/api/admin/services', null, { cookie: boss })).data.services;
+  services.find(s => s.id === 'other').fields = services.find(s => s.id === 'other').fields.filter(f => !f.custom);
+  assert.equal((await call('PUT', '/api/admin/services', { services }, { cookie: boss })).status, 200);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM requests WHERE ref=?').get(good.data.receipt.ref).n, 1);
+});
+
+// ================= الصلاحيات التفصيلية =================
+test('الصلاحيات: قوالب ومنع التصعيد وتطبيقها على الخادم', async () => {
+  const boss = await loginAs('boss');
+  const mk = (u, perms, role = 'staff') => db.prepare('INSERT INTO users(username,display_name,role,pass_hash,created_at,perms) VALUES(?,?,?,?,?,?)').run(u, u, role, U.hashPassword('Passw0rd-test1'), new Date().toISOString(), perms ? JSON.stringify(perms) : null);
+  mk('viewer1', ['requests.all', 'reports.view']); mk('editor1', ['requests.edit']); mk('lead1', ['users.manage', 'requests.all', 'requests.edit', 'reports.view']); mk('plain1', null);
+  const viewer = await loginAs('viewer1'), editor = await loginAs('editor1'), lead = await loginAs('lead1'), plain = await loginAs('plain1');
+  const ref = (await submit({ ...common({ phone: '55540021' }), service: 'workshop', fields: SAMPLES.workshop })).data.receipt.ref;
+  const id = db.prepare('SELECT id FROM requests WHERE ref=?').get(ref).id;
+  // me يعرض الصلاحيات الفعلية، والموظف الافتراضي كما كان (تعديل + تسجيل)
+  assert.deepEqual((await call('GET', '/api/auth/me', null, { cookie: plain })).data.user.perms.sort(), ['requests.create', 'requests.edit']);
+  assert.equal((await call('GET', '/api/auth/me', null, { cookie: boss })).data.user.perms.includes('users.manage'), true);
+  // مشاهد: يرى كل الطلبات والتقارير ولا يعدّل ولا يصدّر ولا يدير
+  assert.equal((await call('GET', `/api/staff/requests/${id}`, null, { cookie: viewer })).status, 200);
+  assert.equal((await call('PATCH', `/api/staff/requests/${id}`, { next_action: 'x' }, { cookie: viewer })).status, 403);
+  assert.equal((await call('GET', '/api/admin/reports/summary', null, { cookie: viewer })).status, 200);
+  assert.equal((await call('GET', '/api/admin/export/summary.csv', null, { cookie: viewer })).status, 403);
+  assert.equal((await call('GET', '/api/admin/users', null, { cookie: viewer })).status, 403);
+  assert.equal((await call('GET', '/api/admin/settings', null, { cookie: viewer })).status, 403);
+  // محرّر بلا «عرض الكل»: لا يرى طلبًا مسندًا لغيره؛ ولا يسجّل طلبًا (لا يملك requests.create)
+  assert.equal((await call('POST', '/api/staff/requests', { ...common({ phone: '55540022' }), service: 'workshop', fields: SAMPLES.workshop }, { cookie: editor, headers: { 'idempotency-key': key() } })).status, 403);
+  // مدير مستخدمين غير مدير النظام: لا ينشئ مديرًا ولا يمنح ما لا يملك ولا يعدّل مديرًا
+  assert.equal((await call('POST', '/api/admin/users', { username: 'newadm', display_name: 'مدير جديد', role: 'admin' }, { cookie: lead })).status, 403);
+  assert.equal((await call('POST', '/api/admin/users', { username: 'bad1', display_name: 'موظف', perms: ['services.manage'] }, { cookie: lead })).status, 403);
+  const okc = await call('POST', '/api/admin/users', { username: 'good1', display_name: 'موظف جيد', perms: ['requests.edit', 'reports.view'] }, { cookie: lead }); assert.equal(okc.status, 201, JSON.stringify(okc.data));
+  const bossId = db.prepare("SELECT id FROM users WHERE username='boss'").get().id, leadId = db.prepare("SELECT id FROM users WHERE username='lead1'").get().id;
+  assert.equal((await call('PATCH', `/api/admin/users/${bossId}`, { display_name: 'تلاعب' }, { cookie: lead })).status, 403);
+  assert.equal((await call('POST', `/api/admin/users/${bossId}/reset`, {}, { cookie: lead })).status, 403);
+  assert.equal((await call('PATCH', `/api/admin/users/${leadId}`, { perms: ['users.manage', 'settings.manage'] }, { cookie: lead })).status, 409);
+  // المدير يمنح ويسحب، والتغيير يسري فورًا
+  const vid = db.prepare("SELECT id FROM users WHERE username='viewer1'").get().id;
+  assert.equal((await call('PATCH', `/api/admin/users/${vid}`, { perms: ['requests.all', 'requests.edit', 'reports.view', 'export.data'] }, { cookie: boss })).status, 200);
+  assert.equal((await call('GET', '/api/admin/export/summary.csv', null, { cookie: viewer })).status, 200);
+  assert.equal((await call('PATCH', `/api/staff/requests/${id}`, { next_action: 'متابعة' }, { cookie: viewer })).status, 200);
+  assert.equal((await call('GET', '/api/admin/export/requests.csv?pii=1', null, { cookie: viewer })).status, 403);
+  const cat = await call('GET', '/api/admin/perms', null, { cookie: boss }); assert.ok(cat.data.catalog.length >= 15 && cat.data.presets.length >= 3);
+});
