@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# talabak-status — لقطة صحة سريعة للخادم (آمنة: قراءة فقط).
+G() { git -C "${TALABAK_REPO:-__REPO__}" "$@" 2>/dev/null; }
+ok() { printf '  \033[32m✓\033[0m %s\n' "$*"; }; bad() { printf '  \033[31m✗\033[0m %s\n' "$*"; }; hd() { printf '\n\033[1m%s\033[0m\n' "$*"; }
+hd "التطبيق"
+curl -fsS -m 3 http://127.0.0.1:3000/healthz >/dev/null 2>&1 && ok "الخادم يستجيب (healthz)" || bad "الخادم لا يستجيب"
+for s in talabak tailscaled; do systemctl is-active --quiet $s && ok "$s يعمل" || bad "$s متوقف"; systemctl is-enabled --quiet $s 2>/dev/null && ok "$s يبدأ تلقائيًا عند الإقلاع" || bad "$s لا يبدأ تلقائيًا"; done
+echo "  النسخة: $(G rev-parse --short HEAD) — $(G log -1 --format=%s | cut -c1-70)"
+hd "الشبكة"
+tailscale status 2>/dev/null | head -3 | sed 's/^/  /'
+tailscale funnel status 2>/dev/null | head -4 | sed 's/^/  /'
+curl -fsS -m 4 -o /dev/null https://1.1.1.1 2>/dev/null && ok "الإنترنت يعمل" || bad "لا إنترنت"
+hd "الجهاز"
+echo "  تشغيل منذ: $(uptime -p)"; df -h / | awk 'NR==2{print "  القرص: " $3 " من " $2 " (" $5 ")"}'; free -h | awk '/Mem/{print "  الذاكرة: " $3 " من " $2}'
+for b in /sys/class/power_supply/BAT*; do [ -d "$b" ] && echo "  البطارية: $(cat $b/capacity)% ($(cat $b/status))"; done
+t=$(cat /sys/class/thermal/thermal_zone0/temp 2>/dev/null); [ -n "$t" ] && echo "  الحرارة: $((t/1000))°C"
+hd "النسخ الاحتياطي"
+d=/var/lib/talabak/backups; [ -d $d ] && { echo "  عدد النسخ: $(ls $d 2>/dev/null | wc -l)"; echo "  الأحدث: $(ls -t $d 2>/dev/null | head -1)"; } || echo "  (لم يُعثر على مجلد النسخ)"
+hd "آخر أخطاء الخدمة"; journalctl -u talabak -p err -n 5 --no-pager 2>/dev/null | sed 's/^/  /' || true
+echo

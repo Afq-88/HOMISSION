@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# talabak-update — تحديث التطبيق بأمر واحد (يُشغَّل عبر SSH).
+#   talabak-update            نسخة احتياطية ← سحب آخر نسخة ← تحديث ← فحص الصحة
+#   talabak-update --check    يعرض هل توجد تحديثات دون تطبيقها
+#   talabak-update --rollback يرجع للنسخة السابقة (التي كانت قبل آخر تحديث)
+#   talabak-update --latest   يعود لآخر نسخة بعد رجوع سابق
+set -uo pipefail
+REPO="${TALABAK_REPO:-__REPO__}"; STATE=/var/lib/talabak/.update-state
+say() { printf '\n\033[1m%s\033[0m\n' "$*"; }; die() { printf '\n\033[31m✗ %s\033[0m\n' "$*" >&2; exit 1; }
+[ -d "$REPO/.git" ] || die "لا يوجد مستودع في $REPO (اضبط TALABAK_REPO أو أعد تشغيل install-remote-tools.sh)"
+G() { git -C "$REPO" "$@"; }
+health() { for i in 1 2 3 4 5 6 7 8 9 10; do curl -fsS -m 3 http://127.0.0.1:3000/healthz >/dev/null 2>&1 && return 0; sleep 1; done; return 1; }
+apply() { sudo bash "$REPO/talabak/deploy/update.sh"; }
+BR=$(G rev-parse --abbrev-ref HEAD); [ "$BR" = HEAD ] && BR=$(cat "$STATE.branch" 2>/dev/null || echo "")
+case "${1:-}" in
+  --check)
+    G fetch -q origin || die "تعذّر الاتصال بـ GitHub"; n=$(G rev-list --count HEAD..@{u} 2>/dev/null || echo "?")
+    echo "الفرع: $BR — الحالي: $(G rev-parse --short HEAD) — تحديثات متاحة: $n"; G log --oneline HEAD..@{u} 2>/dev/null | head -20; exit 0 ;;
+  --rollback)
+    prev=$(sudo cat "$STATE" 2>/dev/null) || die "لا توجد نسخة سابقة محفوظة"
+    say "الرجوع إلى $prev"; echo "$BR" | sudo tee "$STATE.branch" >/dev/null; G checkout -q --detach "$prev" || die "تعذّر الرجوع"; apply || die "فشل التحديث"
+    health && echo "✓ تم الرجوع والخدمة تعمل. للعودة لآخر نسخة: talabak-update --latest" || die "الخدمة لم تستجب" ; exit 0 ;;
+  --latest)
+    [ -n "$BR" ] || die "لا يوجد فرع محفوظ"; G checkout -q "$BR" || die "تعذّر الانتقال للفرع $BR"; G pull --ff-only -q || die "تعذّر السحب"; apply || die "فشل التحديث"
+    health && echo "✓ آخر نسخة تعمل" || die "الخدمة لم تستجب"; exit 0 ;;
+  "") ;;
+  *) die "خيار غير معروف: $1" ;;
+esac
+say "١/٥ نسخة احتياطية قبل التحديث"; sudo talabak-admin backup >/dev/null 2>&1 && echo "✓ تمت" || echo "⚠ تعذّرت النسخة الاحتياطية — سأكمل"
+say "٢/٥ سحب آخر نسخة من GitHub"; before=$(G rev-parse HEAD)
+G pull --ff-only || die "تعذّر السحب (تعديلات محلية أم تعارض؟). شغّل: git -C $REPO status"
+after=$(G rev-parse HEAD)
+if [ "$before" = "$after" ]; then echo "لا جديد — النسخة الحالية: $(G rev-parse --short HEAD)"; else echo "من $(G rev-parse --short "$before") إلى $(G rev-parse --short "$after")"; G log --oneline "$before..$after" | head -15; fi
+echo "$before" | sudo tee "$STATE" >/dev/null
+say "٣/٥ تطبيق التحديث"; apply || die "فشل التحديث — للرجوع: talabak-update --rollback"
+say "٤/٥ فحص الصحة"; health || die "الخدمة لم تستجب — للرجوع للنسخة السابقة: talabak-update --rollback (وللتفاصيل: sudo journalctl -u talabak -n 30 --no-pager)"
+echo "✓ {\"ok\":true}"
+say "٥/٥ تم"; echo "النسخة الآن: $(G rev-parse --short HEAD) — $(G log -1 --format=%s)"
