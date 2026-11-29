@@ -17,6 +17,7 @@
     let wordsTimer = null;
     // الترجمة: النص العربي هو المفتاح (واجهة الزائر فقط؛ الموظف والتعديل عربي دائمًا)
     const T = (str, p) => { const r = (fancy && window.I18N) ? I18N.t(str) : str; return p ? r.replace(/\{(\w+)\}/g, (m, k) => (p[k] != null ? p[k] : m)) : r; };
+    const WIDE = ['radio', 'multicheck', 'textarea', 'phone']; let fi = 0;
     const NUM = n => (L() === 'ar' ? K.num(n) : String(n));
     const L = () => (fancy && window.I18N ? I18N.lang() : 'ar');
     const countryName = c => { if (c.cc === '0') return T(c.name); if (L() === 'ar') return c.name; try { return new Intl.DisplayNames([I18N.loc()], { type: 'region' }).of(c.iso) || c.name; } catch { return c.name; } };
@@ -124,24 +125,25 @@
             <input id="${id}" type="tel" inputmode="tel" ${a} data-num="1" value="${esc(v)}" placeholder="${esc(T('مثال: 5XXXXXXX'))}" autocomplete="${opts.mode === 'kiosk' ? 'off' : 'tel-national'}" dir="ltr"></div>`; break;
       }
       const unkBtn = f.unknownOk && f.type !== 'select' ? `<button type="button" class="unk" data-unk="1" ${a} aria-pressed="${unk}">${unk ? '✓ ' : ''}${esc(T('غير محدد حاليًا'))}</button>` : '';
-      return `<div class="field ${err ? 'invalid' : ''}" data-fk="${k}"><label id="${id}-l" for="${id}">${esc(T(f.label))} ${tag}</label>${ctl}${unkBtn}${f.hint ? `<div class="hint">${esc(T(f.hint))}</div>` : ''}${err ? `<div class="err-msg" role="alert">${esc(err)}</div>` : ''}</div>`;
+      return `<div class="field ${err ? 'invalid' : ''} ${(f.type === 'multicheck' || f.type === 'textarea' || (f.type === 'radio' && f.options.length > 3)) ? 'w2' : ''}" data-fk="${k}" style="--i:${fi++}"><label id="${id}-l" for="${id}">${esc(T(f.label))} ${tag}</label>${ctl}${unkBtn}${f.hint ? `<div class="hint">${esc(T(f.hint))}</div>` : ''}${err ? `<div class="err-msg" role="alert">${esc(err)}</div>` : ''}</div>`;
     }
 
     // ---------- الشاشات ----------
     function stepper() {
-      const p = (st.step - 1) / 3;
-      return `<div class="route" style="--p:${p}" role="group" aria-label="${esc(T('خطوات التسجيل'))}"><div class="line"></div><div class="fill"></div>${BUS('bus')}<ol>${STEPS.map((label, i) => `<li class="${i + 1 < st.step ? 'done' : ''} ${i + 1 === st.step ? 'cur' : ''}" ${i + 1 === st.step ? 'aria-current="step"' : ''}><i>${i + 1 < st.step ? '✓' : (fancy ? NUM(i + 1) : i + 1)}</i><span>${esc(T(label))}</span></li>`).join('')}</ol></div>`;
+      const p = (st.step - 1) / 3, from = st.pPrev != null ? st.pPrev : p;
+      return `<div class="trip" style="--p:${from}" data-to="${p}" role="group" aria-label="${esc(T('خطوات التسجيل'))}"><div class="trk"><i></i></div>${BUS('tbus')}<ol>${STEPS.map((label, i) => `<li class="${i + 1 < st.step ? 'done' : ''} ${i + 1 === st.step ? 'cur' : ''}" ${i + 1 === st.step ? 'aria-current="step"' : ''}><b>${i + 1 < st.step ? '✓' : NUM(i + 1)}</b><span>${esc(T(label))}</span></li>`).join('')}</ol></div>`;
     }
     const SHORT = { subscriptions: 'اشتراكات النقل', charter: 'رحلات وحافلات VIP', ads: 'إعلانات الحافلات', towing: 'أوناش ونقل مركبات', workshop: 'ورش وإصلاح', other: 'أي استفسار' };
-    const hero = kind => {
-      const tod = K.tod();
+    const hero = () => ''; // احتياطي لوضع الموظف فقط
+    const band = kind => {
+      const ev = esc(T(cfg.event.name));
       const inner = kind === 'mini'
-        ? `<span class="h-eyebrow"><i></i>${esc(T(cfg.event.name))}</span>`
-        : `<span class="h-eyebrow"><i></i>${esc(T(cfg.event.name))} · ${esc(T('شركة النقل العام الكويتية'))}</span><h1 class="h-title">${esc(T('طلبك معنا'))}</h1>
-           <p class="h-sub">${esc(T('سجّل طلبك مرة واحدة ويتابعه فريقنا معك.'))}<br>${esc(T('نخدمك في'))} <span class="h-words" id="hw">${esc(T(SHORT[(cfg.services[0] || {}).id] || ''))}</span></p>
-           <div class="h-chips"><span>${esc(T('{n} خدمات', { n: NUM(cfg.services.length) }))}</span><span>${esc(T('بلا مستندات شخصية'))}</span><span>${esc(T('نتابع معك'))}</span></div>
-           ${kind === 'full' ? `<button type="button" class="btn btn-sign h-cta" data-scroll>${esc(T('اختر خدمتك'))} ↓</button>` : ''}`;
-      return `<section class="hero2 tod-${tod} ${kind === 'big' ? 'big' : ''} ${kind === 'mini' ? 'mini' : ''}">${K.scene(tod)}<div class="buslane">${K.bus()}</div><div class="road"></div><div class="hero2-in">${inner}</div></section>`;
+        ? `<span class="eyebrow"><i></i>${ev}</span>`
+        : `<span class="eyebrow"><i></i>${ev} · ${esc(T('شركة النقل العام الكويتية'))}</span><h1 class="b-title">${esc(T('طلبك معنا'))}</h1>
+           <p class="b-sub">${esc(T('سجّل طلبك مرة واحدة ويتابعه فريقنا معك.'))}<br>${esc(T('نخدمك في'))} <span class="b-words" id="hw">${esc(T(SHORT[(cfg.services[0] || {}).id] || ''))}</span></p>
+           <div class="b-chips"><span>${esc(T('{n} خدمات', { n: NUM(cfg.services.length) }))}</span><span>${esc(T('بلا مستندات شخصية'))}</span><span>${esc(T('نتابع معك'))}</span></div>
+           ${kind === 'big' ? `<button type="button" class="btn btn-sign big" data-start>${esc(T('ابدأ طلبًا جديدًا'))} ${fwdArrow()}</button><p class="welcome-hint">${esc(T('أي طلب أو استفسار — سجّله هنا وسيصل مباشرة إلى فريقنا.'))}</p>` : ''}`;
+      return `<section class="band ${kind}">${K.bandArt()}<div class="band-in">${inner}</div><div class="band-road"><div class="band-bus">${BUS('bus')}</div></div></section>`;
     };
     function errBanner() {
       const n = Object.keys(st.errors).length;
@@ -149,8 +151,8 @@
     }
     function stepService() {
       if (fancy) {
-        return `<div class="sect-h2"><h2>${esc(T('ما الذي تحتاجه اليوم؟'))}</h2><p>${esc(T('اختر خدمة واحدة للبدء. لا نطلب في هذه المرحلة أي مستندات شخصية.'))}</p></div>
-          <div class="tiles2">${cfg.services.map((s, i) => { const [c1, c2] = K.lineOf(s.id); return `<button type="button" class="tile2" data-tile="${s.id}" aria-pressed="${st.service === s.id}" style="--lc:${c1};--lc2:${c2};--i:${i}"><span class="tart" aria-hidden="true"><span class="tnum">${NUM(i + 1)}</span>${K.icon(s.id)}</span><span class="tbody"><b>${esc(T(s.label))}</b><small>${esc(T(s.desc || ''))}</small></span><span class="tgo" aria-hidden="true">${esc(T('اختيار'))} ${rtlArrow()}</span></button>`; }).join('')}</div>${st.errors.service ? `<div class="err-msg" role="alert">${esc(st.errors.service)}</div>` : ''}`;
+        return `<div class="sec-h"><h2>${esc(T('ما الذي تحتاجه اليوم؟'))}</h2><p>${esc(T('اختر خدمة واحدة للبدء. لا نطلب في هذه المرحلة أي مستندات شخصية.'))}</p></div>
+          <div class="routes">${cfg.services.map((sv, i) => { const [c1, c2] = K.lineOf(sv.id); return `<button type="button" class="rt" data-tile="${sv.id}" aria-pressed="${st.service === sv.id}" style="--lc:${c1};--lc2:${c2};--i:${i}"><span class="rt-art" aria-hidden="true"><span class="plq">${NUM(i + 1)}</span>${K.icon(sv.id)}</span><span class="rt-body"><b>${esc(T(sv.label))}</b><small>${esc(T(sv.desc || ''))}</small></span><span class="rt-go" aria-hidden="true">${fwdArrow()}</span></button>`; }).join('')}</div>${st.errors.service ? `<div class="err-msg" role="alert">${esc(st.errors.service)}</div>` : ''}`;
       }
       return `<h1>ما الخدمة التي تهمّك؟</h1><p class="lead">اختر خدمة واحدة للبدء. لا تتطلب هذه المرحلة أي مستندات شخصية.</p>
         <div class="tiles">${cfg.services.map(s => `<button type="button" class="tile photo" data-tile="${s.id}" aria-pressed="${st.service === s.id}"><span class="phw"><span class="ph" style="--img:url(${esc(s.img || '')})"></span></span><span class="ic" aria-hidden="true">${s.icon || '•'}</span><span class="tb"><b>${esc(s.label)}</b><small>${esc(s.desc || '')}</small></span></button>`).join('')}</div>${st.errors.service ? `<div class="err-msg" role="alert">${esc(st.errors.service)}</div>` : ''}`;
@@ -168,10 +170,10 @@
       return `<h1>${esc(s.icon || '')} ${esc(T(s.label))}</h1>
         ${s.notice ? `<div class="notice warn" role="note"><b>${esc(T('تنبيه:'))}</b> ${esc(T(s.notice))}${cfg.emergency_number ? ` <br>${esc(T('رقم الطوارئ الرسمي:'))} <b class="ltr">${esc(cfg.emergency_number)}</b>` : ''}</div>` : ''}
         <p class="lead">${esc(T('عبّئ ما تعرفه الآن.'))} ${esc(T('الحقول المعلَّمة بـ'))} <span class="req">*</span> ${esc(T('مطلوبة، وإن لم تعرف معلومة اختر «غير محدد حاليًا» وسنستكملها معك.'))}</p>
-        ${errBanner()}${step2Fields().map(fieldHtml).join('')}`;
+        ${errBanner()}<div class="fgrid">${step2Fields().map(fieldHtml).join('')}</div>`;
     }
     function stepContact() {
-      return `<h1>${esc(T('بيانات التواصل'))}</h1><p class="lead">${esc(T('نستخدمها للتواصل معك بشأن طلبك فقط.'))}</p>${errBanner()}${contactFields().map(fieldHtml).join('')}`;
+      return `<h1>${esc(T('بيانات التواصل'))}</h1><p class="lead">${esc(T('نستخدمها للتواصل معك بشأن طلبك فقط.'))}</p>${errBanner()}<div class="fgrid">${contactFields().map(fieldHtml).join('')}</div>`;
     }
     function reviewRows(fields, vals) {
       const c = ctx();
@@ -220,7 +222,7 @@
         <span class="grow"></span>${mode === 'staff' ? '<button class="btn btn-sign" data-new>＋ طلب جديد</button>' + (opts.openUrl ? `<a class="btn btn-ghost" href="${opts.openUrl(st.receipt)}">فتح الطلب</a>` : '') : (mode === 'kiosk' ? `<button class="btn btn-sign" data-new>${esc(T('بدء طلب جديد'))}</button>` : `<button class="btn btn-sign" data-new>${esc(T('تقديم طلب آخر'))}</button>`)}</div>`;
     }
     function screenWelcome() {
-      if (fancy) return `${hero('big')}<div class="vwrap welcome"><div class="cta"><button class="btn btn-primary big" data-start>${esc(T('ابدأ طلبًا جديدًا'))} ${fwdArrow()}</button><p class="hint" style="margin-top:14px">${esc(T('أي طلب أو استفسار — سجّله هنا وسيصل مباشرة إلى فريقنا.'))}</p></div></div>`;
+      if (fancy) return band('big');
       return `<div class="welcome">${hero(true)}<div class="cta"><button class="btn btn-primary big" data-start>ابدأ طلبًا جديدًا ←</button><p class="hint" style="margin-top:14px">أي طلب أو استفسار — سجّله هنا وسيصل مباشرة إلى فريقنا.</p></div></div>`;
     }
     function screenEdit() {
@@ -235,6 +237,13 @@
       return `<div class="actions">${back}<span class="grow"></span><button type="button" class="btn btn-primary" data-next>${esc(T('التالي'))} ${fwdArrow()}</button></div>`;
     }
 
+    // شريط الإجراءات: «السابق» لا يُفعَّل إلا عند وجود أخطاء، والتقدّم تلقائي عند اكتمال الخطوة
+    function dock() {
+      const rev = st.step === 4, err = hasErrors();
+      const back = `<button type="button" class="btn btn-ghost dk-back" data-back ${err ? '' : 'disabled'}>${backArrow()} ${esc(T('السابق'))}</button>`;
+      if (rev) return `<div class="dock rev">${back}<span class="grow"></span><button type="button" class="btn btn-sign" data-submit ${st.submitting ? 'disabled' : ''}>${st.submitting ? `<span class="spinner"></span> ${esc(T('جارٍ الحفظ…'))}` : (st.netError ? `↻ ${esc(T('إعادة المحاولة'))}` : esc(T('إرسال الطلب')))}</button></div>`;
+      return `<div class="dock" data-state="wait"><div class="dk-bar"><i></i></div><div class="dk-msg" aria-live="polite"><span class="dk-wait">${esc(T('أكمل الحقول المطلوبة'))} <b class="dk-n">0</b></span><span class="dk-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${esc(T('اكتملت البيانات — ننتقل تلقائيًا'))}</span></div><button type="button" class="btn btn-sign btn-sm dk-now" data-now>${esc(T('متابعة الآن'))} ${fwdArrow()}</button>${back}</div>`;
+    }
     function render(focusSel) {
       const y = window.scrollY, anim = st.anim || '', shake = !!st.shakeNow; st.anim = ''; st.shakeNow = false;
       let html;
@@ -242,16 +251,15 @@
       else if (st.screen === 'receipt') html = screenReceipt();
       else if (st.screen === 'edit') html = screenEdit();
       else if (fancy) {
+        fi = 0;
         const body = st.step === 1 ? stepService() : st.step === 2 ? stepNeeds() : st.step === 3 ? stepContact() : stepReview();
-        html = hero(st.step === 1 ? 'full' : 'mini') + (st.step === 1
-          ? `<div class="vwrap">${stepper()}<div class="picker"><div class="picker-card stepbox ${anim}">${body}</div></div></div>`
-          : `<div class="vwrap narrow">${stepper()}<div class="stepbox ${anim}"><div class="card">${svcHead()}${body}</div></div>${actions()}</div>`);
+        html = band(st.step === 1 ? 'full' : 'mini') + `<div class="shell"><section class="deck">${stepper()}<div class="stage"><div class="stepbox ${anim}">${st.step > 1 ? svcHead() : ''}${body}</div></div>${st.step > 1 ? dock() : ''}</section></div>`;
       }
       else html = (st.step === 1 && (mode === 'public' || mode === 'kiosk') ? hero(false) : '') + stepper() + `<div class="card">${st.step === 1 ? stepService() : st.step === 2 ? stepNeeds() : st.step === 3 ? stepContact() : stepReview()}</div>` + actions();
       const hp = mode === 'public' || mode === 'kiosk' ? `<div class="hp" aria-hidden="true"><label>${esc(T('الموقع'))}<input type="text" name="website" tabindex="-1" autocomplete="off" data-hp></label></div>` : '';
       root.innerHTML = html + hp;
       root.classList.toggle('shake', shake);
-      if (fancy) startWords();
+      if (fancy) { startWords(); afterRender(); }
       window.scrollTo(0, y);
       if (focusSel) { const el = root.querySelector(focusSel); if (el) el.focus({ preventScroll: false }); }
     }
@@ -278,13 +286,58 @@
     function setVal(scope, key, value) {
       (scope === 'c' ? st.common : st.fields)[key] = value; st.dirty = true; delete st.errors[scope + '.' + key]; st.netError = null; st.idem = null;
     }
-    function go(step) { st.anim = step > st.step ? 'fwd' : (step < st.step ? 'back' : ''); st.step = step; st.showErr = false; render(); toTop(); }
+    let leaving = false, autoT = null, autoMs = 1500;
+    function go(step) {
+      if (leaving) return;
+      const dir = step > st.step ? 'fwd' : (step < st.step ? 'back' : '');
+      const apply = () => { leaving = false; clearTimeout(autoT); autoT = null; st.pPrev = fancy && dir ? (st.step - 1) / 3 : null; st.anim = dir; st.step = step; st.showErr = false; render(); toTop(); };
+      const box = fancy && dir && st.screen === 'form' && !matchMedia('(prefers-reduced-motion: reduce)').matches ? root.querySelector('.stepbox') : null;
+      if (!box) return apply();
+      leaving = true; clearTimeout(autoT); autoT = null; box.classList.add('leaving', 'to-' + dir); setTimeout(apply, 270); // خروج هادئ للبطاقة ثم دخول الخطوة التالية
+    }
     function next() {
       if (st.step === 1) { if (!st.service) { st.errors = { service: 'اختر خدمة للمتابعة' }; return render(); } return go(2); }
       const errs = validate(st.step === 2 ? step2Fields() : step3Fields());
       st.errors = errs;
       if (Object.keys(errs).length) { st.shakeNow = true; render(); const first = root.querySelector('.invalid'); if (first) first.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
       go(st.step + 1);
+    }
+    // ---------- الانتقال التلقائي عند اكتمال بيانات الخطوة ----------
+    const stepFields = () => (st.step === 2 ? step2Fields() : step3Fields());
+    const allFields = () => [partyField, ...needFields(), ...contactFields()];
+    const hasErrors = () => Object.keys(st.errors).length > 0 || !!st.netError;
+    function setDock() {
+      const d = root.querySelector('.dock'); if (!d) return;
+      const back = d.querySelector('[data-back]'); if (back) back.disabled = !hasErrors();
+      if (d.classList.contains('rev')) return;
+      const n = Object.keys(validate(stepFields())).length, nEl = d.querySelector('.dk-n'); if (nEl) nEl.textContent = NUM(n);
+      d.dataset.state = n > 0 ? 'wait' : (autoT ? 'auto' : 'ready'); d.style.setProperty('--auto-ms', autoMs + 'ms');
+    }
+    function autoCancel() { clearTimeout(autoT); autoT = null; setDock(); }
+    function autoCheck(fast) {
+      clearTimeout(autoT); autoT = null;
+      if (!fancy || st.screen !== 'form' || (st.step !== 2 && st.step !== 3) || st.submitting || leaving) return setDock();
+      const ae = document.activeElement, typing = !fast && ae && root.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+      if (!typing && Object.keys(validate(stepFields())).length === 0) { autoMs = fast ? 180 : 1500; autoT = setTimeout(() => { autoT = null; next(); }, autoMs); }
+      setDock();
+    }
+    function paintErr(key, msg) {
+      const fe = root.querySelector(`.field[data-fk="${key}"]`); if (!fe) return;
+      fe.classList.toggle('invalid', !!msg); let m = fe.querySelector('.err-msg');
+      if (!msg) { if (m) m.remove(); return; }
+      if (!m) { m = document.createElement('div'); m.className = 'err-msg'; m.setAttribute('role', 'alert'); fe.appendChild(m); } m.textContent = msg;
+    }
+    function blurCheck(el) { // عند مغادرة الحقل: نُظهر الخطأ فقط إن كتب الزائر شيئًا غير صحيح (لا نُلحّ على الحقول الفارغة)
+      const sc = el.dataset.s, k = el.dataset.k; if (!k || k === 'phone_cc') return;
+      const f = allFields().find(x => x.scope === sc && x.key === k); if (!f) return;
+      const key = sc + '.' + k, v = (sc === 'c' ? st.common : st.fields)[k], e = empty(v) ? '' : fieldError(f);
+      if (e) st.errors[key] = e; else delete st.errors[key];
+      paintErr(key, e);
+    }
+    function afterRender() {
+      const trip = root.querySelector('.trip');
+      if (trip && st.pPrev != null) { const to = trip.dataset.to, cur = trip.querySelector('li.cur'); if (cur && st.pPrev < +to) cur.classList.add('arrive'); void trip.offsetWidth; requestAnimationFrame(() => trip.style.setProperty('--p', to)); st.pPrev = null; }
+      setDock();
     }
     function payload() {
       const f = {}; const c = ctx();
@@ -371,7 +424,7 @@
     }
 
     // ---------- وضع الجهاز اللوحي المشترك ----------
-    function wipe() { clearTimeout(idleTimer); clearTimeout(warnTimer); clearInterval(countTimer); const m = document.getElementById('idle-modal'); if (m) m.remove(); st = fresh(); if (mode === 'kiosk' && fancy && window.I18N && I18N.lang() !== 'ar') { I18N.set('ar', { persist: false }); return; } render(); window.scrollTo(0, 0); }
+    function wipe() { clearTimeout(autoT); autoT = null; clearTimeout(idleTimer); clearTimeout(warnTimer); clearInterval(countTimer); const m = document.getElementById('idle-modal'); if (m) m.remove(); st = fresh(); if (mode === 'kiosk' && fancy && window.I18N && I18N.lang() !== 'ar') { I18N.set('ar', { persist: false }); return; } render(); window.scrollTo(0, 0); }
     function armIdle() {
       if (mode !== 'kiosk' || st.screen === 'welcome') return;
       clearTimeout(idleTimer); clearTimeout(warnTimer);
@@ -429,9 +482,10 @@
         if (fancy && !matchMedia('(prefers-reduced-motion: reduce)').matches) { if (t.classList.contains('picked')) return; t.classList.add('picked'); return void setTimeout(() => go(2), 300); }
         return go(2);
       }
-      if (t.dataset.radio) { setVal(t.dataset.s, t.dataset.k, t.dataset.v); return render(); }
-      if (t.dataset.multi) { const cur = st.fields[t.dataset.k] || []; const v = t.dataset.v; setVal('f', t.dataset.k, cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v]); return render(); }
-      if (t.dataset.unk) { const sc = t.dataset.s, k = t.dataset.k; const on = (sc === 'c' ? st.common : st.fields)[k] === UNK; setVal(sc, k, on ? '' : UNK); return render(); }
+      if (t.dataset.radio) { setVal(t.dataset.s, t.dataset.k, t.dataset.v); render(); return autoCheck(); }
+      if (t.dataset.multi) { const cur = st.fields[t.dataset.k] || []; const v = t.dataset.v; setVal('f', t.dataset.k, cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v]); render(); return autoCheck(); }
+      if (t.dataset.unk) { const sc = t.dataset.s, k = t.dataset.k; const on = (sc === 'c' ? st.common : st.fields)[k] === UNK; setVal(sc, k, on ? '' : UNK); render(); return autoCheck(); }
+      if (t.hasAttribute('data-now')) { clearTimeout(autoT); autoT = null; return next(); }
       if (t.hasAttribute('data-next')) return next();
       if (t.hasAttribute('data-back')) return go(st.step - 1);
       if (t.dataset.goto) { e.preventDefault(); return go(+t.dataset.goto); }
@@ -452,13 +506,21 @@
       if (!el.dataset.k) return;
       setVal(el.dataset.s, el.dataset.k, el.value);
       const wrapEl = el.closest('.field'); if (wrapEl) { wrapEl.classList.remove('invalid'); const m = wrapEl.querySelector('.err-msg'); if (m) m.remove(); }
+      if (fancy) autoCancel();
+    });
+    root.addEventListener('focusin', e => { if (fancy && e.target.dataset && e.target.dataset.k !== undefined) autoCancel(); });
+    root.addEventListener('keydown', e => { // Enter: الحقل التالي، وعند آخر حقل نُكمل فورًا إن كانت الخطوة مكتملة
+      if (!fancy || e.key !== 'Enter' || e.isComposing) return; const el = e.target; if (!(el.matches && el.matches('input[data-k]'))) return; e.preventDefault();
+      const list = [...root.querySelectorAll('.stepbox [data-k]')].filter(x => !x.disabled && x.offsetParent && x.matches('input,select,textarea')), i = list.indexOf(el);
+      if (i >= 0 && i < list.length - 1) list[i + 1].focus(); else { el.blur(); setTimeout(() => autoCheck(true), 10); }
     });
     root.addEventListener('change', e => {
       const el = e.target;
       if (el.hasAttribute('data-test')) { st.isTest = el.checked; return; }
-      if (el.tagName === 'SELECT' && el.dataset.k) { setVal(el.dataset.s, el.dataset.k, el.value); render(); }
+      if (el.tagName === 'SELECT' && el.dataset.k) { setVal(el.dataset.s, el.dataset.k, el.value); render(); autoCheck(); }
     });
-    root.addEventListener('focusout', e => { const el = e.target; if (el.dataset && el.dataset.num !== undefined) { const v = nd(el.value); if (v !== el.value) { el.value = v; setVal(el.dataset.s, el.dataset.k, v); } } });
+    root.addEventListener('focusout', e => { const el = e.target; if (el.dataset && el.dataset.num !== undefined) { const v = nd(el.value); if (v !== el.value) { el.value = v; setVal(el.dataset.s, el.dataset.k, v); } }
+      if (fancy && el.dataset && el.dataset.k !== undefined && el.tagName !== 'SELECT') setTimeout(() => { blurCheck(el); autoCheck(); }, 0); });
 
     render();
     return { reset: wipe, state: () => st, refresh: () => render() };

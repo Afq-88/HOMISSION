@@ -91,5 +91,17 @@
   const AR = '٠١٢٣٤٥٦٧٨٩';
   const num = n => String(n).replace(/\d/g, d => AR[d]);
 
-  window.KArt = { tod, scene, bus, icon, lineOf, num };
+
+  // ---------- خط أفق خفيف لرأس الصفحة (خطوط بيضاء شفافة: أبراج الكويت وأبنية) ----------
+  function bandArt() {
+    return `<svg class="band-art" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#fff" fill-opacity=".05" stroke="#fff" stroke-opacity=".22" stroke-width="2" stroke-linejoin="round">
+      <rect x="40" y="200" width="70" height="120"/><rect x="120" y="150" width="54" height="170"/><rect x="186" y="215" width="86" height="105"/><rect x="290" y="240" width="60" height="80"/>
+      <path d="M560 320V92h10v228z"/><ellipse cx="565" cy="116" rx="26" ry="14"/><ellipse cx="565" cy="176" rx="20" ry="11"/><path d="M565 40V92"/>
+      <path d="M642 320V150h8v170z"/><circle cx="646" cy="168" r="13"/><path d="M646 118v32"/>
+      <path d="M712 320V120h6v200z"/><path d="M715 70v50"/>
+      <rect x="830" y="190" width="64" height="130"/><rect x="904" y="130" width="46" height="190"/><path d="M962 320V150l22-24 22 24v170z"/><rect x="1030" y="215" width="90" height="105"/><rect x="1130" y="170" width="60" height="150"/></g>
+      <circle cx="880" cy="74" r="24" fill="#eae71a" fill-opacity=".9"/></svg>`;
+  }
+
+  window.KArt = { tod, scene, bus, icon, lineOf, num, bandArt };
 })();
