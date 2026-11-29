@@ -214,3 +214,6 @@ body.kiosk .langbtn { min-height: 56px; font-size: 18px; }
   body.visitor { background: #fff; } body.visitor::before, .vhead, .band, .trip, .actions, .dock, .foot, .no-print, .drive, .okbar, .cf, .langwrap { display: none !important; }
   .success-wrap { padding: 0; } .visitor .receipt { animation: none; box-shadow: none; border: 2px solid #2b338c; } .visitor .receipt .rt, .visitor .receipt .ref { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .visitor .receipt .tear::before, .visitor .receipt .tear::after { background: #fff; }
 }
+
+.credit { position: relative; z-index: 2; text-align: center; font-size: 13px; color: var(--muted); letter-spacing: .3px; padding: 0 16px 28px; opacity: .85; }
+@media print { .credit { display: none; } }

@@ -26,3 +26,6 @@ main.wrap h1 { font-size: clamp(24px, 3.4vw, 30px); margin: 4px 0 16px; }
   input, select, textarea { font-size: 16px; } /* يمنع تكبير iOS التلقائي عند التركيز */
 }
 @media (max-width: 420px) { .brand b { font-size: 17px; } .stat b, .stat .n { font-size: 26px; } }
+
+.credit { text-align: center; font-size: 13px; color: var(--muted); padding: 6px 16px 26px; opacity: .85; letter-spacing: .3px; }
+@media print { .credit { display: none; } }

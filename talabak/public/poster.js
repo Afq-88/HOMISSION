@@ -45,7 +45,7 @@
         <ul class="svcs">${SVCS.map(([id, ar, en]) => { const [c1, c2] = K.lineOf(id); return `<li style="--c1:${c1};--c2:${c2}"><span class="ic">${K.icon(id)}</span><b>${esc(ar)}</b><small>${esc(en)}</small></li>`; }).join('')}</ul>
       </section>
       <footer class="bot"><div class="road"><div class="bus">${K.bus()}</div></div>
-        <div class="fine"><span class="u" dir="ltr">${esc(show)}</span><span>تسجيل الطلب لا يُعد تأكيدًا للحجز أو تفعيلًا للخدمة. بياناتك تُستخدم لمعالجة الطلب والتواصل بشأنه فقط.</span></div></footer>`;
+        <div class="fine"><span class="u" dir="ltr">${esc(show)}</span><span>تسجيل الطلب لا يُعد تأكيدًا للحجز أو تفعيلًا للخدمة. بياناتك تُستخدم لمعالجة الطلب والتواصل بشأنه فقط.</span><span class="by" dir="ltr">by Ahmad AlQattan</span></div></footer>`;
   }
   document.getElementById('print').onclick = () => window.print();
   tagIn.oninput = () => { const v = clean(tagIn.value); if (v !== tagIn.value) tagIn.value = v; draw(); };

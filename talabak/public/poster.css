@@ -30,3 +30,5 @@ h1::after { content: ""; display: block; height: 3.2mm; width: 78%; margin: 1.5m
 .fine { display: flex; justify-content: space-between; align-items: center; gap: 6mm; padding: 2.4mm 12mm; background: var(--navy); color: #fff; font-size: 2.8mm; line-height: 1.4; } .fine .u { font-weight: 700; font-size: 3.6mm; color: var(--yellow); letter-spacing: .2mm; flex: none; }
 @media screen and (max-width: 900px) { .sheet { zoom: .6; } }
 @media print { @page { size: A4; margin: 0; } body { background: #fff; } .tools { display: none !important; } .stage { padding: 0; display: block; overflow: visible; } .sheet { box-shadow: none; zoom: 1; break-inside: avoid; } }
+
+.fine .by { flex: none; font-weight: 700; color: var(--gold); letter-spacing: .3px; font-size: 3mm; }
