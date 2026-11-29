@@ -662,3 +662,7 @@ test('الصلاحيات: قوالب ومنع التصعيد وتطبيقها ع
   assert.equal((await call('GET', '/api/admin/export/requests.csv?pii=1', null, { cookie: viewer })).status, 403);
   const cat = await call('GET', '/api/admin/perms', null, { cookie: boss }); assert.ok(cat.data.catalog.length >= 15 && cat.data.presets.length >= 3);
 });
+
+test('صفحة نماذج خط المباركية تُفتح من /route/ و/route', async () => {
+  for (const u of ['/route/', '/route', '/route/data.js']) { const r = await fetch(base + u); assert.equal(r.status, 200, u); }
+});

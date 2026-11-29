@@ -456,6 +456,7 @@ function serveStatic(req, res, pathname) {
   let rel = pathname;
   if (rel === '/' || rel === '/kiosk') rel = '/index.html';
   else if (rel === '/staff' || rel === '/staff/') rel = '/staff.html';
+  else if (rel === '/route' || rel === '/route/') rel = '/route/index.html'; // معاينة نماذج خط المباركية
   const file = path.normalize(path.join(cfg.PUBLIC_DIR, rel));
   if (!file.startsWith(cfg.PUBLIC_DIR + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return false;
   const ext = path.extname(file);
