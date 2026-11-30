@@ -145,3 +145,16 @@
   /* ٣ مدينة من ورق: العنوان يهبط، والمباني تنمو من اللوح (برمجيًا) */
   .mub-paper:not(.mub-in) .pp-stage { opacity: .0; } .mub-paper.mub-in .pp-stage { animation: mub-fade .6s both; }
 }
+
+/* ===== راية المحطة وبطاقة «الركوب من الشارع» ===== */
+.mub .mub-sway { transform-box: view-box; animation: mub-sway 3.4s ease-in-out infinite; } @keyframes mub-sway { 0%, 100% { transform: skewX(0deg); } 50% { transform: skewX(-4deg); } }
+.mub-stopcard { display: flex; align-items: center; gap: 16px; padding: 10px 16px 10px 12px; border-radius: 18px; }
+.mub-stopcard .sc-art { flex: none; width: 190px; height: auto; border-radius: 14px; }
+.mub-stopcard .sc-t b { display: block; font-size: 17px; margin-bottom: 2px; } .mub-stopcard .sc-t span { font-size: 14.5px; line-height: 1.6; }
+.mub-stopcard .sc-flag .mub-sway { animation: mub-sway 3.4s ease-in-out infinite; }
+.mub-stopcard .sc-bus { animation: sc-roll 5s ease-in-out infinite alternate; } @keyframes sc-roll { to { transform: translateX(26px); } }
+.mub-pulse .p-stop { background: linear-gradient(100deg, rgba(255, 203, 5, .16), rgba(61, 255, 176, .08)); border: 1px solid rgba(255, 203, 5, .45); color: #fff; }
+.mub-pulse .p-stop .sc-t b { color: #ffcb05; } .mub-pulse .p-stop .sc-t span { color: #d6efee; }
+.mub-facts li.f-stop { background: rgba(255, 203, 5, .16); border-color: rgba(255, 203, 5, .55); }
+@media (max-width: 639px) { .mub-stopcard { flex-direction: column; align-items: stretch; text-align: center; } .mub-stopcard .sc-art { width: 100%; max-width: 280px; margin-inline: auto; } }
+@media (prefers-reduced-motion: reduce) { .mub .mub-sway, .mub-stopcard .sc-bus { animation: none !important; } }

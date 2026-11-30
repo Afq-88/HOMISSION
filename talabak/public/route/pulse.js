@@ -10,7 +10,7 @@
       const head = M.html('div', 'p-head', `<span class="p-eyebrow"><i></i>${M.esc(S.title)}</span><h2>المدينة تنبض… والمهرجان يناديك</h2><p>من «${M.esc(S.boarding)}» إلى «${M.esc(S.destination)}» في رحلة مجانية قصيرة.</p>`, root);
       const ctl = M.controls(ctx, 'p-ctl'); head.appendChild(ctl);
       const stage = M.html('div', 'p-stage', '', root); if (sc === 'lg' || sc === 'md') stage.appendChild(head);
-      const pad = sc === 'lg' ? { l: 40, r: 340, t: 44, b: 70 } : sc === 'md' ? { l: 30, r: 240, t: 40, b: 70 } : { l: 26, r: 26, t: 56, b: 76 };
+      const pad = sc === 'lg' ? { l: 40, r: 340, t: 112, b: 70 } : sc === 'md' ? { l: 30, r: 240, t: 108, b: 70 } : { l: 26, r: 26, t: 118, b: 76 };
       const proj = M.fit(ctx.routePts(), W, H, pad);
       const svg = M.el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'خريطة ليلية لمسار ' + M.mapName(ctx), class: 'p-svg' }, stage);
       const defs = M.el('defs', {}, svg);
@@ -44,8 +44,12 @@
       [[s, 'start'], [d, 'drop']].forEach(([p, k]) => { const g = M.el('g', { transform: `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})`, class: 'p-stop ' + k }, gM);
         M.el('circle', { r: 16, fill: 'none', stroke: GOLD, 'stroke-width': 2, class: 'p-ring' }, g); M.el('circle', { r: 11, fill: GOLD, opacity: .28 }, g); M.el('circle', { r: 7.5, fill: GOLD, stroke: '#06202a', 'stroke-width': 2.5 }, g);
         if (k === 'drop') M.el('path', { d: 'M0 -3.4l1.1 2.4 2.6.3-1.9 1.8.5 2.6L0 2.4l-2.3 1.3.5-2.6-1.9-1.8 2.6-.3z', fill: '#06202a', transform: 'translate(0 .3) scale(1.2)' }, g); else M.el('circle', { r: 2.4, fill: '#06202a' }, g); });
-      const labs = ctx.placeLabels({ proj, W, H, blocked: blockR ? [blockR] : [], obstacles: obst.concat([s, d]), size: 12.5,
-        points: [{ text: 'الركوب · ' + S.boarding, anchor: s, size: 13, prefer: [[0, 1], [1, 1], [-1, 1], [1, 0], [-1, 0]], gap: 20, style: { plate: 'rgba(6,32,42,.92)', plateStroke: GOLD, plateSw: 1.5, fill: '#fff', weight: 700 } },
+      // رايات محطات الباص على الشارع (كما في اللافتات الفعلية)
+      const fs = sc === 'sm' ? .82 : 1, gF = ctx.rv(M.el('g', { class: 'p-flags' }, svg), 3.0);
+      gF.innerHTML = M.flagG(s[0], s[1], fs) + M.flagG(d[0], d[1], fs);
+      const flagBox = q => [q[0] - 26 * fs, q[1] - 90 * fs, 52 * fs, 92 * fs];
+      const labs = ctx.placeLabels({ proj, W, H, blocked: (blockR ? [blockR] : []).concat([flagBox(s), flagBox(d)]), obstacles: obst.concat([s, d]), size: 12.5,
+        points: [{ text: 'الركوب · محطة الباص ' + S.boarding, anchor: s, size: 13, prefer: [[0, 1], [1, 1], [-1, 1], [1, 0], [-1, 0]], gap: 20, style: { plate: 'rgba(6,32,42,.92)', plateStroke: GOLD, plateSw: 1.5, fill: '#fff', weight: 700 } },
           { text: 'النزول · ' + S.destination, anchor: d, size: 13.5, prefer: [[0, -1], [-1, -1], [1, -1], [-1, 0], [1, 0]], gap: 20, style: { plate: GOLD, fill: '#06202a', weight: 800 } }],
         streets: ctx.streetLabelItems(proj, W, H, sc === 'sm' ? 7 : 12).map(i => ({ text: i.text, pts: i.pts, major: i.major, clear: 7 })) });
       ctx.rv(ctx.drawLabels(svg, labs, { point: {}, street: { fill: '#9fe3e6', halo: '#06202a', haloW: 3.6, size: sc === 'sm' ? 11 : 12.5, weight: 600 } }), 3.1);
@@ -54,7 +58,7 @@
       const trail = M.el('path', { d: dOut, fill: 'none', stroke: '#fff', 'stroke-width': 4, 'stroke-linecap': 'round', opacity: 0, pathLength: ctx.LEN.out, class: 'p-trail' }, gOut), trailB = M.el('path', { d: dBack, fill: 'none', stroke: '#fff', 'stroke-width': 3.4, 'stroke-linecap': 'round', opacity: 0, pathLength: ctx.LEN.back }, gBack);
       const foot = M.html('div', 'p-foot', '', root);
       const bar = M.html('div', 'p-bar', '', foot); const cap = M.html('div', 'mub-caption p-cap', '', bar); M.bindCaption(ctx, cap); bar.appendChild(M.legendEl('p-leg', { out: GREEN, back: GOLD }));
-      foot.appendChild(M.factsEl(ctx, 'p-facts')); foot.appendChild(M.notesEl(ctx, 'p-notes', { short: sc === 'sm' })); root.appendChild(M.liveEl());
+      foot.appendChild(M.stopCard(ctx, 'p-stop')); foot.appendChild(M.factsEl(ctx, 'p-facts', ['free', 'dur', 'freq', 'first', 'last', 'bus'])); foot.appendChild(M.notesEl(ctx, 'p-notes', { short: sc === 'sm' })); root.appendChild(M.liveEl());
       if (sc === 'sm') { /* الرأس قبل الخريطة */ }
       ctx.on('mode', () => { const m = ctx.state.mode; gOut.style.opacity = m === 'back' ? .14 : 1; gBack.style.opacity = m === 'out' ? .14 : 1; trail.setAttribute('opacity', 0); trailB.setAttribute('opacity', 0); mv.setAttribute('opacity', 0); });
       ctx.on('progress', L => { if (!L) return; const p = ctx.pointAt(L.dir, L.d), q = proj([p.x, p.y]); mv.setAttribute('transform', `translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})`); tri.setAttribute('transform', `rotate(${(p.ang * 180 / Math.PI).toFixed(1)})`); mv.setAttribute('opacity', 1);

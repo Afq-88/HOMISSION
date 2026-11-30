@@ -128,6 +128,7 @@
   const S = window.MUB_SERVICE;
   const FACTS = () => [
     { k: 'free', ic: '🆓', t: S.free ? 'خدمة مجانية' : 'برسوم' },
+    { k: 'stop', ic: '🚏', t: S.boardingNote, strong: true },
     { k: 'dur', ic: '⏱', t: `مدة الرحلة ${S.durationMin} دقائق`, src: true },
     { k: 'freq', ic: '🔁', t: `رحلة كل ${S.everyMin} دقيقة`, src: true },
     { k: 'first', ic: '🌤', t: `أول رحلة ${S.first.time} من ${S.first.from}`, src: true },
