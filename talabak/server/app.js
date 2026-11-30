@@ -129,7 +129,7 @@ function login(req, res, body) {
 
 // ---------- الإعدادات ----------
 const SETTING_RULES = {
-  event_name: ['str', 100], ref_prefix: ['code', 12], event_code: ['code', 12], event_start: ['date'], event_end: ['date'], accepting: ['bool'],
+  event_name: ['str', 100], ref_prefix: ['code', 12], event_code: ['code', 12], event_start: ['date'], event_end: ['date'], accepting: ['bool'], route_enabled: ['bool'],
   closed_message: ['str', 300], public_base_url: ['url'], official_channel_text: ['str', 300], official_channel_url: ['str', 300], emergency_number: ['str', 30],
   response_promise: ['str', 300], whatsapp_link_enabled: ['bool'], retention_archive_days: ['int', 1, 3650], retention_delete_days: ['int', 1, 3650], retention_anonymize_days: ['int', 1, 3650], require_2fa: ['bool'],
   kiosk_idle_seconds: ['int', 30, 900], kiosk_warn_seconds: ['int', 10, 120], rate_limit_per_10min: ['int', 5, 2000], followup_template: ['str', 1500], privacy_text: ['str', 800],
@@ -157,7 +157,7 @@ function publicConfig() {
   const services = getServices().filter(x => x.active !== false).map(x => ({ ...x, fields: x.fields.filter(f => f.active !== false).map(f => (f.options ? { ...f, options: f.options.filter(op => op.active !== false) } : f)) }));
   return {
     event: { name: s.event_name, start: s.event_start, end: s.event_end, accepting: s.accepting, closed_message: s.closed_message },
-    base_url: s.public_base_url || '', privacy_text: s.privacy_text, emergency_number: s.emergency_number, kiosk: { idle: s.kiosk_idle_seconds, warn: s.kiosk_warn_seconds },
+    route_enabled: s.route_enabled !== false, base_url: s.public_base_url || '', privacy_text: s.privacy_text, emergency_number: s.emergency_number, kiosk: { idle: s.kiosk_idle_seconds, warn: s.kiosk_warn_seconds },
     services, countries: U.COUNTRIES.map(c => ({ cc: c.cc, name: c.name, iso: c.iso, len: c.len, first: c.first.source })), party: S.PARTY, channels: S.CHANNELS, pref_times: S.PREF_TIMES,
     unknown_label: S.UNKNOWN_LABEL, unknown: S.UNKNOWN,
     logo: fs.existsSync(path.join(cfg.PUBLIC_DIR, 'brand', 'logo.png')) ? '/brand/logo.png' : null,

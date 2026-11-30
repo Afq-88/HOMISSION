@@ -217,3 +217,20 @@ body.kiosk .langbtn { min-height: 56px; font-size: 18px; }
 
 .credit { position: relative; z-index: 2; text-align: center; font-size: 13px; color: var(--muted); letter-spacing: .3px; padding: 0 16px 28px; opacity: .85; }
 @media print { .credit { display: none; } }
+
+/* ---------- خط المباركية: شارة في الترويسة + قسم الخريطة ---------- */
+.b-promo { display: inline-flex; align-items: center; gap: 10px; margin-top: 16px; padding: 8px 18px; border-radius: 99px; background: var(--gold); color: var(--ink); font-weight: 800; font-size: 16px; text-decoration: none; box-shadow: 0 5px 0 var(--gold2), 0 10px 22px rgba(0, 0, 0, .22); animation: rise .8s var(--ease) both .75s; transition: transform .2s var(--ease); }
+.b-promo:hover { transform: translateY(-2px); } .b-promo:active { transform: translateY(2px); } .b-promo:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.b-promo i { font-style: normal; font-size: 20px; } .b-promo b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--gold); font-size: 14px; animation: promo-bob 1.6s ease-in-out infinite; }
+@keyframes promo-bob { 50% { transform: translateY(3px); } }
+.rt-sec { position: relative; z-index: 3; max-width: 1100px; margin: 34px auto 0; padding-inline: clamp(12px, 3vw, 24px); scroll-margin-top: 16px; }
+.rt-sec[hidden] { display: none; }
+.rt-head { text-align: center; margin-bottom: 18px; } .rt-head h2 { font-family: var(--f-kufi); font-size: clamp(28px, 4.4vw, 42px); margin: 10px 0 4px; } .rt-head p { color: var(--muted); max-width: 52ch; margin: 0 auto; }
+.rt-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; padding: 3px 16px; border-radius: 99px; background: #fff; color: var(--navy); border: 1.5px solid var(--gold); box-shadow: 0 2px 0 var(--gold); }
+.rt-map { min-height: 420px; position: relative; }
+.rt-load { position: absolute; inset: 0; border-radius: 28px; background: linear-gradient(110deg, #0b1b2d 30%, #12304a 50%, #0b1b2d 70%) 0 0 / 220% 100%; animation: rt-shim 1.6s linear infinite; opacity: .9; }
+@keyframes rt-shim { to { background-position: -220% 0; } }
+.mub .rt-load, .rt-map .mub ~ .rt-load { display: none; }
+body.kiosk .rt-sec { display: none; }
+@media print { .rt-sec, .b-promo { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .b-promo, .b-promo b, .rt-load { animation: none !important; } }

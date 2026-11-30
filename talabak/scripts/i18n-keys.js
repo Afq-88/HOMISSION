@@ -8,6 +8,8 @@ for (const m of src.matchAll(/\bT\(\s*'((?:[^'\\]|\\.)*)'/g)) keys.add(m[1].repl
 for (const m of src.matchAll(/\b(?:label|hint): '((?:[^'\\]|\\.)*[\u0600-\u06FF](?:[^'\\]|\\.)*)'/g)) keys.add(m[1]);
 for (const m of src.matchAll(/const (?:SHORT) = \{([^}]*)\}/g)) for (const x of m[1].matchAll(/'((?:[^'\\]|\\.)+)'/g)) if (/[؀-ۿ]/.test(x[1])) keys.add(x[1]);
 for (const k of ['NEXT_BASE', 'CONFIRM']) { const m = src.match(new RegExp(`const ${k} = '((?:[^'\\\\]|\\\\.)*)'`)); if (m) keys.add(m[1]); }
+const pub = fs.readFileSync(path.join(root, 'public/public.js'), 'utf8');
+for (const m of pub.matchAll(/\bT\(\s*'((?:[^'\\]|\\.)*)'/g)) keys.add(m[1].replace(/\\'/g, "'"));
 const svc = require(path.join(root, 'server/services.js'));
 const cfg = require(path.join(root, 'server/config.js'));
 const walk = (o, k) => {

@@ -28,16 +28,32 @@
     menu.onclick = e => { const b = e.target.closest('[data-lang]'); if (!b) return; close(); I18N.set(b.dataset.lang, { persist: !kiosk }); btn.focus(); };
     document.addEventListener('click', close);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { close(); btn.focus(); } });
-    I18N.onChange(() => { chrome(); if (formApi) formApi.refresh(); else if (cfg && !cfg.event.accepting) closedCard(); });
+    I18N.onChange(() => { chrome(); const th = document.querySelector('#mubarakiya .rt-head'); if (th) th.outerHTML = teaserHtml(); if (formApi) formApi.refresh(); else if (cfg && !cfg.event.accepting) closedCard(); });
   }
   function closedCard() { main.innerHTML = `<div class="vwrap narrow" style="padding-top:130px"><div class="card"><h1>${esc(T('استقبال الطلبات متوقف'))}</h1><p>${esc(T(cfg.event.closed_message))}</p></div></div>`; }
+  // ---------- قسم «خط المباركية المجاني» (خريطة نبض المدينة): يُحمَّل عند الاقتراب منه فقط ----------
+  const RS = ['/route/data.js', '/route/service.js', '/route/mub-core.js', '/route/mub-ui.js', '/route/pulse.js'];
+  const loadJs = src => new Promise(res => { const s = document.createElement('script'); s.src = src; s.onload = () => res(true); s.onerror = () => res(false); document.head.appendChild(s); });
+  function teaserHtml() { return `<div class="rt-head"><span class="rt-eyebrow"><i aria-hidden="true">🚌</i>${esc(T('خدمة مجانية للزوار'))}</span><h2>${esc(T('كيف تصل إلى المهرجان؟'))}</h2><p>${esc(T('اركب خط المباركية المجاني من مجمع الوزارات، وتابع الطريق على الخريطة.'))}</p></div>`; }
+  function setupRoute() {
+    if (!cfg || cfg.route_enabled === false || document.getElementById('mubarakiya')) return;
+    const sec = document.createElement('section'); sec.id = 'mubarakiya'; sec.className = 'rt-sec'; sec.setAttribute('aria-labelledby', 'rt-h'); sec.innerHTML = teaserHtml() + '<div class="rt-map" id="rt-map"><div class="rt-load" aria-hidden="true"></div></div>';
+    sec.querySelector('h2').id = 'rt-h'; main.appendChild(sec);
+    const root = document.getElementById('form-root');
+    // يظهر في الرئيسية وشاشة الاستلام، ويُخفى أثناء تعبئة الخطوات ٢–٤
+    const sync = () => { sec.hidden = !!(root && root.querySelector('.svc-head')); }; sync(); new MutationObserver(sync).observe(root, { childList: true, subtree: true });
+    let started = false; const start = async () => { if (started) return; started = true; for (const s of RS) if (!(await loadJs(s))) { sec.hidden = true; sec.remove(); return; } window.MUB && MUB.mount(document.getElementById('rt-map'), 'pulse'); };
+    if (!('IntersectionObserver' in window)) return start(); const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: '700px 0px' }); io.observe(sec);
+  }
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-promo]'); if (!a) return; e.preventDefault(); const t = document.getElementById('mubarakiya'); if (t) { t.hidden = false; t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } });
   async function load() {
     try { const r = await fetch('/api/public/config', { cache: 'no-store' }); if (!r.ok) throw 0; cfg = await r.json(); }
     catch { return fail('تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة. (لم يُسجَّل أي طلب)'); }
     chrome();
     if (!cfg.event.accepting) return closedCard();
     main.innerHTML = '<div id="form-root"></div>';
-    formApi = KForm.mount(document.getElementById('form-root'), { config: cfg, mode: kiosk ? 'kiosk' : 'public', source, tag, rep, url: '/api/public/requests' });
+    formApi = KForm.mount(document.getElementById('form-root'), { config: cfg, mode: kiosk ? 'kiosk' : 'public', source, tag, rep, promo: cfg.route_enabled !== false, url: '/api/public/requests' });
+    setupRoute();
   }
   // الكيوسك يبدأ بالعربية دائمًا (جهاز مشترك: لا نحفظ تفضيلات زائر)، والزائر العادي يُستعاد اختياره السابق أو لغة متصفحه
   setupLang();

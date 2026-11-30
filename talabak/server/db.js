@@ -138,6 +138,7 @@ const DEFAULT_SETTINGS = {
   event_start: '2026-11-19',
   event_end: '2027-01-30',
   accepting: true,
+  route_enabled: true, // قسم «خط المباركية المجاني» في صفحة الزائر
   closed_message: 'انتهى استقبال الطلبات عبر هذا النموذج. شكرًا لاهتمامكم.',
   public_base_url: '',
   official_channel_text: '', // لا تُعرض في البطاقة إلا إذا أُدخلت
