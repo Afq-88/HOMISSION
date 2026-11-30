@@ -158,3 +158,26 @@
 .mub-facts li.f-stop { background: rgba(255, 203, 5, .16); border-color: rgba(255, 203, 5, .55); }
 @media (max-width: 639px) { .mub-stopcard { flex-direction: column; align-items: stretch; text-align: center; } .mub-stopcard .sc-art { width: 100%; max-width: 280px; margin-inline: auto; } }
 @media (prefers-reduced-motion: reduce) { .mub .mub-sway, .mub-stopcard .sc-bus { animation: none !important; } }
+
+/* ===== دليل الركوب (ثلاث خطوات) ===== */
+.mub-guide { color: #e6fbf8; }
+.mub-guide .gd-h { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; font-family: "IBM Plex Sans Arabic", sans-serif; font-weight: 700; font-size: clamp(22px, 3vw, 28px); color: #fff; margin: 4px 0 14px; } .mub-guide .gd-h small { font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 14px; font-weight: 500; color: #8fe9cf; }
+.mub-guide .gd-l { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; position: relative; counter-reset: gd; }
+.mub-guide .gd-l::before { content: ""; position: absolute; inset-inline: 12%; top: 34px; border-top: 3px dashed rgba(255, 203, 5, .55); z-index: 0; }
+.mub-guide .gd-s { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 0 14px 18px; border-radius: 22px; background: linear-gradient(180deg, #112c3d, #0b2030); border: 1px solid rgba(143, 233, 207, .22); transition: transform .35s cubic-bezier(.2, .8, .2, 1), border-color .3s, box-shadow .3s, background .3s; }
+.mub-guide .gd-s .gd-n { margin-top: -18px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #ffcb05; color: #0b1226; font-family: "Reem Kufi", sans-serif; font-weight: 700; font-size: 22px; box-shadow: 0 0 0 5px #071a2a, 0 4px 14px rgba(255, 203, 5, .35); }
+.mub-guide .gd-art { display: grid; place-items: end center; height: 96px; width: 100%; padding-top: 6px; } .mub-guide .gd-art svg { max-height: 92px; width: auto; max-width: 84%; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .35)); }
+.mub-guide .gd-bus { width: 112px !important; animation: gd-drive 3.6s ease-in-out infinite alternate; } @keyframes gd-drive { to { transform: translateX(-10px); } }
+.mub-guide .gd-b > b:first-child { display: block; font-size: 19px; color: #fff; margin-bottom: 4px; font-weight: 700; }
+.mub-guide .gd-b > span { display: block; font-size: 15.5px; line-height: 1.75; color: #cfe9ec; } .mub-guide .gd-b > span b { color: #ffcb05; font-size: 17px; }
+.mub-guide .gd-b u { text-decoration: none; background: linear-gradient(transparent 62%, rgba(255, 203, 5, .45) 62%); padding: 0 3px; color: #fff; font-weight: 700; }
+.mub-guide .gd-b em { font-style: normal; display: inline-block; margin-top: 4px; padding: 1px 12px; border-radius: 99px; background: rgba(255, 92, 92, .16); border: 1px solid rgba(255, 120, 120, .55); color: #ffb3b3; font-weight: 700; font-size: 14px; }
+.mub-guide .gd-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; } .mub-guide .gd-tags i { white-space: nowrap; font-style: normal; font-size: 12.5px; font-weight: 600; padding: 2px 10px; border-radius: 99px; background: rgba(61, 255, 176, .12); border: 1px solid rgba(61, 255, 176, .4); color: #9ff7d3; }
+.mub-guide .gd-s.now { transform: translateY(-5px); border-color: #ffcb05; background: linear-gradient(180deg, #2f3a22, #14282a); box-shadow: 0 0 0 1px #ffcb05, 0 14px 30px rgba(255, 203, 5, .18); }
+.mub-guide .gd-more { margin-top: 14px; border-top: 1px dashed rgba(143, 233, 207, .25); padding-top: 10px; } .mub-guide .gd-more summary { cursor: pointer; font-size: 14px; color: #8fb9bd; padding: 6px 0; } .mub-guide .gd-more summary:hover { color: #fff; } .mub-guide .gd-more > div { padding-top: 6px; font-size: 13px; color: #9fc0c4; } .mub-guide .gd-notes { margin-top: 8px; }
+@media (max-width: 760px) {
+  .mub-guide .gd-l { grid-template-columns: 1fr; gap: 12px; } .mub-guide .gd-l::before { display: none; }
+  .mub-guide .gd-s { flex-direction: row; text-align: start; align-items: center; padding: 14px 14px 14px 14px; gap: 12px; } .mub-guide .gd-s .gd-n { margin: 0; flex: none; box-shadow: 0 0 0 4px #071a2a; width: 36px; height: 36px; font-size: 20px; }
+  .mub-guide .gd-art { height: 72px; width: 74px; flex: none; order: 3; } .mub-guide .gd-art svg { max-height: 70px; } .mub-guide .gd-b { flex: 1; min-width: 0; } .mub-guide .gd-tags { justify-content: flex-start; } .mub-guide .gd-bus { width: 76px !important; }
+}
+@media (prefers-reduced-motion: reduce) { .mub-guide .gd-bus { animation: none; } }

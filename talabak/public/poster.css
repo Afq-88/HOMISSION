@@ -39,3 +39,5 @@ h1::after { content: ""; display: block; height: 3.2mm; width: 78%; margin: 1.5m
 .call b { background: none !important; display: inline-block; border-bottom: 1.5mm solid var(--yellow); line-height: 1.12; padding: 0 1mm; }
 .road::before { background: repeating-linear-gradient(90deg, var(--yellow) 0 9mm, var(--ink) 9mm 17mm) !important; }
 @media print { @page { size: A4; margin: 0; } .sheet { zoom: .9; margin-inline: auto !important; } html, body { height: auto !important; overflow: visible; } }
+
+.plogo { background: #fff; padding: 3mm 8mm; border-radius: 99px; height: 20mm; box-shadow: 0 .8mm 3mm rgba(0, 0, 0, .3); filter: none; box-sizing: content-box; }

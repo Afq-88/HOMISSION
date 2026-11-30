@@ -208,7 +208,7 @@
     function receiptHtml(r) {
       const lc = fancy ? K.lineOf(st.service) : null;
       return `<div class="receipt" id="receipt" ${lc ? `style="--lc:${lc[0]};--lc2:${lc[1]}"` : ''}>
-        <div class="rt">${fancy ? '<img class="rlogo" src="/brand/logo-light-mark.png" alt="">' : ''}<b>${esc(T(r.event_name))}</b><p class="lead">${esc(T('شركة النقل العام الكويتية — بطاقة استلام طلب'))}</p><div class="ref" aria-label="${esc(T('رقم الطلب'))}">${esc(r.ref)}</div></div>
+        <div class="rt">${fancy ? '<img class="rlogo" src="/brand/logo-mark.png" alt="">' : ''}<b>${esc(T(r.event_name))}</b><p class="lead">${esc(T('شركة النقل العام الكويتية — بطاقة استلام طلب'))}</p><div class="ref" aria-label="${esc(T('رقم الطلب'))}">${esc(r.ref)}</div></div>
         ${fancy ? `<div class="rline" aria-hidden="true"><span>${esc(T('جناح KPTC'))}</span><span class="tr">${K.bus()}</span><span>${esc(T('فريق المتابعة'))}</span></div>` : ''}
         <div class="rb"><dl><dt>${esc(T('تاريخ الاستلام'))}</dt><dd>${esc(fmtDate(r.received_at))}</dd><dt>${esc(T('نوع الخدمة'))}</dt><dd>${esc(T(r.service))}</dd><dt>${esc(T('الاسم'))}</dt><dd>${esc(r.customer)}</dd><dt>${esc(T('الهاتف'))}</dt><dd><bdi dir="ltr">${esc(r.phone_masked)}</bdi></dd>
         ${r.summary.map(x => `<dt>${esc(T(x.label))}</dt><dd>${esc(trVal(x.value))}</dd>`).join('')}</dl>

@@ -67,3 +67,25 @@
     return d;
   };
 })();
+
+// ---------- دليل الركوب: ثلاث خطوات بسيطة بدل بطاقات ومعلومات متفرقة ----------
+(function () {
+  const M = window.MUB, S = window.MUB_SERVICE, h = M.html, esc = M.esc;
+  M.guideEl = function (ctx, cls) {
+    const g = h('section', 'mub-guide ' + (cls || ''), ''); g.setAttribute('aria-label', 'كيف تركب خط المباركية');
+    const flag = `<svg viewBox="-6 -92 56 100" aria-hidden="true" class="gd-flag">${M.flagG(8, 0, .95)}</svg>`;
+    const bus = `<svg viewBox="0 0 92 46" aria-hidden="true" class="gd-bus"><rect x="2" y="6" width="88" height="29" rx="8" fill="#35378f"/><rect x="2" y="24" width="88" height="5" fill="#ffcb05"/><rect x="7" y="10" width="15" height="14" rx="3" fill="#cfe6ff"/><rect x="26" y="11" width="14" height="10" rx="2" fill="#cfe6ff"/><rect x="44" y="11" width="14" height="10" rx="2" fill="#cfe6ff"/><rect x="62" y="11" width="14" height="10" rx="2" fill="#cfe6ff"/><circle cx="24" cy="37" r="7" fill="#0b1226"/><circle cx="68" cy="37" r="7" fill="#0b1226"/><circle cx="24" cy="37" r="3" fill="#ffcb05"/><circle cx="68" cy="37" r="3" fill="#ffcb05"/></svg>`;
+    const pin = `<svg viewBox="0 0 48 56" aria-hidden="true" class="gd-pin"><path d="M24 54C8 34 6 28 6 20a18 18 0 0 1 36 0c0 8-2 14-18 34Z" fill="#ffcb05" stroke="#0b1226" stroke-width="2.4"/><path d="M24 11l3 6.4 7 .8-5.2 4.8 1.5 7L24 26.5 17.7 30l1.5-7-5.2-4.8 7-.8z" fill="#0b1226"/></svg>`;
+    const step = (n, art, t, d, extra) => `<li class="gd-s" data-gd="${n}"><span class="gd-n" aria-hidden="true">${M.esc(String(n)).replace(/\d/g, x => '٠١٢٣٤٥٦٧٨٩'[x])}</span><span class="gd-art">${art}</span><span class="gd-b"><b>${esc(t)}</b><span>${d}</span>${extra || ''}</span></li>`;
+    g.innerHTML = `<h3 class="gd-h">كيف تصل؟ <small>ثلاث خطوات بسيطة</small></h3><ol class="gd-l">` +
+      step(1, flag, 'اذهب إلى راية المحطة', `محطة الباص <u>على الشارع</u> ${esc(S.boarding)}<br><em>وليس داخل المواقف</em>`) +
+      step(2, bus, 'اركب مجانًا', `رحلة كل <b>${esc(S.everyMin)}</b> دقيقة<br>من <b>${esc(S.first.time)}</b> حتى <b>${esc(S.last.time)}</b>`, `<span class="gd-tags">${S.bus.map(x => `<i>${esc(x)}</i>`).join('')}</span>`) +
+      step(3, pin, 'انزل عند المهرجان', `بعد نحو <b>${esc(S.durationMin)}</b> دقائق<br>عند «${esc(S.destination)}»`) + `</ol>
+      <details class="gd-more"><summary>ملاحظات حول المواعيد والخريطة</summary><div>${esc(S.last.note ? 'آخر رحلة ' + S.last.time + ': ' + S.last.note + '.' : '')}</div></details>`;
+    const more = g.querySelector('.gd-more > div'); more.appendChild(M.notesEl(ctx, 'gd-notes', { short: true }));
+    // يُبرز الخطوة الحالية أثناء «تتبّع الرحلة»
+    const mark = i => g.querySelectorAll('.gd-s').forEach(el => el.classList.toggle('now', i != null && +el.dataset.gd === i));
+    ctx.on('progress', L => { if (!L) return mark(null); if (L.dir !== 'out') return mark(null); const f = L.d / ctx.LEN.out; mark(f < .12 ? 1 : f < .88 ? 2 : 3); }).on('mode', () => mark(null));
+    return g;
+  };
+})();

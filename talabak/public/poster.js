@@ -32,7 +32,7 @@
     document.getElementById('tnote').innerHTML = local ? '<b class="bad">لا تطبع الآن: الرابط الحالي محلي أو غير مشفّر. اضبط «رابط النشر العام» (HTTPS) في الإعدادات.</b>' : 'اختبر الرمز بجوّال حقيقي وسجّل طلبًا تجريبيًا قبل الطباعة. الرابط: <bdi dir="ltr">' + esc(url) + '</bdi>';
     sheet.innerHTML = `
       <header class="top">${skyline()}
-        <img class="plogo" src="/brand/logo-light-print.png" alt="KPTC — شركة النقل العام الكويتية">
+        <img class="plogo" src="/brand/logo-print.png" alt="KPTC — شركة النقل العام الكويتية">
         <div class="evt"><b>${esc(eventName)}</b>${dates ? `<span>${esc(dates)}</span>` : ''}</div>
         <h1>طلبك معنا</h1>
         <p class="en">Your Request With Us</p>

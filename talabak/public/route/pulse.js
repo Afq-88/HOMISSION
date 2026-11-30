@@ -58,7 +58,7 @@
       const trail = M.el('path', { d: dOut, fill: 'none', stroke: '#fff', 'stroke-width': 4, 'stroke-linecap': 'round', opacity: 0, pathLength: ctx.LEN.out, class: 'p-trail' }, gOut), trailB = M.el('path', { d: dBack, fill: 'none', stroke: '#fff', 'stroke-width': 3.4, 'stroke-linecap': 'round', opacity: 0, pathLength: ctx.LEN.back }, gBack);
       const foot = M.html('div', 'p-foot', '', root);
       const bar = M.html('div', 'p-bar', '', foot); const cap = M.html('div', 'mub-caption p-cap', '', bar); M.bindCaption(ctx, cap); bar.appendChild(M.legendEl('p-leg', { out: GREEN, back: GOLD }));
-      foot.appendChild(M.stopCard(ctx, 'p-stop')); foot.appendChild(M.factsEl(ctx, 'p-facts', ['free', 'dur', 'freq', 'first', 'last', 'bus'])); foot.appendChild(M.notesEl(ctx, 'p-notes', { short: sc === 'sm' })); root.appendChild(M.liveEl());
+      foot.appendChild(M.guideEl(ctx, 'p-guide')); root.appendChild(M.liveEl());
       if (sc === 'sm') { /* الرأس قبل الخريطة */ }
       ctx.on('mode', () => { const m = ctx.state.mode; gOut.style.opacity = m === 'back' ? .14 : 1; gBack.style.opacity = m === 'out' ? .14 : 1; trail.setAttribute('opacity', 0); trailB.setAttribute('opacity', 0); mv.setAttribute('opacity', 0); });
       ctx.on('progress', L => { if (!L) return; const p = ctx.pointAt(L.dir, L.d), q = proj([p.x, p.y]); mv.setAttribute('transform', `translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})`); tri.setAttribute('transform', `rotate(${(p.ang * 180 / Math.PI).toFixed(1)})`); mv.setAttribute('opacity', 1);
