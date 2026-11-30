@@ -1,5 +1,4 @@
 /* لوحة الموظفين — تحسينات التنسيق (تُحمَّل بعد app.css و theme.css): خط موحّد مع صفحة الزائر، ترويسة مضغوطة للجوال، تمرير القوائم والجداول. */
-@import url(/fonts/fonts.css);
 body { font-family: "IBM Plex Sans Arabic", "Segoe UI", "SF Arabic", "Geeza Pro", Tahoma, system-ui, sans-serif; }
 h1, h2, h3, .brand b { font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif; }
 input, select, textarea, button { font-family: inherit; }
@@ -161,3 +160,12 @@ input[type=date]::-webkit-calendar-picker-indicator { opacity: .6; }
 @media (max-width: 760px) { .ucard { grid-template-columns: 48px 1fr; } .umeta, .uact { grid-column: 1 / -1; justify-content: flex-start; } .ulast { grid-column: 1 / -1; } }
 .modal form > .actions { position: sticky; bottom: -26px; background: linear-gradient(to top, #fff 75%, rgba(255, 255, 255, 0)); padding: 14px 0 6px; margin-top: 8px; z-index: 2; }
 .modal { width: min(100%, 680px); }
+
+/* ===== الهواتف: أهداف لمس مريحة وقوائم لا تخرج من الشاشة ===== */
+@media (max-width: 820px) {
+  .more-m { inset-inline-end: auto; inset-inline-start: 0; max-width: calc(100vw - 24px); }
+  .ib { width: 40px; height: 36px; font-size: 13px; border-radius: 10px; } .ib.del { width: 42px; height: 42px; }
+  .live { min-height: 38px; min-width: 38px; justify-content: center; }
+}
+@media (max-width: 380px) { .more-m { min-width: 200px; } .top .wrap { gap: 6px; } #soundbtn, #logout { padding-inline: 8px; } .brand b { font-size: 16px; } }
+@media (max-width: 560px) { .more-m { position: fixed; inset-inline: 12px; top: auto; bottom: 12px; max-width: none; min-width: 0; border-radius: 18px; padding: 8px; box-shadow: 0 -8px 40px rgba(20, 23, 63, .35); z-index: 90; } .more-m button { padding: 14px 16px; font-size: 16px; } }

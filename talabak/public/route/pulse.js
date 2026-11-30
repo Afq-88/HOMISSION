@@ -5,12 +5,12 @@
   M.register('pulse', {
     title: 'نبض المدينة', rebuild: true,
     build(ctx) {
-      const sc = M.sizeClass(ctx.host), dims = { lg: [1000, 600], md: [760, 560], sm: [420, 540] }[sc], W = dims[0], H = dims[1];
+      const sc = M.sizeClass(ctx.host), dims = { lg: [1000, 600], md: [760, 560], sm: [420, 580] }[sc], W = dims[0], H = dims[1];
       const root = M.html('section', 'p-card sc-' + sc, '', ctx.host);
       const head = M.html('div', 'p-head', `<span class="p-eyebrow"><i></i>${M.esc(S.title)}</span><h2>المدينة تنبض… والمهرجان يناديك</h2><p>من «${M.esc(S.boarding)}» إلى «${M.esc(S.destination)}» في رحلة مجانية قصيرة.</p>`, root);
-      const ctl = M.controls(ctx, 'p-ctl'); head.appendChild(ctl);
-      const stage = M.html('div', 'p-stage', '', root); if (sc === 'lg' || sc === 'md') stage.appendChild(head);
-      const pad = sc === 'lg' ? { l: 40, r: 340, t: 112, b: 70 } : sc === 'md' ? { l: 30, r: 240, t: 108, b: 70 } : { l: 26, r: 26, t: 118, b: 76 };
+      const ctl = M.controls(ctx, 'p-ctl'); if (sc !== 'sm') head.appendChild(ctl);
+      const stage = M.html('div', 'p-stage', '', root); if (sc === 'lg' || sc === 'md') stage.appendChild(head); if (sc === 'sm') stage.appendChild(ctl); // الهاتف: أزرار عائمة أسفل الخريطة نفسها
+      const pad = sc === 'lg' ? { l: 40, r: 340, t: 112, b: 70 } : sc === 'md' ? { l: 30, r: 240, t: 108, b: 70 } : { l: 22, r: 22, t: 104, b: 104 };
       const proj = M.fit(ctx.routePts(), W, H, pad);
       const svg = M.el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'خريطة ليلية لمسار ' + M.mapName(ctx), class: 'p-svg' }, stage);
       const defs = M.el('defs', {}, svg);
@@ -22,8 +22,8 @@
         building: i => ({ fill: 'rgba(40,132,142,.16)', stroke: 'rgba(110,220,225,.30)', sw: .7 }),
         road: (k) => k === 'footway' || k === 'steps' || k === 'pedestrian' || k === 'track' ? { stroke: 'rgba(80,170,180,.12)', w: .6 } : k === 'service' ? { stroke: 'rgba(80,170,180,.2)', w: .8 } : ctx.MAJOR[k] ? { stroke: 'rgba(90,200,205,.5)', w: k === 'motorway' ? 4 : 2.6 } : { stroke: 'rgba(90,200,205,.32)', w: 1.5 },
       });
-      const blockR = sc === 'lg' ? [W - 345, 0, 345, 330] : sc === 'md' ? [W - 250, 0, 250, 300] : null;
-      if (blockR) { const sg = M.el('linearGradient', { id: 'pg-scrim', x1: '1', x2: '0' }, defs); M.el('stop', { offset: '0', 'stop-color': '#050b1f', 'stop-opacity': .88 }, sg); M.el('stop', { offset: '1', 'stop-color': '#050b1f', 'stop-opacity': 0 }, sg); M.el('rect', { x: W - blockR[2] - 40, y: 0, width: blockR[2] + 40, height: H, fill: 'url(#pg-scrim)' }, svg); }
+      const blockR = sc === 'lg' ? [W - 345, 0, 345, 330] : sc === 'md' ? [W - 250, 0, 250, 300] : [0, H - 98, W, 98];
+      if (blockR && sc !== 'sm') { const sg = M.el('linearGradient', { id: 'pg-scrim', x1: '1', x2: '0' }, defs); M.el('stop', { offset: '0', 'stop-color': '#050b1f', 'stop-opacity': .88 }, sg); M.el('stop', { offset: '1', 'stop-color': '#050b1f', 'stop-opacity': 0 }, sg); M.el('rect', { x: W - blockR[2] - 40, y: 0, width: blockR[2] + 40, height: H, fill: 'url(#pg-scrim)' }, svg); }
       ctx.rv(baseG, 0);
       const obst = ctx.sample(ctx.R.out.concat(ctx.R.back).map(proj), 5);
       const gOut = M.el('g', { class: 'p-out' }, svg), gBack = M.el('g', { class: 'p-back' }, svg);

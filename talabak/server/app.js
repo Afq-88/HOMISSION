@@ -170,7 +170,14 @@ const route = (method, pattern, opts, fn) => routes.push({ method, re: new RegEx
 const needAdmin = { auth: 'admin' }, needUser = { auth: 'user' }, need = k => ({ auth: 'user', perm: k });
 
 route('GET', '/healthz', {}, (c) => { db.prepare('SELECT 1').get(); return { ok: true }; });
-route('GET', '/api/public/config', {}, () => publicConfig());
+const cfgCache = { at: 0, body: null, etag: null, br: null, gz: null };
+route('GET', '/api/public/config', {}, c => { // الإعدادات العامة (بلا أسرار): تُخزَّن ثانيتين وتُضغط
+  const now = Date.now(); if (!cfgCache.body || now - cfgCache.at > 2000) { const body = Buffer.from(JSON.stringify(publicConfig()), 'utf8'); Object.assign(cfgCache, { at: now, body, etag: '"' + require('crypto').createHash('sha1').update(body).digest('base64url').slice(0, 20) + '"', br: zlib.brotliCompressSync(body, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } }), gz: zlib.gzipSync(body) }); }
+  const enc = pickEncoding(c.req), h = { 'Content-Type': 'application/json; charset=utf-8', ETag: cfgCache.etag, Vary: 'Accept-Encoding' };
+  if (c.req.headers['if-none-match'] === cfgCache.etag) return { raw: '', type: h['Content-Type'], status304: true, headers: { ETag: cfgCache.etag, 'Cache-Control': 'no-cache' } };
+  if (enc) h['Content-Encoding'] = enc === 'br' ? 'br' : 'gzip'; h['Cache-Control'] = 'no-cache';
+  return { raw: enc === 'br' ? cfgCache.br : enc === 'gz' ? cfgCache.gz : cfgCache.body, type: h['Content-Type'], headers: h };
+});
 
 route('POST', '/api/public/requests', {}, (c) => {
   const s = getSettings();
@@ -394,7 +401,7 @@ route('PUT', '/api/admin/settings', need('settings.manage'), c => {
   const clean = sanitizeSettings(c.body); const before = getSettings();
   for (const [k, v] of Object.entries(clean)) setSetting(k, v);
   audit(c.user, 'settings_update', Object.fromEntries(Object.keys(clean).filter(k => JSON.stringify(before[k]) !== JSON.stringify(clean[k])).map(k => [k, [before[k], clean[k]]])));
-  return { settings: getSettings() };
+  cfgCache.at = 0; return { settings: getSettings() };
 });
 route('GET', '/api/admin/services', need('services.manage'), () => ({ services: getServices() }));
 route('PUT', '/api/admin/services', need('services.manage'), c => {
@@ -403,7 +410,7 @@ route('PUT', '/api/admin/services', need('services.manage'), c => {
   try { next = S.sanitizeServices(c.body.services, cur, usage); } catch (e) { throw new HttpError(422, e.message); }
   if (!next.some(s => s.active)) throw new HttpError(422, 'يجب إبقاء خدمة واحدة على الأقل مفعّلة');
   for (const sv of next) if (sv.dept_id && !db.prepare('SELECT 1 FROM departments WHERE id=?').get(sv.dept_id)) throw new HttpError(422, 'إدارة غير موجودة في الخدمة: ' + sv.label);
-  setServices(next); audit(c.user, 'services_update', null); return { services: next };
+  setServices(next); cfgCache.at = 0; audit(c.user, 'services_update', null); return { services: next };
 });
 route('GET', '/api/admin/reports/summary', need('reports.view'), c => REP.summary(c.query));
 route('GET', '/api/admin/reports/pivot', need('reports.view'), c => REP.pivot(c.query));
@@ -452,18 +459,43 @@ route('GET', '/api/admin/audit', need('audit.view'), c => {
 });
 
 // ---------- الخادم ----------
-function serveStatic(req, res, pathname) {
+// ---------- الملفات الثابتة: ضغط (Brotli/gzip) مخزَّن في الذاكرة، ETag، وروابط بإصدار تُخزَّن سنة كاملة ----------
+const zlib = require('zlib');
+const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.svg', '.json', '.webmanifest']);
+const staticCache = new Map(); // مسار الملف -> { mtime, raw, br, gz, etag }
+function walkMtime(dir) { let m = 0; for (const e of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); if (e.isDirectory()) { if (e.name === 'source') continue; m = Math.max(m, walkMtime(p)); } else m = Math.max(m, fs.statSync(p).mtimeMs); } return m; }
+let ASSET_V = null, assetVAt = 0;
+function assetVersion() { const now = Date.now(); if (!ASSET_V || now - assetVAt > 5000) { assetVAt = now; try { ASSET_V = Math.floor(walkMtime(cfg.PUBLIC_DIR) / 1000).toString(36); } catch { ASSET_V = '1'; } } return ASSET_V; }
+const ASSET_RE = /((?:href|src)=")(\/[^"?#]+\.(?:css|js|png|webmanifest))(")/g;
+function loadStatic(file, ext, isHtml) {
+  const st = fs.statSync(file); let c = staticCache.get(file);
+  const key = isHtml ? st.mtimeMs + ':' + assetVersion() : st.mtimeMs;
+  if (c && c.key === key) return c;
+  let raw = fs.readFileSync(file);
+  if (isHtml) raw = Buffer.from(raw.toString('utf8').replace(ASSET_RE, (m, a, u, z) => a + u + '?v=' + assetVersion() + z), 'utf8');
+  c = { key, raw, etag: '"' + require('crypto').createHash('sha1').update(raw).digest('base64url').slice(0, 20) + '"' };
+  if (COMPRESSIBLE.has(ext) && raw.length > 600) { c.br = zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 6 } }); c.gz = zlib.gzipSync(raw, { level: 9 }); }
+  staticCache.set(file, c); return c;
+}
+function pickEncoding(req) { const ae = String(req.headers['accept-encoding'] || ''); return /\bbr\b/.test(ae) ? 'br' : /\bgzip\b/.test(ae) ? 'gz' : null; }
+function serveStatic(req, res, pathname, query) {
   let rel = pathname;
   if (rel === '/' || rel === '/kiosk') rel = '/index.html';
   else if (rel === '/staff' || rel === '/staff/') rel = '/staff.html';
   else if (rel === '/route' || rel === '/route/') rel = '/route/index.html'; // معاينة نماذج خط المباركية
   const file = path.normalize(path.join(cfg.PUBLIC_DIR, rel));
   if (!file.startsWith(cfg.PUBLIC_DIR + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return false;
-  const ext = path.extname(file);
-  const isHtml = ext === '.html';
-  res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': isHtml || rel === '/sw.js' ? 'no-cache' : (rel.startsWith('/fonts/') ? 'public, max-age=31536000, immutable' : 'public, max-age=300'), ...(isHtml && rel === '/staff.html' ? { 'Cache-Control': 'no-store' } : {}) });
-  fs.createReadStream(file).pipe(res);
-  return true;
+  const ext = path.extname(file), isHtml = ext === '.html', versioned = !!(query && query.has('v'));
+  const c = loadStatic(file, ext, isHtml);
+  let cache;
+  if (isHtml || rel === '/sw.js') cache = rel === '/staff.html' ? 'no-store' : 'no-cache';
+  else if (rel.startsWith('/fonts/') || versioned) cache = 'public, max-age=31536000, immutable';
+  else cache = 'public, max-age=300, stale-while-revalidate=86400';
+  const h = { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': cache, ETag: c.etag, Vary: 'Accept-Encoding' };
+  if (req.headers['if-none-match'] === c.etag) { res.writeHead(304, h); res.end(); return true; }
+  const enc = c.br || c.gz ? pickEncoding(req) : null; const body = enc === 'br' ? c.br : enc === 'gz' ? c.gz : c.raw;
+  if (enc) h['Content-Encoding'] = enc === 'br' ? 'br' : 'gzip'; h['Content-Length'] = body.length;
+  res.writeHead(200, h); res.end(req.method === 'HEAD' ? undefined : body); return true;
 }
 
 async function handle(req, res) {
@@ -474,7 +506,7 @@ async function handle(req, res) {
   // Tailscale Funnel يضيف الترويسة Tailscale-Funnel-Request لكل طلب قادم من الإنترنت العام (وليس من شبكتك الخاصة)
   if (cfg.FUNNEL_PUBLIC_ONLY && req.headers['tailscale-funnel-request'] && /^\/(staff|admin2?\.js|staff[-.][\w.]+|api\/(staff|admin|auth))(\/|$|\.)?/.test(pathname)) return send(res, 404, 'غير موجود', { 'Content-Type': 'text/plain; charset=utf-8' });
   if (!pathname.startsWith('/api/') && pathname !== '/healthz') {
-    if ((req.method === 'GET' || req.method === 'HEAD') && serveStatic(req, res, pathname)) return;
+    if ((req.method === 'GET' || req.method === 'HEAD') && serveStatic(req, res, pathname, url.searchParams)) return;
     return send(res, 404, 'غير موجود', { 'Content-Type': 'text/plain; charset=utf-8' });
   }
   try {
@@ -500,7 +532,7 @@ async function handle(req, res) {
     const c = { req, res, user, query, params, body, status: 200 };
     const out = matched.fn(c);
     if (out && out.sendFile) { res.writeHead(200, { 'Content-Type': out.type, 'Cache-Control': 'no-store', ...out.headers }); fs.createReadStream(out.sendFile).pipe(res); return; }
-    if (out && out.raw !== undefined) return send(res, 200, out.raw, { 'Content-Type': out.type, ...out.headers });
+    if (out && out.raw !== undefined) return send(res, out.status304 ? 304 : 200, out.raw, { 'Content-Type': out.type, ...out.headers });
     return sendJson(res, c.status, out);
   } catch (e) {
     if (e instanceof HttpError) return sendJson(res, e.status, { error: e.message, ...(e.extra || {}) });

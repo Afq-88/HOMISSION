@@ -33,7 +33,9 @@
   function closedCard() { main.innerHTML = `<div class="vwrap narrow" style="padding-top:130px"><div class="card"><h1>${esc(T('استقبال الطلبات متوقف'))}</h1><p>${esc(T(cfg.event.closed_message))}</p></div></div>`; }
   // ---------- قسم «خط المباركية المجاني» (خريطة نبض المدينة): يُحمَّل عند الاقتراب منه فقط ----------
   const RS = ['/route/data.js', '/route/service.js', '/route/mub-core.js', '/route/mub-ui.js', '/route/pulse.js'];
-  const loadJs = src => new Promise(res => { const s = document.createElement('script'); s.src = src; s.onload = () => res(true); s.onerror = () => res(false); document.head.appendChild(s); });
+  const AV = (document.currentScript && /[?&]v=([\w]+)/.exec(document.currentScript.src) || [])[1] || '1', vq = u => u + '?v=' + AV;
+  const loadCss = href => new Promise(res => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = vq(href); l.onload = () => res(true); l.onerror = () => res(false); document.head.appendChild(l); });
+  const loadJs = src => new Promise(res => { const s = document.createElement('script'); s.src = vq(src); s.onload = () => res(true); s.onerror = () => res(false); document.head.appendChild(s); });
   function teaserHtml() { return `<div class="rt-head"><span class="rt-eyebrow"><i aria-hidden="true">🚌</i>${esc(T('خدمة مجانية للزوار'))}</span><h2>${esc(T('كيف تصل إلى المهرجان؟'))}</h2><p>${esc(T('اركب خط المباركية المجاني من مجمع الوزارات، وتابع الطريق على الخريطة.'))}</p></div>`; }
   function setupRoute() {
     if (!cfg || cfg.route_enabled === false || document.getElementById('mubarakiya')) return;
@@ -42,7 +44,7 @@
     const root = document.getElementById('form-root');
     // يظهر في الرئيسية وشاشة الاستلام، ويُخفى أثناء تعبئة الخطوات ٢–٤
     const sync = () => { sec.hidden = !!(root && root.querySelector('.svc-head')); }; sync(); new MutationObserver(sync).observe(root, { childList: true, subtree: true });
-    let started = false; const start = async () => { if (started) return; started = true; for (const s of RS) if (!(await loadJs(s))) { sec.hidden = true; sec.remove(); return; } window.MUB && MUB.mount(document.getElementById('rt-map'), 'pulse'); };
+    let started = false; const start = async () => { if (started) return; started = true; await loadCss('/route/mub.css'); for (const s of RS) if (!(await loadJs(s))) { sec.hidden = true; sec.remove(); return; } window.MUB && MUB.mount(document.getElementById('rt-map'), 'pulse'); };
     if (!('IntersectionObserver' in window)) return start(); const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: '700px 0px' }); io.observe(sec);
   }
   document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-promo]'); if (!a) return; e.preventDefault(); const t = document.getElementById('mubarakiya'); if (t) { t.hidden = false; t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } });

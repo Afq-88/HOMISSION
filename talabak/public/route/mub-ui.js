@@ -79,8 +79,8 @@
     const step = (n, art, t, d, extra) => `<li class="gd-s" data-gd="${n}"><span class="gd-n" aria-hidden="true">${M.esc(String(n)).replace(/\d/g, x => '٠١٢٣٤٥٦٧٨٩'[x])}</span><span class="gd-art">${art}</span><span class="gd-b"><b>${esc(t)}</b><span>${d}</span>${extra || ''}</span></li>`;
     g.innerHTML = `<h3 class="gd-h">كيف تصل؟ <small>ثلاث خطوات بسيطة</small></h3><ol class="gd-l">` +
       step(1, flag, 'اذهب إلى راية المحطة', `محطة الباص <u>على الشارع</u> ${esc(S.boarding)}<br><em>وليس داخل المواقف</em>`) +
-      step(2, bus, 'اركب مجانًا', `رحلة كل <b>${esc(S.everyMin)}</b> دقيقة<br>من <b>${esc(S.first.time)}</b> حتى <b>${esc(S.last.time)}</b>`, `<span class="gd-tags">${S.bus.map(x => `<i>${esc(x)}</i>`).join('')}</span>`) +
-      step(3, pin, 'انزل عند المهرجان', `بعد نحو <b>${esc(S.durationMin)}</b> دقائق<br>عند «${esc(S.destination)}»`) + `</ol>
+      step(2, bus, 'اركب مجانًا', `رحلة كل <b>${esc(S.everyMin)} دقيقة</b><br>من <b>${esc(S.first.time)}</b> حتى <b>${esc(S.last.time)}</b>`, `<span class="gd-tags">${(S.free ? ['خدمة مجانية'] : []).concat(S.bus).map(x => `<i>${esc(x)}</i>`).join('')}</span>`) +
+      step(3, pin, 'انزل عند المهرجان', `بعد نحو <b>${esc(S.durationMin)} دقائق</b><br>عند «${esc(S.destination)}»`) + `</ol>
       <details class="gd-more"><summary>ملاحظات حول المواعيد والخريطة</summary><div>${esc(S.last.note ? 'آخر رحلة ' + S.last.time + ': ' + S.last.note + '.' : '')}</div></details>`;
     const more = g.querySelector('.gd-more > div'); more.appendChild(M.notesEl(ctx, 'gd-notes', { short: true }));
     // يُبرز الخطوة الحالية أثناء «تتبّع الرحلة»

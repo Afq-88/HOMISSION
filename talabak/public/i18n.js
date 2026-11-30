@@ -3,6 +3,7 @@
    القواميس تُحمَّل عند الحاجة فقط من /i18n/<code>.js. تُعرض اللغة على صفحة الزائر والجهاز اللوحي (لوحة الموظفين عربية). */
 (function () {
   'use strict';
+  const V = (document.currentScript && /[?&]v=([\w]+)/.exec(document.currentScript.src) || [])[1] || '1'; // نفس إصدار الأصول لتُخزَّن القواميس طويلًا
   const LANGS = [
     { code: 'ar', name: 'العربية', dir: 'rtl', loc: 'ar-KW-u-nu-latn', hello: 'مرحبًا' },
     { code: 'en', name: 'English', dir: 'ltr', loc: 'en-GB', hello: 'Welcome' },
@@ -24,7 +25,7 @@
   }
   function load(code) {
     if (code === 'ar' || dicts[code]) return Promise.resolve();
-    return new Promise(res => { const s = document.createElement('script'); s.src = `/i18n/${code}.js?v=1`; s.onload = () => res(); s.onerror = () => res(); document.head.appendChild(s); });
+    return new Promise(res => { const s = document.createElement('script'); s.src = `/i18n/${code}.js?v=${V}`; s.onload = () => res(); s.onerror = () => res(); document.head.appendChild(s); });
   }
   // اللغة المبدئية: ما اختاره الزائر سابقًا (إن سُمح بالحفظ)، ثم لغة المتصفح، ثم العربية
   function detect(allowSaved) {

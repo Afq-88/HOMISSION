@@ -142,22 +142,33 @@
   const designs = {};
   function register(name, def) { designs[name] = def; }
 
-  // ---------- مدخل العرض: يبدأ عند ظهور القسم على الشاشة (مرة واحدة) ----------
+  // ---------- مدخل العرض: يبدأ عند ظهور الخريطة على الشاشة (مرة واحدة) ----------
   let uid = 0;
   function whenVisible(host, cb) {
-    let done = false; const go = () => { if (done) return; done = true; host.classList.add('mub-in'); cb && cb(); };
+    let done = false, io = null; const go = () => { if (done) return; done = true; io && io.disconnect(); host.classList.add('mub-in'); cb && cb(); };
     if (reduced() || !window.IntersectionObserver) return go();
-    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); setTimeout(go, 120); } }, { threshold: 0.28 }); io.observe(host); setTimeout(go, 6000);
+    // نراقب لوح الخريطة نفسه (لا القسم كله): على الهاتف يكون القسم أطول من الشاشة فلا يبلغ نسبة الظهور المطلوبة أبدًا
+    const target = host.querySelector('svg') || host;
+    io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) setTimeout(go, 80); }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }); io.observe(target);
+    const r = target.getBoundingClientRect(); if (r.top < innerHeight * .9 && r.bottom > 0) setTimeout(go, 120); // ظاهر أصلًا
+    setTimeout(go, 5000);
   }
-  // يكشف مسارًا تدريجيًا بقناع يُرسم على امتداد الخط (بدل تحريك الخط نفسه فتبقى أنماطه المتقطعة سليمة)
+  // يكشف مسارًا تدريجيًا بقناع يُرسم على امتداد الخط، ويُحرَّك برمجيًا (rAF) لا بـCSS: أنيميشن CSS داخل <mask> لا يعمل في Safari/iOS
   function revealPath(svg, target, d, o) {
+    if (reduced()) return null;
     const vb = svg.viewBox.baseVal, id = 'mubm' + (++uid), defs = svg.querySelector('defs') || el('defs', {}, svg);
     const m = el('mask', { id, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: vb.width, height: vb.height }, defs);
-    const p = el('path', { d, fill: 'none', stroke: '#fff', 'stroke-width': (o && o.w) || 36, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: 1000, class: 'mub-draw' }, m);
-    p.style.setProperty('--dur', ((o && o.dur) || 2.2) + 's'); p.style.setProperty('--delay', ((o && o.delay) || 0.5) + 's');
-    target.setAttribute('mask', `url(#${id})`); p.addEventListener('animationend', () => { target.removeAttribute('mask'); m.remove(); });
+    const p = el('path', { d, fill: 'none', stroke: '#fff', 'stroke-width': (o && o.w) || 36, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: 1000, 'stroke-dasharray': '1000 1000', 'stroke-dashoffset': 1000 }, m);
+    target.setAttribute('mask', `url(#${id})`);
+    (svg.__rev = svg.__rev || []).push({ p, target, m, dur: ((o && o.dur) || 2.2) * 1000, delay: ((o && o.delay) || 0.5) * 1000 });
     return p;
   }
+  function playReveals(host) {
+    host.querySelectorAll('svg').forEach(svg => (svg.__rev || []).forEach(r => {
+      const t0 = performance.now() + r.delay, ease = t => 1 - Math.pow(1 - t, 3);
+      const step = now => { const t = Math.max(0, Math.min(1, (now - t0) / r.dur)); r.p.setAttribute('stroke-dashoffset', (1000 * (1 - ease(t))).toFixed(1)); if (t < 1) requestAnimationFrame(step); else { r.target.removeAttribute('mask'); r.m.remove(); } };
+      requestAnimationFrame(step);
+    })); }
   const rv = (node, delay, cls) => { if (node) { node.classList.add(cls || 'rv'); node.style.setProperty('--rd', (delay || 0) + 's'); } return node; };
 
   function mount(host, name, opts) {
@@ -165,7 +176,7 @@
     host.classList.add('mub', 'mub-' + name); host.setAttribute('dir', 'rtl'); host.setAttribute('lang', 'ar'); host.innerHTML = '';
     const ctx = makeCtx(host, name, opts || {}); host.__mub = ctx;
     const ready = (document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 900))]) : Promise.resolve());
-    ready.then(() => { def.build(ctx); ctx.emit('mode'); wire(ctx); watchSize(ctx, def); host.classList.remove('mub-in'); whenVisible(host, () => ctx.emit('intro')); });
+    ready.then(() => { def.build(ctx); ctx.emit('mode'); wire(ctx); watchSize(ctx, def); host.classList.remove('mub-in'); whenVisible(host, () => { ctx.emit('intro'); playReveals(host); }); });
     return ctx;
   }
 
@@ -216,7 +227,7 @@
   }
   function watchSize(ctx, def) {
     if (!def.rebuild || !window.ResizeObserver) return; let cls = null, t = null;
-    const ro = new ResizeObserver(() => { const w = ctx.host.clientWidth, c = w < 640 ? 'sm' : w < 980 ? 'md' : 'lg'; if (cls === null) { cls = c; return; } if (c === cls) return; cls = c; clearTimeout(t); t = setTimeout(() => { ctx.stopTrack(); ctx.subs = {}; ctx.host.innerHTML = ''; def.build(ctx); ctx.emit('mode'); wire(ctx); ctx.host.classList.add('mub-in'); }, 150); });
+    const ro = new ResizeObserver(() => { const w = ctx.host.clientWidth, c = w < 640 ? 'sm' : w < 980 ? 'md' : 'lg'; if (cls === null) { cls = c; return; } if (c === cls) return; cls = c; clearTimeout(t); t = setTimeout(() => { ctx.stopTrack(); ctx.subs = {}; ctx.host.innerHTML = ''; def.build(ctx); ctx.emit('mode'); wire(ctx); ctx.host.classList.add('mub-in'); ctx.host.querySelectorAll('svg').forEach(svg => (svg.__rev || []).forEach(r => { r.target.removeAttribute('mask'); r.m.remove(); })); }, 150); });
     ro.observe(ctx.host);
   }
   const sizeClass = host => { const w = host.clientWidth || 800; return w < 640 ? 'sm' : w < 980 ? 'md' : 'lg'; };
