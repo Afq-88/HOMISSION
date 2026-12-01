@@ -54,7 +54,7 @@
     chrome();
     if (!cfg.event.accepting) return closedCard();
     main.innerHTML = '<div id="form-root"></div>';
-    formApi = KForm.mount(document.getElementById('form-root'), { config: cfg, mode: kiosk ? 'kiosk' : 'public', source, tag, rep, promo: cfg.route_enabled !== false, url: '/api/public/requests' });
+    formApi = KForm.mount(document.getElementById('form-root'), { config: cfg, mode: kiosk ? 'kiosk' : 'public', source, tag, rep, promo: !kiosk && cfg.route_enabled !== false, url: '/api/public/requests' });
     setupRoute();
   }
   // الكيوسك يبدأ بالعربية دائمًا (جهاز مشترك: لا نحفظ تفضيلات زائر)، والزائر العادي يُستعاد اختياره السابق أو لغة متصفحه

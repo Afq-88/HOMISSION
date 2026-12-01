@@ -233,3 +233,10 @@ body.kiosk .langbtn { min-height: 56px; font-size: 18px; }
 body.kiosk .rt-sec { display: none; }
 @media print { .rt-sec, .b-promo { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .b-promo, .b-promo b, .rt-load { animation: none !important; } }
+
+/* ===== ترويسة الصفحة الرئيسية بعد حذف الشرائح: عنوان، سطر تعريف، كلمة متبدّلة، وزر خط المباركية ===== */
+.band { padding: 104px 0 112px; } .band.mini { padding: 104px 0 76px; }
+.b-sub { margin: 18px auto 0; max-width: 36ch; line-height: 1.9; }
+.b-sub .b-words { margin-top: 6px; }
+.b-promo { margin-top: 26px; }
+@media (max-width: 640px) { .band { padding: 92px 0 98px; } .band.mini { padding: 96px 0 70px; } .b-title { font-size: clamp(46px, 15vw, 64px); } .b-sub { font-size: 17px; margin-top: 14px; } .b-promo { margin-top: 20px; font-size: 15px; padding: 8px 16px; } }

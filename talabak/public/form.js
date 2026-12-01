@@ -147,7 +147,6 @@
         ? `<span class="eyebrow"><i></i>${ev}</span>`
         : `<span class="eyebrow"><i></i>${ev} · ${esc(T('شركة النقل العام الكويتية'))}</span><h1 class="b-title">${esc(T('طلبك معنا'))}</h1>
            <p class="b-sub">${esc(T('سجّل طلبك مرة واحدة ويتابعه فريقنا معك.'))}<br>${esc(T('نخدمك في'))} <span class="b-words" id="hw">${esc(T(SHORT[(cfg.services[0] || {}).id] || ''))}</span></p>
-           <div class="b-chips"><span>${esc(T('{n} خدمات', { n: NUM(cfg.services.length) }))}</span><span>${esc(T('بلا مستندات شخصية'))}</span><span>${esc(T('نتابع معك'))}</span></div>
            ${opts.promo ? `<a class="b-promo" href="#mubarakiya" data-promo><i aria-hidden="true">🚌</i><span>${esc(T('خط المباركية المجاني إلى المهرجان'))}</span><b aria-hidden="true">↓</b></a>` : ''}
            ${kind === 'big' ? `<button type="button" class="btn btn-sign big" data-start>${esc(T('ابدأ طلبًا جديدًا'))} ${fwdArrow()}</button><p class="welcome-hint">${esc(T('أي طلب أو استفسار — سجّله هنا وسيصل مباشرة إلى فريقنا.'))}</p>` : ''}`;
       return `<section class="band ${kind}">${K.bandArt()}<div class="band-in">${inner}</div><div class="band-road"><div class="band-bus">${BUS('bus')}</div></div></section>`;
