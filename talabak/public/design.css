@@ -281,3 +281,6 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
 /* على الجوال: أهداف لمس مريحة وأزرار الإجراءات تتوزع بالتساوي */
 @media (max-width: 560px) { .btn { --bh: 46px; } .btn-sm { --bh: 40px; } .actions .btn, .modal .actions .btn { flex: 1 1 auto; } .pgh-a .btn { flex: 1 1 auto; } }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:active:not([disabled]) { transform: none; } }
+
+.pe-auto { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; } .pe-chk { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; } .pe-chk input { width: 20px; height: 20px; }
+.pe-autoh { display: block; min-height: 20px; margin-bottom: 12px; font-size: 13px; color: var(--mut); line-height: 1.7; } .pe-autoh.ok { color: #0b6b46; } .pe-autoh.bad { color: #b3261e; } .pe-autoh.run::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-inline-end: 8px; border: 2px solid #35378f; border-top-color: transparent; border-radius: 50%; animation: sp .7s linear infinite; vertical-align: -2px; } @keyframes sp { to { transform: rotate(360deg); } }

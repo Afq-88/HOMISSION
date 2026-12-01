@@ -12,6 +12,7 @@ const PRES = require('./presence');
 const PK = require('./passkeys');
 const TEAM = require('./team');
 const POP = require('./popups');
+const TRN = require('./translate');
 P.configure({ enabled: () => getSettings().perms_enabled !== false });
 const REP = require('./reports');
 const { runBackup, listBackups, FILE_RE } = require('./backup');
@@ -515,6 +516,14 @@ route('POST', '/api/public/popup/:id/:type', {}, c => {
   if (!rateLimit('pop:' + clientIp(c.req), 90, 60e3)) throw new HttpError(429, 'كثير');
   try { POP.event(+c.params.id, c.params.type); } catch (e) { popErr(e); } return { ok: true };
 });
+route('POST', '/api/admin/popups/translate', need('announcements.manage'), async c => {
+  if (!rateLimit('trn:' + c.user.id, 12, 60e3)) throw new HttpError(429, 'محاولات ترجمة كثيرة. انتظر دقيقة.');
+  const b = c.body || {}, langs = (Array.isArray(b.langs) ? b.langs : []).filter(l => POP.LANGS.includes(l)).slice(0, 7);
+  if (!String(b.title || '').trim()) throw new HttpError(422, 'اكتب العنوان أولًا');
+  if (!langs.length) throw new HttpError(422, 'لا لغات مطلوبة');
+  const r = await TRN.popup({ title: U.clean(b.title, 90), body: U.clean(b.body, 700), cta_text: U.clean(b.cta_text, 40) }, langs);
+  audit(c.user, 'popup_translate', { langs: Object.keys(r.tr), failed: r.failed }); return r;
+});
 route('GET', '/api/admin/popups', need('announcements.manage'), () => ({ items: POP.list(), themes: POP.THEMES, langs: POP.LANGS }));
 route('POST', '/api/admin/popups', need('announcements.manage'), c => { let id; try { id = POP.save(c.user, null, c.body || {}); } catch (e) { popErr(e); } cfgCache.at = 0; audit(c.user, 'popup_save', { id, title: String(c.body.title || '').slice(0, 40) }); return { id }; });
 route('PUT', '/api/admin/popups/:id', need('announcements.manage'), c => { try { POP.save(c.user, +c.params.id, c.body || {}); } catch (e) { popErr(e); } cfgCache.at = 0; audit(c.user, 'popup_save', { id: +c.params.id }); return { ok: true }; });
@@ -644,7 +653,7 @@ async function handle(req, res) {
     }
     const body = unsafe ? await readBody(req) : {};
     const c = { req, res, user, query, params, body, status: 200 };
-    const out = matched.fn(c);
+    const out = await matched.fn(c);
     if (out && out.sendFile) { res.writeHead(200, { 'Content-Type': out.type, 'Cache-Control': 'no-store', ...out.headers }); fs.createReadStream(out.sendFile).pipe(res); return; }
     if (out && out.raw !== undefined) return send(res, out.status304 ? 304 : 200, out.raw, { 'Content-Type': out.type, ...out.headers });
     return sendJson(res, c.status, out);

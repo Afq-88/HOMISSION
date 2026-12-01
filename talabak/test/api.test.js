@@ -880,3 +880,19 @@ test('الأيقونات: للإدارات والخدمات الجديدة، م�
   const pub = (await call('GET', '/api/public/config')).data.services; assert.equal(pub.find(s => s.label === 'خدمة بأيقونة').icon, '🏆'); assert.equal(pub.find(s => s.label === 'خدمة بنص').icon, '📋');
   await call('PUT', '/api/admin/services', { services: cur }, { cookie: boss });
 });
+
+test('الترجمة التلقائية للإعلانات: مزوّد احتياطي، فشل جزئي، حماية الصلاحية', async () => {
+  const TRN = require('../server/translate'); const boss = await loginAs('boss');
+  db.prepare("INSERT OR IGNORE INTO users(username,display_name,role,pass_hash,created_at) VALUES('trn1','t1','staff',?,?)").run(U.hashPassword('Passw0rd-test1'), new Date().toISOString());
+  const plain = await loginAs('trn1', { reauth: false });
+  assert.equal((await call('POST', '/api/admin/popups/translate', { title: 'x', langs: ['en'] }, { cookie: plain })).status, 403);
+  // المزوّد الأول يفشل دائمًا، والثاني يعمل إلا للغة السنهالية
+  const calls = []; TRN.setProviders([async () => { throw new Error('blocked'); }, async (t, l) => { calls.push(l); if (l === 'si') throw new Error('x'); return `[${l}] ${t}`; }]);
+  const r = await call('POST', '/api/admin/popups/translate', { title: 'مرحبًا', body: 'نص الإعلان', cta_text: '', langs: ['en', 'ta', 'si', 'xx'] }, { cookie: boss });
+  assert.equal(r.status, 200); assert.equal(r.data.tr.en.title, '[en] مرحبًا'); assert.equal(r.data.tr.ta.body, '[ta] نص الإعلان'); assert.equal(r.data.tr.en.cta_text, ''); assert.deepEqual(r.data.failed, ['si']); assert.ok(!r.data.tr.xx);
+  assert.equal((await call('POST', '/api/admin/popups/translate', { title: '', langs: ['en'] }, { cookie: boss })).status, 422);
+  // تخزين مؤقت: نفس الطلب لا يعيد الاتصال بالمزوّد
+  const n = calls.length; await call('POST', '/api/admin/popups/translate', { title: 'مرحبًا', body: 'نص الإعلان', langs: ['en'] }, { cookie: boss }); assert.equal(calls.length, n);
+  // فشل كل المزوّدين: لا خطأ 500، بل قائمة فاشلة
+  TRN.setProviders([async () => { throw new Error('off'); }]); const f = await call('POST', '/api/admin/popups/translate', { title: 'جديد', langs: ['en'] }, { cookie: boss }); assert.equal(f.status, 200); assert.deepEqual(f.data.failed, ['en']); assert.deepEqual(f.data.tr, {});
+});
