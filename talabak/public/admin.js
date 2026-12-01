@@ -128,7 +128,11 @@
 
   // ================= الخدمات والحقول =================
   R['admin/services'] = async function () {
-    const { services } = await ST.api('GET', '/api/admin/services');
+    const [{ services }, cfr] = await Promise.all([ST.api('GET', '/api/admin/services'), ST.api('GET', '/api/admin/common-fields')]);
+    const common = cfr.fields;
+    const CF = [['name', 'اسم العميل', 'يلزم دائمًا لمتابعة الطلب'], ['phone', 'رقم الهاتف', 'يلزم دائمًا للتواصل وكشف الطلبات المكررة'], ['party_type', 'نوع العميل (فرد / جهة)', 'إخفاؤه يعني اعتبار كل الطلبات «فرد»'], ['org_name', 'اسم الجهة / الشركة', 'يظهر عند اختيار «جهة / شركة» فقط'], ['pref_channel', 'وسيلة التواصل المفضلة', 'إخفاؤه يجعل الاتصال هو الافتراضي'], ['email', 'البريد الإلكتروني', 'يصبح مطلوبًا تلقائيًا إن اختار الزائر التواصل بالبريد؛ وإخفاؤه يزيل هذا الخيار'], ['pref_time', 'وقت التواصل المفضل', ''], ['notes', 'ملاحظات إضافية', ''], ['assisted_by', 'اسم الموظف المساعد', 'يظهر على جهاز الجناح فقط']];
+    const MODES = { required: 'إجباري', optional: 'اختياري', hidden: 'مخفي' };
+    const commonCard = () => `<section class="card cf-card"><h2>بيانات التواصل <small class="muted">الخطوة الثالثة للزائر — حدّد لكل حقل: إجباري أو اختياري أو مخفي</small></h2><div class="cfrows">${CF.map(([k, d, hint]) => { const c = common[k]; return `<div class="cfrow ${c.mode === 'hidden' ? 'off' : ''}" data-cfk="${k}"><div class="cf-l"><input data-cfl="${k}" value="${esc(c.label)}" aria-label="اسم الحقل: ${esc(d)}" maxlength="80">${hint ? `<small>${esc(hint)}</small>` : ''}</div>${c.locked ? '<span class="cf-lock">🔒 إجباري دائمًا</span>' : `<div class="seg" role="radiogroup" aria-label="${esc(d)}">${Object.entries(MODES).map(([m, t]) => `<button type="button" role="radio" aria-checked="${c.mode === m}" class="${c.mode === m ? 'on m-' + m : ''}" data-cfm="${k}" data-m="${m}">${t}</button>`).join('')}</div>`}</div>`; }).join('')}</div></section>`;
     const KEY = 'acc_services'; let open = {}; try { open = JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch { /* */ }
     const keep = () => { try { sessionStorage.setItem(KEY, JSON.stringify(open)); } catch { /* */ } };
     const optOpen = new Set(); let tmp = 0;
@@ -150,7 +154,7 @@
         <div class="fmain"><input data-s="${i}" data-f="${j}" data-p="label" value="${esc(f.label)}" aria-label="اسم الحقل"><small>${TYPES[f.type] || f.type}${f.custom ? ' <i class="tag">مخصّص</i>' : ''}${f.showIf ? ' <i class="tag">مشروط</i>' : ''}${f.key ? ` <span class="mono">${esc(f.key)}</span>` : ''}</small></div>
         <div class="ftog"><label class="sw mini"><input type="checkbox" data-s="${i}" data-f="${j}" data-p="active" ${f.active !== false ? 'checked' : ''}> <span>ظاهر</span></label>
           <label class="sw mini"><input type="checkbox" data-s="${i}" data-f="${j}" data-p="required" ${f.required ? 'checked' : ''} ${f.type === 'multicheck' || f.active === false ? 'disabled' : ''}> <span>مطلوب</span></label>
-          <label class="sw mini" title="يُحتسب الطلب ناقصًا حتى يُملأ"><input type="checkbox" data-s="${i}" data-f="${j}" data-p="ready" ${f.ready || f.required ? 'checked' : ''}> <span>للإحالة</span></label></div>
+          <label class="sw mini" title="يُحتسب الطلب ناقصًا حتى يُملأ"><input type="checkbox" data-s="${i}" data-f="${j}" data-p="ready" ${f.ready || f.required ? 'checked' : ''}> <span>للإحالة</span></label>${f.type === 'multicheck' ? '' : `<label class="sw mini" title="يسمح للزائر باختيار «غير محدد حاليًا»"><input type="checkbox" data-s="${i}" data-f="${j}" data-p="unknownOk" ${f.unknownOk ? 'checked' : ''}> <span>غير محدد</span></label>`}</div>
         <div class="fbtns">${hasOpts(f) ? `<button type="button" class="btn btn-ghost btn-sm" data-act="opt-toggle" data-s="${i}" data-f="${j}" aria-expanded="${oo}">الخيارات (${f.options.length}) ${oo ? '▴' : '▾'}</button>` : ''}${f.custom ? `<button type="button" class="ib del" data-act="fld-del" data-s="${i}" data-f="${j}" title="حذف الحقل">🗑</button>` : ''}</div></div>${oo ? optsPanel(s, i, f, j) : ''}</div>`; };
     const acc = (s, i) => { const o = !!open[sid(s)];
       return `<section class="acc ${o ? 'open' : ''} ${s.active === false ? 'off' : ''}" data-i="${i}">
@@ -167,13 +171,14 @@
           <div class="row-actions" style="margin-top:14px"><button type="button" class="btn btn-ghost btn-sm" data-act="fld-add" data-s="${i}">＋ إضافة حقل</button>${s.custom ? `<button type="button" class="btn btn-ghost btn-sm del" data-act="svc-del" data-s="${i}">🗑 حذف الخدمة</button>` : ''}</div>
         </div></div></div></section>`; };
     const form = document.createElement('form'); form.id = 'sf';
-    app.innerHTML = `<div class="ph"><div><h1>الخدمات وحقولها</h1><p class="lead">اضغط على أي خدمة لفتحها. عدّل الأسماء وخيارات القوائم (إضافة وإخفاء وحذف وترتيب)، وأضف حقولًا جديدة أو خدمات كاملة، وحدّد الحقل «مطلوبًا للإرسال» أو «للإحالة». تسري التعديلات على الطلبات الجديدة ولا تمس الطلبات المسجَّلة.</p></div>
+    app.innerHTML = `<div class="ph"><div><h1>الخدمات وحقولها وبيانات التواصل</h1><p class="lead">في الأعلى: حدّد لكل حقل من بيانات الزائر إن كان إجباريًا أو اختياريًا أو مخفيًا. ثم اضغط على أي خدمة لفتحها. عدّل الأسماء وخيارات القوائم (إضافة وإخفاء وحذف وترتيب)، وأضف حقولًا جديدة أو خدمات كاملة، وحدّد الحقل «مطلوبًا للإرسال» أو «للإحالة». تسري التعديلات على الطلبات الجديدة ولا تمس الطلبات المسجَّلة.</p></div>
       <div class="row-actions"><button type="button" class="btn btn-primary btn-sm" data-act="svc-add">＋ خدمة جديدة</button><button type="button" class="btn btn-ghost btn-sm" data-all="1">فتح الكل</button><button type="button" class="btn btn-ghost btn-sm" data-all="0">طيّ الكل</button></div></div><div id="sf-wrap"></div>`;
     const wrap = app.querySelector('#sf-wrap'); wrap.appendChild(form);
-    const paint = () => { form.innerHTML = services.map(acc).join('') + '<div class="actions sticky-actions"><button class="btn btn-primary">حفظ التعديلات</button></div>'; };
+    const paint = () => { form.innerHTML = commonCard() + services.map(acc).join('') + '<div class="actions sticky-actions"><button class="btn btn-primary">حفظ التعديلات</button></div>'; };
     paint();
     const swap = (arr, a, b) => { if (a < 0 || b < 0 || a >= arr.length || b >= arr.length) return; [arr[a], arr[b]] = [arr[b], arr[a]]; };
     form.addEventListener('click', async e => {
+      const sg = e.target.closest('[data-cfm]'); if (sg) { const k = sg.dataset.cfm; common[k].mode = sg.dataset.m; const row = sg.closest('.cfrow'); row.classList.toggle('off', common[k].mode === 'hidden'); row.querySelectorAll('[data-cfm]').forEach(b => { const on = b === sg; b.classList.remove('on', 'm-required', 'm-optional', 'm-hidden'); if (on) b.classList.add('on', 'm-' + b.dataset.m); b.setAttribute('aria-checked', String(on)); }); return; }
       const t = e.target.closest('.acc-t'); if (t) { const el = t.closest('.acc'), sv = services[+el.dataset.i]; const on = !el.classList.contains('open'); el.classList.toggle('open', on); t.setAttribute('aria-expanded', String(on)); open[sid(sv)] = on; keep(); return; }
       const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; const act = b.dataset.act, i = +b.dataset.s, j = +b.dataset.f, k = +b.dataset.o;
       const sv = services[i], f = sv && sv.fields[j];
@@ -192,7 +197,7 @@
     form.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.newopt !== undefined) { e.preventDefault(); const [i, j] = e.target.dataset.newopt.split(':'); form.querySelector(`[data-act="opt-add"][data-s="${i}"][data-f="${j}"]`).click(); } });
     form.addEventListener('input', onEdit); form.addEventListener('change', onEdit);
     function onEdit(e) {
-      const t = e.target, d = t.dataset; if (d.s === undefined || d.p === undefined) return; const sv = services[+d.s]; if (!sv) return;
+      const t = e.target, d = t.dataset; if (d.cfl !== undefined) { common[d.cfl].label = t.value; return; } if (d.s === undefined || d.p === undefined) return; const sv = services[+d.s]; if (!sv) return;
       const v = t.type === 'checkbox' ? t.checked : (d.p === 'dept_id' ? +t.value : t.value);
       if (d.o !== undefined) { const o = sv.fields[+d.f].options[+d.o]; if (d.p === 'active') { if (v) delete o.active; else o.active = false; t.closest('.orow').classList.toggle('off', !v); } else o[d.p] = v; return; }
       const tgt = d.f !== undefined ? sv.fields[+d.f] : sv; tgt[d.p] = v;
@@ -221,7 +226,7 @@
         <p class="hint">تُنشأ الخدمة بلا حقول؛ افتحها بعد الإضافة وأضف حقولها. تظهر للزائر فور الحفظ.</p><div class="actions"><button class="btn btn-primary">إضافة</button><button type="button" class="btn btn-ghost" data-close>إلغاء</button></div></form>`);
       const f = m.el.querySelector('#ns'); f.onsubmit = e => { e.preventDefault(); const sv = { custom: true, active: true, label: f.label.value.trim(), icon: f.icon.value.trim() || '📋', desc: f.desc.value.trim(), dept_id: +f.dept_id.value, fields: [] }; services.push(sv); open[sid(sv)] = true; keep(); m.close(); paint(); ST.toast('أُضيفت الخدمة — اضغط «حفظ التعديلات» لتفعيلها'); };
     }
-    form.onsubmit = async e => { e.preventDefault(); try { await ST.api('PUT', '/api/admin/services', { services }); ST.toast('تم حفظ الخدمات'); R['admin/services'](); } catch (err) { ST.toast(err.message, true); } };
+    form.onsubmit = async e => { e.preventDefault(); try { await ST.api('PUT', '/api/admin/common-fields', { fields: common }); await ST.api('PUT', '/api/admin/services', { services }); ST.toast('تم حفظ الخدمات'); R['admin/services'](); } catch (err) { ST.toast(err.message, true); } };
   };
 
   // ================= الإعدادات =================

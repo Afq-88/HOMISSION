@@ -666,3 +666,29 @@ test('الصلاحيات: قوالب ومنع التصعيد وتطبيقها ع
 test('صفحة نماذج خط المباركية تُفتح من /route/ و/route', async () => {
   for (const u of ['/route/', '/route', '/route/data.js']) { const r = await fetch(base + u); assert.equal(r.status, 200, u); }
 });
+
+test('حقول بيانات التواصل: إجباري/اختياري/مخفي من لوحة المدير ويطبّقها الخادم', async () => {
+  const boss = await loginAs('boss');
+  const get = async () => (await call('GET', '/api/admin/common-fields', null, { cookie: boss })).data.fields;
+  let f = await get(); assert.equal(f.name.locked, true); assert.equal(f.phone.mode, 'required');
+  // الاسم والهاتف لا يتغيران حتى لو أُرسل hidden
+  f.name.mode = 'hidden'; f.phone.mode = 'optional'; f.email.mode = 'required'; f.notes.mode = 'hidden'; f.party_type.mode = 'hidden'; f.pref_channel.mode = 'optional'; f.pref_time.label = 'متى نتصل بك؟';
+  let r = await call('PUT', '/api/admin/common-fields', { fields: f }, { cookie: boss }); assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.equal(r.data.fields.name.mode, 'required'); assert.equal(r.data.fields.phone.mode, 'required'); assert.equal(r.data.fields.email.mode, 'required');
+  const pub = (await call('GET', '/api/public/config')).data; assert.equal(pub.common.notes.mode, 'hidden'); assert.equal(pub.common.pref_time.label, 'متى نتصل بك؟');
+  const base = { name: 'عميل إعداد', phone_cc: '965', phone: '55560001', service: 'other', fields: { title: 't', description: 'd' } };
+  // البريد صار إجباريًا
+  assert.equal((await submit({ ...base })).status, 422);
+  const ok = await submit({ ...base, email: 'a@b.co', notes: 'يجب تجاهلها' }); assert.equal(ok.status, 201, JSON.stringify(ok.data));
+  const row = db.prepare('SELECT party_type, pref_channel, notes FROM requests WHERE ref=?').get(ok.data.receipt.ref);
+  assert.equal(row.party_type, 'individual'); assert.equal(row.pref_channel, 'call'); assert.ok(!row.notes);
+  // إخفاء البريد يزيل خيار «بريد إلكتروني» من وسائل التواصل
+  f = await get(); f.email.mode = 'hidden'; f.pref_channel.mode = 'required'; f.party_type.mode = 'required'; f.notes.mode = 'optional';
+  assert.equal((await call('PUT', '/api/admin/common-fields', { fields: f }, { cookie: boss })).status, 200);
+  const pub2 = (await call('GET', '/api/public/config')).data; assert.ok(!pub2.channels.some(c => c.v === 'email'));
+  assert.equal((await submit({ ...base, phone: '55560002', pref_channel: 'email', party_type: 'individual' })).status, 422);
+  // الموظف العادي لا يستطيع التعديل
+  const sara = await loginAs('sara'); assert.equal((await call('PUT', '/api/admin/common-fields', { fields: f }, { cookie: sara })).status, 403);
+  // إعادة الإعداد الافتراضي
+  f.email.mode = 'optional'; assert.equal((await call('PUT', '/api/admin/common-fields', { fields: f }, { cookie: boss })).status, 200);
+});

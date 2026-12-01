@@ -138,6 +138,7 @@ const DEFAULT_SETTINGS = {
   event_start: '2026-11-19',
   event_end: '2027-01-30',
   accepting: true,
+  common_fields: null, // إعداد حقول بيانات العميل (إجباري/اختياري/مخفي)؛ null = الافتراضي
   route_enabled: true, // قسم «خط المباركية المجاني» في صفحة الزائر
   closed_message: 'انتهى استقبال الطلبات عبر هذا النموذج. شكرًا لاهتمامكم.',
   public_base_url: '',

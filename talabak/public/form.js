@@ -38,20 +38,21 @@
     const showIf = (f, c) => !f.showIf || ('eq' in f.showIf ? c[f.showIf.key] === f.showIf.eq : (f.showIf.in || []).includes(c[f.showIf.key]));
 
     // ---------- تعريف الحقول المشتركة ----------
-    const partyField = { key: 'party_type', label: 'هل الطلب باسم فرد أم جهة / شركة؟', type: 'radio', required: true, options: cfg.party, scope: 'c' };
+    const CC = k => (cfg.common && cfg.common[k]) || {}, cmode = (k, d) => CC(k).mode || d, clabel = (k, d) => CC(k).label || d; // إعداد الحقول (إجباري/اختياري/مخفي) من لوحة المدير
+    const partyList = () => (cmode('party_type', 'required') === 'hidden' ? [] : [{ key: 'party_type', label: clabel('party_type', 'هل الطلب باسم فرد أم جهة / شركة؟'), type: 'radio', required: cmode('party_type', 'required') === 'required', options: cfg.party, scope: 'c' }]);
     const contactFields = () => {
-      const c = st.common;
+      const c = st.common, R = (k, d) => cmode(k, d) === 'required', H = (k, d) => cmode(k, d) === 'hidden';
       const list = [
-        { key: 'name', label: 'اسم العميل', type: 'text', required: true, auto: 'name' },
-        { key: 'phone', label: 'رقم الهاتف', type: 'phone', required: true },
-        { key: 'pref_channel', label: 'وسيلة التواصل المفضلة', type: 'radio', required: true, options: cfg.channels },
-        { key: 'email', label: 'البريد الإلكتروني', type: 'email', required: c.pref_channel === 'email', hint: c.pref_channel === 'email' ? 'مطلوب لأنك اخترت التواصل بالبريد' : '' },
-        { key: 'org_name', label: 'اسم الجهة / الشركة', type: 'text', required: true, showIf: { key: 'party_type', eq: 'entity' } },
-        { key: 'pref_time', label: 'وقت التواصل المفضل', type: 'select', options: cfg.pref_times, unknownOk: true },
-        { key: 'notes', label: 'ملاحظات إضافية', type: 'textarea' },
+        { key: 'name', label: clabel('name', 'اسم العميل'), type: 'text', required: true, auto: 'name' },
+        { key: 'phone', label: clabel('phone', 'رقم الهاتف'), type: 'phone', required: true },
       ];
-      if (mode === 'kiosk') list.push({ key: 'assisted_by', label: 'اسم الموظف المساعد (إن وُجد)', type: 'text' });
-      return list.map(f => ({ ...f, scope: 'c' }));
+      if (!H('pref_channel', 'required')) list.push({ key: 'pref_channel', label: clabel('pref_channel', 'وسيلة التواصل المفضلة'), type: 'radio', required: R('pref_channel', 'required'), options: cfg.channels });
+      if (!H('email', 'optional')) list.push({ key: 'email', label: clabel('email', 'البريد الإلكتروني'), type: 'email', required: R('email', 'optional') || c.pref_channel === 'email', hint: c.pref_channel === 'email' ? 'مطلوب لأنك اخترت التواصل بالبريد' : '' });
+      if (!H('org_name', 'required')) list.push({ key: 'org_name', label: clabel('org_name', 'اسم الجهة / الشركة'), type: 'text', required: R('org_name', 'required'), showIf: { key: 'party_type', eq: 'entity' } });
+      if (!H('pref_time', 'optional')) list.push({ key: 'pref_time', label: clabel('pref_time', 'وقت التواصل المفضل'), type: 'select', required: R('pref_time', 'optional'), options: cfg.pref_times, unknownOk: !R('pref_time', 'optional') });
+      if (!H('notes', 'optional')) list.push({ key: 'notes', label: clabel('notes', 'ملاحظات إضافية'), type: 'textarea', required: R('notes', 'optional') });
+      if (mode === 'kiosk' && !H('assisted_by', 'optional')) list.push({ key: 'assisted_by', label: clabel('assisted_by', 'اسم الموظف المساعد (إن وُجد)'), type: 'text', required: R('assisted_by', 'optional') });
+      return list.map(x => ({ ...x, scope: 'c' }));
     };
     const needFields = () => (svc() ? svc().fields.map(f => ({ ...f, scope: 'f' })) : []);
     const store = f => (f.scope === 'c' ? st.common : st.fields);
@@ -87,7 +88,7 @@
       for (const f of fields) { if (!showIf(f, c)) continue; const e = fieldError(f); if (e) errs[f.scope + '.' + f.key] = e; }
       return errs;
     }
-    const step2Fields = () => [partyField, ...needFields()];
+    const step2Fields = () => [...partyList(), ...needFields()];
     const step3Fields = () => contactFields();
     function missingForReview() {
       const c = ctx(); const out = [];
@@ -232,7 +233,7 @@
       return `<div class="welcome">${hero(true)}<div class="cta"><button class="btn btn-primary big" data-start>ابدأ طلبًا جديدًا ←</button><p class="hint" style="margin-top:14px">أي طلب أو استفسار — سجّله هنا وسيصل مباشرة إلى فريقنا.</p></div></div>`;
     }
     function screenEdit() {
-      return `${errBanner()}<h3>الخدمة: ${esc(svc().label)}</h3>${[partyField, ...needFields()].map(fieldHtml).join('')}<h3>بيانات التواصل</h3>${contactFields().map(fieldHtml).join('')}
+      return `${errBanner()}<h3>الخدمة: ${esc(svc().label)}</h3>${[...partyList(), ...needFields()].map(fieldHtml).join('')}<h3>بيانات التواصل</h3>${contactFields().map(fieldHtml).join('')}
         <div class="actions"><button class="btn btn-primary" data-save>${st.submitting ? '<span class="spinner"></span>' : ''} حفظ التعديلات</button><button class="btn btn-ghost" data-cancel>إلغاء</button></div>`;
     }
 
@@ -310,7 +311,7 @@
     }
     // ---------- الانتقال التلقائي عند اكتمال بيانات الخطوة ----------
     const stepFields = () => (st.step === 2 ? step2Fields() : step3Fields());
-    const allFields = () => [partyField, ...needFields(), ...contactFields()];
+    const allFields = () => [...partyList(), ...needFields(), ...contactFields()];
     const hasErrors = () => Object.keys(st.errors).length > 0 || !!st.netError;
     function setDock() {
       const d = root.querySelector('.dock'); if (!d) return;
@@ -384,7 +385,7 @@
       render('[data-submit]'); window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
     }
     async function saveEdit() {
-      const errs = validate([partyField, ...needFields(), ...contactFields()]);
+      const errs = validate([...partyList(), ...needFields(), ...contactFields()]);
       st.errors = errs; if (Object.keys(errs).length) { render(); const f = root.querySelector('.invalid'); if (f) f.scrollIntoView({ block: 'center' }); return; }
       st.submitting = true; render();
       const f = {}; const c = ctx(); for (const fd of needFields()) if (showIf(fd, c)) f[fd.key] = empty(st.fields[fd.key]) ? '' : st.fields[fd.key];

@@ -158,7 +158,7 @@ function publicConfig() {
   return {
     event: { name: s.event_name, start: s.event_start, end: s.event_end, accepting: s.accepting, closed_message: s.closed_message },
     route_enabled: s.route_enabled !== false, base_url: s.public_base_url || '', privacy_text: s.privacy_text, emergency_number: s.emergency_number, kiosk: { idle: s.kiosk_idle_seconds, warn: s.kiosk_warn_seconds },
-    services, countries: U.COUNTRIES.map(c => ({ cc: c.cc, name: c.name, iso: c.iso, len: c.len, first: c.first.source })), party: S.PARTY, channels: S.CHANNELS, pref_times: S.PREF_TIMES,
+    services, countries: U.COUNTRIES.map(c => ({ cc: c.cc, name: c.name, iso: c.iso, len: c.len, first: c.first.source })), party: S.PARTY, channels: S.allowedChannels(S.commonConfig()), pref_times: S.PREF_TIMES, common: S.commonConfig(),
     unknown_label: S.UNKNOWN_LABEL, unknown: S.UNKNOWN,
     logo: fs.existsSync(path.join(cfg.PUBLIC_DIR, 'brand', 'logo.png')) ? '/brand/logo.png' : null,
   };
@@ -411,6 +411,11 @@ route('PUT', '/api/admin/services', need('services.manage'), c => {
   if (!next.some(s => s.active)) throw new HttpError(422, 'يجب إبقاء خدمة واحدة على الأقل مفعّلة');
   for (const sv of next) if (sv.dept_id && !db.prepare('SELECT 1 FROM departments WHERE id=?').get(sv.dept_id)) throw new HttpError(422, 'إدارة غير موجودة في الخدمة: ' + sv.label);
   setServices(next); cfgCache.at = 0; audit(c.user, 'services_update', null); return { services: next };
+});
+route('GET', '/api/admin/common-fields', need('services.manage'), () => ({ fields: S.commonConfig() }));
+route('PUT', '/api/admin/common-fields', need('services.manage'), c => {
+  let next; try { next = S.sanitizeCommon(c.body.fields); } catch (e) { throw new HttpError(422, e.message); }
+  setSetting('common_fields', next); cfgCache.at = 0; audit(c.user, 'common_fields_update', next); return { fields: S.commonConfig() };
 });
 route('GET', '/api/admin/reports/summary', need('reports.view'), c => REP.summary(c.query));
 route('GET', '/api/admin/reports/pivot', need('reports.view'), c => REP.pivot(c.query));

@@ -2,6 +2,7 @@
 const P = require('./perms');
 const { db, tx, nextCounter, audit, getSettings, getServices } = require('./db');
 const S = require('./services');
+S.configure({ common: () => getSettings().common_fields });
 const { clean, normDigits, HttpError, kuwaitToday, isDate, maskPhone } = require('./util');
 const cfg = require('./config');
 

@@ -198,25 +198,54 @@ function computeMissing(service, common, payload) {
 }
 
 // ---------- الحقول المشتركة ----------
+// ---- إعداد الحقول المشتركة (إجباري / اختياري / مخفي) — يضبطه المدير من لوحة التحكم ----
+const COMMON_DEFAULTS = {
+  name: { mode: 'required', label: 'اسم العميل', locked: true }, phone: { mode: 'required', label: 'رقم الهاتف', locked: true },
+  party_type: { mode: 'required', label: 'هل الطلب باسم فرد أم جهة / شركة؟' }, pref_channel: { mode: 'required', label: 'وسيلة التواصل المفضلة' },
+  email: { mode: 'optional', label: 'البريد الإلكتروني' }, org_name: { mode: 'required', label: 'اسم الجهة / الشركة' },
+  pref_time: { mode: 'optional', label: 'وقت التواصل المفضل' }, notes: { mode: 'optional', label: 'ملاحظات إضافية' }, assisted_by: { mode: 'optional', label: 'اسم الموظف المساعد (إن وُجد)' },
+};
+const COMMON_MODES = ['required', 'optional', 'hidden'];
+let commonSource = () => null;
+function configure(o) { if (o && o.common) commonSource = o.common; }
+function commonConfig(raw) { // يدمج المحفوظ مع الافتراضي ويفرض القيود
+  const src = raw === undefined ? commonSource() : raw, out = {};
+  for (const [k, d] of Object.entries(COMMON_DEFAULTS)) {
+    const u = (src && src[k]) || {}; const mode = d.locked ? 'required' : (COMMON_MODES.includes(u.mode) ? u.mode : d.mode);
+    out[k] = { mode, label: (typeof u.label === 'string' && u.label.trim()) ? u.label.trim().slice(0, 80) : d.label, locked: !!d.locked };
+  }
+  return out;
+}
+function sanitizeCommon(input) {
+  if (!input || typeof input !== 'object') throw new Error('صيغة غير صحيحة');
+  const out = {};
+  for (const [k, d] of Object.entries(COMMON_DEFAULTS)) { const u = input[k] || {}; out[k] = { mode: d.locked ? 'required' : (COMMON_MODES.includes(u.mode) ? u.mode : d.mode), label: (typeof u.label === 'string' && u.label.trim()) ? u.label.trim().slice(0, 80) : d.label }; }
+  if (out.pref_channel.mode === 'hidden' && out.email.mode === 'hidden') { /* مقبول: يُتواصل بالاتصال افتراضيًا */ }
+  return out;
+}
+const allowedChannels = cc => CHANNELS.filter(c => !(c.v === 'email' && cc.email.mode === 'hidden'));
+
 function validateCommon(input, { staff = false } = {}) {
-  const errors = {}, v = {};
+  const errors = {}, v = {}, cc = commonConfig(), req = k => cc[k].mode === 'required', hid = k => cc[k].mode === 'hidden';
   v.name = clean(input.name, 100);
   if (v.name.length < 2) errors.name = 'أدخل اسم العميل';
   const ph = normalizePhone(input.phone_cc, input.phone);
   if (!ph.ok) errors.phone = ph.error; else { v.phone_cc = ph.cc; v.phone = ph.national; v.phone_e164 = ph.e164; }
-  v.pref_channel = clean(input.pref_channel, 20);
-  if (!CHANNELS.some(c => c.v === v.pref_channel)) errors.pref_channel = 'اختر وسيلة التواصل المفضلة';
-  v.email = clean(input.email, 160).toLowerCase();
-  if (v.pref_channel === 'email' && !v.email) errors.email = 'البريد الإلكتروني مطلوب عند اختيار التواصل به';
-  else if (v.email && !validEmail(v.email)) errors.email = 'صيغة البريد الإلكتروني غير صحيحة';
-  v.party_type = clean(input.party_type, 20);
-  if (!PARTY.some(c => c.v === v.party_type)) errors.party_type = 'اختر: فرد أو جهة / شركة';
-  v.org_name = v.party_type === 'entity' ? clean(input.org_name, 150) : '';
-  if (v.party_type === 'entity' && !v.org_name) errors.org_name = 'أدخل اسم الجهة';
-  v.pref_time = clean(input.pref_time, 20);
+  const chans = allowedChannels(cc);
+  v.pref_channel = hid('pref_channel') ? 'call' : clean(input.pref_channel, 20);
+  if (!hid('pref_channel')) { if (!v.pref_channel && !req('pref_channel')) v.pref_channel = 'call'; else if (!chans.some(c => c.v === v.pref_channel)) errors.pref_channel = 'اختر وسيلة التواصل المفضلة'; }
+  v.email = hid('email') ? '' : clean(input.email, 160).toLowerCase();
+  if (!hid('email')) { if (!v.email && (v.pref_channel === 'email')) errors.email = 'البريد الإلكتروني مطلوب عند اختيار التواصل به'; else if (!v.email && req('email')) errors.email = 'البريد الإلكتروني مطلوب'; else if (v.email && !validEmail(v.email)) errors.email = 'صيغة البريد الإلكتروني غير صحيحة'; }
+  v.party_type = hid('party_type') ? 'individual' : clean(input.party_type, 20);
+  if (!hid('party_type')) { if (!v.party_type && !req('party_type')) v.party_type = 'individual'; else if (!PARTY.some(c => c.v === v.party_type)) errors.party_type = 'اختر: فرد أو جهة / شركة'; }
+  v.org_name = v.party_type === 'entity' && !hid('org_name') ? clean(input.org_name, 150) : '';
+  if (v.party_type === 'entity' && req('org_name') && !v.org_name) errors.org_name = 'أدخل اسم الجهة';
+  v.pref_time = hid('pref_time') ? '' : clean(input.pref_time, 20);
   if (v.pref_time && v.pref_time !== UNKNOWN && !PREF_TIMES.some(c => c.v === v.pref_time)) errors.pref_time = 'اختيار غير صالح';
-  v.notes = clean(input.notes, 1500);
-  v.assisted_by = clean(input.assisted_by, 80);
+  else if (!hid('pref_time') && req('pref_time') && !v.pref_time) errors.pref_time = 'اختر وقت التواصل المفضل';
+  v.notes = hid('notes') ? '' : clean(input.notes, 1500);
+  if (req('notes') && !v.notes) errors.notes = 'هذا الحقل مطلوب';
+  v.assisted_by = hid('assisted_by') ? '' : clean(input.assisted_by, 80);
   return { values: v, errors };
 }
 
@@ -347,4 +376,4 @@ function sanitizeServices(list, current, usage = {}) {
   return result;
 }
 
-module.exports = { UNKNOWN, UNKNOWN_LABEL, DEFAULT_SERVICES, OUTCOMES, NOTE_REQUIRED_OUTCOMES, STATUSES, FINAL_STATUSES, SOURCES, PUBLIC_SOURCES, PARTY, CHANNELS, PREF_TIMES, validateRequest, validateServiceFields, validateCommon, computeMissing, summarize, displayValue, sanitizeServices, isEmpty };
+module.exports = { COMMON_DEFAULTS, commonConfig, sanitizeCommon, allowedChannels, configure, UNKNOWN, UNKNOWN_LABEL, DEFAULT_SERVICES, OUTCOMES, NOTE_REQUIRED_OUTCOMES, STATUSES, FINAL_STATUSES, SOURCES, PUBLIC_SOURCES, PARTY, CHANNELS, PREF_TIMES, validateRequest, validateServiceFields, validateCommon, computeMissing, summarize, displayValue, sanitizeServices, isEmpty };
