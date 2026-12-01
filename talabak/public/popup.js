@@ -32,6 +32,20 @@
   }
   const words = t => esc(t).split(/(\s+)/).map((w, i, a) => /^\s+$/.test(w) ? w : `<span class="kp-w" style="--i:${a.slice(0, i).filter(x => !/^\s+$/.test(x)).length}">${w}</span>`).join('');
 
+  // محتوى البطاقة (مشترك بين العرض المنبثق والمعاينة المضمّنة في صفحة الإدارة)
+  function cardHtml(p, tx, dir, o, theme, hid, multi) {
+      const cta = p.cta_url && tx.cta ? `<a class="kp-cta" href="${esc(p.cta_url)}" ${/^https:/.test(p.cta_url) ? 'target="_blank" rel="noopener noreferrer"' : ''}><span>${esc(tx.cta)}</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${dir === 'rtl' ? 'M19 12H5m6-6-6 6 6 6' : 'M5 12h14m-6-6 6 6-6 6'}"/></svg></a>` : '';
+      return `<article class="kp-card"><div class="kp-art" aria-hidden="true">${art(theme)}</div>
+        <div class="kp-medal" aria-hidden="true"><span>${esc(p.icon || DEF_ICON[theme] || '✨')}</span></div>
+        <button type="button" class="kp-x" aria-label="${esc(o.closeLabel || 'إغلاق')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <div class="kp-body"><h2 id="${hid}" class="kp-t">${words(tx.title)}</h2>${tx.body ? `<p class="kp-p">${esc(tx.body).replace(/\n/g, '<br>')}</p>` : ''}<div class="kp-act">${cta}<button type="button" class="kp-later">${esc(o.laterLabel || o.closeLabel || 'إغلاق')}</button></div>
+        ${multi ? `<div class="kp-dots" aria-hidden="true">${Array.from({ length: o.total }, (_, i) => `<i class="${i === o.index ? 'on' : ''}"></i>`).join('')}</div>` : ''}</div></article>`;
+  }
+  // معاينة مضمّنة ثابتة (بلا طبقة تعتيم ولا حركة دخول) تُحدَّث أثناء الكتابة
+  function inline(host, p, o) {
+    o = o || {}; const lang = o.lang ? o.lang() : 'ar', tx = pick(p, lang), dir = tx.ar ? 'rtl' : (window.I18N ? I18N.dir() : 'ltr'), theme = p.theme || 'aurora';
+    host.innerHTML = `<div class="kpop kp-${theme} kp-inline" dir="${dir}"><div class="kp-wrap">${cardHtml(p, tx, dir, { closeLabel: o.closeLabel || 'إغلاق', laterLabel: o.laterLabel }, theme, 'kpi', false)}</div></div>`;
+  }
   let open = null;
   function show(p, o) {
     return new Promise(res => {
@@ -39,12 +53,8 @@
       const prevFocus = document.activeElement, theme = p.theme || 'aurora', multi = o.total > 1;
       const el = document.createElement('div'); el.className = `kpop kp-${theme}${o.preview ? ' kp-prev' : ''}`; el.dir = dir; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); const hid = 'kpt' + p.id;
       el.setAttribute('aria-labelledby', hid);
-      const cta = p.cta_url && tx.cta ? `<a class="kp-cta" href="${esc(p.cta_url)}" ${/^https:/.test(p.cta_url) ? 'target="_blank" rel="noopener noreferrer"' : ''}><span>${esc(tx.cta)}</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${dir === 'rtl' ? 'M19 12H5m6-6-6 6 6 6' : 'M5 12h14m-6-6 6 6-6 6'}"/></svg></a>` : '';
-      el.innerHTML = `<div class="kp-bg"></div><div class="kp-wrap"><article class="kp-card"><div class="kp-art" aria-hidden="true">${art(theme)}</div>
-        <div class="kp-medal" aria-hidden="true"><span>${esc(p.icon || DEF_ICON[theme] || '✨')}</span></div>
-        <button type="button" class="kp-x" aria-label="${esc(o.closeLabel || 'إغلاق')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-        <div class="kp-body"><h2 id="${hid}" class="kp-t">${words(tx.title)}</h2>${tx.body ? `<p class="kp-p">${esc(tx.body).replace(/\n/g, '<br>')}</p>` : ''}<div class="kp-act">${cta}<button type="button" class="kp-later">${esc(o.laterLabel || o.closeLabel || 'إغلاق')}</button></div>
-        ${multi ? `<div class="kp-dots" aria-hidden="true">${Array.from({ length: o.total }, (_, i) => `<i class="${i === o.index ? 'on' : ''}"></i>`).join('')}</div>` : ''}</div></article></div>`;
+      el.setAttribute('aria-labelledby', hid);
+      el.innerHTML = `<div class="kp-bg"></div><div class="kp-wrap">${cardHtml(p, tx, dir, o, theme, hid, multi)}</div>`;
       if (open) open.remove(); open = el; document.body.appendChild(el); document.documentElement.classList.add('kp-lock');
       const card = el.querySelector('.kp-card'); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
       // ميلان خفيف مع المؤشر (حاسب فقط)
@@ -66,5 +76,5 @@
     await new Promise(r => setTimeout(r, o.delay == null ? 900 : o.delay));
     for (let i = 0; i < q.length; i++) { await show(q[i], { ...o, total: q.length, index: i }); await new Promise(r => setTimeout(r, 280)); }
   }
-  window.KPopup = { run, show, preview: (p, o) => show(p, { ...(o || {}), preview: true }), THEMES: ['aurora', 'festival', 'bus', 'gold', 'alert', 'night'], DEF_ICON };
+  window.KPopup = { run, show, inline, preview: (p, o) => show(p, { ...(o || {}), preview: true }), THEMES: ['aurora', 'festival', 'bus', 'gold', 'alert', 'night'], DEF_ICON };
 })();

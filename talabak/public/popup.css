@@ -67,3 +67,12 @@ html.kp-lock, html.kp-lock body { overflow: hidden; }
 @media (max-height: 560px) { .kp-art { height: 120px; } .kp-medal { top: 84px; } .kp-body { padding-top: 48px; } }
 @media (prefers-reduced-motion: reduce) { .kpop *, .kpop *::before, .kpop *::after { animation: none !important; } .kp-card, .kp-w, .kp-p, .kp-act, .kp-medal { transition: opacity .3s !important; transform: none !important; filter: none !important; } .kp-car { inset-inline-start: 34%; } }
 @media print { .kpop { display: none !important; } }
+
+/* معاينة مضمّنة في صفحة الإدارة: بلا تعتيم ولا حركة دخول */
+.kpop.kp-inline { position: relative; inset: auto; z-index: auto; perspective: none; }
+.kp-inline .kp-wrap { position: relative; inset: auto; padding: 0; overflow: visible; display: block; }
+.kp-inline .kp-card { width: 100%; opacity: 1; transform: none; animation: none; transition: none; }
+.kp-inline .kp-card::before { animation: none; opacity: .6; } .kp-inline .kp-medal { transform: none; transition: none; } .kp-inline .kp-medal::after { display: none; }
+.kp-inline .kp-w, .kp-inline .kp-p, .kp-inline .kp-act { opacity: 1; transform: none; filter: none; transition: none; } .kp-inline .kp-x { display: none; }
+.kp-inline .kp-cta::after, .kp-inline .kp-blob, .kp-inline .kp-conf i, .kp-inline .kp-car, .kp-inline .kp-car .kb-w { animation-play-state: paused; }
+.kp-inline .kp-cta, .kp-inline .kp-later { pointer-events: none; }
