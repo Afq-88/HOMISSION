@@ -21,8 +21,7 @@
   }
   const skyline = () => `<svg class="sky" viewBox="0 0 800 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <g fill="#fff" opacity=".09"><rect x="20" y="150" width="60" height="110"/><rect x="95" y="120" width="44" height="140"/><rect x="150" y="170" width="70" height="90"/><rect x="560" y="140" width="64" height="120"/><rect x="640" y="100" width="48" height="160"/><rect x="700" y="160" width="90" height="100"/><rect x="250" y="190" width="50" height="70"/></g>
-    <g fill="#fff" opacity=".16"><path d="M380 260V70h10v190z"/><ellipse cx="385" cy="92" rx="26" ry="14"/><ellipse cx="385" cy="92" rx="26" ry="14" opacity=".4" transform="translate(0 -3)"/><path d="M455 260V120h8v140z"/><circle cx="459" cy="132" r="14"/><path d="M510 260V90h6v170z"/></g>
-    <circle cx="700" cy="52" r="26" fill="#ffcb05" opacity=".9"/></svg>`;
+    <g fill="#fff" opacity=".16"><path d="M380 260V70h10v190z"/><ellipse cx="385" cy="92" rx="26" ry="14"/><ellipse cx="385" cy="92" rx="26" ry="14" opacity=".4" transform="translate(0 -3)"/><path d="M455 260V120h8v140z"/><circle cx="459" cy="132" r="14"/><path d="M510 260V90h6v170z"/></g></svg>`;
   const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   const SVCS = [['subscriptions', 'اشتراكات النقل', 'Subscriptions'], ['charter', 'رحلات وحافلات VIP', 'Trips & VIP buses'], ['ads', 'إعلانات الحافلات', 'Bus advertising'], ['towing', 'أوناش ونقل مركبات', 'Towing'], ['workshop', 'ورش وإصلاح', 'Workshop'], ['other', 'أي استفسار', 'Any enquiry']];
   const SCAN = [['en', 'Scan with your phone camera', 'ltr'], ['ur', 'اپنے فون کے کیمرے سے اسکین کریں', 'rtl'], ['hi', 'अपने फ़ोन के कैमरे से स्कैन करें', 'ltr'], ['bn', 'আপনার ফোনের ক্যামেরা দিয়ে স্ক্যান করুন', 'ltr'], ['fil', 'I-scan gamit ang camera ng iyong phone', 'ltr']];
@@ -33,19 +32,20 @@
     document.getElementById('tnote').innerHTML = local ? '<b class="bad">لا تطبع الآن: الرابط الحالي محلي أو غير مشفّر. اضبط «رابط النشر العام» (HTTPS) في الإعدادات.</b>' : 'اختبر الرمز بجوّال حقيقي وسجّل طلبًا تجريبيًا قبل الطباعة. الرابط: <bdi dir="ltr">' + esc(url) + '</bdi>';
     sheet.innerHTML = `
       <header class="top">${skyline()}
-        <img class="plogo" src="/brand/logo-print.png" alt="KPTC — شركة النقل العام الكويتية">
-        <div class="evt"><b>${esc(eventName)}</b>${dates ? `<span>${esc(dates)}</span>` : ''}</div>
-        <h1>طلبك معنا</h1>
-        <p class="en">Your Request With Us</p>
+        <div class="top-in">
+          <div class="plate"><img src="/brand/logo-print.png" alt="KPTC — شركة النقل العام الكويتية"></div>
+          <h1>طلبك معنا</h1><i class="rule" aria-hidden="true"></i><p class="en">Your Request With Us</p>
+          <div class="evt"><b>${esc(eventName)}</b>${dates ? `<i class="dm" aria-hidden="true"></i><span>${esc(dates)}</span>` : ''}</div>
+        </div>
       </header>
       <section class="mid">
-        <p class="call"><b>امسح الرمز</b><i class="dm" aria-hidden="true"></i>واكتب طلبك<i class="dm" aria-hidden="true"></i><b>أياً كان</b></p>
+        <p class="call"><b>امسح الرمز</b><i class="dm" aria-hidden="true"></i><span>واكتب طلبك</span><i class="dm" aria-hidden="true"></i><b>أياً كان</b></p>
         <div class="qrcard"><i class="cn c1"></i><i class="cn c2"></i><i class="cn c3"></i><i class="cn c4"></i>${qrSvg(url)}</div>
         <div class="scan"><div class="scan-ar">وجّه كاميرا جوالك نحو الرمز</div><ul>${SCAN.map(([c, t, d]) => `<li lang="${c}" dir="${d}">${esc(t)}</li>`).join('')}</ul></div>
-        <ul class="svcs">${SVCS.map(([id, ar, en]) => { const [c1, c2] = K.lineOf(id); return `<li style="--c1:${c1};--c2:${c2}"><span class="ic">${K.icon(id)}</span><b>${esc(ar)}</b><small>${esc(en)}</small></li>`; }).join('')}</ul>
+        <div class="svcp"><ul class="svcs">${SVCS.map(([id, ar, en]) => { const [c1, c2] = K.lineOf(id); return `<li style="--c1:${c1};--c2:${c2}"><span class="ic">${K.icon(id)}</span><b>${esc(ar)}</b><small>${esc(en)}</small></li>`; }).join('')}</ul></div>
       </section>
       <footer class="bot"><div class="road"><div class="bus">${K.bus()}</div></div>
-        <div class="fine"><span class="u" dir="ltr">${esc(show)}</span><span>تسجيل الطلب لا يُعد تأكيدًا للحجز أو تفعيلًا للخدمة. بياناتك تُستخدم لمعالجة الطلب والتواصل بشأنه فقط.</span><span class="by" dir="ltr">by Ahmad AlQattan</span></div></footer>`;
+        <div class="fine"><span class="by" dir="ltr">by Ahmad AlQattan</span><span class="priv">تسجيل الطلب لا يُعد تأكيدًا للحجز أو تفعيلًا للخدمة. بياناتك تُستخدم لمعالجة الطلب والتواصل بشأنه فقط.</span><span class="u" dir="ltr">${esc(show)}</span></div></footer>`;
   }
   document.getElementById('print').onclick = () => window.print();
   tagIn.oninput = () => { const v = clean(tagIn.value); if (v !== tagIn.value) tagIn.value = v; draw(); };
