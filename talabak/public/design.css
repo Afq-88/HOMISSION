@@ -247,3 +247,37 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
   .ap-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -4px; } .ap-tabs button { flex: none; white-space: nowrap; }
   .sh-f { gap: 8px; } .sh-f .grow { display: none; } .sh-f .btn { white-space: nowrap; padding-inline: 16px; flex: none; } .sh-f .btn-primary { flex: 1; min-width: 120px; } .sh-f .pe-act { flex-basis: 100%; }
 }
+
+.pe-tip { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: #eef0ff; color: #35378f; font-size: 13.5px; line-height: 1.75; }
+.pe-gt { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; } .pe-gt small { color: var(--mut); font-size: 12.5px; }
+
+/* ======================================================================
+   الأزرار — نظام موحّد لكل صفحات اللوحة: مسطّح وهادئ، ارتفاعات ثابتة، حالات واضحة
+   ====================================================================== */
+.btn { --bh: 44px; min-height: var(--bh); padding: 0 20px; border-radius: 12px; border: 1.5px solid transparent; font-family: inherit; font-size: 15px; font-weight: 700; line-height: 1.2; letter-spacing: 0; gap: 8px; white-space: nowrap; text-decoration: none; cursor: pointer; box-shadow: none; transition: background-color .16s, border-color .16s, color .16s, box-shadow .16s, transform .12s; -webkit-tap-highlight-color: transparent; }
+.btn:active:not([disabled]) { transform: translateY(1px) scale(.99); }
+.btn:focus-visible { outline: 3px solid rgba(53, 55, 143, .35); outline-offset: 2px; }
+.btn[disabled], .btn.disabled { opacity: .5; cursor: not-allowed; box-shadow: none; transform: none; }
+.btn-primary { background: #35378f; border-color: #35378f; color: #fff; box-shadow: 0 1px 2px rgba(53, 55, 143, .25), 0 6px 14px -6px rgba(53, 55, 143, .55); }
+.btn-primary:hover:not([disabled]) { background: #2b2d78; border-color: #2b2d78; box-shadow: 0 2px 4px rgba(53, 55, 143, .25), 0 10px 20px -8px rgba(53, 55, 143, .6); }
+.btn-primary:active:not([disabled]) { box-shadow: 0 1px 2px rgba(53, 55, 143, .3); }
+.btn-sign { background: #ffcb05; border-color: #ffcb05; color: #1b1d3d; box-shadow: 0 1px 2px rgba(150, 110, 0, .25), 0 6px 14px -6px rgba(224, 168, 0, .7); } .btn-sign:hover:not([disabled]) { background: #f5c000; border-color: #f5c000; }
+.btn-ghost { background: #fff; border-color: #d3d7ec; color: #35378f; box-shadow: 0 1px 1px rgba(20, 23, 63, .04); }
+.btn-ghost:hover:not([disabled]) { background: #f3f4ff; border-color: #35378f; }
+.btn-ghost:active:not([disabled]) { background: #e8eaff; }
+.btn-danger { background: #c0392b; border-color: #c0392b; color: #fff; box-shadow: 0 1px 2px rgba(150, 30, 20, .25), 0 6px 14px -6px rgba(192, 57, 43, .55); } .btn-danger:hover:not([disabled]) { background: #a52f23; border-color: #a52f23; }
+.btn-ghost.danger, .btn-ghost.del, .btn.del, .btn-ghost[data-del] { color: #b3261e; border-color: #efcfcb; } .btn-ghost.danger:hover:not([disabled]), .btn-ghost.del:hover:not([disabled]), .btn.del:hover:not([disabled]), .btn-ghost[data-del]:hover:not([disabled]) { background: #fff1f0; border-color: #b3261e; }
+.btn-sm { --bh: 36px; padding: 0 14px; font-size: 13.5px; border-radius: 10px; gap: 6px; }
+.btn-lg { --bh: 52px; padding: 0 28px; font-size: 16.5px; border-radius: 14px; }
+/* الشريط العلوي القديم لم يعد مستخدمًا؛ أزرار الدخول وملء العرض */
+.login .btn, .login button[type=submit] { width: 100%; --bh: 50px; font-size: 16px; }
+/* صفوف الأزرار: مسافات متساوية ومحاذاة ثابتة */
+.row-actions, .actions { gap: 8px; align-items: center; } .actions { display: flex; flex-wrap: wrap; margin-top: 16px; }
+.modal .actions .btn, .sh-f .btn { --bh: 46px; }
+/* أزرار الأيقونات */
+.s-ib, .t-ib, .sh-x, .ap-more { border-radius: 12px; transition: background-color .16s, border-color .16s, transform .12s; } .ap-more:hover, .sh-x:hover { border-color: #35378f; }
+/* الأزرار الفرعية داخل الجداول والقوائم: أصغر وأخفّ */
+.tbl .btn, .devcard .btn, .uact .btn, .more-m button { --bh: 34px; font-size: 13px; padding: 0 12px; }
+/* على الجوال: أهداف لمس مريحة وأزرار الإجراءات تتوزع بالتساوي */
+@media (max-width: 560px) { .btn { --bh: 46px; } .btn-sm { --bh: 40px; } .actions .btn, .modal .actions .btn { flex: 1 1 auto; } .pgh-a .btn { flex: 1 1 auto; } }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:active:not([disabled]) { transform: none; } }

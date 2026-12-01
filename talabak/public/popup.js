@@ -18,7 +18,14 @@
   }
   function markSeen(p) { if (p.freq === 'daily') L.set(key(p) + '_d', day()); else if (p.freq === 'once') L.set(key(p) + '_o', '1'); else if (p.freq !== 'always') S.set(key(p) + '_s', '1'); }
   // النص بلغة الزائر إن وُجدت ترجمة، وإلا العربية
-  function pick(p, lang) { const t = p.tr && lang && lang !== 'ar' && p.tr[lang]; if (t && (t.title || t.body)) return { title: t.title || p.title, body: t.body || p.body, cta: t.cta_text || p.cta_text, ar: !t.title && !t.body ? true : !t.title }; return { title: p.title, body: p.body, cta: p.cta_text, ar: true }; }
+  // النص بلغة الزائر: ترجمته إن وُجدت، وإلا الإنجليزية (لغة مفهومة لأغلب الزوار)، وإلا العربية
+  function pick(p, lang) {
+    const has = t => t && (t.title || t.body);
+    const t = p.tr && lang && lang !== 'ar' ? (has(p.tr[lang]) ? p.tr[lang] : has(p.tr.en) ? p.tr.en : null) : null;
+    if (t) return { title: t.title || p.title, body: t.body || p.body, cta: t.cta_text || p.cta_text, ar: !t.title, lang: has(p.tr[lang]) ? lang : 'en' };
+    return { title: p.title, body: p.body, cta: p.cta_text, ar: true, lang: 'ar' };
+  }
+  const lbl = (v, d) => typeof v === 'function' ? v() : (v || d);
 
   function art(theme) {
     const n = (c, f) => Array.from({ length: c }, (_, i) => f(i)).join('');
@@ -37,8 +44,8 @@
       const cta = p.cta_url && tx.cta ? `<a class="kp-cta" href="${esc(p.cta_url)}" ${/^https:/.test(p.cta_url) ? 'target="_blank" rel="noopener noreferrer"' : ''}><span>${esc(tx.cta)}</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${dir === 'rtl' ? 'M19 12H5m6-6-6 6 6 6' : 'M5 12h14m-6-6 6 6-6 6'}"/></svg></a>` : '';
       return `<article class="kp-card"><div class="kp-art" aria-hidden="true">${art(theme)}</div>
         <div class="kp-medal" aria-hidden="true"><span>${esc(p.icon || DEF_ICON[theme] || '✨')}</span></div>
-        <button type="button" class="kp-x" aria-label="${esc(o.closeLabel || 'إغلاق')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-        <div class="kp-body"><h2 id="${hid}" class="kp-t">${words(tx.title)}</h2>${tx.body ? `<p class="kp-p">${esc(tx.body).replace(/\n/g, '<br>')}</p>` : ''}<div class="kp-act">${cta}<button type="button" class="kp-later">${esc(o.laterLabel || o.closeLabel || 'إغلاق')}</button></div>
+        <button type="button" class="kp-x" aria-label="${esc(lbl(o.closeLabel, 'إغلاق'))}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <div class="kp-body"><h2 id="${hid}" class="kp-t">${words(tx.title)}</h2>${tx.body ? `<p class="kp-p">${esc(tx.body).replace(/\n/g, '<br>')}</p>` : ''}<div class="kp-act">${cta}<button type="button" class="kp-later">${esc(lbl(o.laterLabel || o.closeLabel, 'إغلاق'))}</button></div>
         ${multi ? `<div class="kp-dots" aria-hidden="true">${Array.from({ length: o.total }, (_, i) => `<i class="${i === o.index ? 'on' : ''}"></i>`).join('')}</div>` : ''}</div></article>`;
   }
   // معاينة مضمّنة ثابتة (بلا طبقة تعتيم ولا حركة دخول) تُحدَّث أثناء الكتابة
@@ -65,8 +72,17 @@
       const close = (why) => { if (closed) return; closed = true; el.classList.remove('in'); el.classList.add('out'); document.removeEventListener('keydown', onKey, true); setTimeout(() => { el.remove(); if (open === el) open = null; if (!document.querySelector('.kpop')) document.documentElement.classList.remove('kp-lock'); try { prevFocus && prevFocus.focus && prevFocus.focus(); } catch { /* */ } res(why); }, reduced() ? 20 : 420); };
       const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); close('esc'); } else if (e.key === 'Tab') { const f = [...el.querySelectorAll('a[href],button')].filter(x => !x.disabled); if (!f.length) return; const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } };
       document.addEventListener('keydown', onKey, true);
-      el.querySelector('.kp-x').onclick = () => close('x'); el.querySelector('.kp-later').onclick = () => close('later'); el.querySelector('.kp-bg').onclick = () => close('bg'); el.querySelector('.kp-wrap').onclick = e => { if (e.target.classList.contains('kp-wrap')) close('bg'); };
-      const a = el.querySelector('.kp-cta'); if (a) a.addEventListener('click', () => { if (!o.preview && o.onEvent) o.onEvent(p.id, 'click'); if (!/^https:/.test(p.cta_url)) close('cta'); });
+      const wire = () => {
+        el.querySelector('.kp-x').onclick = () => close('x'); el.querySelector('.kp-later').onclick = () => close('later'); el.querySelector('.kp-bg').onclick = () => close('bg'); el.querySelector('.kp-wrap').onclick = e => { if (e.target.classList.contains('kp-wrap')) close('bg'); };
+        const a = el.querySelector('.kp-cta'); if (a) a.addEventListener('click', () => { if (!o.preview && o.onEvent) o.onEvent(p.id, 'click'); if (!/^https:/.test(p.cta_url)) close('cta'); });
+      };
+      wire();
+      // تغيير اللغة والإعلان مفتوح: يُعاد رسم النص فورًا بلغة الزائر الجديدة (بلا إعادة حركة الدخول)
+      if (!o.preview && window.I18N) I18N.onChange(() => {
+        if (closed || !el.isConnected) return; const l2 = o.lang ? o.lang() : 'ar', t2 = pick(p, l2), d2 = t2.ar ? 'rtl' : I18N.dir();
+        el.dir = d2; const wrap = el.querySelector('.kp-wrap'); wrap.innerHTML = cardHtml(p, t2, d2, o, theme, hid, multi); wire();
+        el.querySelector('.kp-card').classList.add('relang');
+      });
       setTimeout(() => { const f = el.querySelector('.kp-cta') || el.querySelector('.kp-later'); if (f) f.focus({ preventScroll: true }); }, 650);
     });
   }

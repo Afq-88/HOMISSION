@@ -76,3 +76,8 @@ html.kp-lock, html.kp-lock body { overflow: hidden; }
 .kp-inline .kp-w, .kp-inline .kp-p, .kp-inline .kp-act { opacity: 1; transform: none; filter: none; transition: none; } .kp-inline .kp-x { display: none; }
 .kp-inline .kp-cta::after, .kp-inline .kp-blob, .kp-inline .kp-conf i, .kp-inline .kp-car, .kp-inline .kp-car .kb-w { animation-play-state: paused; }
 .kp-inline .kp-cta, .kp-inline .kp-later { pointer-events: none; }
+
+/* إعادة الرسم عند تغيير اللغة: العناصر تظهر فورًا مكتملة */
+.kpop.in .relang .kp-w, .kpop.in .relang .kp-p, .kpop.in .relang .kp-act, .kpop.in .relang .kp-medal { transition: none; opacity: 1; transform: none; filter: none; }
+.kpop.in .relang { transition: none; }
+.kpop[dir=ltr] .kp-t, .kpop[dir=ltr] .kp-p { font-family: inherit; }

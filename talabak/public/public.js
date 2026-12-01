@@ -66,7 +66,7 @@
   function popups() {
     if (kiosk || !window.KPopup || !cfg.popups || !cfg.popups.length) return;
     const ev = (id, t) => { try { fetch(`/api/public/popup/${id}/${t}`, { method: 'POST', headers: { 'X-Requested-With': 'talabak' }, keepalive: true }).catch(() => {}); } catch { /* */ } };
-    KPopup.run(cfg.popups, { lang: () => I18N.lang(), closeLabel: T('إغلاق'), onEvent: ev });
+    KPopup.run(cfg.popups, { lang: () => I18N.lang(), closeLabel: () => T('إغلاق'), onEvent: ev });
   }
   function banner(n) { window.KNotice && KNotice.set(n, { host: 'vnote', closeLabel: T('إغلاق'), on: v => document.body.classList.toggle('has-note', v) }); }
   // عدّاد الزوار المباشر: رمز عشوائي مؤقت في الجلسة فقط، بلا أي بيانات شخصية
