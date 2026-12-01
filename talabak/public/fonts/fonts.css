@@ -8,6 +8,9 @@
 /* السنهالية (Noto Sans Sinhala، رخصة OFL) */
 @font-face { font-family: 'Noto Sans Sinhala'; font-weight: 400; font-display: swap; src: url(/fonts/noto-sinhala-400.woff2) format('woff2'); unicode-range: U+0D80-0DFF, U+200C-200D, U+25CC; }
 @font-face { font-family: 'Noto Sans Sinhala'; font-weight: 700; font-display: swap; src: url(/fonts/noto-sinhala-700.woff2) format('woff2'); unicode-range: U+0D80-0DFF, U+200C-200D, U+25CC; }
+/* التاميلية (Noto Sans Tamil، رخصة OFL) */
+@font-face { font-family: 'Noto Sans Tamil'; font-weight: 400; font-display: swap; src: url(/fonts/noto-tamil-400.woff2) format('woff2'); unicode-range: U+0B80-0BFF, U+200C-200D, U+25CC; }
+@font-face { font-family: 'Noto Sans Tamil'; font-weight: 700; font-display: swap; src: url(/fonts/noto-tamil-700.woff2) format('woff2'); unicode-range: U+0B80-0BFF, U+200C-200D, U+25CC; }
 /* الهندية والبنغالية (Noto Sans، رخصة OFL) — تُحمَّل فقط عند ظهور حروفها */
 @font-face { font-family: 'Noto Sans Devanagari'; font-weight: 400; font-display: swap; src: url(/fonts/noto-devanagari-400.woff2) format('woff2'); unicode-range: U+0900-097F, U+1CD0-1CFF, U+A8E0-A8FF, U+200C-200D, U+25CC; }
 @font-face { font-family: 'Noto Sans Devanagari'; font-weight: 700; font-display: swap; src: url(/fonts/noto-devanagari-700.woff2) format('woff2'); unicode-range: U+0900-097F, U+1CD0-1CFF, U+A8E0-A8FF, U+200C-200D, U+25CC; }

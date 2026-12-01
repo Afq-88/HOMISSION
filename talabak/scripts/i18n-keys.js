@@ -24,7 +24,7 @@ const base = [...keys].filter(k => !EXTRA.includes(k)).sort(); EXTRA.forEach(k =
 const out = [...base, ...EXTRA];
 if (process.argv.includes('--check')) {
   let bad = 0;
-  for (const code of ['en', 'ur', 'hi', 'bn', 'fil', 'si']) {
+  for (const code of ['en', 'ur', 'hi', 'bn', 'fil', 'si', 'ta']) {
     let d; global.I18N = { register: (c, x) => { d = x; } };
     try { new Function(fs.readFileSync(path.join(root, `public/i18n/${code}.js`), 'utf8'))(); } catch (e) { console.log(code, 'ملف مفقود/معطوب', e.message); bad++; continue; }
     const miss = out.filter(k => !d[k]); const extra = Object.keys(d).filter(k => !keys.has(k));

@@ -12,6 +12,7 @@
     { code: 'bn', name: 'বাংলা', dir: 'ltr', loc: 'bn-BD', hello: 'স্বাগতম' },
     { code: 'fil', name: 'Filipino', dir: 'ltr', loc: 'fil-PH', hello: 'Maligayang pagdating' },
     { code: 'si', name: 'සිංහල', dir: 'ltr', loc: 'si-LK', hello: 'ආයුබෝවන්' },
+    { code: 'ta', name: 'தமிழ்', dir: 'ltr', loc: 'ta-LK', hello: 'வரவேற்கிறோம்' },
   ];
   const by = c => LANGS.find(l => l.code === c) || LANGS[0];
   const dicts = {}; let cur = 'ar'; const listeners = [];
@@ -33,7 +34,7 @@
     const saved = allowSaved ? get() : null; if (saved && LANGS.some(l => l.code === saved)) return saved;
     if (!allowSaved) return 'ar';
     for (const raw of (navigator.languages || [navigator.language || 'ar'])) {
-      const b = String(raw).toLowerCase().split('-')[0]; const m = { ar: 'ar', en: 'en', ur: 'ur', hi: 'hi', bn: 'bn', fil: 'fil', tl: 'fil', si: 'si' }[b]; if (m) return m;
+      const b = String(raw).toLowerCase().split('-')[0]; const m = { ar: 'ar', en: 'en', ur: 'ur', hi: 'hi', bn: 'bn', fil: 'fil', tl: 'fil', si: 'si', ta: 'ta' }[b]; if (m) return m;
     }
     return 'ar';
   }
