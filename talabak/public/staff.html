@@ -11,25 +11,44 @@
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/staff2.css">
 <link rel="stylesheet" href="/notice.css">
+<link rel="stylesheet" href="/panel.css">
 <link rel="icon" href="/brand/logo-mark.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/staff.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="طلبك معنا">
 </head>
-<body>
-<header class="top">
-  <div class="wrap wide">
-    <div class="brand"><img src="/brand/logo-mark.png" width="46" height="46" alt="شعار KPTC"><span><b>طلبك معنا</b><small>لوحة المتابعة — للموظفين</small></span></div>
-    <span class="grow"></span>
-    <button class="live off" id="livebtn" hidden title="حالة الاتصال المباشر"><i></i><span id="livetxt">غير متصل</span></button>
-    <button class="btn btn-sm btn-ghost" id="soundbtn" hidden style="color:#fff;border-color:rgba(255,255,255,.5)" title="تنبيه صوتي وإشعارات">🔕</button>
-    <span class="who" id="who"></span>
-    <button class="btn btn-sm btn-ghost" id="logout" style="color:#fff;border-color:rgba(255,255,255,.5)" hidden>خروج</button>
+<body class="out">
+<a class="skip" href="#app">تخطَّ إلى المحتوى</a>
+<div class="pl">
+  <aside class="side" id="nav" hidden aria-label="القائمة الرئيسية">
+    <div class="s-brand"><img src="/brand/logo-mark.png" width="42" height="42" alt=""><span class="s-lbl"><b>طلبك معنا</b><small>لوحة التحكم · KPTC</small></span>
+      <button type="button" class="s-fold" id="sidefold" aria-label="طي القائمة" title="طي القائمة"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <button type="button" class="s-search" id="cmdk" title="بحث سريع (Ctrl+K)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="s-lbl">ابحث أو انتقل…</span><kbd class="s-lbl">Ctrl K</kbd></button>
+    <nav class="s-nav" id="navin"></nav>
+    <div class="s-foot">
+      <div class="s-event" id="sevent"></div>
+      <div class="s-me"><span class="s-av" id="meav" aria-hidden="true"></span><span class="s-lbl"><b id="who"></b><small id="whorole"></small></span></div>
+      <div class="s-tools">
+        <button class="live off" id="livebtn" hidden title="حالة الاتصال المباشر"><i></i><span id="livetxt" class="s-lbl">غير متصل</span></button>
+        <button type="button" class="s-ib" id="soundbtn" hidden title="تنبيه صوتي وإشعارات">🔕</button>
+        <button type="button" class="s-ib" id="logout" hidden title="تسجيل الخروج" aria-label="تسجيل الخروج"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg></button>
+      </div>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+  <div class="pm">
+    <header class="tbar" id="tbar">
+      <button type="button" class="t-ib t-burger" id="burger" aria-label="فتح القائمة" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+      <div class="t-crumb" id="tcrumb"></div>
+      <span class="grow"></span>
+      <button type="button" class="t-search" id="cmdk2" aria-label="بحث سريع"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>بحث سريع</span><kbd>Ctrl K</kbd></button>
+      <span class="t-clock" id="tclock" aria-hidden="true"></span>
+    </header>
+    <main class="wrap wide" id="app"></main>
+    <div class="credit" dir="ltr">© 2026 · by Ahmad AlQattan</div>
   </div>
-</header>
-<nav class="nav" id="nav" aria-label="التنقل" hidden><div class="wrap wide" id="navin"></div></nav>
-<main class="wrap wide" id="app" style="padding-top:18px;padding-bottom:50px"></main>
-<div class="credit" dir="ltr">© 2026 · by Ahmad AlQattan</div>
+</div>
+<nav class="bbar" id="bbar" hidden aria-label="تنقل سريع"></nav>
 <script src="/vendor/qrcode.min.js"></script>
 <script src="/form.js"></script>
 <script src="/notice.js"></script>
@@ -37,6 +56,8 @@
 <script src="/admin.js"></script>
 <script src="/admin2.js"></script>
 <script src="/admin3.js"></script>
+<script src="/passkey.js"></script>
+<script src="/panel.js"></script>
 <script src="/staff-boot.js"></script>
 </body>
 </html>

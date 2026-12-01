@@ -9,6 +9,7 @@ const U = require('./util');
 const R = require('./requests');
 const P = require('./perms');
 const PRES = require('./presence');
+const PK = require('./passkeys');
 P.configure({ enabled: () => getSettings().perms_enabled !== false });
 const REP = require('./reports');
 const { runBackup, listBackups, FILE_RE } = require('./backup');
@@ -94,7 +95,8 @@ function sessionUser(req) {
   return row; // مدة الجلسة مطلقة (SESSION_HOURS) ولا تتجدد بالنشاط
 }
 const needs2fa = u => !!getSettings().require_2fa && !u.totp_enabled;
-const publicUser = u => ({ id: u.id, username: u.username, display_name: u.display_name, role: u.role, must_change: !!u.must_change, dept_id: u.dept_id || null, totp: !!u.totp_enabled, needs_2fa: needs2fa(u), perms: P.userPerms(u) });
+const pkOn = () => getSettings().passkeys_enabled !== false;
+const publicUser = u => ({ id: u.id, username: u.username, display_name: u.display_name, role: u.role, must_change: !!u.must_change, dept_id: u.dept_id || null, totp: !!u.totp_enabled, needs_2fa: needs2fa(u), perms: P.userPerms(u), passkeys: PK.countFor(u.id), passkeys_on: pkOn() });
 // العامل الثاني: رمز TOTP (لا يُقبل مرتين) أو رمز استرداد يُستهلك
 function checkSecondFactor(u, code) {
   const secret = SECRETS.open(u.totp_secret);
@@ -104,7 +106,7 @@ function checkSecondFactor(u, code) {
   return false;
 }
 function needReauth(c) {
-  if (!c.user.reauth_until || c.user.reauth_until < new Date().toISOString()) throw new HttpError(403, 'يلزم تأكيد هويتك لهذا الإجراء الحساس', { reauth: true, totp: !!c.user.totp_enabled });
+  if (!c.user.reauth_until || c.user.reauth_until < new Date().toISOString()) throw new HttpError(403, 'يلزم تأكيد هويتك لهذا الإجراء الحساس', { reauth: true, totp: !!c.user.totp_enabled, passkey: pkOn() && PK.countFor(c.user.id) > 0 });
 }
 const DUMMY = U.hashPassword('dummy-password-1');
 
@@ -122,18 +124,22 @@ function login(req, res, body) {
     if (!code) throw new HttpError(401, 'أدخل رمز التحقق من تطبيق المصادقة', { need_code: true });
     if (!checkSecondFactor(u, code)) { failHit(); audit('محاولة دخول', 'login_failed_2fa', { username, ip }); throw new HttpError(401, 'رمز التحقق غير صحيح أو مستخدم', { need_code: true }); }
   }
+  return startSession(req, res, u, null);
+}
+function startSession(req, res, u, how) {
   const t = U.token(); const now = new Date();
-  db.prepare('INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES(?,?,?,?)').run(U.sha256(t), u.id, now.toISOString(), new Date(now.getTime() + cfg.SESSION_HOURS * 3600e3).toISOString());
+  // الدخول بالبصمة يُعدّ تأكيدًا قويًا للهوية، فيُمنح نافذة تأكيد ٥ دقائق مباشرة
+  db.prepare('INSERT INTO sessions(token_hash,user_id,created_at,expires_at,reauth_until) VALUES(?,?,?,?,?)').run(U.sha256(t), u.id, now.toISOString(), new Date(now.getTime() + cfg.SESSION_HOURS * 3600e3).toISOString(), how === 'passkey' ? new Date(now.getTime() + 5 * 60e3).toISOString() : null);
   db.prepare('UPDATE users SET last_login=? WHERE id=?').run(now.toISOString(), u.id);
   db.prepare('UPDATE sessions SET last_seen=?, ua=? WHERE token_hash=?').run(now.toISOString(), PRES.deviceOf(req.headers['user-agent']), U.sha256(t));
   setCookie(req, res, t, cfg.SESSION_HOURS * 3600);
-  audit(u, 'login', null);
+  audit(u, 'login', how ? { via: how } : null);
   return publicUser(u);
 }
 
 // ---------- الإعدادات ----------
 const SETTING_RULES = {
-  event_name: ['str', 100], ref_prefix: ['code', 12], event_code: ['code', 12], event_start: ['date'], event_end: ['date'], accepting: ['bool'], route_enabled: ['bool'], perms_enabled: ['bool'],
+  event_name: ['str', 100], ref_prefix: ['code', 12], event_code: ['code', 12], event_start: ['date'], event_end: ['date'], accepting: ['bool'], route_enabled: ['bool'], perms_enabled: ['bool'], passkeys_enabled: ['bool'],
   closed_message: ['str', 300], public_base_url: ['url'], official_channel_text: ['str', 300], official_channel_url: ['str', 300], emergency_number: ['str', 30],
   response_promise: ['str', 300], whatsapp_link_enabled: ['bool'], retention_archive_days: ['int', 1, 3650], retention_delete_days: ['int', 1, 3650], retention_anonymize_days: ['int', 1, 3650], require_2fa: ['bool'],
   kiosk_idle_seconds: ['int', 30, 900], kiosk_warn_seconds: ['int', 10, 120], rate_limit_per_10min: ['int', 5, 2000], followup_template: ['str', 1500], privacy_text: ['str', 800],
@@ -246,6 +252,31 @@ route('POST', '/api/auth/reauth', needUser, c => {
   db.prepare('UPDATE sessions SET reauth_until=? WHERE token_hash=?').run(new Date(Date.now() + 5 * 60e3).toISOString(), c.user.sth);
   return { ok: true, valid_minutes: 5 };
 });
+// ----- البصمة (مفاتيح المرور) -----
+const pkGuard = () => { if (!pkOn()) throw new HttpError(403, 'الدخول بالبصمة معطّل من الإدارة'); };
+const pkErr = e => { throw e instanceof HttpError ? e : new HttpError(400, e.message || 'تعذّر التحقق'); };
+route('GET', '/api/auth/passkeys', needUser, c => ({ items: PK.listFor(c.user.id), enabled: pkOn() }));
+route('POST', '/api/auth/passkey/register/options', needUser, c => { pkGuard(); needReauth(c); try { return PK.registerOptions(c.req, c.user); } catch (e) { pkErr(e); } });
+route('POST', '/api/auth/passkey/register', needUser, c => {
+  pkGuard(); needReauth(c); let r; try { r = PK.register(c.req, c.user, c.body || {}); } catch (e) { audit(c.user, 'passkey_register_failed', { err: String(e.message).slice(0, 80) }); pkErr(e); }
+  audit(c.user, 'passkey_added', { name: r.name }); return { ok: true, ...r, count: PK.countFor(c.user.id) };
+});
+route('PATCH', '/api/auth/passkeys/:id', needUser, c => { if (!PK.rename(c.user.id, c.params.id, c.body.name)) throw new HttpError(404, 'غير موجود'); return { ok: true }; });
+route('DELETE', '/api/auth/passkeys/:id', needUser, c => { needReauth(c); if (!PK.remove(c.user.id, c.params.id)) throw new HttpError(404, 'غير موجود'); audit(c.user, 'passkey_removed', null); return { ok: true, count: PK.countFor(c.user.id) }; });
+route('POST', '/api/auth/passkey/reauth/options', needUser, c => { pkGuard(); try { return PK.getOptions(c.req, c.user, 'reauth'); } catch (e) { pkErr(e); } });
+route('POST', '/api/auth/passkey/reauth', needUser, c => {
+  pkGuard(); if (!rateLimit('pkre:' + c.user.id, 20, 15 * 60e3)) throw new HttpError(429, 'محاولات كثيرة. انتظر قليلًا.');
+  try { PK.verifyAssertion(c.req, c.body || {}, 'reauth', c.user); } catch (e) { audit(c.user, 'reauth_failed_passkey', null); throw new HttpError(401, e.message || 'تعذّر التحقق'); }
+  db.prepare('UPDATE sessions SET reauth_until=? WHERE token_hash=?').run(new Date(Date.now() + 5 * 60e3).toISOString(), c.user.sth);
+  return { ok: true, valid_minutes: 5 };
+});
+route('POST', '/api/auth/passkey/login/options', {}, c => { pkGuard(); if (!rateLimit('pklo:' + clientIp(c.req), 30, 5 * 60e3)) throw new HttpError(429, 'محاولات كثيرة'); try { return PK.getOptions(c.req, null, 'login'); } catch (e) { pkErr(e); } });
+route('POST', '/api/auth/passkey/login', {}, c => {
+  pkGuard(); const ip = clientIp(c.req); if (rateFull('pkl:' + ip, 15, 15 * 60e3)) throw new HttpError(429, 'محاولات كثيرة. انتظر ١٥ دقيقة.');
+  let pk; try { pk = PK.verifyAssertion(c.req, c.body || {}, 'login', null); } catch (e) { rateHit('pkl:' + ip); audit('محاولة دخول', 'login_failed_passkey', { ip }); throw new HttpError(401, e.message || 'تعذّر التحقق'); }
+  const u = db.prepare('SELECT * FROM users WHERE id=?').get(pk.user_id); if (!u || !u.active) throw new HttpError(403, 'الحساب معطّل');
+  return { user: startSession(c.req, c.res, u, 'passkey') };
+});
 route('POST', '/api/auth/password', { auth: 'user', allowSetup: true }, c => {
   const { current, next } = c.body;
   if (!U.verifyPassword(String(current || ''), c.user.pass_hash)) throw new HttpError(401, 'كلمة المرور الحالية غير صحيحة');
@@ -289,7 +320,7 @@ route('GET', '/api/staff/requests/:id/message', need('requests.edit'), c => R.fo
 // ----- المدير -----
 route('GET', '/api/admin/perms', need('users.manage'), () => ({ catalog: P.CATALOG, presets: P.PRESETS, default_staff: P.DEFAULT_STAFF }));
 route('GET', '/api/admin/reps', need('kiosks.manage'), () => ({ users: db.prepare('SELECT id,username,display_name,role,ref_code,active FROM users WHERE active=1 ORDER BY id').all() }));
-route('GET', '/api/admin/users', need('users.manage'), c => ({ users: db.prepare('SELECT id,username,display_name,role,active,must_change,created_at,last_login,dept_id,ref_code,totp_enabled,perms FROM users ORDER BY id').all()
+route('GET', '/api/admin/users', need('users.manage'), c => ({ users: db.prepare('SELECT id,username,display_name,role,active,must_change,created_at,last_login,dept_id,ref_code,totp_enabled,perms,(SELECT COUNT(*) FROM passkeys p WHERE p.user_id=users.id) passkeys FROM users ORDER BY id').all()
   .map(u => ({ ...u, perms: undefined, eff: P.userPerms(u), custom_perms: u.perms ? true : false, locked: u.role === 'admin' && c.user.role !== 'admin' })) }));
 // لا يمنح المستخدم غيرَه صلاحية لا يملكها (إلا المدير)
 function checkGrant(actor, perms) {
@@ -336,6 +367,11 @@ route('PATCH', '/api/admin/users/:id', need('users.manage'), c => {
   db.prepare(`UPDATE users SET ${Object.keys(set).map(k => k + '=@' + k).join(',')} WHERE id=@id`).run({ ...set, id });
   if (set.active === 0 || set.role) db.prepare('DELETE FROM sessions WHERE user_id=?').run(id);
   audit(c.user, 'user_update', { id, ...set }); return { ok: true };
+});
+route('DELETE', '/api/admin/users/:id/passkeys', need('users.manage'), c => {
+  needReauth(c); const id = +c.params.id, tu = db.prepare('SELECT role FROM users WHERE id=?').get(id); if (!tu) throw new HttpError(404, 'المستخدم غير موجود');
+  if (tu.role === 'admin' && c.user.role !== 'admin') throw new HttpError(403, 'لا يمكنك تعديل حساب مدير النظام');
+  const n = PK.removeAll(id); audit(c.user, 'passkeys_reset', { user_id: id, n }); return { ok: true, removed: n };
 });
 route('POST', '/api/admin/users/:id/reset-2fa', need('users.manage'), c => {
   needReauth(c); const id = +c.params.id, tu = db.prepare('SELECT role FROM users WHERE id=?').get(id); if (!tu) throw new HttpError(404, 'المستخدم غير موجود'); if (tu.role === 'admin' && c.user.role !== 'admin') throw new HttpError(403, 'لا يمكنك تعديل حساب مدير النظام');
@@ -444,7 +480,8 @@ route('GET', '/api/admin/dashboard', need('dashboard.view'), c => {
   const s = getSettings(); let dbMB = 0; try { dbMB = fs.statSync(cfg.DB_PATH).size / 1048576; } catch { /* */ }
   const out = { now: new Date().toISOString(), requests: reqs, week: weekByDay, visitors: { ...PRES.visitorsNow(), ...PRES.visitorHours() }, kiosks: { total: k.total, online: k.online || 0 },
     server: { uptime: Math.round(process.uptime()), node: process.version, rss: Math.round(process.memoryUsage().rss / 1048576), db_mb: +dbMB.toFixed(1), backups: bk.length, last_backup: bk[0] ? bk[0].created_at : null, asset_v: assetVersion() },
-    settings: { accepting: s.accepting, route_enabled: s.route_enabled !== false, perms_enabled: s.perms_enabled !== false, require_2fa: !!s.require_2fa }, notices: P.can(c.user, 'announcements.manage') ? { staff: s.notice_staff, visitors: s.notice_visitors } : null };
+    settings: { accepting: s.accepting, route_enabled: s.route_enabled !== false, perms_enabled: s.perms_enabled !== false, passkeys_enabled: s.passkeys_enabled !== false, require_2fa: !!s.require_2fa }, notices: P.can(c.user, 'announcements.manage') ? { staff: s.notice_staff, visitors: s.notice_visitors } : null };
+  out.security = db.prepare('SELECT COUNT(*) users, SUM(totp_enabled) totp, SUM((SELECT COUNT(*) FROM passkeys p WHERE p.user_id=users.id) > 0) pk FROM users WHERE active=1').get();
   if (c.user.role === 'admin') out.presence = PRES.staffPresence();
   return out;
 });

@@ -42,7 +42,8 @@
       <div class="cc-cols"><section class="card cc-card" id="cc-vis"></section><section class="card cc-card" id="cc-req"></section></div>
       ${isAdmin ? '<section class="card cc-card" id="cc-pres"></section>' : ''}
       <div class="cc-cols" id="cc-act"></div>
-      <section class="cc-tools-wrap"><h2 class="cc-h">أدوات النظام</h2>${toolsHtml}</section>
+      <section class="card cc-card cc-sec" id="cc-sec"></section>
+      <section class="cc-tools-wrap"><h2 class="cc-h">أدوات النظام <small class="muted">ثبّت أي أداة في المفضلة من البحث السريع <kbd>Ctrl K</kbd> ثم ☆</small></h2>${toolsHtml}</section>
       <section class="card cc-card" id="cc-health"></section></div>`;
     let first = true;
     async function load() {
@@ -52,7 +53,7 @@
     function paint(d) {
       const v = d.visitors, r = d.requests, p = d.presence, live = document.getElementById('cc-live');
       const tile = (k, label, val, cls, sub) => `<div class="cc-t ${cls || ''}"><b data-k="${k}" data-v="0">${nar(0)}</b><span>${esc(label)}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
-      if (!live.dataset.built) { live.innerHTML = tile('vis', 'زوّار على الصفحة الآن', v.now, 'vis', '') + (isAdmin ? tile('staff', 'موظفون متصلون', 0, 'stf', '') : tile('kio', 'أجهزة جناح متصلة', 0, 'stf', '')) + tile('today', 'طلبات اليوم', 0, 'req', '') + tile('need', 'تحتاج متابعة', 0, 'warn', ''); live.dataset.built = 1; }
+      if (!live.dataset.built) { live.innerHTML = tile('vis', 'زوّار على الصفحة الآن', v.now, 'vis', '') + (isAdmin ? tile('staff', 'موظفون متصلون', 0, 'stf', '') : tile('kio', 'أجهزة جناح متصلة', 0, 'stf', '')) + tile('today', 'طلبات اليوم', 0, 'rq', '') + tile('need', 'تحتاج متابعة', 0, 'warn', ''); live.dataset.built = 1; }
       animate(live.querySelector('[data-k=vis]'), v.now); animate(live.querySelector('[data-k=staff]'), p ? p.online.length : 0); animate(live.querySelector('[data-k=kio]'), d.kiosks.online); animate(live.querySelector('[data-k=today]'), r.today); animate(live.querySelector('[data-k=need]'), r.overdue + r.unassigned);
       live.querySelector('.vis small') || live.querySelector('.vis').insertAdjacentHTML('beforeend', '<small></small>'); live.querySelector('.vis small').innerHTML = `<i class="pulse"></i> مباشر · زيارات اليوم ${nar(v.today)}`;
       if (live.querySelector('.stf small') === null) live.querySelector('.stf').insertAdjacentHTML('beforeend', '<small></small>'); live.querySelector('.stf small').textContent = isAdmin ? `أجهزة الجناح: ${nar(d.kiosks.online)} من ${nar(d.kiosks.total)}` : `من ${nar(d.kiosks.total)} جهاز`;
@@ -73,6 +74,9 @@
       }
       if (first) buildActions(d);
       const s = d.server, ok = d.settings;
+      const sc = d.security || { users: 0, totp: 0, pk: 0 }, pc2 = n => Math.round((n || 0) / Math.max(1, sc.users) * 100), mine = ST.me.passkeys;
+      document.getElementById('cc-sec').innerHTML = `<div class="sc-l"><span class="sc-art">${window.KP ? KP.art() : ''}</span><div><h2>مركز الأمان</h2><p class="muted">${mine ? `أنت تؤكد الإجراءات الحساسة ${esc(KP.by)} ✓` : `لم تفعّل البصمة بعد — أكّد الإجراءات ${esc(KP.by)} بدل كلمة المرور والرمز.`}</p><a class="btn ${mine ? 'btn-ghost' : 'btn-primary'} btn-sm" href="#/me/security">${mine ? 'إدارة أجهزتي' : 'فعّل البصمة الآن'}</a></div></div>
+        <div class="sc-bars"><div><span>فعّلوا البصمة</span><b>${nar(sc.pk || 0)} / ${nar(sc.users)}</b><i><em style="width:${pc2(sc.pk)}%"></em></i></div><div><span>فعّلوا التحقق الثنائي</span><b>${nar(sc.totp || 0)} / ${nar(sc.users)}</b><i><em class="t" style="width:${pc2(sc.totp)}%"></em></i></div></div>`;
       document.getElementById('cc-health').innerHTML = `<h2>حالة النظام</h2><div class="cc-hl"><div class="h ok"><span>الخادم</span><b>يعمل منذ ${dur(s.uptime)}</b></div><div class="h"><span>قاعدة البيانات</span><b>${nar(s.db_mb)} م.ب</b></div><div class="h ${s.last_backup && Date.now() - new Date(s.last_backup) < 864e5 ? 'ok' : 'warn'}"><span>آخر نسخة احتياطية</span><b>${s.last_backup ? ago(s.last_backup) : 'لا توجد'}</b></div><div class="h"><span>الذاكرة</span><b>${nar(s.rss)} م.ب</b></div><div class="h ${ok.require_2fa ? 'ok' : 'warn'}"><span>المصادقة الثنائية</span><b>${ok.require_2fa ? 'إلزامية' : 'غير إلزامية'}</b></div><div class="h ${ok.accepting ? 'ok' : 'warn'}"><span>استقبال الطلبات</span><b>${ok.accepting ? 'مفتوح' : 'متوقف'}</b></div></div><p class="muted cc-note">إصدار الواجهة ${esc(s.asset_v)} · Node ${esc(s.node)} · يتحدث كل ٦ ثوانٍ.</p>`;
     }
     function buildActions(d) {
@@ -81,6 +85,7 @@
         <label class="qa"><span><b>استقبال الطلبات</b><small>أوقفه فورًا عند الحاجة</small></span><span class="sw"><input type="checkbox" data-set="accepting" ${ok.accepting ? 'checked' : ''}></span></label>
         <label class="qa"><span><b>قسم خط المباركية</b><small>الشارة والخريطة في الصفحة الرئيسية</small></span><span class="sw"><input type="checkbox" data-set="route_enabled" ${ok.route_enabled ? 'checked' : ''}></span></label>
         ${isAdmin ? `<label class="qa"><span><b>الصلاحيات التفصيلية</b><small>إن أُطفئت يعمل الجميع بصلاحية الموظف الافتراضية</small></span><span class="sw"><input type="checkbox" data-set="perms_enabled" ${ok.perms_enabled ? 'checked' : ''}></span></label>` : ''}
+        ${isAdmin ? `<label class="qa"><span><b>الدخول والتأكيد بالبصمة</b><small>Face ID / Touch ID / Windows Hello لكل الموظفين</small></span><span class="sw"><input type="checkbox" data-set="passkeys_enabled" ${ok.passkeys_enabled ? 'checked' : ''}></span></label>` : ''}
         ${can('backups.manage') ? '<button type="button" class="qa btn-qa" data-backup><span><b>نسخة احتياطية الآن</b><small>نسخة مشفّرة فورية</small></span><i aria-hidden="true">💾</i></button>' : ''}</div></section>`);
       if (d.notices) { const n = d.notices, f = (k, t, v) => `<form class="cc-an" data-an="${k}"><h3>${t}</h3><label class="sw"><input type="checkbox" name="on" ${v && v.on ? 'checked' : ''}> <span>مفعّل</span></label><div class="field"><input name="text" maxlength="240" placeholder="نص الإعلان…" value="${esc(v ? v.text : '')}"></div><div class="an-row"><select name="level"><option value="info" ${!v || v.level === 'info' ? 'selected' : ''}>معلومة</option><option value="warn" ${v && v.level === 'warn' ? 'selected' : ''}>تنبيه</option><option value="urgent" ${v && v.level === 'urgent' ? 'selected' : ''}>عاجل</option></select><select name="dur"><option value="">بلا انتهاء</option><option value="1">ساعة</option><option value="4">٤ ساعات</option><option value="12">١٢ ساعة</option><option value="24">يوم</option></select><button class="btn btn-primary btn-sm">حفظ</button></div>${v && v.on && v.until ? `<small class="muted">ينتهي ${fmtT(v.until)}</small>` : ''}</form>`;
         parts.push(`<section class="card cc-card"><h2>الإعلانات <small class="muted">شريط يظهر أعلى الصفحة</small></h2><div class="cc-ans">${f('staff', '📣 للموظفين', n.staff)}${f('visitors', '🌐 للزوار', n.visitors)}</div></section>`); }

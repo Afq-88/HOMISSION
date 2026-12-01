@@ -41,7 +41,7 @@
   };
   let since = -1, unread = 0, fails = 0, lastOk = 0;
   ST.fresh = new Set();
-  ST.clearUnread = () => { unread = 0; document.title = BASE_TITLE; };
+  ST.clearUnread = () => { unread = 0; document.title = BASE_TITLE; if (ST.paintUnread) ST.paintUnread(0); };
   function setLive(ok, d) {
     liveBtn.hidden = false; sndBtn.hidden = false;
     liveBtn.classList.toggle('off', !ok);
@@ -51,7 +51,7 @@
   }
   liveBtn.onclick = () => { if (ST.can('kiosks.manage') && !liveBtn.classList.contains('off')) location.hash = '#/admin/kiosks'; else poll(); };
   function onNew(items) {
-    unread += items.length; document.title = `(${unread}) ${BASE_TITLE}`;
+    unread += items.length; document.title = `(${unread}) ${BASE_TITLE}`; if (ST.paintUnread) ST.paintUnread(unread);
     items.forEach(i => ST.fresh.add(i.id)); setTimeout(() => items.forEach(i => ST.fresh.delete(i.id)), 20000);
     const first = items[0], label = i => `${i.ref.replace('KPTC-', '')} · ${ST.svcLabel(i.service)} · ${i.name}`;
     ST.toast(items.length === 1 ? `🔔 طلب جديد: ${label(first)}` : `🔔 ${items.length} طلبات جديدة`);
@@ -78,8 +78,8 @@
     if (ST.me && ST.me.must_change) return ST.renderMustChange();
     if (ST.me && ST.me.needs_2fa) return ST.renderTotpSetup();
     try { ST.cfg = await ST.api('GET', '/api/staff/config'); } catch (e) { return; }
-    if (!location.hash) location.hash = '#/';
-    since = -1; poll(); route();
+    if (!location.hash) location.hash = ST.can('dashboard.view') ? '#/admin' : '#/';
+    since = -1; poll(); route(); setTimeout(() => ST.bioNudge && ST.bioNudge(), 1500);
   };
   window.addEventListener('hashchange', route);
   window.addEventListener('hashchange', () => setTimeout(() => { const a = document.querySelector('.nav a.on'); if (a) a.scrollIntoView({ inline: 'center', block: 'nearest' }); }, 60));

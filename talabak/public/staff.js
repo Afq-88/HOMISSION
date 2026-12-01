@@ -13,7 +13,7 @@
     if (raw && res.ok) return res;
     let data = {}; try { data = await res.json(); } catch { /* */ }
     if (!res.ok) {
-      if (res.status === 403 && data.reauth && !retried) { await ST.reauth(data.totp); return ST.api(method, url, body, raw, true); }
+      if (res.status === 403 && data.reauth && !retried) { await ST.reauth(data.totp, data); return ST.api(method, url, body, raw, true); }
       if (res.status === 403 && data.setup_2fa && !document.getElementById('tf')) renderTotpSetup(); // لا نعيد رسم شاشة الإعداد (وإلا تتغير الأسرار وتُمسح الكتابة)
       if (res.status === 401 && ST.me && !['/api/auth/reauth', '/api/auth/password'].includes(url)) { ST.me = null; renderLogin('انتهت الجلسة، سجّل الدخول من جديد.'); }
       if (res.status === 403 && data.must_change && !document.getElementById('pf')) { renderMustChange(); }
@@ -63,6 +63,7 @@
       }
     };
     document.getElementById('u').focus();
+    if (ST.loginExtras) ST.loginExtras();
   }
   function renderMustChange() {
     app.innerHTML = `<div class="card login"><h1>تغيير كلمة المرور</h1><div class="notice info">هذه أول مرة تدخل فيها بكلمة مرور مؤقتة. اختر كلمة مرور جديدة (١٠ أحرف على الأقل، حروف وأرقام).</div>
@@ -145,6 +146,7 @@
   document.getElementById('logout').onclick = async () => { try { await ST.api('POST', '/api/auth/logout'); } catch { /* */ } ST.me = null; renderLogin(); };
 
   // ---------- الطلبات: القائمة ----------
+  ST.setFilter = o => { Object.assign(filt, o, { page: 1 }); };
   let filt = { q: '', dept: '', service: '', status: '', assigned: '', source: '', from: '', to: '', missing: '', due: '', contacted: '', page: 1, real: '', archived: '' };
   ST.routes[''] = async function list() {
     app.innerHTML = '<div class="card">جارٍ التحميل…</div>';

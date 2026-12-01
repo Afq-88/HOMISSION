@@ -732,3 +732,70 @@ test('مفتاح تفعيل الصلاحيات: عند إطفائه يعمل ا�
   assert.equal((await call('PUT', '/api/admin/settings', { perms_enabled: true }, { cookie: boss })).status, 200);
   assert.equal((await call('GET', '/api/admin/reports/summary', null, { cookie: ck })).status, 200);
 });
+
+// ---- البصمة (WebAuthn): مُصادِق برمجي يولّد مفتاح P-256 ويوقّع كما يفعل الجهاز ----
+const nodeCrypto = require('crypto');
+function cborEnc(v) {
+  const head = (mt, n) => n < 24 ? Buffer.from([mt << 5 | n]) : n < 256 ? Buffer.from([mt << 5 | 24, n]) : (() => { const b = Buffer.alloc(3); b[0] = mt << 5 | 25; b.writeUInt16BE(n, 1); return b; })();
+  if (typeof v === 'number') return v >= 0 ? head(0, v) : head(1, -1 - v);
+  if (Buffer.isBuffer(v)) return Buffer.concat([head(2, v.length), v]);
+  if (typeof v === 'string') { const b = Buffer.from(v); return Buffer.concat([head(3, b.length), b]); }
+  if (v instanceof Map) return Buffer.concat([head(5, v.size), ...[...v].flatMap(([k, x]) => [cborEnc(k), cborEnc(x)])]);
+  throw new Error('type');
+}
+function softAuthenticator(origin) {
+  const { privateKey, publicKey } = nodeCrypto.generateKeyPairSync('ec', { namedCurve: 'P-256' }); const jwk = publicKey.export({ format: 'jwk' });
+  const credId = nodeCrypto.randomBytes(20), rpHash = nodeCrypto.createHash('sha256').update(new URL(origin).hostname).digest(); let count = 0;
+  const flags = (at) => Buffer.from([0x01 | 0x04 | (at ? 0x40 : 0)]), cnt = () => { const b = Buffer.alloc(4); b.writeUInt32BE(++count); return b; };
+  const cd = (type, challenge) => Buffer.from(JSON.stringify({ type, challenge, origin, crossOrigin: false }));
+  return {
+    create(opt) {
+      const cose = cborEnc(new Map([[1, 2], [3, -7], [-1, 1], [-2, Buffer.from(jwk.x, 'base64url')], [-3, Buffer.from(jwk.y, 'base64url')]]));
+      const len = Buffer.alloc(2); len.writeUInt16BE(credId.length);
+      const authData = Buffer.concat([rpHash, flags(true), cnt(), Buffer.alloc(16), len, credId, cose]);
+      return { id: credId.toString('base64url'), clientDataJSON: cd('webauthn.create', opt.challenge).toString('base64url'), attestationObject: cborEnc(new Map([['fmt', 'none'], ['attStmt', new Map()], ['authData', authData]])).toString('base64url'), transports: ['internal'], name: 'iPhone' };
+    },
+    get(opt, tamper) {
+      const ad = Buffer.concat([rpHash, flags(false), cnt()]), c = cd('webauthn.get', opt.challenge);
+      const sig = nodeCrypto.sign('sha256', Buffer.concat([ad, nodeCrypto.createHash('sha256').update(c).digest()]), { key: privateKey, dsaEncoding: 'der' });
+      if (tamper) sig[sig.length - 1] ^= 1;
+      return { id: credId.toString('base64url'), clientDataJSON: c.toString('base64url'), authenticatorData: ad.toString('base64url'), signature: sig.toString('base64url') };
+    },
+  };
+}
+test('البصمة: تسجيل الجهاز ثم تأكيد الإجراءات والدخول بها، ورفض التوقيع المزوّر', async () => {
+  db.prepare("INSERT OR IGNORE INTO users(username,display_name,role,pass_hash,created_at) VALUES('bio1','بصمة','staff',?,?)").run(U.hashPassword('Passw0rd-test1'), new Date().toISOString());
+  const origin = base, O = { headers: { origin } };
+  let ck = await loginAs('bio1', { reauth: false });
+  // التسجيل يتطلب تأكيد الهوية أولًا
+  assert.equal((await call('POST', '/api/auth/passkey/register/options', {}, { cookie: ck, ...O })).status, 403);
+  assert.equal((await call('POST', '/api/auth/reauth', { password: 'Passw0rd-test1' }, { cookie: ck })).status, 200);
+  const dev = softAuthenticator(origin);
+  const ro = (await call('POST', '/api/auth/passkey/register/options', {}, { cookie: ck, ...O })).data; assert.ok(ro.challenge && ro.rp.id === '127.0.0.1');
+  const reg = await call('POST', '/api/auth/passkey/register', dev.create(ro), { cookie: ck, ...O }); assert.equal(reg.status, 200, JSON.stringify(reg.data)); assert.equal(reg.data.count, 1);
+  // إعادة استخدام نفس التحدي مرفوضة
+  assert.equal((await call('POST', '/api/auth/passkey/register', dev.create(ro), { cookie: ck, ...O })).status, 400);
+  // انتهاء التأكيد ⇒ الخادم يطلب التأكيد ويخبر أن البصمة متاحة
+  db.prepare("UPDATE sessions SET reauth_until=NULL WHERE user_id=(SELECT id FROM users WHERE username='bio1')").run();
+  const need = await call('DELETE', '/api/auth/passkeys/zzz', null, { cookie: ck }); assert.equal(need.status, 403); assert.equal(need.data.passkey, true);
+  // تأكيد بالبصمة: توقيع مزوّر مرفوض، والصحيح يفتح نافذة التأكيد
+  let go = (await call('POST', '/api/auth/passkey/reauth/options', {}, { cookie: ck, ...O })).data;
+  assert.equal((await call('POST', '/api/auth/passkey/reauth', dev.get(go, true), { cookie: ck, ...O })).status, 401);
+  go = (await call('POST', '/api/auth/passkey/reauth/options', {}, { cookie: ck, ...O })).data;
+  assert.equal((await call('POST', '/api/auth/passkey/reauth', dev.get(go), { cookie: ck, ...O })).status, 200);
+  assert.equal((await call('DELETE', '/api/auth/passkeys/zzz', null, { cookie: ck })).status, 404); // تجاوز التأكيد
+  // مصدر مختلف مرفوض
+  assert.equal((await call('POST', '/api/auth/passkey/reauth/options', {}, { cookie: ck, headers: { origin: 'https://evil.example' } })).status, 403);
+  // الدخول بالبصمة دون كلمة مرور
+  const lo = (await call('POST', '/api/auth/passkey/login/options', {}, O)).data;
+  const li = await call('POST', '/api/auth/passkey/login', dev.get(lo), O); assert.equal(li.status, 200, JSON.stringify(li.data)); assert.equal(li.data.user.username, 'bio1');
+  const ck2 = li.res.headers.get('set-cookie').split(';')[0]; assert.equal((await call('GET', '/api/auth/me', null, { cookie: ck2 })).data.user.passkeys, 1);
+  // المدير يطفئ الميزة ⇒ مرفوضة
+  const boss = await loginAs('boss'); assert.equal((await call('PUT', '/api/admin/settings', { passkeys_enabled: false }, { cookie: boss })).status, 200);
+  assert.equal((await call('POST', '/api/auth/passkey/login/options', {}, O)).status, 403);
+  await call('PUT', '/api/admin/settings', { passkeys_enabled: true }, { cookie: boss });
+  // المدير يزيل بصمات موظف فقد جهازه
+  const uid = db.prepare("SELECT id FROM users WHERE username='bio1'").get().id;
+  assert.equal((await call('DELETE', `/api/admin/users/${uid}/passkeys`, null, { cookie: boss })).data.removed, 1);
+  const lo2 = (await call('POST', '/api/auth/passkey/login/options', {}, O)).data; assert.equal((await call('POST', '/api/auth/passkey/login', dev.get(lo2), O)).status, 401);
+});
