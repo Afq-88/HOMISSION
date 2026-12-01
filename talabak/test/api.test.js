@@ -833,3 +833,32 @@ test('الفريق: مناوبة وتسليم، توزيع تلقائي للمن
   const m = (await call('GET', `/api/staff/requests/${rid}/message?t=${tid}`, null, { cookie: d1 })).data; assert.equal(m.text, `أهلًا عميل تجريبي — ${r.data.receipt.ref}`);
   assert.equal((await call('DELETE', `/api/admin/templates/${tid}`, null, { cookie: boss })).status, 200);
 });
+
+test('الإعلانات المنبثقة: إدارة كاملة، جدولة وجمهور وترجمات، إحصاءات، ومنع الروابط الخطرة', async () => {
+  const boss = await loginAs('boss'); db.prepare("INSERT OR IGNORE INTO users(username,display_name,role,pass_hash,created_at) VALUES('pop1','p1','staff',?,?)").run(U.hashPassword('Passw0rd-test1'), new Date().toISOString()); const plain = await loginAs('pop1', { reauth: false });
+  assert.equal((await call('GET', '/api/admin/popups', null, { cookie: plain })).status, 403);
+  assert.equal((await call('POST', '/api/admin/popups', { title: 'x', cta_text: 'اضغط', cta_url: 'javascript:alert(1)' }, { cookie: boss })).status, 422);
+  assert.equal((await call('POST', '/api/admin/popups', { title: '' }, { cookie: boss })).status, 422);
+  const mk = async b => (await call('POST', '/api/admin/popups', b, { cookie: boss })).data.id;
+  const v = await mk({ title: 'مرحبًا بالزوار', body: 'نص', theme: 'bus', audience: 'visitors', cta_text: 'ابدأ', cta_url: '#/new', tr: { en: { title: 'Welcome', body: 'Body' }, xx: { title: 'bad' } } });
+  const st = await mk({ title: 'للموظفين فقط', audience: 'staff', theme: 'gold' });
+  const future = await mk({ title: 'مجدول', audience: 'all', starts_at: new Date(Date.now() + 36e5).toISOString() });
+  const past = await mk({ title: 'منتهٍ', audience: 'all', ends_at: new Date(Date.now() - 1e3).toISOString(), starts_at: new Date(Date.now() - 36e5).toISOString() });
+  const off = await mk({ title: 'متوقف', audience: 'all', active: false });
+  // الزائر يرى المفعّل الحالي فقط، بترجمته، بلا حقول إدارية
+  await call('PUT', '/api/admin/settings', { accepting: true }, { cookie: boss });
+  const pub = (await call('GET', '/api/public/config')).data.popups; const titles = pub.map(p => p.title);
+  assert.ok(titles.includes('مرحبًا بالزوار')); for (const t of ['للموظفين فقط', 'مجدول', 'منتهٍ', 'متوقف']) assert.ok(!titles.includes(t), t);
+  const mine = pub.find(p => p.id === v); assert.equal(mine.tr.en.title, 'Welcome'); assert.equal(mine.tr.xx, undefined); assert.equal(mine.views, undefined);
+  // الموظف يرى إعلانات الموظفين فقط
+  const staffList = (await call('GET', '/api/staff/popups', null, { cookie: plain })).data.items.map(p => p.title); assert.ok(staffList.includes('للموظفين فقط') && !staffList.includes('مرحبًا بالزوار'));
+  // إحصاءات الظهور والنقر (عامة وبلا بيانات)
+  assert.equal((await call('POST', `/api/public/popup/${v}/view`, {})).status, 200); assert.equal((await call('POST', `/api/public/popup/${v}/click`, {})).status, 200);
+  assert.equal((await call('POST', `/api/public/popup/${v}/hack`, {})).status, 400); assert.equal((await call('POST', `/api/public/popup/${off}/view`, {})).status, 404);
+  const row = (await call('GET', '/api/admin/popups', null, { cookie: boss })).data.items.find(p => p.id === v); assert.equal(row.views, 1); assert.equal(row.clicks, 1);
+  // إيقاف فوري ينعكس على الزوار، ثم تعديل وحذف ونسخ
+  await call('POST', `/api/admin/popups/${v}/toggle`, { active: false }, { cookie: boss }); assert.ok(!(await call('GET', '/api/public/config')).data.popups.some(p => p.id === v));
+  assert.equal((await call('PUT', `/api/admin/popups/${v}`, { title: 'معدّل', active: true }, { cookie: boss })).status, 200);
+  const dup = (await call('POST', `/api/admin/popups/${v}/duplicate`, {}, { cookie: boss })).data.id; assert.ok(dup && dup !== v);
+  for (const id of [v, st, future, past, off, dup]) assert.equal((await call('DELETE', `/api/admin/popups/${id}`, null, { cookie: boss })).status, 200);
+});

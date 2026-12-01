@@ -60,7 +60,13 @@
     if (!cfg.event.accepting) return closedCard();
     main.innerHTML = '<div id="form-root"></div>';
     formApi = KForm.mount(document.getElementById('form-root'), { config: cfg, mode: kiosk ? 'kiosk' : 'public', source, tag, rep, promo: !kiosk && cfg.route_enabled !== false, url: '/api/public/requests' });
-    setupRoute(); banner(cfg.notice); presence();
+    setupRoute(); banner(cfg.notice); presence(); popups();
+  }
+  // الإعلانات المنبثقة: لا تظهر على الجهاز اللوحي المشترك، وتُحسب مرات الظهور والنقر دون أي بيانات شخصية
+  function popups() {
+    if (kiosk || !window.KPopup || !cfg.popups || !cfg.popups.length) return;
+    const ev = (id, t) => { try { fetch(`/api/public/popup/${id}/${t}`, { method: 'POST', headers: { 'X-Requested-With': 'talabak' }, keepalive: true }).catch(() => {}); } catch { /* */ } };
+    KPopup.run(cfg.popups, { lang: () => I18N.lang(), closeLabel: T('إغلاق'), onEvent: ev });
   }
   function banner(n) { window.KNotice && KNotice.set(n, { host: 'vnote', closeLabel: T('إغلاق'), on: v => document.body.classList.toggle('has-note', v) }); }
   // عدّاد الزوار المباشر: رمز عشوائي مؤقت في الجلسة فقط، بلا أي بيانات شخصية

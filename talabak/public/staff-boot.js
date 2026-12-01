@@ -74,12 +74,16 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { poll(); if (parse()[0] === '') ST.clearUnread(); } });
   window.addEventListener('online', poll);
 
+  ST.staffPopups = async function () {
+    if (!window.KPopup || !ST.me || ST.me.must_change || ST.me.needs_2fa) return;
+    try { const { items } = await ST.api('GET', '/api/staff/popups'); if (!items.length) return; KPopup.run(items, { lang: () => 'ar', closeLabel: 'إغلاق', delay: 1200, onEvent: (id, t) => { fetch(`/api/public/popup/${id}/${t}`, { method: 'POST', headers: { 'X-Requested-With': 'talabak' }, keepalive: true }).catch(() => {}); } }); } catch { /* */ }
+  };
   ST.start = async function () {
     if (ST.me && ST.me.must_change) return ST.renderMustChange();
     if (ST.me && ST.me.needs_2fa) return ST.renderTotpSetup();
     try { ST.cfg = await ST.api('GET', '/api/staff/config'); } catch (e) { return; }
     if (!location.hash) location.hash = ST.can('dashboard.view') ? '#/admin' : '#/';
-    since = -1; poll(); route(); setTimeout(() => ST.bioNudge && ST.bioNudge(), 1500);
+    since = -1; poll(); route(); setTimeout(() => ST.bioNudge && ST.bioNudge(), 1500); ST.staffPopups();
   };
   window.addEventListener('hashchange', route);
   window.addEventListener('hashchange', () => setTimeout(() => { const a = document.querySelector('.nav a.on'); if (a) a.scrollIntoView({ inline: 'center', block: 'nearest' }); }, 60));

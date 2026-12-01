@@ -11,6 +11,7 @@ const P = require('./perms');
 const PRES = require('./presence');
 const PK = require('./passkeys');
 const TEAM = require('./team');
+const POP = require('./popups');
 P.configure({ enabled: () => getSettings().perms_enabled !== false });
 const REP = require('./reports');
 const { runBackup, listBackups, FILE_RE } = require('./backup');
@@ -168,7 +169,7 @@ function publicConfig() {
   const services = getServices().filter(x => x.active !== false).map(x => ({ ...x, fields: x.fields.filter(f => f.active !== false).map(f => (f.options ? { ...f, options: f.options.filter(op => op.active !== false) } : f)) }));
   return {
     event: { name: s.event_name, start: s.event_start, end: s.event_end, accepting: s.accepting, closed_message: s.closed_message },
-    notice: activeNotice(s.notice_visitors), route_enabled: s.route_enabled !== false, base_url: s.public_base_url || '', privacy_text: s.privacy_text, emergency_number: s.emergency_number, kiosk: { idle: s.kiosk_idle_seconds, warn: s.kiosk_warn_seconds },
+    popups: POP.activeFor('visitors'), notice: activeNotice(s.notice_visitors), route_enabled: s.route_enabled !== false, base_url: s.public_base_url || '', privacy_text: s.privacy_text, emergency_number: s.emergency_number, kiosk: { idle: s.kiosk_idle_seconds, warn: s.kiosk_warn_seconds },
     services, countries: U.COUNTRIES.map(c => ({ cc: c.cc, name: c.name, iso: c.iso, len: c.len, first: c.first.source })), party: S.PARTY, channels: S.allowedChannels(S.commonConfig()), pref_times: S.PREF_TIMES, common: S.commonConfig(),
     unknown_label: S.UNKNOWN_LABEL, unknown: S.UNKNOWN,
     logo: fs.existsSync(path.join(cfg.PUBLIC_DIR, 'brand', 'logo.png')) ? '/brand/logo.png' : null,
@@ -503,6 +504,20 @@ route('POST', '/api/admin/sessions/:sid/kick', { auth: 'admin' }, c => {
   needReauth(c); const n = PRES.kickSession(c.params.sid); if (!n) throw new HttpError(404, 'الجلسة غير موجودة أو انتهت');
   audit(c.user, 'session_kick', { sid: c.params.sid }); return { ok: true };
 });
+// ----- الإعلانات المنبثقة (Pop-up) -----
+const popErr = e => { throw e.status ? new HttpError(e.status, e.message) : e; };
+route('GET', '/api/staff/popups', needUser, () => ({ items: POP.activeFor('staff') }));
+route('POST', '/api/public/popup/:id/:type', {}, c => {
+  if (!/^(view|click)$/.test(c.params.type)) throw new HttpError(400, 'نوع غير صالح');
+  if (!rateLimit('pop:' + clientIp(c.req), 90, 60e3)) throw new HttpError(429, 'كثير');
+  try { POP.event(+c.params.id, c.params.type); } catch (e) { popErr(e); } return { ok: true };
+});
+route('GET', '/api/admin/popups', need('announcements.manage'), () => ({ items: POP.list(), themes: POP.THEMES, langs: POP.LANGS }));
+route('POST', '/api/admin/popups', need('announcements.manage'), c => { let id; try { id = POP.save(c.user, null, c.body || {}); } catch (e) { popErr(e); } cfgCache.at = 0; audit(c.user, 'popup_save', { id, title: String(c.body.title || '').slice(0, 40) }); return { id }; });
+route('PUT', '/api/admin/popups/:id', need('announcements.manage'), c => { try { POP.save(c.user, +c.params.id, c.body || {}); } catch (e) { popErr(e); } cfgCache.at = 0; audit(c.user, 'popup_save', { id: +c.params.id }); return { ok: true }; });
+route('POST', '/api/admin/popups/:id/toggle', need('announcements.manage'), c => { if (!POP.setActive(+c.params.id, !!c.body.active)) throw new HttpError(404, 'غير موجود'); cfgCache.at = 0; audit(c.user, 'popup_toggle', { id: +c.params.id, active: !!c.body.active }); return { ok: true }; });
+route('POST', '/api/admin/popups/:id/duplicate', need('announcements.manage'), c => { let id; try { id = POP.duplicate(c.user, +c.params.id); } catch (e) { popErr(e); } audit(c.user, 'popup_save', { id, from: +c.params.id }); return { id }; });
+route('DELETE', '/api/admin/popups/:id', need('announcements.manage'), c => { if (!POP.remove(+c.params.id)) throw new HttpError(404, 'غير موجود'); cfgCache.at = 0; audit(c.user, 'popup_delete', { id: +c.params.id }); return { ok: true }; });
 route('GET', '/api/admin/announcements', need('announcements.manage'), () => { const s = getSettings(); return { staff: s.notice_staff, visitors: s.notice_visitors }; });
 route('PUT', '/api/admin/announcements', need('announcements.manage'), c => {
   const b = c.body || {}; if ('staff' in b) setSetting('notice_staff', noticeIn(b.staff, c.user)); if ('visitors' in b) { setSetting('notice_visitors', noticeIn(b.visitors, c.user)); cfgCache.at = 0; }
