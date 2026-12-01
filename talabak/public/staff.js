@@ -131,11 +131,7 @@
     if (!bc) { bc = document.createElement('nav'); bc.id = 'crumb'; bc.className = 'crumb'; bc.setAttribute('aria-label', 'مسار الصفحة'); app.before(bc); }
     bc.innerHTML = `<a href="#/admin">مركز التحكم</a><i aria-hidden="true">›</i><b>${l[1]}</b>`;
   };
-  ST.notice = function (n, host, cls) {
-    let el = document.getElementById(host); if (!n || !n.text) { if (el) el.remove(); return; }
-    if (!el) { el = document.createElement('div'); el.id = host; el.setAttribute('role', 'status'); document.getElementById('nav').after(el); }
-    el.className = 'notebar nb-' + (n.level || 'info') + (cls ? ' ' + cls : ''); el.textContent = n.text;
-  };
+  ST.notice = function (n) { KNotice.set(n, { host: 'staffnote', mode: 'flow', after: document.getElementById('nav') }); };
   ST.shell = function () {
     document.getElementById('who').textContent = `${ST.me.display_name} · ${isAdmin() ? 'مدير' : 'موظف'}`;
     document.getElementById('logout').hidden = false;

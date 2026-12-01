@@ -237,5 +237,6 @@ I18N.register('en', {
 "التفاصيل": "Details",
 "التواصل": "Contact",
 "المراجعة": "Review",
-"مطلوب لأنك اخترت التواصل بالبريد": "Required because you chose email contact"
+"مطلوب لأنك اخترت التواصل بالبريد": "Required because you chose email contact",
+"إغلاق": "Close"
 });

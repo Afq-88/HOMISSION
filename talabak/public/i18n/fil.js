@@ -237,5 +237,6 @@ I18N.register('fil', {
 "التفاصيل": "Mga detalye",
 "التواصل": "Pakikipag-ugnayan",
 "المراجعة": "Pagsusuri",
-"مطلوب لأنك اخترت التواصل بالبريد": "Kinakailangan dahil email ang pinili mong paraan ng pakikipag-ugnayan"
+"مطلوب لأنك اخترت التواصل بالبريد": "Kinakailangan dahil email ang pinili mong paraan ng pakikipag-ugnayan",
+"إغلاق": "Isara"
 });

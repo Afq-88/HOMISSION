@@ -168,7 +168,7 @@ input[type=date]::-webkit-calendar-picker-indicator { opacity: .6; }
   .live { min-height: 38px; min-width: 38px; justify-content: center; }
 }
 @media (max-width: 380px) { .more-m { min-width: 200px; } .top .wrap { gap: 6px; } #soundbtn, #logout { padding-inline: 8px; } .brand b { font-size: 16px; } }
-@media (max-width: 560px) { .more-m { position: fixed; inset-inline: 12px; top: auto; bottom: 12px; max-width: none; min-width: 0; border-radius: 18px; padding: 8px; box-shadow: 0 -8px 40px rgba(20, 23, 63, .35); z-index: 90; } .more-m button { padding: 14px 16px; font-size: 16px; } }
+@media (max-width: 900px) { .more-m { position: fixed; inset-inline: 12px; top: auto; bottom: 12px; max-width: none; min-width: 0; border-radius: 18px; padding: 8px; box-shadow: 0 -8px 40px rgba(20, 23, 63, .35); z-index: 90; } .more-m button { padding: 14px 16px; font-size: 16px; } }
 
 /* ===== حقول بيانات التواصل: إجباري / اختياري / مخفي ===== */
 .cf-card { margin-bottom: 14px; } .cf-card h2 small { font-size: 13px; font-weight: 400; margin-inline-start: 8px; }

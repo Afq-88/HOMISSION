@@ -423,7 +423,7 @@ route('PUT', '/api/admin/common-fields', need('services.manage'), c => {
   setSetting('common_fields', next); cfgCache.at = 0; audit(c.user, 'common_fields_update', next); return { fields: S.commonConfig() };
 });
 // ---------- الحضور ولوحة المؤشرات والإعلانات ----------
-function activeNotice(n) { return n && n.on && n.text && (!n.until || n.until > new Date().toISOString()) ? { text: n.text, level: n.level || 'info' } : null; }
+function activeNotice(n) { return n && n.on && n.text && (!n.until || n.until > new Date().toISOString()) ? { text: n.text, level: n.level || 'info', id: String(n.at || '').slice(0, 30) } : null; }
 const noticeIn = (x, cur) => { // يتحقق من إعلان وارد
   const o = x && typeof x === 'object' ? x : {}, level = ['info', 'warn', 'urgent'].includes(o.level) ? o.level : 'info', text = U.clean(o.text, 240);
   let until = null; if (o.until) { const t = new Date(o.until); if (!isNaN(t) && t > new Date()) until = t.toISOString(); }

@@ -57,11 +57,7 @@
     formApi = KForm.mount(document.getElementById('form-root'), { config: cfg, mode: kiosk ? 'kiosk' : 'public', source, tag, rep, promo: !kiosk && cfg.route_enabled !== false, url: '/api/public/requests' });
     setupRoute(); banner(cfg.notice); presence();
   }
-  function banner(n) {
-    let el = document.getElementById('vnote'); if (!n || !n.text) { if (el) el.remove(); return; }
-    if (!el) { el = document.createElement('div'); el.id = 'vnote'; el.setAttribute('role', 'status'); const h = document.querySelector('header'); (h || document.body).after(el); }
-    el.className = 'vnote vn-' + (/^(info|warn|urgent)$/.test(n.level) ? n.level : 'info'); el.textContent = n.text;
-  }
+  function banner(n) { window.KNotice && KNotice.set(n, { host: 'vnote', closeLabel: T('إغلاق'), on: v => document.body.classList.toggle('has-note', v) }); }
   // عدّاد الزوار المباشر: رمز عشوائي مؤقت في الجلسة فقط، بلا أي بيانات شخصية
   function presence() {
     if (kiosk) return; let id = ''; try { id = sessionStorage.getItem('tk_vid') || ''; } catch { /* */ }

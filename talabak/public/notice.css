@@ -1,0 +1,28 @@
+/* لافتة الإعلان */
+.kn { --kc: #35378f; --kb: #fff; --kt: #1b1d3d; position: relative; display: flex; align-items: center; gap: 14px; padding: 12px 14px 20px; border-radius: 22px; background: var(--kb); color: var(--kt); box-shadow: 0 18px 44px rgba(20, 23, 63, .28), 0 0 0 1.5px color-mix(in srgb, var(--kc) 35%, transparent); overflow: hidden; z-index: 70; animation: kn-in .7s cubic-bezier(.2, 1.3, .3, 1) both; font-size: 16px; line-height: 1.6; font-weight: 700; }
+.kn::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 6px; background: var(--kc); }
+.kn-fixed { position: fixed; top: 84px; inset-inline: 0; margin-inline: auto; width: min(680px, calc(100% - 24px)); }
+.kn-flow { position: sticky; top: 8px; width: min(1100px, calc(100% - 24px)); margin: 12px auto 0; }
+.kn-info { --kc: #35378f; } .kn-warn { --kc: #e08a00; --kb: #fffaf0; } .kn-urgent { --kc: #d92d20; --kb: #fff6f5; animation: kn-in .7s cubic-bezier(.2, 1.3, .3, 1) both, kn-glow 2s ease-in-out .8s infinite; }
+.kn-ic { position: relative; flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--kc); }
+.kn-info .kn-ic { color: #35378f; background: #ffcb05; }
+.kn-ic svg { position: relative; z-index: 1; transform-origin: 50% 12%; animation: kn-swing 2.6s ease-in-out infinite; }
+.kn-ic i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--kc); opacity: 0; animation: kn-ring 2.4s ease-out infinite; } .kn-ic i + i { animation-delay: 1.2s; }
+.kn-info .kn-ic i { border-color: #ffcb05; }
+.kn-tx { margin: 0; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.kn-x { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; color: inherit; background: color-mix(in srgb, var(--kc) 10%, transparent); transition: background .2s, transform .2s; }
+.kn-x:hover { background: color-mix(in srgb, var(--kc) 22%, transparent); transform: rotate(90deg); } .kn-x:focus-visible { outline: 3px solid var(--kc); outline-offset: 2px; }
+.kn-road { position: absolute; inset-inline: 0; bottom: 0; height: 12px; background: color-mix(in srgb, var(--kc) 9%, transparent); overflow: hidden; }
+.kn-road::before { content: ""; position: absolute; inset-inline: 0; top: 5px; height: 2px; background: repeating-linear-gradient(90deg, var(--kc) 0 14px, transparent 14px 28px); opacity: .55; animation: kn-dash 1.1s linear infinite; }
+.kn-road b { position: absolute; top: -4px; inset-inline-start: 0; font-size: 13px; line-height: 1; animation: kn-bus 9s linear infinite; }
+html[dir=rtl] .kn-road b { transform: scaleX(-1); }
+.kn-out { animation: kn-out .35s ease-in both !important; }
+@keyframes kn-in { from { opacity: 0; transform: translateY(-34px) scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes kn-out { to { opacity: 0; transform: translateY(-20px) scale(.95); } }
+@keyframes kn-swing { 0%, 60%, 100% { transform: rotate(0); } 68% { transform: rotate(14deg); } 76% { transform: rotate(-12deg); } 84% { transform: rotate(8deg); } 92% { transform: rotate(-4deg); } }
+@keyframes kn-ring { 0% { opacity: .7; transform: scale(1); } 100% { opacity: 0; transform: scale(1.9); } }
+@keyframes kn-dash { to { background-position: -28px 0; } }
+@keyframes kn-bus { from { inset-inline-start: -6%; } to { inset-inline-start: 104%; } }
+@keyframes kn-glow { 50% { box-shadow: 0 18px 44px rgba(217, 45, 32, .4), 0 0 0 3px rgba(217, 45, 32, .55); } }
+@media (max-width: 560px) { .kn { gap: 10px; padding: 10px 10px 18px; border-radius: 18px; font-size: 15px; } .kn-ic { width: 40px; height: 40px; } .kn-fixed { top: 78px; } }
+@media (prefers-reduced-motion: reduce) { .kn, .kn *, .kn::before { animation: none !important; } }
