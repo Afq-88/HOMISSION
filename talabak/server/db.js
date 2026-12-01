@@ -123,6 +123,7 @@ ensureColumn('users', 'totp_secret', 'TEXT');
 ensureColumn('users', 'totp_enabled', 'INTEGER NOT NULL DEFAULT 0');
 ensureColumn('users', 'totp_last_step', 'INTEGER NOT NULL DEFAULT 0');
 ensureColumn('users', 'recovery', "TEXT NOT NULL DEFAULT '[]'");
+ensureColumn('departments', 'icon', 'TEXT');
 ensureColumn('sessions', 'reauth_until', 'TEXT');
 ensureColumn('audit', 'hash', 'TEXT');
 ensureColumn('audit', 'dhash', 'TEXT');

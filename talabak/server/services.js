@@ -348,7 +348,7 @@ function updateService(cur, upd) {
   const lb = cl(upd.label, 80); if (lb) out.label = lb;
   if (typeof upd.desc === 'string') out.desc = upd.desc.trim().slice(0, 160);
   if (typeof upd.notice === 'string') out.notice = upd.notice.trim().slice(0, 300);
-  const ic = cl(upd.icon, 8); if (ic) out.icon = ic;
+  const ic = cl(upd.icon, 8); if (ic && !/[<>&"'`A-Za-z0-9\u0600-\u06FF]/.test(ic)) out.icon = ic;
   out.fields = sanitizeFields(cur.fields, upd.fields);
   return out;
 }
@@ -362,7 +362,7 @@ function sanitizeServices(list, current, usage = {}) {
     if (cur) { if (handled.has(cur.id)) continue; handled.add(cur.id); result.push(updateService(cur, upd)); }
     else if (upd.custom === true) {
       const label = cl(upd.label, 80); if (!label) throw new Error('اكتب اسمًا للخدمة الجديدة');
-      const svc = { id: rid('c_', taken, 6), label, desc: cl(upd.desc, 160), icon: cl(upd.icon, 8) || '📋', active: upd.active !== false, custom: true, dept_id: Number.isInteger(upd.dept_id) ? upd.dept_id : undefined, fields: [] };
+      const svc = { id: rid('c_', taken, 6), label, desc: cl(upd.desc, 160), icon: (/[<>&"'`A-Za-z0-9\u0600-\u06FF]/.test(cl(upd.icon, 8)) ? '' : cl(upd.icon, 8)) || '📋', active: upd.active !== false, custom: true, dept_id: Number.isInteger(upd.dept_id) ? upd.dept_id : undefined, fields: [] };
       const nt = new Set(); svc.fields = (Array.isArray(upd.fields) ? upd.fields : []).filter(f => f && f.custom === true).map(f => newField(f, nt));
       const nt2 = cl(upd.notice, 300); if (nt2) svc.notice = nt2;
       if (svc.dept_id === undefined) delete svc.dept_id;

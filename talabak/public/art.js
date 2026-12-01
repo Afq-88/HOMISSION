@@ -86,8 +86,13 @@
     subscriptions: ['#2f6fe0', '#1c4cb4'], charter: ['#6c47d8', '#46299f'], ads: ['#f0901f', '#c4600a'],
     towing: ['#dc4a40', '#a52a26'], workshop: ['#17a37b', '#0c7152'], other: ['#35378f', '#232562'],
   };
-  const lineOf = id => lines[id] || lines.other;
-  const icon = id => icons[id] || icons.other;
+  // خدمة جديدة: لون ثابت يتنوّع بحسب معرّفها، فلا تتشابه البطاقات المخصّصة
+  const PAL = [['#0e8f9c', '#0a6670'], ['#c0397a', '#8d2257'], ['#7a8f0e', '#566608'], ['#2a7fd1', '#1a58a0'], ['#b5651d', '#8a4a10'], ['#5a4fd6', '#3b32a6'], ['#1f9d55', '#146d3a']];
+  const lineOf = id => lines[id] || PAL[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % PAL.length];
+  const DEF_ICON = { subscriptions: '🎫', charter: '🚌', ads: '📢', towing: '🚛', workshop: '🔧', other: '💬' };
+  const emo = e => `<span class="emo-art">${String(e).replace(/[<>&"']/g, '')}</span>`;
+  // رسمة الخدمة: الرسمة المدمجة للخدمات الأصلية، وإلا الأيقونة التي اختارها المدير
+  const icon = (id, sv) => { const e = sv && sv.icon; if (e && (sv.custom || !icons[id] || e !== DEF_ICON[id])) return emo(e); return icons[id] || icons.other; };
   const AR = '٠١٢٣٤٥٦٧٨٩';
   const num = n => String(n).replace(/\d/g, d => AR[d]);
 

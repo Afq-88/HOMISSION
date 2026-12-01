@@ -159,7 +159,7 @@
     function stepService() {
       if (fancy) {
         return `<div class="sec-h"><h2>${esc(T('ما الذي تحتاجه اليوم؟'))}</h2><p>${esc(T('اختر خدمة واحدة للبدء. لا نطلب في هذه المرحلة أي مستندات شخصية.'))}</p></div>
-          <div class="routes">${cfg.services.map((sv, i) => { const [c1, c2] = K.lineOf(sv.id); return `<button type="button" class="rcard" data-tile="${sv.id}" aria-pressed="${st.service === sv.id}" style="--lc:${c1};--lc2:${c2};--i:${i}"><span class="rt-art" aria-hidden="true">${K.icon(sv.id)}</span><span class="rt-body"><b>${esc(T(sv.label))}</b><small>${esc(T(sv.desc || ''))}</small></span><span class="rt-go" aria-hidden="true">${fwdArrow()}</span></button>`; }).join('')}</div>${st.errors.service ? `<div class="err-msg" role="alert">${esc(st.errors.service)}</div>` : ''}`;
+          <div class="routes">${cfg.services.map((sv, i) => { const [c1, c2] = K.lineOf(sv.id); return `<button type="button" class="rcard" data-tile="${sv.id}" aria-pressed="${st.service === sv.id}" style="--lc:${c1};--lc2:${c2};--i:${i}"><span class="rt-art" aria-hidden="true">${K.icon(sv.id, sv)}</span><span class="rt-body"><b>${esc(T(sv.label))}</b><small>${esc(T(sv.desc || ''))}</small></span><span class="rt-go" aria-hidden="true">${fwdArrow()}</span></button>`; }).join('')}</div>${st.errors.service ? `<div class="err-msg" role="alert">${esc(st.errors.service)}</div>` : ''}`;
       }
       return `<h1>ما الخدمة التي تهمّك؟</h1><p class="lead">اختر خدمة واحدة للبدء. لا تتطلب هذه المرحلة أي مستندات شخصية.</p>
         <div class="tiles">${cfg.services.map(s => `<button type="button" class="tile photo" data-tile="${s.id}" aria-pressed="${st.service === s.id}"><span class="phw"><span class="ph" style="--img:url(${esc(s.img || '')})"></span></span><span class="ic" aria-hidden="true">${s.icon || '•'}</span><span class="tb"><b>${esc(s.label)}</b><small>${esc(s.desc || '')}</small></span></button>`).join('')}</div>${st.errors.service ? `<div class="err-msg" role="alert">${esc(st.errors.service)}</div>` : ''}`;
@@ -170,7 +170,7 @@
     function svcHead() {
       const s = svc(); if (!fancy || !s) return '';
       const [c1, c2] = K.lineOf(s.id);
-      return `<div class="svc-head" style="--lc:${c1};--lc2:${c2}"><span class="art" aria-hidden="true">${K.icon(s.id)}</span><div class="meta"><small>${esc(T('خدمتك'))}</small><b>${esc(T(s.label))}</b></div><button type="button" class="link" data-goto="1">${esc(T('تغيير'))}</button></div>`;
+      return `<div class="svc-head" style="--lc:${c1};--lc2:${c2}"><span class="art" aria-hidden="true">${K.icon(s.id, s)}</span><div class="meta"><small>${esc(T('خدمتك'))}</small><b>${esc(T(s.label))}</b></div><button type="button" class="link" data-goto="1">${esc(T('تغيير'))}</button></div>`;
     }
     function stepNeeds() {
       const s = svc();

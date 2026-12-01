@@ -294,7 +294,7 @@ route('POST', '/api/auth/password', { auth: 'user', allowSetup: true }, c => {
 route('GET', '/api/staff/config', needUser, c => {
   const s = getSettings();
   const users = P.can(c.user, 'requests.assign') ? db.prepare('SELECT id, display_name, role, dept_id FROM users WHERE active=1 ORDER BY display_name').all() : [{ id: c.user.id, display_name: c.user.display_name, role: c.user.role, dept_id: c.user.dept_id || null }];
-  return { ...publicConfig(), departments: db.prepare('SELECT id,name,color,active FROM departments ORDER BY sort,id').all(), all_services: getServices(), statuses: S.STATUSES, outcomes: S.OUTCOMES, note_required: S.NOTE_REQUIRED_OUTCOMES, sources: S.SOURCES, users,
+  return { ...publicConfig(), departments: db.prepare('SELECT id,name,color,icon,active FROM departments ORDER BY sort,id').all(), all_services: getServices(), statuses: S.STATUSES, outcomes: S.OUTCOMES, note_required: S.NOTE_REQUIRED_OUTCOMES, sources: S.SOURCES, users,
     settings: { event_code: s.event_code, whatsapp_link_enabled: s.whatsapp_link_enabled, public_base_url: s.public_base_url }, me: publicUser(c.user) };
 });
 route('GET', '/api/staff/stats', needUser, c => R.statsFor(c.user));
@@ -405,13 +405,15 @@ route('POST', '/api/admin/users/:id/refcode', need('kiosks.manage'), c => {
   const code = newRefCode(); db.prepare('UPDATE users SET ref_code=? WHERE id=?').run(code, id); audit(c.user, 'refcode_regen', { id }); return { ref_code: code };
 });
 // ----- الإدارات -----
+// أيقونة: رمز تعبيري واحد أو اثنان فقط (بلا وسوم أو نص)
+const cleanIcon = v => { const t = U.clean(String(v == null ? '' : v), 16); if (!t || /[<>&"'`\\]/.test(t) || /[A-Za-z0-9\u0600-\u06FF]/.test(t)) return null; return [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(t)].slice(0, 2).map(x => x.segment).join('') || null; };
 route('GET', '/api/admin/departments', need('departments.manage'), () => ({ departments: db.prepare(`SELECT d.*, (SELECT COUNT(*) FROM requests r WHERE r.dept_id=d.id) requests FROM departments d ORDER BY sort,id`).all() }));
 route('POST', '/api/admin/departments', need('departments.manage'), c => {
-  const name = U.clean(c.body.name, 60), color = /^#[0-9a-fA-F]{6}$/.test(c.body.color || '') ? c.body.color : '#2e2c78';
+  const name = U.clean(c.body.name, 60), color = /^#[0-9a-fA-F]{6}$/.test(c.body.color || '') ? c.body.color : '#2e2c78', icon = cleanIcon(c.body.icon);
   if (name.length < 2) throw new HttpError(422, 'أدخل اسم الإدارة');
   if (db.prepare('SELECT 1 FROM departments WHERE name=?').get(name)) throw new HttpError(409, 'الاسم مستخدم');
   const max = db.prepare('SELECT COALESCE(MAX(sort),0)+1 n FROM departments').get().n;
-  const info = db.prepare('INSERT INTO departments(name,color,sort) VALUES(?,?,?)').run(name, color, max);
+  const info = db.prepare('INSERT INTO departments(name,color,icon,sort) VALUES(?,?,?,?)').run(name, color, icon, max);
   audit(c.user, 'dept_create', { name }); c.status = 201; return { id: info.lastInsertRowid };
 });
 route('PATCH', '/api/admin/departments/:id', need('departments.manage'), c => {
@@ -419,6 +421,7 @@ route('PATCH', '/api/admin/departments/:id', need('departments.manage'), c => {
   const set = {};
   if (typeof c.body.name === 'string' && U.clean(c.body.name, 60).length >= 2) set.name = U.clean(c.body.name, 60);
   if (/^#[0-9a-fA-F]{6}$/.test(c.body.color || '')) set.color = c.body.color;
+  if ('icon' in c.body) set.icon = cleanIcon(c.body.icon);
   if ('active' in c.body) set.active = c.body.active ? 1 : 0;
   if (Number.isInteger(c.body.sort)) set.sort = c.body.sort;
   if (set.name && db.prepare('SELECT 1 FROM departments WHERE name=? AND id!=?').get(set.name, id)) throw new HttpError(409, 'الاسم مستخدم');

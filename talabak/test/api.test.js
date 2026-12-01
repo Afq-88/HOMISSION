@@ -862,3 +862,21 @@ test('الإعلانات المنبثقة: إدارة كاملة، جدولة و
   const dup = (await call('POST', `/api/admin/popups/${v}/duplicate`, {}, { cookie: boss })).data.id; assert.ok(dup && dup !== v);
   for (const id of [v, st, future, past, off, dup]) assert.equal((await call('DELETE', `/api/admin/popups/${id}`, null, { cookie: boss })).status, 200);
 });
+
+test('الأيقونات: للإدارات والخدمات الجديدة، مع رفض الوسوم والنصوص', async () => {
+  const boss = await loginAs('boss');
+  const mk = async b => (await call('POST', '/api/admin/departments', b, { cookie: boss }));
+  const r1 = await mk({ name: 'إدارة الأيقونات', icon: '🧪' }); assert.equal(r1.status, 201);
+  const r2 = await mk({ name: 'إدارة سيئة', icon: '<img src=x>' }); assert.equal(r2.status, 201);
+  const list = (await call('GET', '/api/admin/departments', null, { cookie: boss })).data.departments;
+  assert.equal(list.find(d => d.name === 'إدارة الأيقونات').icon, '🧪'); assert.equal(list.find(d => d.name === 'إدارة سيئة').icon, null);
+  assert.equal((await call('PATCH', `/api/admin/departments/${r1.data.id}`, { icon: '🚀🚀🚀' }, { cookie: boss })).status, 200);
+  assert.equal((await call('GET', '/api/admin/departments', null, { cookie: boss })).data.departments.find(d => d.id === r1.data.id).icon, '🚀🚀');
+  assert.ok('icon' in (await call('GET', '/api/staff/config', null, { cookie: boss })).data.departments[0]);
+  // خدمة جديدة بأيقونة مختارة، وأخرى بأيقونة نصية تُستبدل بالافتراضية
+  const cur = (await call('GET', '/api/admin/services', null, { cookie: boss })).data.services;
+  const put = await call('PUT', '/api/admin/services', { services: [...cur, { custom: true, label: 'خدمة بأيقونة', icon: '🏆', dept_id: r1.data.id, fields: [] }, { custom: true, label: 'خدمة بنص', icon: 'abc<b>', dept_id: r1.data.id, fields: [] }] }, { cookie: boss });
+  assert.equal(put.status, 200, JSON.stringify(put.data));
+  const pub = (await call('GET', '/api/public/config')).data.services; assert.equal(pub.find(s => s.label === 'خدمة بأيقونة').icon, '🏆'); assert.equal(pub.find(s => s.label === 'خدمة بنص').icon, '📋');
+  await call('PUT', '/api/admin/services', { services: cur }, { cookie: boss });
+});

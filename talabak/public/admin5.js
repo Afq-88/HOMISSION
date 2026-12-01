@@ -48,7 +48,7 @@
       <div class="pf-sec"><h4>المحتوى</h4>
         <div class="field"><label>العنوان <span class="req">*</span></label><input name="title" maxlength="90" value="${esc(d.title)}" placeholder="مثال: مهرجان فخر الصناعات الوطنية يبدأ اليوم 🎉" required></div>
         <div class="field"><label>النص <span class="opt">اختياري</span></label><textarea name="body" maxlength="700" rows="3" placeholder="جملتان قصيرتان تكفيان">${esc(d.body)}</textarea></div>
-        <div class="field"><label>الأيقونة</label><div class="pf-ic"><input name="icon" maxlength="4" value="${esc(d.icon || '')}" placeholder="🎉"><div>${ICONS.map(i => `<button type="button" class="chip" data-ic="${i}">${i}</button>`).join('')}</div></div></div></div>
+        <div class="field"><label>الأيقونة <span class="opt">اتركها فارغة لأيقونة التصميم</span></label>${ST.iconField({ name: 'icon', value: d.icon || '' })}</div></div></div>
       <div class="pf-sec"><h4>التصميم</h4><div class="pf-th">${Object.entries(THEMES).map(([k, [n, bg]]) => `<label><input type="radio" name="theme" value="${k}" ${d.theme === k ? 'checked' : ''}><span style="background:${bg}"><b>${n}</b></span></label>`).join('')}</div></div>
       <div class="pf-sec"><h4>الجمهور والتكرار</h4>
         <div class="field"><label>لمن يظهر؟</label><div class="seg pf-aud">${Object.entries(AUD).map(([k, [n, ic]]) => `<label><input type="radio" name="audience" value="${k}" ${d.audience === k ? 'checked' : ''}><span>${ic} ${n}</span></label>`).join('')}</div></div>
@@ -64,7 +64,6 @@
     const f = m.el.querySelector('#pf'), box = m.el.querySelector('#trbox');
     const syncTr = () => { if (tab === 'ar') return; d.tr[tab] = Object.fromEntries([...box.querySelectorAll('[data-tr]')].map(i => [i.dataset.tr, i.value])); };
     const collect = () => { syncTr(); const tr = {}; Object.entries(d.tr).forEach(([k, v]) => { if (v && (v.title || v.body || v.cta_text)) tr[k] = v; }); return { title: f.title.value, body: f.body.value, icon: f.icon.value, theme: f.theme.value, audience: f.audience.value, freq: f.freq.value, starts_at: fromLocal(f.starts_at.value), ends_at: fromLocal(f.ends_at.value), cta_text: f.cta_text.value, cta_url: f.cta_url.value.trim(), active: f.active.checked, sort: d.sort || 0, tr }; };
-    m.el.querySelector('.pf-ic').addEventListener('click', e => { const b = e.target.closest('[data-ic]'); if (b) f.icon.value = b.dataset.ic; });
     f.freq.onchange = () => { m.el.querySelector('#fhint').textContent = FREQ[f.freq.value][1]; };
     m.el.querySelector('.pf-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; syncTr(); tab = b.dataset.tab; m.el.querySelectorAll('.pf-tabs button').forEach(x => x.classList.toggle('on', x === b)); box.hidden = tab === 'ar'; if (tab !== 'ar') { const t = d.tr[tab] || {}; box.querySelectorAll('[data-tr]').forEach(i => { i.value = t[i.dataset.tr] || ''; i.dir = tab === 'ur' ? 'rtl' : 'ltr'; }); } });
     m.el.querySelector('#ppv').onclick = () => { const c = collect(); const lang = tab === 'ar' ? 'ar' : tab; KPopup.preview({ id: 0, v: 0, ...c }, { lang: () => lang, closeLabel: 'إغلاق', laterLabel: 'إغلاق المعاينة' }); };

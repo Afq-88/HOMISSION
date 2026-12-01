@@ -164,7 +164,7 @@
         <div class="acc-b" id="acc-b${i}"><div class="acc-in"><div class="acc-pad">
           <div class="sgrid"><div class="field"><label>اسم الخدمة</label><input data-s="${i}" data-p="label" value="${esc(s.label)}"></div>
           <div class="field"><label>الإدارة المسؤولة <span class="opt">تُصنَّف إليها طلباتها تلقائيًا</span></label><select data-s="${i}" data-p="dept_id">${ST.cfg.departments.filter(d => d.active || d.id === s.dept_id).map(d => `<option value="${d.id}" ${s.dept_id === d.id ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select></div>
-          <div class="field"><label>الأيقونة <span class="opt">رمز تعبيري</span></label><input data-s="${i}" data-p="icon" value="${esc(s.icon || '')}" maxlength="8" style="max-width:120px;text-align:center;font-size:22px"></div>
+          <div class="field"><label>الأيقونة <span class="opt">تظهر على بطاقة الخدمة للزائر</span></label>${ST.iconField({ name: 'icon_' + i, value: s.icon || '', attrs: `data-s="${i}" data-p="icon"` })}</div>
           <div class="field"><label>وصف مختصر يظهر للزائر</label><input data-s="${i}" data-p="desc" value="${esc(s.desc || '')}" maxlength="160"></div>
           ${s.notice !== undefined ? `<div class="field w2"><label>التنبيه المعروض للزائر</label><input data-s="${i}" data-p="notice" value="${esc(s.notice)}"></div>` : ''}</div>
           <div class="frows"><div class="frows-h"><b>الحقول</b><small>الحقل المشروط (🔗) يجب أن يبقى بعد الحقل الذي يتحكم بظهوره.</small></div>
@@ -222,7 +222,7 @@
         sv.fields.push(nf); open[sid(sv)] = true; keep(); m.close(); paint(); ST.toast('أُضيف الحقل — اضغط «حفظ التعديلات» لتفعيله'); };
     }
     function addServiceModal() {
-      const m = ST.modal(`<h2>خدمة جديدة</h2><form id="ns"><div class="sgrid"><div class="field"><label>اسم الخدمة</label><input name="label" required maxlength="80"></div><div class="field"><label>الأيقونة <span class="opt">رمز تعبيري</span></label><input name="icon" value="📋" maxlength="8" style="max-width:120px;text-align:center;font-size:22px"></div>
+      const m = ST.modal(`<h2>خدمة جديدة</h2><form id="ns"><div class="sgrid"><div class="field"><label>اسم الخدمة</label><input name="label" required maxlength="80"></div><div class="field"><label>الأيقونة <span class="opt">تظهر على بطاقة الخدمة للزائر</span></label>${ST.iconField({ name: 'icon', value: '📋' })}</div>
         <div class="field"><label>الإدارة المسؤولة</label><select name="dept_id">${ST.cfg.departments.filter(d => d.active).map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select></div><div class="field"><label>وصف مختصر يظهر للزائر</label><input name="desc" maxlength="160"></div></div>
         <p class="hint">تُنشأ الخدمة بلا حقول؛ افتحها بعد الإضافة وأضف حقولها. تظهر للزائر فور الحفظ.</p><div class="actions"><button class="btn btn-primary">إضافة</button><button type="button" class="btn btn-ghost" data-close>إلغاء</button></div></form>`);
       const f = m.el.querySelector('#ns'); f.onsubmit = e => { e.preventDefault(); const sv = { custom: true, active: true, label: f.label.value.trim(), icon: f.icon.value.trim() || '📋', desc: f.desc.value.trim(), dept_id: +f.dept_id.value, fields: [] }; services.push(sv); open[sid(sv)] = true; keep(); m.close(); paint(); ST.toast('أُضيفت الخدمة — اضغط «حفظ التعديلات» لتفعيلها'); };

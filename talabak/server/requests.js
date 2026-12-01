@@ -7,7 +7,7 @@ const { clean, normDigits, HttpError, kuwaitToday, isDate, maskPhone } = require
 const cfg = require('./config');
 
 const OFF = `'+${cfg.TZ_OFFSET_HOURS} hours'`;
-const BASE = `SELECT r.*, a.display_name AS assignee_name, c.display_name AS creator_name, d.name AS dept_name, d.color AS dept_color,
+const BASE = `SELECT r.*, a.display_name AS assignee_name, c.display_name AS creator_name, d.name AS dept_name, d.color AS dept_color, d.icon AS dept_icon,
   (SELECT COUNT(*) FROM contact_log l WHERE l.request_id=r.id AND l.kind!='note') AS contacts
   FROM requests r LEFT JOIN users a ON a.id=r.assigned_to LEFT JOIN users c ON c.id=r.created_by LEFT JOIN departments d ON d.id=r.dept_id`;
 
