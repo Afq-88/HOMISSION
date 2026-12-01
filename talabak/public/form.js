@@ -6,7 +6,8 @@
   const nd = s => String(s ?? '').replace(/[٠-٩]/g, c => AR.indexOf(c)).replace(/[۰-۹]/g, c => FA.indexOf(c)).replace(/٫/g, '.');
   const UNK = '__unknown__';
   const STEPS = ['الخدمة', 'التفاصيل', 'التواصل', 'المراجعة'];
-  const BUS = cls => `<img class="${cls}" src="/brand/bus-city.webp" width="892" height="255" alt="" decoding="async" draggable="false">`; // باص KPTC من المجسّم ثلاثي الأبعاد
+  // باص KPTC من المجسّم ثلاثي الأبعاد: جسم + عجلتان منفصلتان لتدور بالسرعة المناسبة
+  const BUS = cls => `<span class="${cls} kbus" aria-hidden="true"><img class="kb-b" src="/brand/bus-city-body.webp" width="1000" height="265" alt="" decoding="async" draggable="false"><img class="kb-w kb-w1" src="/brand/bus-wheel.webp" width="160" height="160" alt="" draggable="false"><img class="kb-w kb-w2" src="/brand/bus-wheel.webp" width="160" height="160" alt="" draggable="false"></span>`;
   const empty = v => v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length);
   const fmtDate = iso => { try { return new Date(iso).toLocaleString((window.I18N && document.body.classList.contains('visitor') && I18N.lang() !== 'ar') ? I18N.loc() + '-u-nu-latn' : 'ar-KW-u-nu-latn', { timeZone: 'Asia/Kuwait', dateStyle: 'long', timeStyle: 'short' }); } catch { return iso; } };
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''));

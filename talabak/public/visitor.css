@@ -44,7 +44,7 @@ html[dir=ltr] .b-title::after { transform-origin: left; }
 @keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
 .band-road { position: absolute; inset-inline: 0; bottom: 0; height: 22px; background: rgba(10, 12, 50, .45); }
 .band-road::before { content: ""; position: absolute; inset-inline: 0; top: 10px; height: 3px; background: repeating-linear-gradient(90deg, rgba(255, 203, 5, .9) 0 22px, transparent 22px 48px); }
-.band-bus { position: absolute; left: 0; bottom: 5px; width: clamp(150px, 24vw, 270px); animation: drive 26s linear infinite; } .band-bus .bus { display: block; width: 100%; height: auto; }
+.band-bus { position: absolute; left: 0; bottom: 4px; width: clamp(104px, 14vw, 168px); animation: drive 26s linear infinite; } .band-bus .bus { display: block; width: 100%; height: auto; }
 @keyframes drive { from { transform: translateX(105vw); } to { transform: translateX(-120%); } }
 .bus { animation: bob .5s ease-in-out infinite alternate; } @keyframes bob { to { transform: translateY(-1.5px); } }
 .bus .wheel { transform-box: fill-box; transform-origin: center; animation: spin .55s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }
@@ -157,7 +157,7 @@ html[dir=ltr] .tbus { transform: none; translate: -50% 0; scale: -1 1; } .tbus .
 .shake .invalid { animation: shake .45s cubic-bezier(.36, .07, .19, .97) both; } @keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
 
 /* ---------- التذكرة (نجاح الإرسال) ---------- */
-.success-wrap { padding-top: 112px; } .visitor .drive { position: relative; height: 56px; overflow: hidden; margin: 0 0 8px; } .visitor .drive img { position: absolute; bottom: 4px; width: 150px; height: auto; left: 110%; animation: exit 2.6s var(--ease) .2s forwards; } @keyframes exit { to { left: -30%; } }
+.success-wrap { padding-top: 112px; } .visitor .drive { position: relative; height: 56px; overflow: hidden; margin: 0 0 8px; } .visitor .drive .bus { position: absolute; bottom: 4px; width: 120px; left: 110%; animation: exit 2.6s var(--ease) .2s forwards; } @keyframes exit { to { left: -30%; } }
 .visitor .okbar { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 18px; background: #e2f4ea; color: var(--ok); font-weight: 600; margin-bottom: 16px; animation: rise .6s var(--ease) both; }
 .okmark { width: 38px; height: 38px; border-radius: 50%; background: var(--ok); display: grid; place-items: center; flex: none; animation: stamp .55s var(--ease) both .1s; } .okmark svg { width: 22px; } .okmark path { stroke-dasharray: 26; stroke-dashoffset: 26; animation: draw .5s .45s ease-out forwards; }
 .visitor .receipt::before { display: none; }
@@ -284,6 +284,16 @@ body.has-note .band { padding-top: 200px; } body.has-note .band.mini { padding-t
 @media (max-width: 640px) { .band { --ov: 60px; } .band.mini { --ov: 44px; } }
 
 /* الباص من المجسّم ثلاثي الأبعاد: ظل أرضي ناعم، وعرض بنسبة الصورة */
-.band-bus .bus, .tbus, .visitor .drive img { display: block; height: auto; user-select: none; -webkit-user-drag: none; }
-.band-bus .bus { filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, .75)) drop-shadow(0 6px 5px rgba(8, 10, 40, .5)); animation: bob .6s ease-in-out infinite alternate; }
-@media (max-width: 640px) { .band-bus { width: clamp(130px, 38vw, 190px); } }
+.band-bus .bus, .tbus, .visitor .drive .bus { user-select: none; -webkit-user-drag: none; }
+.band-bus .bus { filter: drop-shadow(0 0 .8px rgba(255, 255, 255, .8)) drop-shadow(0 4px 4px rgba(8, 10, 40, .5)); animation: bob .6s ease-in-out infinite alternate; }
+@media (max-width: 640px) { .band-bus { width: clamp(96px, 28vw, 130px); } }
+
+/* الباص: غلاف بنسبة الصورة، والعجلتان تدوران حول مركزيهما */
+.kbus { position: relative; display: block; aspect-ratio: 1000 / 283; }
+.kbus .kb-b { position: absolute; inset: 0 auto auto 0; width: 100%; height: auto; display: block; }
+.kbus .kb-w { position: absolute; top: 83.26%; width: 9.19%; height: auto; transform: translate(-50%, -50%); transform-origin: 50% 50%; will-change: transform; animation: kspin var(--spin, .5s) linear infinite; }
+.kbus .kb-w1 { left: 81.08%; } .kbus .kb-w2 { left: 19.88%; }
+@keyframes kspin { from { transform: translate(-50%, -50%) rotate(0); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+/* السرعة: الباص يقطع الصفحة في ٢٦ ثانية، فالعجلة الصغيرة تدور بسرعة تناسبها */
+.band-bus .kbus { --spin: .42s; } .visitor .drive .kbus { --spin: .3s; } .tbus.kbus .kb-w { animation: none; }
+@media (prefers-reduced-motion: reduce) { .kbus .kb-w { animation: none !important; } }
