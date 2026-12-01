@@ -23,6 +23,7 @@
     <g fill="#fff" opacity=".09"><rect x="20" y="150" width="60" height="110"/><rect x="95" y="120" width="44" height="140"/><rect x="150" y="170" width="70" height="90"/><rect x="560" y="140" width="64" height="120"/><rect x="640" y="100" width="48" height="160"/><rect x="700" y="160" width="90" height="100"/><rect x="250" y="190" width="50" height="70"/></g>
     <g fill="#fff" opacity=".16"><path d="M380 260V70h10v190z"/><ellipse cx="385" cy="92" rx="26" ry="14"/><ellipse cx="385" cy="92" rx="26" ry="14" opacity=".4" transform="translate(0 -3)"/><path d="M455 260V120h8v140z"/><circle cx="459" cy="132" r="14"/><path d="M510 260V90h6v170z"/></g>
     <circle cx="700" cy="52" r="26" fill="#ffcb05" opacity=".9"/></svg>`;
+  const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   const SVCS = [['subscriptions', 'اشتراكات النقل', 'Subscriptions'], ['charter', 'رحلات وحافلات VIP', 'Trips & VIP buses'], ['ads', 'إعلانات الحافلات', 'Bus advertising'], ['towing', 'أوناش ونقل مركبات', 'Towing'], ['workshop', 'ورش وإصلاح', 'Workshop'], ['other', 'أي استفسار', 'Any enquiry']];
   const SCAN = [['en', 'Scan with your phone camera', 'ltr'], ['ur', 'اپنے فون کے کیمرے سے اسکین کریں', 'rtl'], ['hi', 'अपने फ़ोन के कैमरे से स्कैन करें', 'ltr'], ['bn', 'আপনার ফোনের ক্যামেরা দিয়ে স্ক্যান করুন', 'ltr'], ['fil', 'I-scan gamit ang camera ng iyong phone', 'ltr']];
 
@@ -38,10 +39,9 @@
         <p class="en">Your Request With Us</p>
       </header>
       <section class="mid">
-        <p class="call"><b>امسح الرمز</b> واكتب طلبك — <b>أياً كان</b></p>
+        <p class="call"><b>امسح الرمز</b><i class="dm" aria-hidden="true"></i>واكتب طلبك<i class="dm" aria-hidden="true"></i><b>أياً كان</b></p>
         <div class="qrcard"><i class="cn c1"></i><i class="cn c2"></i><i class="cn c3"></i><i class="cn c4"></i>${qrSvg(url)}</div>
         <div class="scan"><div class="scan-ar">وجّه كاميرا جوالك نحو الرمز</div><ul>${SCAN.map(([c, t, d]) => `<li lang="${c}" dir="${d}">${esc(t)}</li>`).join('')}</ul></div>
-        <ol class="steps"><li><b>1</b><span>امسح الرمز<small>Scan</small></span></li><li><b>2</b><span>اختر خدمتك أو اكتب استفسارك<small>Choose or write</small></span></li><li><b>3</b><span>استلم رقم طلبك ونتواصل معك<small>Get your number</small></span></li></ol>
         <ul class="svcs">${SVCS.map(([id, ar, en]) => { const [c1, c2] = K.lineOf(id); return `<li style="--c1:${c1};--c2:${c2}"><span class="ic">${K.icon(id)}</span><b>${esc(ar)}</b><small>${esc(en)}</small></li>`; }).join('')}</ul>
       </section>
       <footer class="bot"><div class="road"><div class="bus">${K.bus()}</div></div>
@@ -50,6 +50,6 @@
   document.getElementById('print').onclick = () => window.print();
   tagIn.oninput = () => { const v = clean(tagIn.value); if (v !== tagIn.value) tagIn.value = v; draw(); };
   fetch('/api/public/config', { cache: 'no-store' }).then(r => r.json()).then(c => {
-    if (c.base_url) base = c.base_url; if (c.event) { eventName = c.event.name; if (c.event.start && c.event.end) { const f = d => new Date(d + 'T00:00:00Z').toLocaleDateString('ar-KW-u-nu-arab', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); dates = f(c.event.start) + ' — ' + f(c.event.end); } }
+    if (c.base_url) base = c.base_url; if (c.event) { eventName = c.event.name; if (c.event.start && c.event.end) { const f = d => { const [y, m, dd] = d.split('-').map(Number); const dg = n => String(n).replace(/\d/g, x => '٠١٢٣٤٥٦٧٨٩'[x]); return dg(dd) + ' ' + MONTHS[m - 1] + ' ' + dg(y); }; dates = f(c.event.start) + ' — ' + f(c.event.end); } }
   }).catch(() => {}).finally(draw);
 })();
