@@ -77,11 +77,17 @@
         const a = el.querySelector('.kp-cta'); if (a) a.addEventListener('click', () => { if (!o.preview && o.onEvent) o.onEvent(p.id, 'click'); if (!/^https:/.test(p.cta_url)) close('cta'); });
       };
       wire();
-      // تغيير اللغة والإعلان مفتوح: يُعاد رسم النص فورًا بلغة الزائر الجديدة (بلا إعادة حركة الدخول)
-      if (!o.preview && window.I18N) I18N.onChange(() => {
-        if (closed || !el.isConnected) return; const l2 = o.lang ? o.lang() : 'ar', t2 = pick(p, l2), d2 = t2.ar ? 'rtl' : I18N.dir();
+      const paintLang = l2 => {
+        const t2 = pick(p, l2), d2 = t2.ar ? 'rtl' : I18N.dir();
         el.dir = d2; const wrap = el.querySelector('.kp-wrap'); wrap.innerHTML = cardHtml(p, t2, d2, o, theme, hid, multi); wire();
         el.querySelector('.kp-card').classList.add('relang');
+      };
+      // الترجمة التلقائية قد تُملأ في الخلفية بعد ثوانٍ: نعيد السؤال بضع مرات ما دام الإعلان مفتوحًا بلغة بلا ترجمة
+      const poll = async (n) => { const l = o.lang ? o.lang() : 'ar'; if (closed || !o.refresh || l === 'ar' || pick(p, l).lang === l || n > 6) return; try { const tr = await o.refresh(p.id); if (tr) { p.tr = tr; if (!closed && pick(p, l).lang === l) return paintLang(l); } } catch { /* */ } setTimeout(() => poll(n + 1), 4000); };
+      if (!o.preview) poll(0);
+      // تغيير اللغة والإعلان مفتوح: يُعاد رسم النص فورًا بلغة الزائر الجديدة (بلا إعادة حركة الدخول)
+      if (!o.preview && window.I18N) I18N.onChange(() => {
+        if (closed || !el.isConnected) return; const l2 = o.lang ? o.lang() : 'ar'; paintLang(l2); poll(0);
       });
       setTimeout(() => { const f = el.querySelector('.kp-cta') || el.querySelector('.kp-later'); if (f) f.focus({ preventScroll: true }); }, 650);
     });

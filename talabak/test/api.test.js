@@ -896,3 +896,12 @@ test('الترجمة التلقائية للإعلانات: مزوّد احتي�
   // فشل كل المزوّدين: لا خطأ 500، بل قائمة فاشلة
   TRN.setProviders([async () => { throw new Error('off'); }]); const f = await call('POST', '/api/admin/popups/translate', { title: 'جديد', langs: ['en'] }, { cookie: boss }); assert.equal(f.status, 200); assert.deepEqual(f.data.failed, ['en']); assert.deepEqual(f.data.tr, {});
 });
+
+test('الملء التلقائي للترجمات في الخلفية: يكمّل الناقص فقط ويحفظ اليدوي', async () => {
+  const POP = require('../server/popups'); const boss = await loginAs('boss');
+  const id = (await call('POST', '/api/admin/popups', { title: 'باص ال VIP', body: 'نص', audience: 'visitors', tr: { en: { title: 'VIP Bus', body: 'manual' } } }, { cookie: boss })).data.id;
+  const n = await POP.autoFill(async (f, langs) => ({ tr: Object.fromEntries(langs.map(l => [l, { title: `(${l}) ${f.title}`, body: `(${l}) ${f.body}`, cta_text: '' }])), failed: [] }));
+  assert.ok(n >= 6); const row = (await call('GET', '/api/admin/popups', null, { cookie: boss })).data.items.find(p => p.id === id);
+  assert.equal(row.tr.en.body, 'manual'); assert.equal(row.tr.ta.title, '(ta) باص ال VIP'); assert.equal(Object.keys(row.tr).length, 7);
+  await call('DELETE', `/api/admin/popups/${id}`, null, { cookie: boss });
+});

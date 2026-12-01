@@ -70,4 +70,19 @@ function activeFor(aud) {
 }
 function event(id, type) { if (!db.prepare(`UPDATE popups SET ${type === 'click' ? 'clicks' : 'views'}=${type === 'click' ? 'clicks' : 'views'}+1 WHERE id=? AND active=1`).run(id).changes) throw err('غير موجود', 404); }
 
-module.exports = { list, get, save, setActive, remove, duplicate, activeFor, event, THEMES, AUDIENCES, FREQS, LANGS };
+// ملء الترجمات الناقصة تلقائيًا في الخلفية (للإعلانات المفعّلة): لا يمسّ ما كُتب يدويًا ولا يغيّر وقت التعديل
+const tried = new Map(); let busy = false;
+async function autoFill(translate) {
+  if (busy) return 0; busy = true; let n = 0;
+  try {
+    for (const p of db.prepare("SELECT * FROM popups WHERE active=1").all().map(row)) {
+      const has = l => p.tr[l] && (p.tr[l].title || p.tr[l].body), missing = LANGS.filter(l => !has(l)); if (!missing.length || !p.title) continue;
+      const k = p.id + '|' + p.updated_at + '|' + missing.join(); if (tried.has(k) && Date.now() - tried.get(k) < 10 * 60e3) continue; tried.set(k, Date.now());
+      let r; try { r = await translate({ title: p.title, body: p.body, cta_text: p.cta_text || '' }, missing); } catch { continue; }
+      const cur = row(db.prepare('SELECT * FROM popups WHERE id=? AND updated_at=?').get(p.id, p.updated_at)); if (!cur) continue;
+      Object.entries(r.tr).forEach(([l, v]) => { if (!(cur.tr[l] && (cur.tr[l].title || cur.tr[l].body))) { cur.tr[l] = v; n++; } });
+      db.prepare('UPDATE popups SET tr=? WHERE id=?').run(JSON.stringify(cur.tr), p.id);
+    }
+  } finally { busy = false; } return n;
+}
+module.exports = { autoFill, list, get, save, setActive, remove, duplicate, activeFor, event, THEMES, AUDIENCES, FREQS, LANGS };

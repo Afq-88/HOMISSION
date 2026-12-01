@@ -525,9 +525,10 @@ route('POST', '/api/admin/popups/translate', need('announcements.manage'), async
   audit(c.user, 'popup_translate', { langs: Object.keys(r.tr), failed: r.failed }); return r;
 });
 route('GET', '/api/admin/popups', need('announcements.manage'), () => ({ items: POP.list(), themes: POP.THEMES, langs: POP.LANGS }));
-route('POST', '/api/admin/popups', need('announcements.manage'), c => { let id; try { id = POP.save(c.user, null, c.body || {}); } catch (e) { popErr(e); } cfgCache.at = 0; audit(c.user, 'popup_save', { id, title: String(c.body.title || '').slice(0, 40) }); return { id }; });
-route('PUT', '/api/admin/popups/:id', need('announcements.manage'), c => { try { POP.save(c.user, +c.params.id, c.body || {}); } catch (e) { popErr(e); } cfgCache.at = 0; audit(c.user, 'popup_save', { id: +c.params.id }); return { ok: true }; });
-route('POST', '/api/admin/popups/:id/toggle', need('announcements.manage'), c => { if (!POP.setActive(+c.params.id, !!c.body.active)) throw new HttpError(404, 'غير موجود'); cfgCache.at = 0; audit(c.user, 'popup_toggle', { id: +c.params.id, active: !!c.body.active }); return { ok: true }; });
+const kickFill = () => setTimeout(() => POP.autoFill(TRN.popup).then(n => { if (n) cfgCache.at = 0; }).catch(() => {}), 300);
+route('POST', '/api/admin/popups', need('announcements.manage'), c => { let id; try { id = POP.save(c.user, null, c.body || {}); } catch (e) { popErr(e); } cfgCache.at = 0; kickFill(); audit(c.user, 'popup_save', { id, title: String(c.body.title || '').slice(0, 40) }); return { id }; });
+route('PUT', '/api/admin/popups/:id', need('announcements.manage'), c => { try { POP.save(c.user, +c.params.id, c.body || {}); } catch (e) { popErr(e); } cfgCache.at = 0; kickFill(); audit(c.user, 'popup_save', { id: +c.params.id }); return { ok: true }; });
+route('POST', '/api/admin/popups/:id/toggle', need('announcements.manage'), c => { if (!POP.setActive(+c.params.id, !!c.body.active)) throw new HttpError(404, 'غير موجود'); cfgCache.at = 0; kickFill(); audit(c.user, 'popup_toggle', { id: +c.params.id, active: !!c.body.active }); return { ok: true }; });
 route('POST', '/api/admin/popups/:id/duplicate', need('announcements.manage'), c => { let id; try { id = POP.duplicate(c.user, +c.params.id); } catch (e) { popErr(e); } audit(c.user, 'popup_save', { id, from: +c.params.id }); return { id }; });
 route('DELETE', '/api/admin/popups/:id', need('announcements.manage'), c => { if (!POP.remove(+c.params.id)) throw new HttpError(404, 'غير موجود'); cfgCache.at = 0; audit(c.user, 'popup_delete', { id: +c.params.id }); return { ok: true }; });
 route('GET', '/api/admin/announcements', need('announcements.manage'), () => { const s = getSettings(); return { staff: s.notice_staff, visitors: s.notice_visitors }; });
@@ -664,5 +665,6 @@ async function handle(req, res) {
   }
 }
 
+if (!process.env.NO_AUTOTRANSLATE) { setTimeout(() => POP.autoFill(TRN.popup).catch(() => {}), 4000); setInterval(() => POP.autoFill(TRN.popup).then(n => { if (n) cfgCache.at = 0; }).catch(() => {}), 120e3).unref(); }
 function createServer() { return http.createServer((req, res) => { handle(req, res); }); }
 module.exports = { createServer };
