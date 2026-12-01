@@ -12,6 +12,8 @@ const CATALOG = [
   { k: 'duplicates.manage', g: 'التقارير والبيانات', l: 'صفحة الطلبات المكررة', d: '' },
   { k: 'export.data', g: 'التقارير والبيانات', l: 'تصدير التقارير والطلبات (بلا بيانات تواصل)', d: '' },
   { k: 'export.pii', g: 'التقارير والبيانات', l: 'تصدير بيانات التواصل (أسماء وهواتف)', d: 'حسّاسة: تتطلب إعادة تأكيد كلمة المرور' },
+  { k: 'dashboard.view', g: 'الإدارة', l: 'مركز التحكم ولوحة المؤشرات', d: 'المؤشرات وحالة النظام وعدد الزوار الآن (المتصلون من الموظفين للمدير فقط)' },
+  { k: 'announcements.manage', g: 'الإدارة', l: 'إعلانات الموظفين والزوار', d: 'شريط إعلان يظهر للموظفين أو للزوار' },
   { k: 'kiosks.manage', g: 'الإدارة', l: 'أجهزة الجناح وملصق QR والروابط', d: '' },
   { k: 'services.manage', g: 'الإدارة', l: 'الخدمات والحقول وخياراتها', d: '' },
   { k: 'departments.manage', g: 'الإدارة', l: 'الإدارات', d: '' },
@@ -32,6 +34,7 @@ const PRESETS = [
 ];
 const parse = v => { try { const a = JSON.parse(v); return Array.isArray(a) ? a : null; } catch { return null; } };
 const sanitize = list => [...new Set((Array.isArray(list) ? list : []).filter(k => KEYS.has(k)))];
-const userPerms = u => (!u ? [] : u.role === 'admin' ? ALL : (parse(u.perms) ? sanitize(parse(u.perms)) : DEFAULT_STAFF));
+let enabledFn = () => true; const configure = o => { if (o && o.enabled) enabledFn = o.enabled; };
+const userPerms = u => (!u ? [] : u.role === 'admin' ? ALL : (enabledFn() && parse(u.perms) ? sanitize(parse(u.perms)) : DEFAULT_STAFF));
 const can = (u, k) => !!u && (u.role === 'admin' || userPerms(u).includes(k));
-module.exports = { CATALOG, PRESETS, ALL, DEFAULT_STAFF, KEYS, sanitize, userPerms, can };
+module.exports = { configure, CATALOG, PRESETS, ALL, DEFAULT_STAFF, KEYS, sanitize, userPerms, can };

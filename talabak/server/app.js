@@ -8,6 +8,8 @@ const S = require('./services');
 const U = require('./util');
 const R = require('./requests');
 const P = require('./perms');
+const PRES = require('./presence');
+P.configure({ enabled: () => getSettings().perms_enabled !== false });
 const REP = require('./reports');
 const { runBackup, listBackups, FILE_RE } = require('./backup');
 const T = require('./totp');
@@ -88,6 +90,7 @@ function sessionUser(req) {
   const h = U.sha256(t);
   const row = db.prepare(`SELECT u.*, s.expires_at, s.reauth_until, s.token_hash AS sth FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=?`).get(h);
   if (!row || !row.active || row.expires_at < new Date().toISOString()) { if (row) db.prepare('DELETE FROM sessions WHERE token_hash=?').run(h); return null; }
+  PRES.touchSession(h, req);
   return row; // مدة الجلسة مطلقة (SESSION_HOURS) ولا تتجدد بالنشاط
 }
 const needs2fa = u => !!getSettings().require_2fa && !u.totp_enabled;
@@ -122,6 +125,7 @@ function login(req, res, body) {
   const t = U.token(); const now = new Date();
   db.prepare('INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES(?,?,?,?)').run(U.sha256(t), u.id, now.toISOString(), new Date(now.getTime() + cfg.SESSION_HOURS * 3600e3).toISOString());
   db.prepare('UPDATE users SET last_login=? WHERE id=?').run(now.toISOString(), u.id);
+  db.prepare('UPDATE sessions SET last_seen=?, ua=? WHERE token_hash=?').run(now.toISOString(), PRES.deviceOf(req.headers['user-agent']), U.sha256(t));
   setCookie(req, res, t, cfg.SESSION_HOURS * 3600);
   audit(u, 'login', null);
   return publicUser(u);
@@ -129,7 +133,7 @@ function login(req, res, body) {
 
 // ---------- الإعدادات ----------
 const SETTING_RULES = {
-  event_name: ['str', 100], ref_prefix: ['code', 12], event_code: ['code', 12], event_start: ['date'], event_end: ['date'], accepting: ['bool'], route_enabled: ['bool'],
+  event_name: ['str', 100], ref_prefix: ['code', 12], event_code: ['code', 12], event_start: ['date'], event_end: ['date'], accepting: ['bool'], route_enabled: ['bool'], perms_enabled: ['bool'],
   closed_message: ['str', 300], public_base_url: ['url'], official_channel_text: ['str', 300], official_channel_url: ['str', 300], emergency_number: ['str', 30],
   response_promise: ['str', 300], whatsapp_link_enabled: ['bool'], retention_archive_days: ['int', 1, 3650], retention_delete_days: ['int', 1, 3650], retention_anonymize_days: ['int', 1, 3650], require_2fa: ['bool'],
   kiosk_idle_seconds: ['int', 30, 900], kiosk_warn_seconds: ['int', 10, 120], rate_limit_per_10min: ['int', 5, 2000], followup_template: ['str', 1500], privacy_text: ['str', 800],
@@ -157,7 +161,7 @@ function publicConfig() {
   const services = getServices().filter(x => x.active !== false).map(x => ({ ...x, fields: x.fields.filter(f => f.active !== false).map(f => (f.options ? { ...f, options: f.options.filter(op => op.active !== false) } : f)) }));
   return {
     event: { name: s.event_name, start: s.event_start, end: s.event_end, accepting: s.accepting, closed_message: s.closed_message },
-    route_enabled: s.route_enabled !== false, base_url: s.public_base_url || '', privacy_text: s.privacy_text, emergency_number: s.emergency_number, kiosk: { idle: s.kiosk_idle_seconds, warn: s.kiosk_warn_seconds },
+    notice: activeNotice(s.notice_visitors), route_enabled: s.route_enabled !== false, base_url: s.public_base_url || '', privacy_text: s.privacy_text, emergency_number: s.emergency_number, kiosk: { idle: s.kiosk_idle_seconds, warn: s.kiosk_warn_seconds },
     services, countries: U.COUNTRIES.map(c => ({ cc: c.cc, name: c.name, iso: c.iso, len: c.len, first: c.first.source })), party: S.PARTY, channels: S.allowedChannels(S.commonConfig()), pref_times: S.PREF_TIMES, common: S.commonConfig(),
     unknown_label: S.UNKNOWN_LABEL, unknown: S.UNKNOWN,
     logo: fs.existsSync(path.join(cfg.PUBLIC_DIR, 'brand', 'logo.png')) ? '/brand/logo.png' : null,
@@ -263,6 +267,7 @@ route('GET', '/api/staff/config', needUser, c => {
 route('GET', '/api/staff/stats', needUser, c => R.statsFor(c.user));
 route('GET', '/api/staff/live', needUser, c => {
   const out = R.liveFeed(c.user, c.query.since === undefined ? -1 : parseInt(c.query.since, 10));
+  out.notice = activeNotice(getSettings().notice_staff);
   if (P.can(c.user, 'kiosks.manage')) { const cut = new Date(Date.now() - 25e3).toISOString(); const k = db.prepare('SELECT COUNT(*) total, SUM(last_seen>?) online FROM kiosk_devices').get(cut); out.kiosks = { total: k.total, online: k.online || 0 }; }
   return out;
 });
@@ -416,6 +421,41 @@ route('GET', '/api/admin/common-fields', need('services.manage'), () => ({ field
 route('PUT', '/api/admin/common-fields', need('services.manage'), c => {
   let next; try { next = S.sanitizeCommon(c.body.fields); } catch (e) { throw new HttpError(422, e.message); }
   setSetting('common_fields', next); cfgCache.at = 0; audit(c.user, 'common_fields_update', next); return { fields: S.commonConfig() };
+});
+// ---------- الحضور ولوحة المؤشرات والإعلانات ----------
+function activeNotice(n) { return n && n.on && n.text && (!n.until || n.until > new Date().toISOString()) ? { text: n.text, level: n.level || 'info' } : null; }
+const noticeIn = (x, cur) => { // يتحقق من إعلان وارد
+  const o = x && typeof x === 'object' ? x : {}, level = ['info', 'warn', 'urgent'].includes(o.level) ? o.level : 'info', text = U.clean(o.text, 240);
+  let until = null; if (o.until) { const t = new Date(o.until); if (!isNaN(t) && t > new Date()) until = t.toISOString(); }
+  return { on: !!o.on && !!text, text, level, until, by: cur.display_name, at: new Date().toISOString() };
+};
+const visitRate = new Map();
+route('POST', '/api/public/ping', {}, c => { // نبض الزائر المجهول (رمز عشوائي مؤقت، بلا IP)
+  const ip = clientIp(c.req), k = 'vp:' + ip; if (!rateLimit(k, 40, 60e3)) throw new HttpError(429, 'كثير');
+  PRES.visitorPing({ id: c.body.id, screen: c.body.screen, lang: c.body.lang }, c.req); return { ok: true };
+});
+route('GET', '/api/admin/dashboard', need('dashboard.view'), c => {
+  const today = U.kuwaitToday(), off = `+${cfg.TZ_OFFSET_HOURS} hours`, cnt = (w, p = []) => db.prepare(`SELECT COUNT(*) n FROM requests WHERE is_test=0 AND is_dup=0 AND archived=0 ${w}`).get(...p).n;
+  const reqs = { today: cnt(`AND date(received_at,'${off}')=?`, [today]), week: cnt(`AND received_at >= datetime('now','-7 days')`), total: cnt(''), open: cnt(`AND status NOT IN ('completed','closed')`), unassigned: cnt(`AND assigned_to IS NULL AND status NOT IN ('completed','closed')`), overdue: cnt(`AND follow_up_date < ? AND status NOT IN ('completed','closed')`, [today]) };
+  const days = db.prepare(`SELECT date(received_at,'${off}') d, COUNT(*) n FROM requests WHERE is_test=0 AND is_dup=0 AND received_at >= datetime('now','-7 days') GROUP BY d`).all();
+  const weekByDay = Array.from({ length: 7 }, (_, i) => { const d = new Date(Date.now() + cfg.TZ_OFFSET_HOURS * 3600e3 - (6 - i) * 86400e3).toISOString().slice(0, 10); return { d, n: (days.find(x => x.d === d) || {}).n || 0 }; });
+  const bk = (() => { try { return listBackups(); } catch { return []; } })();
+  const kcut = new Date(Date.now() - 25e3).toISOString(), k = db.prepare('SELECT COUNT(*) total, SUM(last_seen>?) online FROM kiosk_devices').get(kcut);
+  const s = getSettings(); let dbMB = 0; try { dbMB = fs.statSync(cfg.DB_PATH).size / 1048576; } catch { /* */ }
+  const out = { now: new Date().toISOString(), requests: reqs, week: weekByDay, visitors: { ...PRES.visitorsNow(), ...PRES.visitorHours() }, kiosks: { total: k.total, online: k.online || 0 },
+    server: { uptime: Math.round(process.uptime()), node: process.version, rss: Math.round(process.memoryUsage().rss / 1048576), db_mb: +dbMB.toFixed(1), backups: bk.length, last_backup: bk[0] ? bk[0].created_at : null, asset_v: assetVersion() },
+    settings: { accepting: s.accepting, route_enabled: s.route_enabled !== false, perms_enabled: s.perms_enabled !== false, require_2fa: !!s.require_2fa }, notices: P.can(c.user, 'announcements.manage') ? { staff: s.notice_staff, visitors: s.notice_visitors } : null };
+  if (c.user.role === 'admin') out.presence = PRES.staffPresence();
+  return out;
+});
+route('POST', '/api/admin/sessions/:sid/kick', { auth: 'admin' }, c => {
+  needReauth(c); const n = PRES.kickSession(c.params.sid); if (!n) throw new HttpError(404, 'الجلسة غير موجودة أو انتهت');
+  audit(c.user, 'session_kick', { sid: c.params.sid }); return { ok: true };
+});
+route('GET', '/api/admin/announcements', need('announcements.manage'), () => { const s = getSettings(); return { staff: s.notice_staff, visitors: s.notice_visitors }; });
+route('PUT', '/api/admin/announcements', need('announcements.manage'), c => {
+  const b = c.body || {}; if ('staff' in b) setSetting('notice_staff', noticeIn(b.staff, c.user)); if ('visitors' in b) { setSetting('notice_visitors', noticeIn(b.visitors, c.user)); cfgCache.at = 0; }
+  audit(c.user, 'announcement_update', { staff: !!(b.staff && b.staff.on), visitors: !!(b.visitors && b.visitors.on) }); const s = getSettings(); return { staff: s.notice_staff, visitors: s.notice_visitors };
 });
 route('GET', '/api/admin/reports/summary', need('reports.view'), c => REP.summary(c.query));
 route('GET', '/api/admin/reports/pivot', need('reports.view'), c => REP.pivot(c.query));

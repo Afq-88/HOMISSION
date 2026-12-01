@@ -692,3 +692,43 @@ test('حقول بيانات التواصل: إجباري/اختياري/مخفي
   // إعادة الإعداد الافتراضي
   f.email.mode = 'optional'; assert.equal((await call('PUT', '/api/admin/common-fields', { fields: f }, { cookie: boss })).status, 200);
 });
+
+// ================= الحضور والزوار ولوحة المؤشرات والإعلانات =================
+test('الحضور: الزوار الآن بلا بيانات شخصية، والمتصلون من الموظفين للمدير فقط، وإنهاء الجلسة', async () => {
+  const boss = await loginAs('boss'), sara = await loginAs('sara');
+  const id = i => 'v' + String(i).padStart(14, 'a');
+  assert.equal((await call('POST', '/api/public/ping', { id: 'bad id', screen: 'x' })).status, 200); // يُتجاهل بصمت
+  for (let i = 0; i < 3; i++) assert.equal((await call('POST', '/api/public/ping', { id: id(i), screen: i === 2 ? 'form' : 'browse', lang: 'en' })).status, 200);
+  await call('POST', '/api/public/ping', { id: id(0), screen: 'done' });
+  let d = (await call('GET', '/api/admin/dashboard', null, { cookie: boss })).data;
+  assert.equal(d.visitors.now, 3); assert.equal(d.visitors.browse, 1); assert.equal(d.visitors.form, 1); assert.equal(d.visitors.done, 1); assert.equal(d.visitors.langs.en, 3);
+  assert.ok(d.visitors.today >= 3 && d.visitors.hours.length === 24);
+  assert.ok(d.presence.online.some(x => x.username === 'boss')); assert.ok(typeof d.server.uptime === 'number'); assert.ok(d.requests && d.week.length === 7);
+  // الموظف بلا صلاحية المركز مرفوض؛ ومعها يرى المؤشرات دون قائمة المتصلين
+  assert.equal((await call('GET', '/api/admin/dashboard', null, { cookie: sara })).status, 403);
+  db.prepare("UPDATE users SET perms=? WHERE username='sara'").run(JSON.stringify(['dashboard.view', 'announcements.manage']));
+  d = (await call('GET', '/api/admin/dashboard', null, { cookie: sara })).data; assert.equal(d.presence, undefined); assert.ok(d.notices);
+  // إعلان للزوار والموظفين
+  const r = await call('PUT', '/api/admin/announcements', { visitors: { on: true, text: 'الحجز مغلق اليوم', level: 'warn' }, staff: { on: true, text: 'اجتماع الساعة ٥', level: 'info' } }, { cookie: sara }); assert.equal(r.status, 200);
+  assert.equal((await call('GET', '/api/public/config')).data.notice.text, 'الحجز مغلق اليوم');
+  assert.equal((await call('GET', '/api/staff/live', null, { cookie: boss })).data.notice.text, 'اجتماع الساعة 5');
+  await call('PUT', '/api/admin/announcements', { visitors: { on: false, text: '' }, staff: { on: false } }, { cookie: boss }); assert.equal((await call('GET', '/api/public/config')).data.notice, null);
+  // إنهاء جلسة (للمدير فقط وبعد إعادة التأكيد)
+  db.prepare("INSERT OR IGNORE INTO users(username,display_name,role,pass_hash,created_at) VALUES('kick1','k1','staff',?,?)").run(U.hashPassword('Passw0rd-test1'), new Date().toISOString());
+  const omarCk = await loginAs('kick1', { reauth: false }); const p = (await call('GET', '/api/admin/dashboard', null, { cookie: boss })).data.presence;
+  const om = p.online.find(x => x.username === 'kick1'); assert.ok(om, 'kick1 online');
+  assert.equal((await call('POST', `/api/admin/sessions/${om.sid}/kick`, {}, { cookie: sara })).status, 403);
+  assert.equal((await call('POST', `/api/admin/sessions/${om.sid}/kick`, {}, { cookie: boss })).status, 200);
+  assert.equal((await call('GET', '/api/auth/me', null, { cookie: omarCk })).data.user, null);
+  db.prepare("UPDATE users SET perms=NULL WHERE username='sara'").run();
+});
+
+test('مفتاح تفعيل الصلاحيات: عند إطفائه يعمل الجميع بالصلاحية الافتراضية', async () => {
+  const boss = await loginAs('boss');
+  db.prepare("INSERT OR IGNORE INTO users(username,display_name,role,pass_hash,created_at,perms) VALUES('perm9','p9','staff',?,?,?)").run(U.hashPassword('Passw0rd-test1'), new Date().toISOString(), JSON.stringify(['reports.view', 'requests.all']));
+  const ck = await loginAs('perm9'); assert.equal((await call('GET', '/api/admin/reports/summary', null, { cookie: ck })).status, 200);
+  assert.equal((await call('PUT', '/api/admin/settings', { perms_enabled: false }, { cookie: boss })).status, 200);
+  assert.equal((await call('GET', '/api/admin/reports/summary', null, { cookie: ck })).status, 403);
+  assert.equal((await call('PUT', '/api/admin/settings', { perms_enabled: true }, { cookie: boss })).status, 200);
+  assert.equal((await call('GET', '/api/admin/reports/summary', null, { cookie: ck })).status, 200);
+});

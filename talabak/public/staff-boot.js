@@ -65,7 +65,7 @@
     if (!ST.me || ST.me.must_change || ST.me.needs_2fa) return; // لا استطلاع أثناء شاشات الإعداد الإجباري
     try {
       const d = await ST.api('GET', '/api/staff/live?since=' + since);
-      fails = 0; lastOk = Date.now(); setLive(true, d);
+      fails = 0; lastOk = Date.now(); setLive(true, d); ST.notice(d.notice, 'staffnote');
       if (since >= 0 && d.items.length) onNew(d.items);
       since = d.latest;
     } catch (e) { fails++; if (fails >= 2) setLive(false); }

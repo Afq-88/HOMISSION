@@ -8,7 +8,7 @@
   // ---------- مساعدات ----------
   ST.api = async function (method, url, body, raw, retried) {
     let res;
-    try { res = await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'talabak' }, body: body ? JSON.stringify(body) : undefined, credentials: 'same-origin' }); }
+    try { res = await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'talabak', 'X-Page': (location.hash || '#/').replace(/[^#\w\/\-.]/g, '').slice(0, 60) }, body: body ? JSON.stringify(body) : undefined, credentials: 'same-origin' }); }
     catch { const e = new Error('تعذّر الاتصال بالخادم. تحقق من الإنترنت.'); e.net = true; throw e; }
     if (raw && res.ok) return res;
     let data = {}; try { data = await res.json(); } catch { /* */ }
@@ -122,15 +122,28 @@
   const NAV = [['#/', 'الطلبات', null], ['#/new', '＋ تسجيل طلب', 'requests.create']];
   const deptChip = (name, color) => name ? `<span class="dept" style="--dc:${esc(color || '#35378f')}">${esc(name)}</span>` : '';
   ST.deptChip = deptChip;
-  const ADMIN_NAV = [['#/admin/reports', 'التقارير', 'reports.view'], ['#/admin/kiosks', 'أجهزة الجناح', 'kiosks.manage'], ['#/admin/poster', 'ملصق QR', 'kiosks.manage'], ['#/admin/departments', 'الإدارات', 'departments.manage'], ['#/admin/duplicates', 'المكررات', 'duplicates.manage'], ['#/admin/users', 'المستخدمون', 'users.manage'], ['#/admin/reps', 'المندوبون', 'kiosks.manage'], ['#/admin/services', 'الخدمات والحقول', 'services.manage'], ['#/admin/settings', 'الإعدادات', 'settings.manage'], ['#/admin/links', 'الروابط', 'kiosks.manage'], ['#/admin/backups', 'النسخ الاحتياطي', 'backups.manage'], ['#/admin/audit', 'السجل', 'audit.view']];
-  ST.ROUTE_PERM = { new: 'requests.create', 'admin/reports': 'reports.view', 'admin/kiosks': 'kiosks.manage', 'admin/poster': 'kiosks.manage', 'admin/departments': 'departments.manage', 'admin/duplicates': 'duplicates.manage', 'admin/users': 'users.manage', 'admin/reps': 'kiosks.manage', 'admin/services': 'services.manage', 'admin/settings': 'settings.manage', 'admin/links': 'kiosks.manage', 'admin/backups': 'backups.manage', 'admin/audit': 'audit.view' };
+  const ADMIN_NAV = [['#/admin', '🧭 مركز التحكم', 'dashboard.view'], ['#/admin/reports', 'التقارير', 'reports.view'], ['#/admin/kiosks', 'أجهزة الجناح', 'kiosks.manage'], ['#/admin/poster', 'ملصق QR', 'kiosks.manage'], ['#/admin/departments', 'الإدارات', 'departments.manage'], ['#/admin/duplicates', 'المكررات', 'duplicates.manage'], ['#/admin/users', 'المستخدمون', 'users.manage'], ['#/admin/reps', 'المندوبون', 'kiosks.manage'], ['#/admin/services', 'الخدمات والحقول', 'services.manage'], ['#/admin/settings', 'الإعدادات', 'settings.manage'], ['#/admin/links', 'الروابط', 'kiosks.manage'], ['#/admin/backups', 'النسخ الاحتياطي', 'backups.manage'], ['#/admin/audit', 'السجل', 'audit.view']];
+  ST.ROUTE_PERM = { new: 'requests.create', admin: 'dashboard.view', 'admin/reports': 'reports.view', 'admin/kiosks': 'kiosks.manage', 'admin/poster': 'kiosks.manage', 'admin/departments': 'departments.manage', 'admin/duplicates': 'duplicates.manage', 'admin/users': 'users.manage', 'admin/reps': 'kiosks.manage', 'admin/services': 'services.manage', 'admin/settings': 'settings.manage', 'admin/links': 'kiosks.manage', 'admin/backups': 'backups.manage', 'admin/audit': 'audit.view' };
+  ST.crumb = function () {
+    let bc = document.getElementById('crumb'); const h = location.hash || '#/';
+    if (!h.startsWith('#/admin/')) { if (bc) bc.remove(); return; }
+    const l = ADMIN_NAV.find(x => h.startsWith(x[0]) && x[0] !== '#/admin'); if (!l) { if (bc) bc.remove(); return; }
+    if (!bc) { bc = document.createElement('nav'); bc.id = 'crumb'; bc.className = 'crumb'; bc.setAttribute('aria-label', 'مسار الصفحة'); app.before(bc); }
+    bc.innerHTML = `<a href="#/admin">مركز التحكم</a><i aria-hidden="true">›</i><b>${l[1]}</b>`;
+  };
+  ST.notice = function (n, host, cls) {
+    let el = document.getElementById(host); if (!n || !n.text) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = host; el.setAttribute('role', 'status'); document.getElementById('nav').after(el); }
+    el.className = 'notebar nb-' + (n.level || 'info') + (cls ? ' ' + cls : ''); el.textContent = n.text;
+  };
   ST.shell = function () {
     document.getElementById('who').textContent = `${ST.me.display_name} · ${isAdmin() ? 'مدير' : 'موظف'}`;
     document.getElementById('logout').hidden = false;
     const cur = location.hash || '#/';
-    const link = ([h, t]) => `<a href="${h}" class="${cur === h || (h !== '#/' && cur.startsWith(h)) || (h === '#/' && cur.startsWith('#/r/')) ? 'on' : ''}">${t}</a>`;
+    const link = ([h, t]) => `<a href="${h}" class="${cur === h || (h !== '#/' && h !== '#/admin' && cur.startsWith(h)) || (h === '#/' && cur.startsWith('#/r/')) ? 'on' : ''}">${t}</a>`;
     const adm = ADMIN_NAV.filter(x => can(x[2])); document.getElementById('navin').innerHTML = NAV.filter(x => !x[2] || can(x[2])).map(link).join('') + (adm.length ? '<span class="sep"></span>' + adm.map(link).join('') : '') + '<span class="sep"></span><a href="#" id="chpw">كلمة المرور</a>';
     document.getElementById('nav').hidden = false;
+    ST.crumb();
     document.getElementById('chpw').onclick = e => { e.preventDefault(); ST.changePassword(); };
   };
   document.getElementById('logout').onclick = async () => { try { await ST.api('POST', '/api/auth/logout'); } catch { /* */ } ST.me = null; renderLogin(); };

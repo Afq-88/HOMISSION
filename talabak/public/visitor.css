@@ -240,3 +240,7 @@ body.kiosk .rt-sec { display: none; }
 .b-sub .b-words { margin-top: 6px; }
 .b-promo { margin-top: 26px; }
 @media (max-width: 640px) { .band { padding: 92px 0 98px; } .band.mini { padding: 96px 0 70px; } .b-title { font-size: clamp(46px, 15vw, 64px); } .b-sub { font-size: 17px; margin-top: 14px; } .b-promo { margin-top: 20px; font-size: 15px; padding: 8px 16px; } }
+
+/* شريط إعلان الإدارة */
+.vnote{padding:10px 16px;text-align:center;font-weight:700;font-size:15px;line-height:1.5}
+.vn-info{background:#e8eaff;color:#26286e}.vn-warn{background:#fff3c4;color:#6a4b00}.vn-urgent{background:#c0392b;color:#fff}

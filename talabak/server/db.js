@@ -139,6 +139,8 @@ const DEFAULT_SETTINGS = {
   event_end: '2027-01-30',
   accepting: true,
   common_fields: null, // إعداد حقول بيانات العميل (إجباري/اختياري/مخفي)؛ null = الافتراضي
+  perms_enabled: true, // تفعيل الصلاحيات التفصيلية؛ إن أُطفئ يعمل كل الموظفين بالصلاحية الافتراضية
+  notice_staff: null, notice_visitors: null, // {on,text,level,until}
   route_enabled: true, // قسم «خط المباركية المجاني» في صفحة الزائر
   closed_message: 'انتهى استقبال الطلبات عبر هذا النموذج. شكرًا لاهتمامكم.',
   public_base_url: '',

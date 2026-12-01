@@ -55,7 +55,20 @@
     if (!cfg.event.accepting) return closedCard();
     main.innerHTML = '<div id="form-root"></div>';
     formApi = KForm.mount(document.getElementById('form-root'), { config: cfg, mode: kiosk ? 'kiosk' : 'public', source, tag, rep, promo: !kiosk && cfg.route_enabled !== false, url: '/api/public/requests' });
-    setupRoute();
+    setupRoute(); banner(cfg.notice); presence();
+  }
+  function banner(n) {
+    let el = document.getElementById('vnote'); if (!n || !n.text) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'vnote'; el.setAttribute('role', 'status'); const h = document.querySelector('header'); (h || document.body).after(el); }
+    el.className = 'vnote vn-' + (/^(info|warn|urgent)$/.test(n.level) ? n.level : 'info'); el.textContent = n.text;
+  }
+  // عدّاد الزوار المباشر: رمز عشوائي مؤقت في الجلسة فقط، بلا أي بيانات شخصية
+  function presence() {
+    if (kiosk) return; let id = ''; try { id = sessionStorage.getItem('tk_vid') || ''; } catch { /* */ }
+    if (!/^[A-Za-z0-9]{12,32}$/.test(id)) { id = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join(''); try { sessionStorage.setItem('tk_vid', id); } catch { /* */ } }
+    const scr = () => document.getElementById('receipt') ? 'done' : (document.querySelector('[data-tile]') ? 'browse' : 'form');
+    const ping = () => { if (document.hidden) return; fetch('/api/public/ping', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'talabak' }, body: JSON.stringify({ id, screen: scr(), lang: (document.documentElement.lang || 'ar').slice(0, 3) }), keepalive: true }).then(r => r.ok ? null : null).catch(() => {}); };
+    ping(); setInterval(ping, 20000); document.addEventListener('visibilitychange', () => { if (!document.hidden) ping(); });
   }
   // الكيوسك يبدأ بالعربية دائمًا (جهاز مشترك: لا نحفظ تفضيلات زائر)، والزائر العادي يُستعاد اختياره السابق أو لغة متصفحه
   setupLang();
