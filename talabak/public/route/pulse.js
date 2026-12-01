@@ -2,17 +2,19 @@
 (function () {
   'use strict';
   const M = window.MUB, S = window.MUB_SERVICE, GREEN = '#3dffb0', GOLD = '#ffcb05';
+  const host_dir = () => (window.I18N ? I18N.dir() : 'rtl');
   M.register('pulse', {
     title: 'نبض المدينة', rebuild: true,
     build(ctx) {
       const sc = M.sizeClass(ctx.host), dims = { lg: [1000, 600], md: [760, 560], sm: [420, 580] }[sc], W = dims[0], H = dims[1];
       const root = M.html('section', 'p-card sc-' + sc, '', ctx.host);
-      const head = M.html('div', 'p-head', `<span class="p-eyebrow"><i></i>${M.esc(S.title)}</span><h2>المدينة تنبض… والمهرجان يناديك</h2><p>من «${M.esc(S.boarding)}» إلى «${M.esc(S.destination)}» في رحلة مجانية قصيرة.</p>`, root);
+      const head = M.html('div', 'p-head', `<span class="p-eyebrow"><i></i>${M.esc(M.T(S.title))}</span><h2>${M.esc(M.T('المدينة تنبض… والمهرجان يناديك'))}</h2><p>${M.T('من «{a}» إلى «{b}» في رحلة مجانية قصيرة.', { a: M.esc(M.T(S.boarding)), b: M.esc(M.T(S.destination)) })}</p>`, root);
       const ctl = M.controls(ctx, 'p-ctl'); if (sc !== 'sm') head.appendChild(ctl);
       const stage = M.html('div', 'p-stage', '', root); if (sc === 'lg' || sc === 'md') stage.appendChild(head); if (sc === 'sm') stage.appendChild(ctl); // الهاتف: أزرار عائمة أسفل الخريطة نفسها
       const pad = sc === 'lg' ? { l: 40, r: 340, t: 112, b: 70 } : sc === 'md' ? { l: 30, r: 240, t: 108, b: 70 } : { l: 22, r: 22, t: 104, b: 104 };
+      if (host_dir() === 'ltr' && sc !== 'sm') { const x = pad.l; pad.l = pad.r; pad.r = x; } // اللغات من اليسار لليمين: الرأس يسار الخريطة فنفسح له الهامش الأيسر
       const proj = M.fit(ctx.routePts(), W, H, pad);
-      const svg = M.el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'خريطة ليلية لمسار ' + M.mapName(ctx), class: 'p-svg' }, stage);
+      const svg = M.el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': M.T('خريطة ليلية لمسار {n}', { n: M.mapName(ctx) }), class: 'p-svg' }, stage);
       const defs = M.el('defs', {}, svg);
       const bg = M.el('radialGradient', { id: 'pg-bg', cx: '38%', cy: '48%', r: '75%' }, defs); M.el('stop', { offset: '0', 'stop-color': '#0b3a44' }, bg); M.el('stop', { offset: '.55', 'stop-color': '#08202f' }, bg); M.el('stop', { offset: '1', 'stop-color': '#050b1f' }, bg);
       const f1 = M.el('filter', { id: 'pg-glow', x: '-30%', y: '-30%', width: '160%', height: '160%' }, defs); M.el('feGaussianBlur', { stdDeviation: '6' }, f1);
@@ -49,8 +51,8 @@
       gF.innerHTML = M.flagG(s[0], s[1], fs) + M.flagG(d[0], d[1], fs);
       const flagBox = q => [q[0] - 26 * fs, q[1] - 90 * fs, 52 * fs, 92 * fs];
       const labs = ctx.placeLabels({ proj, W, H, blocked: (blockR ? [blockR] : []).concat([flagBox(s), flagBox(d)]), obstacles: obst.concat([s, d]), size: 12.5,
-        points: [{ text: 'الركوب · محطة الباص ' + S.boarding, anchor: s, size: 13, prefer: [[0, 1], [1, 1], [-1, 1], [1, 0], [-1, 0]], gap: 20, style: { plate: 'rgba(6,32,42,.92)', plateStroke: GOLD, plateSw: 1.5, fill: '#fff', weight: 700 } },
-          { text: 'النزول · ' + S.destination, anchor: d, size: 13.5, prefer: [[0, -1], [-1, -1], [1, -1], [-1, 0], [1, 0]], gap: 20, style: { plate: GOLD, fill: '#06202a', weight: 800 } }],
+        points: [{ text: M.T('الركوب · محطة الباص {b}', { b: M.T(S.boarding) }), anchor: s, size: 13, prefer: [[0, 1], [1, 1], [-1, 1], [1, 0], [-1, 0]], gap: 20, style: { plate: 'rgba(6,32,42,.92)', plateStroke: GOLD, plateSw: 1.5, fill: '#fff', weight: 700 } },
+          { text: M.T('النزول · {d}', { d: M.T(S.destination) }), anchor: d, size: 13.5, prefer: [[0, -1], [-1, -1], [1, -1], [-1, 0], [1, 0]], gap: 20, style: { plate: GOLD, fill: '#06202a', weight: 800 } }],
         streets: ctx.streetLabelItems(proj, W, H, sc === 'sm' ? 7 : 12).map(i => ({ text: i.text, pts: i.pts, major: i.major, clear: 7 })) });
       ctx.rv(ctx.drawLabels(svg, labs, { point: {}, street: { fill: '#9fe3e6', halo: '#06202a', haloW: 3.6, size: sc === 'sm' ? 11 : 12.5, weight: 600 } }), 3.1);
       // علامة المعاينة

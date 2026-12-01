@@ -28,7 +28,7 @@
     menu.onclick = e => { const b = e.target.closest('[data-lang]'); if (!b) return; close(); I18N.set(b.dataset.lang, { persist: !kiosk }); btn.focus(); };
     document.addEventListener('click', close);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { close(); btn.focus(); } });
-    I18N.onChange(() => { chrome(); const th = document.querySelector('#mubarakiya .rt-head'); if (th) th.outerHTML = teaserHtml(); if (formApi) formApi.refresh(); else if (cfg && !cfg.event.accepting) closedCard(); });
+    I18N.onChange(() => { chrome(); remountMap(); const th = document.querySelector('#mubarakiya .rt-head'); if (th) th.outerHTML = teaserHtml(); if (formApi) formApi.refresh(); else if (cfg && !cfg.event.accepting) closedCard(); });
   }
   function closedCard() { main.innerHTML = `<div class="vwrap narrow" style="padding-top:130px"><div class="card"><h1>${esc(T('استقبال الطلبات متوقف'))}</h1><p>${esc(T(cfg.event.closed_message))}</p></div></div>`; }
   // ---------- قسم «خط المباركية المجاني» (خريطة نبض المدينة): يُحمَّل عند الاقتراب منه فقط ----------
@@ -37,6 +37,11 @@
   const loadCss = href => new Promise(res => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = vq(href); l.onload = () => res(true); l.onerror = () => res(false); document.head.appendChild(l); });
   const loadJs = src => new Promise(res => { const s = document.createElement('script'); s.src = vq(src); s.onload = () => res(true); s.onerror = () => res(false); document.head.appendChild(s); });
   function teaserHtml() { return `<div class="rt-head"><span class="rt-eyebrow"><i aria-hidden="true">🚌</i>${esc(T('خدمة مجانية للزوار'))}</span><h2>${esc(T('كيف تصل إلى المهرجان؟'))}</h2><p>${esc(T('اركب خط المباركية المجاني من مجمع الوزارات، وتابع الطريق على الخريطة.'))}</p></div>`; }
+  // الخريطة تُبنى بنصوصها عند التركيب، فنعيد بناءها بلغة الزائر الجديدة (على عنصر جديد كي لا تتراكم المراقبات)
+  function remountMap() {
+    const old = document.getElementById('rt-map'); if (!old || !window.MUB || !old.querySelector('.p-card')) return;
+    const n = document.createElement('div'); n.className = old.className; n.id = 'rt-map'; old.replaceWith(n); MUB.mount(n, 'pulse');
+  }
   function setupRoute() {
     if (!cfg || cfg.route_enabled === false || document.getElementById('mubarakiya')) return;
     const sec = document.createElement('section'); sec.id = 'mubarakiya'; sec.className = 'rt-sec'; sec.setAttribute('aria-labelledby', 'rt-h'); sec.innerHTML = teaserHtml() + '<div class="rt-map" id="rt-map"><div class="rt-load" aria-hidden="true"></div></div>';

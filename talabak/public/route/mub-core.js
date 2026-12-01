@@ -6,6 +6,9 @@
   const D = window.MUB_DATA, NS = 'http://www.w3.org/2000/svg';
   const LAT0 = 29.37, LON0 = 47.978, KX = Math.cos(LAT0 * Math.PI / 180) * 111320, KY = 110574; // متر لكل درجة
   const reduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // ترجمة: تعتمد على I18N الموقع إن وُجد (نص عربي = المفتاح)، وإلا يبقى النص كما هو (صفحة النماذج المستقلة)
+  const T = (s, p) => (window.I18N ? I18N.t(s, p) : (p ? String(s).replace(/\{(\w+)\}/g, (m, k) => (p[k] != null ? p[k] : m)) : s));
+  const isAr = () => !window.I18N || I18N.lang() === 'ar';
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); if (attrs) for (const k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const html = (tag, cls, inner, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (inner != null) e.innerHTML = inner; if (parent) parent.appendChild(e); return e; };
@@ -23,7 +26,7 @@
     return { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t, ang: Math.atan2(b[1] - a[1], b[0] - a[0]) };
   }
   const runAt = (dir, d) => D.runs[dir].find(r => d >= r.from && d <= r.to) || D.runs[dir][D.runs[dir].length - 1];
-  const streetName = r => r && (r.ar || '');
+  const streetName = r => r && (isAr() ? (r.ar || '') : (r.en || r.ar || ''));
 
   // ---------- الإسقاط على لوح عرض ----------
   // pts: نقاط (متر) يجب أن تتسع داخل اللوح مع هامش؛ opts.pad = {t,r,b,l}
@@ -119,7 +122,7 @@
   function streetLabelItems(proj, W, H, extraMajor) {
     const byName = {}; ROADS.forEach(r => { if (!r.n || !D.names_ar[r.n] || !MAJOR[r.k] && r.k !== 'residential') return; const vis = r.m.filter(p => proj.visible(p, -10)).length; if (vis < 2) return; const len = cum(r.m); const L = len[len.length - 1]; (byName[r.n] = byName[r.n] || []).push({ r, L, vis }); });
     const onRoute = new Set([].concat(D.runs.out, D.runs.back).map(r => r.en)), items = [];
-    for (const n in byName) { const best = byName[n].sort((a, b) => b.vis * b.L - a.vis * a.L)[0]; items.push({ text: D.names_ar[n].replace('شارع ', ''), pts: best.r.m, major: onRoute.has(n), n }); }
+    for (const n in byName) { const best = byName[n].sort((a, b) => b.vis * b.L - a.vis * a.L)[0]; items.push({ text: isAr() ? D.names_ar[n].replace('شارع ', '') : n.replace(/ (Street|Road|Avenue)$/, ''), pts: best.r.m, major: onRoute.has(n), n }); }
     items.sort((a, b) => (b.major - a.major) || (b.pts.length - a.pts.length));
     return items.slice(0, extraMajor == null ? 14 : extraMajor);
   }
@@ -127,16 +130,17 @@
   // ---------- المعلومات القابلة للتحديث ----------
   const S = window.MUB_SERVICE;
   const FACTS = () => [
-    { k: 'free', ic: '🆓', t: S.free ? 'خدمة مجانية' : 'برسوم' },
-    { k: 'stop', ic: '🚏', t: S.boardingNote, strong: true },
-    { k: 'dur', ic: '⏱', t: `مدة الرحلة ${S.durationMin} دقائق`, src: true },
-    { k: 'freq', ic: '🔁', t: `رحلة كل ${S.everyMin} دقيقة`, src: true },
-    { k: 'first', ic: '🌤', t: `أول رحلة ${S.first.time} من ${S.first.from}`, src: true },
-    { k: 'last', ic: '🌙', t: `آخر رحلة ${S.last.time}`, note: S.last.note, src: true },
-    { k: 'bus', ic: '🚌', t: S.bus.join(' · ') },
+    { k: 'free', ic: '🆓', t: S.free ? T('خدمة مجانية') : T('برسوم') },
+    { k: 'stop', ic: '🚏', t: T(S.boardingNote), strong: true },
+    { k: 'dur', ic: '⏱', t: T('مدة الرحلة {n} دقائق', { n: T(S.durationMin) }), src: true },
+    { k: 'freq', ic: '🔁', t: T('رحلة كل {n} دقيقة', { n: T(S.everyMin) }), src: true },
+    { k: 'first', ic: '🌤', t: T('أول رحلة {t} من {f}', { t: T(S.first.time), f: T(S.first.from) }), src: true },
+    { k: 'last', ic: '🌙', t: T('آخر رحلة {t}', { t: T(S.last.time) }), note: S.last.note ? T(S.last.note) : S.last.note, src: true },
+    { k: 'bus', ic: '🚌', t: S.bus.map(x => T(x)).join(' · ') },
   ];
-  const DIRS = { out: 'الذهاب', back: 'العودة', both: 'الرحلة كاملة' };
-  const fmtKm = m => (m < 1000 ? Math.round(m / 10) * 10 + ' م' : (m / 1000).toFixed(1).replace('.', '٫') + ' كم');
+  const DIRS = { get out() { return T('الذهاب'); }, get back() { return T('العودة'); }, get both() { return T('الرحلة كاملة'); } };
+  const pct = n => n + (isAr() ? '٪' : '%');
+  const fmtKm = m => (m < 1000 ? Math.round(m / 10) * 10 + ' ' + T('م') : (m / 1000).toFixed(1).replace('.', isAr() ? '٫' : '.') + ' ' + T('كم'));
 
   // ---------- التسجيل والتركيب ----------
   const designs = {};
@@ -173,7 +177,7 @@
 
   function mount(host, name, opts) {
     const def = designs[name]; if (!def) { host.textContent = 'تصميم غير معروف: ' + name; return null; }
-    host.classList.add('mub', 'mub-' + name); host.setAttribute('dir', 'rtl'); host.setAttribute('lang', 'ar'); host.innerHTML = '';
+    host.classList.add('mub', 'mub-' + name); host.setAttribute('dir', window.I18N ? I18N.dir() : 'rtl'); host.setAttribute('lang', window.I18N ? I18N.lang() : 'ar'); host.innerHTML = '';
     const ctx = makeCtx(host, name, opts || {}); host.__mub = ctx;
     const ready = (document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 900))]) : Promise.resolve());
     ready.then(() => { def.build(ctx); ctx.emit('mode'); wire(ctx); watchSize(ctx, def); host.classList.remove('mub-in'); whenVisible(host, () => { ctx.emit('intro'); playReveals(host); }); });
@@ -209,21 +213,21 @@
 
   // أزرار الاتجاه والتتبّع: كل نموذج يستدعي ctx.controls() ويضع العنصر أينما شاء
   function controls(ctx, cls) {
-    const w = html('div', 'mub-ctl ' + (cls || ''), '', null); w.setAttribute('role', 'group'); w.setAttribute('aria-label', 'عرض اتجاه الرحلة');
+    const w = html('div', 'mub-ctl ' + (cls || ''), '', null); w.setAttribute('role', 'group'); w.setAttribute('aria-label', T('عرض اتجاه الرحلة'));
     const icon = { out: '↖', back: '↘', both: '⇄' }; // أسهم تُميّز الاتجاه بجانب اللون
     for (const m of ['out', 'back', 'both']) { const b = html('button', 'mub-btn mode-' + m, `<i aria-hidden="true">${icon[m]}</i><span>${DIRS[m]}</span>`, w); b.type = 'button'; b.dataset.mubMode = m; }
-    const t = html('button', 'mub-btn track', `<i aria-hidden="true">▶</i><span>تتبّع الرحلة</span>`, w); t.type = 'button'; t.dataset.mubTrack = '1';
+    const t = html('button', 'mub-btn track', `<i aria-hidden="true">▶</i><span>${esc(T('تتبّع الرحلة'))}</span>`, w); t.type = 'button'; t.dataset.mubTrack = '1';
     return w;
   }
   function wire(ctx) {
     const h = ctx.host;
     h.addEventListener('click', e => { const b = e.target.closest('[data-mub-mode],[data-mub-track]'); if (!b || !h.contains(b)) return; if (b.dataset.mubMode) ctx.setMode(b.dataset.mubMode); else ctx.startTrack(); });
     const sync = () => { h.querySelectorAll('[data-mub-mode]').forEach(b => { const on = b.dataset.mubMode === ctx.state.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
-      h.querySelectorAll('[data-mub-track]').forEach(b => { const on = ctx.state.tracking; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.querySelector('span').textContent = on ? 'إيقاف التتبّع' : (reduced() ? 'الشارع التالي' : 'تتبّع الرحلة'); b.querySelector('i').textContent = on ? '■' : '▶'; }); };
+      h.querySelectorAll('[data-mub-track]').forEach(b => { const on = ctx.state.tracking; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.querySelector('span').textContent = on ? T('إيقاف التتبّع') : (reduced() ? T('الشارع التالي') : T('تتبّع الرحلة')); b.querySelector('i').textContent = on ? '■' : '▶'; }); };
     ctx.on('mode', sync).on('tracking', sync); sync();
     // نص حيّ لقارئات الشاشة + سطر الحالة
     ctx.on('progress', L => { const live = h.querySelector('[data-mub-live]'); if (!live) return; if (!L) { live.textContent = ''; return; } const r = runAt(L.dir, L.d); const nm = streetName(r) || '';
-      live.textContent = `${DIRS[L.dir]} · ${nm ? 'على ' + nm : 'في الطريق'} · ${Math.round(L.d / LEN[L.dir] * 100)}٪ من الاتجاه`; });
+      live.textContent = `${DIRS[L.dir]} · ${nm ? T('على {s}', { s: nm }) : T('في الطريق')} · ${T('{p} من الاتجاه', { p: pct(Math.round(L.d / LEN[L.dir] * 100)) })}`; });
   }
   function watchSize(ctx, def) {
     if (!def.rebuild || !window.ResizeObserver) return; let cls = null, t = null;
@@ -240,7 +244,7 @@
       if (last && rs[i + 1] && rs[i + 1].ar === last.names[0] && last.names.length === 1 && i + 1 < rs.length) { last.names.push(r.ar); last.to = r.to; continue; }
       if (last && last.names.length === 2 && last.names.includes(r.ar)) { last.to = r.to; continue; }
       out.push({ names: [r.ar], from: r.from, to: r.to }); } return out.map(o => ({ text: o.names.join(' / '), from: o.from, to: o.to })); }
-  const API = { along, streetSummary, register, mount, controls, designs, data: D, el, html, esc, reduced, fit, sizeClass, FACTS, DIRS, fmtKm, streetName, runAt, pointAt };
+  const API = { T, isAr, pct, along, streetSummary, register, mount, controls, designs, data: D, el, html, esc, reduced, fit, sizeClass, FACTS, DIRS, fmtKm, streetName, runAt, pointAt };
   window.MUB = API;
   // تركيب تلقائي لكل عنصر data-mub
   const auto = () => document.querySelectorAll('[data-mub]').forEach(h => { if (!h.__mub) mount(h, h.dataset.mub, { mode: h.dataset.mubMode }); });
