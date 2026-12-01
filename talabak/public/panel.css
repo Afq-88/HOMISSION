@@ -10,7 +10,8 @@ body { background: #f3f4fa; }
 
 /* ---------- الشريط الجانبي ---------- */
 .side { position: sticky; top: 0; height: 100vh; height: 100dvh; width: var(--sw); flex: none; display: flex; flex-direction: column; gap: 12px; padding: 16px 12px 14px; color: #fff; z-index: 40; isolation: isolate; overflow: hidden;
-  background: radial-gradient(120% 50% at 100% 0, rgba(255, 203, 5, .16), transparent 60%), linear-gradient(175deg, #3a3c9a 0%, var(--nv2) 45%, var(--nv3) 100%); transition: width .3s cubic-bezier(.2, .8, .2, 1); }
+  background: radial-gradient(120% 50% at 100% 0, rgba(255, 203, 5, .16), transparent 60%), linear-gradient(175deg, #3a3c9a 0%, var(--nv2) 45%, var(--nv3) 100%); }
+body.fold-anim .side { transition: width .3s cubic-bezier(.2, .8, .2, 1); }
 .side::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--lattice); background-size: 48px 48px; opacity: .06; }
 /* خط مسار ذهبي متقطّع على الحافة: لمسة من عالم الحافلات */
 .side::after { content: ""; position: absolute; inset-block: 0; inset-inline-end: 0; width: 3px; z-index: -1; background: repeating-linear-gradient(180deg, rgba(255, 203, 5, .55) 0 16px, transparent 16px 30px); }
@@ -173,3 +174,6 @@ body.out .card.login h1::before { content: ""; display: block; width: 56px; heig
 html body.out::before { display: none; }
 .t-crumb a { display: inline-flex; align-items: center; min-height: 40px; padding-inline: 2px; }
 @media (max-width: 340px) { #app .badge { white-space: normal; max-width: 100%; } }
+/* قائمة أكثف قليلًا لتتسع المجموعات الست دون تمرير كثير */
+.s-nav a { min-height: 40px; padding-block: 6px; } .s-grp { padding-bottom: 6px; } .s-grp + .s-grp { padding-top: 8px; }
+@media (max-height: 820px) and (min-width: 901px) { .s-event { display: none; } }

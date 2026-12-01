@@ -306,13 +306,7 @@
         return patch(body);
       }
       if (a === 'copyphone') return ST.copy('+' + r.phone_e164);
-      if (a === 'msg') {
-        try {
-          const m = await ST.api('GET', `/api/staff/requests/${id}/message`);
-          const md = ST.modal(`<h2>نص الرسالة (لم تُرسل)</h2><textarea id="mtxt" style="min-height:200px">${esc(m.text)}</textarea><div class="notice info">تم تجهيز النص فقط. انسخه وأرسله من قناة الشركة المعتمدة، ثم وثّق التواصل في السجل.</div><div class="actions"><button class="btn btn-primary" data-c>نسخ النص</button>${m.whatsapp_url ? `<a class="btn btn-ghost" target="_blank" rel="noopener" href="${esc(m.whatsapp_url)}">فتح واتساب بالنص (لن يُرسل تلقائيًا)</a>` : ''}<button class="btn btn-ghost" data-close>إغلاق</button></div>`, { wide: true });
-          md.el.querySelector('[data-c]').onclick = () => ST.copy(md.el.querySelector('#mtxt').value);
-        } catch (err) { ST.toast(err.message, true); }
-      }
+      if (a === 'msg') return ST.pickReply(id);
       if (a === 'edit') {
         const svc = ST.cfg.services.find(s => s.id === r.service) || { ...ST.cfg.all_services.find(s => s.id === r.service) };
         const md = ST.modal('<h2>استكمال / تعديل البيانات</h2><div id="ed"></div>', { wide: true });

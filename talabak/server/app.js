@@ -10,6 +10,7 @@ const R = require('./requests');
 const P = require('./perms');
 const PRES = require('./presence');
 const PK = require('./passkeys');
+const TEAM = require('./team');
 P.configure({ enabled: () => getSettings().perms_enabled !== false });
 const REP = require('./reports');
 const { runBackup, listBackups, FILE_RE } = require('./backup');
@@ -139,7 +140,7 @@ function startSession(req, res, u, how) {
 
 // ---------- الإعدادات ----------
 const SETTING_RULES = {
-  event_name: ['str', 100], ref_prefix: ['code', 12], event_code: ['code', 12], event_start: ['date'], event_end: ['date'], accepting: ['bool'], route_enabled: ['bool'], perms_enabled: ['bool'], passkeys_enabled: ['bool'],
+  event_name: ['str', 100], ref_prefix: ['code', 12], event_code: ['code', 12], event_start: ['date'], event_end: ['date'], accepting: ['bool'], route_enabled: ['bool'], perms_enabled: ['bool'], passkeys_enabled: ['bool'], auto_assign: ['bool'],
   closed_message: ['str', 300], public_base_url: ['url'], official_channel_text: ['str', 300], official_channel_url: ['str', 300], emergency_number: ['str', 30],
   response_promise: ['str', 300], whatsapp_link_enabled: ['bool'], retention_archive_days: ['int', 1, 3650], retention_delete_days: ['int', 1, 3650], retention_anonymize_days: ['int', 1, 3650], require_2fa: ['bool'],
   kiosk_idle_seconds: ['int', 30, 900], kiosk_warn_seconds: ['int', 10, 120], rate_limit_per_10min: ['int', 5, 2000], followup_template: ['str', 1500], privacy_text: ['str', 800],
@@ -202,7 +203,7 @@ route('POST', '/api/public/requests', {}, (c) => {
   let assignTo = null;
   const repCode = U.clean(c.body.rep, 20).toLowerCase();
   if (repCode) { const u = db.prepare('SELECT id FROM users WHERE ref_code=? AND active=1').get(repCode); if (u) { assignTo = u.id; source = 'rep'; } }
-  const r = R.createRequest(c.body, { source, idemKey: key, tag, assignTo });
+  const r = R.createRequest(c.body, { source, idemKey: key, tag, assignTo, autoAssign: getSettings().auto_assign ? TEAM.pickAssignee : null });
   announce(r, false);
   c.status = r.replay ? 200 : 201;
   return { ok: true, replay: r.replay, receipt: R.receiptFor(r.row, r.settings) };
@@ -315,7 +316,19 @@ route('POST', '/api/staff/requests', need('requests.create'), c => {
 route('GET', '/api/staff/requests/:id', needUser, c => R.getRequest(+c.params.id, c.user));
 route('PATCH', '/api/staff/requests/:id', need('requests.edit'), c => R.updateRequest(+c.params.id, c.body, c.user));
 route('POST', '/api/staff/requests/:id/contacts', need('requests.edit'), c => R.addContact(+c.params.id, c.body, c.user));
-route('GET', '/api/staff/requests/:id/message', need('requests.edit'), c => R.followupMessage(+c.params.id, c.user));
+route('GET', '/api/staff/requests/:id/message', need('requests.edit'), c => { const t = c.query.t ? TEAM.getTemplate(+c.query.t) : null; if (c.query.t && !t) throw new HttpError(404, 'الرد غير موجود'); return R.followupMessage(+c.params.id, c.user, t && t.body); });
+// ----- الفريق: المناوبات والتسليم والأداء والردود الجاهزة -----
+const teamErr = e => { throw e.status ? new HttpError(e.status, e.message) : e; };
+route('GET', '/api/staff/shift', need('shifts.use'), c => ({ current: TEAM.openShift(c.user.id) || null, on_duty: TEAM.onDuty(), handover: TEAM.handovers(), auto_assign: !!getSettings().auto_assign }));
+route('POST', '/api/staff/shift/start', need('shifts.use'), c => { const sh = TEAM.startShift(c.user, c.body.station); audit(c.user, 'shift_start', { station: sh.station }); return { current: sh }; });
+route('POST', '/api/staff/shift/end', need('shifts.use'), c => { const sh = TEAM.endShift(c.user, c.body.note); if (!sh) throw new HttpError(409, 'لا توجد مناوبة مفتوحة'); audit(c.user, 'shift_end', { minutes: Math.round((new Date(sh.ended_at) - new Date(sh.started_at)) / 60e3), note: !!sh.note }); return { ended: sh }; });
+route('GET', '/api/admin/shifts', need('shifts.manage'), c => TEAM.shiftsReport(c.query.day));
+route('GET', '/api/admin/team', need('team.view'), () => TEAM.teamStats());
+route('GET', '/api/staff/templates', need('requests.edit'), () => ({ items: TEAM.listTemplates(false) }));
+route('GET', '/api/admin/templates', need('templates.manage'), () => ({ items: TEAM.listTemplates(true) }));
+route('POST', '/api/admin/templates', need('templates.manage'), c => { let id; try { id = TEAM.saveTemplate(c.user, null, c.body || {}); } catch (e) { teamErr(e); } audit(c.user, 'template_save', { id }); return { id }; });
+route('PUT', '/api/admin/templates/:id', need('templates.manage'), c => { try { TEAM.saveTemplate(c.user, +c.params.id, c.body || {}); } catch (e) { teamErr(e); } audit(c.user, 'template_save', { id: +c.params.id }); return { ok: true }; });
+route('DELETE', '/api/admin/templates/:id', need('templates.manage'), c => { if (!TEAM.deleteTemplate(+c.params.id)) throw new HttpError(404, 'غير موجود'); audit(c.user, 'template_delete', { id: +c.params.id }); return { ok: true }; });
 
 // ----- المدير -----
 route('GET', '/api/admin/perms', need('users.manage'), () => ({ catalog: P.CATALOG, presets: P.PRESETS, default_staff: P.DEFAULT_STAFF }));
@@ -480,8 +493,9 @@ route('GET', '/api/admin/dashboard', need('dashboard.view'), c => {
   const s = getSettings(); let dbMB = 0; try { dbMB = fs.statSync(cfg.DB_PATH).size / 1048576; } catch { /* */ }
   const out = { now: new Date().toISOString(), requests: reqs, week: weekByDay, visitors: { ...PRES.visitorsNow(), ...PRES.visitorHours() }, kiosks: { total: k.total, online: k.online || 0 },
     server: { uptime: Math.round(process.uptime()), node: process.version, rss: Math.round(process.memoryUsage().rss / 1048576), db_mb: +dbMB.toFixed(1), backups: bk.length, last_backup: bk[0] ? bk[0].created_at : null, asset_v: assetVersion() },
-    settings: { accepting: s.accepting, route_enabled: s.route_enabled !== false, perms_enabled: s.perms_enabled !== false, passkeys_enabled: s.passkeys_enabled !== false, require_2fa: !!s.require_2fa }, notices: P.can(c.user, 'announcements.manage') ? { staff: s.notice_staff, visitors: s.notice_visitors } : null };
+    settings: { accepting: s.accepting, route_enabled: s.route_enabled !== false, perms_enabled: s.perms_enabled !== false, passkeys_enabled: s.passkeys_enabled !== false, auto_assign: !!s.auto_assign, require_2fa: !!s.require_2fa }, notices: P.can(c.user, 'announcements.manage') ? { staff: s.notice_staff, visitors: s.notice_visitors } : null };
   out.security = db.prepare('SELECT COUNT(*) users, SUM(totp_enabled) totp, SUM((SELECT COUNT(*) FROM passkeys p WHERE p.user_id=users.id) > 0) pk FROM users WHERE active=1').get();
+  out.duty = TEAM.onDuty().map(x => ({ name: x.name, since: x.started_at, station: x.station }));
   if (c.user.role === 'admin') out.presence = PRES.staffPresence();
   return out;
 });

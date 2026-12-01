@@ -635,7 +635,7 @@ test('الصلاحيات: قوالب ومنع التصعيد وتطبيقها ع
   const ref = (await submit({ ...common({ phone: '55540021' }), service: 'workshop', fields: SAMPLES.workshop })).data.receipt.ref;
   const id = db.prepare('SELECT id FROM requests WHERE ref=?').get(ref).id;
   // me يعرض الصلاحيات الفعلية، والموظف الافتراضي كما كان (تعديل + تسجيل)
-  assert.deepEqual((await call('GET', '/api/auth/me', null, { cookie: plain })).data.user.perms.sort(), ['requests.create', 'requests.edit']);
+  assert.deepEqual((await call('GET', '/api/auth/me', null, { cookie: plain })).data.user.perms.sort(), ['requests.create', 'requests.edit', 'shifts.use']);
   assert.equal((await call('GET', '/api/auth/me', null, { cookie: boss })).data.user.perms.includes('users.manage'), true);
   // مشاهد: يرى كل الطلبات والتقارير ولا يعدّل ولا يصدّر ولا يدير
   assert.equal((await call('GET', `/api/staff/requests/${id}`, null, { cookie: viewer })).status, 200);
@@ -798,4 +798,38 @@ test('البصمة: تسجيل الجهاز ثم تأكيد الإجراءات �
   const uid = db.prepare("SELECT id FROM users WHERE username='bio1'").get().id;
   assert.equal((await call('DELETE', `/api/admin/users/${uid}/passkeys`, null, { cookie: boss })).data.removed, 1);
   const lo2 = (await call('POST', '/api/auth/passkey/login/options', {}, O)).data; assert.equal((await call('POST', '/api/auth/passkey/login', dev.get(lo2), O)).status, 401);
+});
+
+test('الفريق: مناوبة وتسليم، توزيع تلقائي للمناوب الأقل حملًا، أداء الفريق، والردود الجاهزة', async () => {
+  const boss = await loginAs('boss');
+  db.prepare("INSERT OR IGNORE INTO users(username,display_name,role,pass_hash,created_at) VALUES('duty1','مناوب ١','staff',?,?)").run(U.hashPassword('Passw0rd-test1'), new Date().toISOString());
+  db.prepare("INSERT OR IGNORE INTO users(username,display_name,role,pass_hash,created_at,perms) VALUES('view1','مشاهد','staff',?,?,?)").run(U.hashPassword('Passw0rd-test1'), new Date().toISOString(), JSON.stringify(['requests.all']));
+  const d1 = await loginAs('duty1', { reauth: false }), v1 = await loginAs('view1', { reauth: false });
+  // المشاهد بلا صلاحية المناوبة
+  assert.equal((await call('POST', '/api/staff/shift/start', {}, { cookie: v1 })).status, 403);
+  // بدء مناوبة (مرتين = نفس المناوبة)
+  const s1 = (await call('POST', '/api/staff/shift/start', { station: 'الكاونتر' }, { cookie: d1 })).data.current; assert.equal(s1.station, 'الكاونتر');
+  assert.equal((await call('POST', '/api/staff/shift/start', {}, { cookie: d1 })).data.current.id, s1.id);
+  let sh = (await call('GET', '/api/staff/shift', null, { cookie: d1 })).data; assert.ok(sh.on_duty.some(x => x.name === 'مناوب ١'));
+  // التوزيع التلقائي: طلب جديد من الزائر يذهب للمناوب
+  assert.equal((await call('PUT', '/api/admin/settings', { auto_assign: true }, { cookie: boss })).status, 200);
+  const r = await submit({ service: 'other', ...common({ phone: '55588001' }), fields: SAMPLES.other }); assert.equal(r.status, 201);
+  const uid = db.prepare("SELECT id FROM users WHERE username='duty1'").get().id;
+  assert.equal(db.prepare('SELECT assigned_to FROM requests WHERE ref=?').get(r.data.receipt.ref).assigned_to, uid);
+  await call('PUT', '/api/admin/settings', { auto_assign: false }, { cookie: boss });
+  // أداء الفريق للمشرف فقط
+  assert.equal((await call('GET', '/api/admin/team', null, { cookie: d1 })).status, 403);
+  const t = (await call('GET', '/api/admin/team', null, { cookie: boss })).data; const me = t.people.find(p => p.uid === uid); assert.ok(me.on_duty && me.open >= 1);
+  // إنهاء المناوبة مع ملاحظة تسليم تظهر للزملاء
+  assert.equal((await call('POST', '/api/staff/shift/end', { note: 'الطابعة تحتاج ورقًا' }, { cookie: d1 })).status, 200);
+  assert.equal((await call('POST', '/api/staff/shift/end', {}, { cookie: d1 })).status, 409);
+  sh = (await call('GET', '/api/staff/shift', null, { cookie: d1 })).data; assert.equal(sh.current, null); assert.equal(sh.handover[0].note, 'الطابعة تحتاج ورقًا');
+  const rep = (await call('GET', '/api/admin/shifts', null, { cookie: boss })).data; assert.ok(rep.people.some(p => p.uid === uid));
+  // الردود الجاهزة: إدارة للمشرف، واستخدام للموظف مع تعبئة المتغيرات
+  assert.equal((await call('POST', '/api/admin/templates', { title: 'x', body: 'y' }, { cookie: d1 })).status, 403);
+  const tid = (await call('POST', '/api/admin/templates', { title: 'تجربة', body: 'أهلًا {name} — {ref}' }, { cookie: boss })).data.id; assert.ok(tid);
+  const list = (await call('GET', '/api/staff/templates', null, { cookie: d1 })).data.items; assert.ok(list.length >= 5);
+  const rid = db.prepare('SELECT id FROM requests WHERE ref=?').get(r.data.receipt.ref).id;
+  const m = (await call('GET', `/api/staff/requests/${rid}/message?t=${tid}`, null, { cookie: d1 })).data; assert.equal(m.text, `أهلًا عميل تجريبي — ${r.data.receipt.ref}`);
+  assert.equal((await call('DELETE', `/api/admin/templates/${tid}`, null, { cookie: boss })).status, 200);
 });

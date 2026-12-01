@@ -47,7 +47,7 @@ function svcDate(service, payload) {
 }
 
 // ---------- إنشاء ----------
-function createRequest(input, { source, createdBy = null, idemKey = null, isTest = false, actor = null, tag = null, assignTo = null }) {
+function createRequest(input, { source, createdBy = null, idemKey = null, isTest = false, actor = null, tag = null, assignTo = null, autoAssign = null }) {
   const settings = getSettings();
   const services = getServices();
   const v = S.validateRequest(services, input);
@@ -65,6 +65,7 @@ function createRequest(input, { source, createdBy = null, idemKey = null, isTest
     const date = svcDate(service, payload);
     const dup = db.prepare('SELECT MIN(id) AS id FROM requests WHERE phone_e164=? AND service=? AND svc_date=? AND is_dup=0').get(common.phone_e164, service.id, date);
     const now = new Date().toISOString();
+    let auto = false; if (!assignTo && autoAssign && !isTest) { assignTo = autoAssign(service.dept_id || null); auto = !!assignTo; }
     const info = db.prepare(`INSERT INTO requests(ref,event_code,service,status,name,phone_cc,phone,phone_e164,pref_channel,email,party_type,org_name,pref_time,notes,payload,missing,missing_count,svc_date,source,created_by,assisted_by,dup_of,is_test,idem_key,received_at,updated_at,dept_id,tag,assigned_to)
       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
       ref, settings.event_code, service.id, missing.length ? 'needs_info' : 'new', common.name, common.phone_cc, common.phone, common.phone_e164,
@@ -72,7 +73,7 @@ function createRequest(input, { source, createdBy = null, idemKey = null, isTest
       JSON.stringify(payload), JSON.stringify(missing), missing.length, date, source, createdBy, common.assisted_by || null, dup.id || null,
       isTest ? 1 : 0, idemKey, now, now, service.dept_id || null, tag, assignTo);
     const row = db.prepare('SELECT * FROM requests WHERE id=?').get(info.lastInsertRowid);
-    audit(actor || 'الزائر', 'create', { ref, source, service: service.id, dup_of: dup.id || null, tag, assigned_to: assignTo }, row.id);
+    audit(actor || 'الزائر', 'create', { ref, source, service: service.id, dup_of: dup.id || null, tag, assigned_to: assignTo, auto_assigned: auto || undefined }, row.id);
     return { row, replay: false, settings };
   });
 }
@@ -292,13 +293,13 @@ function addContact(id, body, user) {
   });
 }
 
-function followupMessage(id, user) {
+function followupMessage(id, user, tpl) {
   const r = getRequest(id, user), s = getSettings(), svc = serviceById(r.service);
-  const text = s.followup_template
+  const text = (tpl || s.followup_template)
     .replace(/\{name\}/g, r.name).replace(/\{ref\}/g, r.ref).replace(/\{service\}/g, svc ? svc.label : r.service)
     .replace(/\{event\}/g, s.event_name).replace(/\{missing\}/g, r.missing.map(m => m.label).join('، '));
   audit(user, 'prepare_message', { note: 'تم تجهيز النص فقط ولم يُرسل' }, id);
-  const full = r.missing.length ? text + '\nالمعلومات المطلوبة: ' + r.missing.map(m => m.label).join('، ') : text;
+  const full = r.missing.length && !(tpl && tpl.includes('{missing}')) ? text + '\nالمعلومات المطلوبة: ' + r.missing.map(m => m.label).join('، ') : text;
   let wa = null;
   if (s.whatsapp_link_enabled && r.pref_channel === 'whatsapp') wa = `https://wa.me/${r.phone_e164}?text=${encodeURIComponent(full)}`;
   return { text: full, whatsapp_url: wa, sent: false };

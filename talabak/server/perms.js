@@ -19,18 +19,22 @@ const CATALOG = [
   { k: 'departments.manage', g: 'الإدارة', l: 'الإدارات', d: '' },
   { k: 'settings.manage', g: 'الإدارة', l: 'إعدادات الفعالية والنصوص', d: '' },
   { k: 'users.manage', g: 'الإدارة', l: 'المستخدمون والصلاحيات', d: 'لا يستطيع منح صلاحية لا يملكها ولا تعديل المديرين' },
+  { k: 'shifts.use', g: 'الفريق والمناوبات', l: 'تسجيل الحضور في الجناح وملاحظة التسليم', d: 'يبدأ مناوبته وينهيها ويكتب ما يحتاج زميله القادم معرفته' },
+  { k: 'shifts.manage', g: 'الفريق والمناوبات', l: 'جدول المناوبات وساعات الحضور', d: 'للمشرف: من حضر ومتى وكم ساعة، لكل يوم' },
+  { k: 'team.view', g: 'الفريق والمناوبات', l: 'أداء الفريق', d: 'للمشرف: الطلبات المفتوحة والمنجزة وسرعة أول تواصل لكل موظف' },
+  { k: 'templates.manage', g: 'الفريق والمناوبات', l: 'إدارة الردود الجاهزة', d: 'نصوص رسائل موحّدة يستخدمها الفريق مع العملاء' },
   { k: 'privacy.manage', g: 'الأمان والبيانات', l: 'الاحتفاظ وإخفاء الهوية', d: 'إخفاء الهوية والأرشفة والحذف حسب المدة' },
   { k: 'backups.manage', g: 'الأمان والبيانات', l: 'النسخ الاحتياطي', d: '' },
   { k: 'audit.view', g: 'الأمان والبيانات', l: 'سجل التدقيق', d: '' },
 ];
 const KEYS = new Set(CATALOG.map(x => x.k)), ALL = CATALOG.map(x => x.k);
-const DEFAULT_STAFF = ['requests.edit', 'requests.create'];
+const DEFAULT_STAFF = ['requests.edit', 'requests.create', 'shifts.use'];
 // قوالب جاهزة لتسهيل التعيين (يمكن تعديلها بعد اختيارها)
 const PRESETS = [
   { id: 'staff', name: 'موظف', perms: DEFAULT_STAFF },
   { id: 'viewer', name: 'مشاهد (قراءة فقط)', perms: ['requests.all', 'reports.view'] },
-  { id: 'supervisor', name: 'مشرف', perms: ['requests.all', 'requests.edit', 'requests.create', 'requests.assign', 'requests.manage', 'reports.view', 'duplicates.manage', 'export.data'] },
-  { id: 'coordinator', name: 'منسّق الجناح', perms: ['requests.edit', 'requests.create', 'kiosks.manage'] },
+  { id: 'supervisor', name: 'مشرف', perms: ['requests.all', 'requests.edit', 'requests.create', 'requests.assign', 'requests.manage', 'reports.view', 'duplicates.manage', 'export.data', 'shifts.use', 'shifts.manage', 'team.view', 'templates.manage', 'dashboard.view'] },
+  { id: 'coordinator', name: 'منسّق الجناح', perms: ['requests.edit', 'requests.create', 'kiosks.manage', 'shifts.use', 'shifts.manage'] },
 ];
 const parse = v => { try { const a = JSON.parse(v); return Array.isArray(a) ? a : null; } catch { return null; } };
 const sanitize = list => [...new Set((Array.isArray(list) ? list : []).filter(k => KEYS.has(k)))];

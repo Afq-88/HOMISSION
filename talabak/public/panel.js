@@ -15,6 +15,7 @@
     users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8', disk: 'M5 3h11l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7', log: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',
     shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', key: 'M2.5 18.5V21.5h3l7.2-7.2M15.5 3a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zM16.5 7.5h.01', star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
     bell: 'M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4', bolt: 'M13 2L4 14h7l-1 8 9-12h-7z', moon: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', out: 'M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11',
+    clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', cal: 'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4M8 14h3M8 17h6', trophy: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4', chat: 'M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12zM8.5 12h.01M12 12h.01M15.5 12h.01',
     search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5', more: 'M5 12h.01M12 12h.01M19 12h.01', pw: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', compass: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z',
   };
   const ico = (k, s = 20) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[k] || P.list}"/></svg>`;
@@ -24,6 +25,7 @@
   const MENU = [
     { g: '', items: [['#/admin', 'compass', 'مركز التحكم', 'dashboard.view', 'لوحة المؤشرات والزوار الآن'], ['#/', 'list', 'الطلبات', null, 'استقبال الطلبات ومتابعتها'], ['#/new', 'plus', 'تسجيل طلب', 'requests.create', 'سجّل طلبًا نيابة عن الزائر']] },
     { g: 'الجناح والميدان', items: [['#/admin/kiosks', 'kiosk', 'أجهزة الجناح', 'kiosks.manage', 'حالة الأجهزة والتحكم بها'], ['#/admin/poster', 'qr', 'ملصق QR', 'kiosks.manage', 'ملصق A4 للطباعة'], ['#/admin/links', 'link', 'الروابط', 'kiosks.manage', 'روابط التسجيل والأكواد'], ['#/admin/reps', 'rep', 'المندوبون', 'kiosks.manage', 'روابط شخصية للمندوبين']] },
+    { g: 'الفريق', items: [['#/team/shift', 'clock', 'مناوبتي', 'shifts.use', 'الحضور في الجناح وملاحظة التسليم'], ['#/admin/shifts', 'cal', 'جدول المناوبات', 'shifts.manage', 'من حضر ومتى وكم ساعة'], ['#/admin/team', 'trophy', 'أداء الفريق', 'team.view', 'المنجز والتواصل وسرعة الرد'], ['#/admin/templates', 'chat', 'الردود الجاهزة', 'templates.manage', 'نصوص رسائل موحّدة للعملاء']] },
     { g: 'التحليل', items: [['#/admin/reports', 'chart', 'التقارير', 'reports.view', 'مؤشرات وجداول وتصدير'], ['#/admin/duplicates', 'dup', 'المكررات', 'duplicates.manage', 'الطلبات المتشابهة']] },
     { g: 'المحتوى والإعدادات', items: [['#/admin/services', 'svc', 'الخدمات والحقول', 'services.manage', 'الخدمات وخياراتها وحقول التواصل'], ['#/admin/departments', 'dept', 'الإدارات', 'departments.manage', 'تصنيف الطلبات'], ['#/admin/settings', 'gear', 'الإعدادات', 'settings.manage', 'الفعالية والرسائل والاحتفاظ']] },
     { g: 'الأمان والنظام', items: [['#/admin/users', 'users', 'المستخدمون والصلاحيات', 'users.manage', 'الحسابات والصلاحيات'], ['#/admin/backups', 'disk', 'النسخ الاحتياطي', 'backups.manage', 'نسخ مشفّرة واستعادة'], ['#/admin/audit', 'log', 'سجل التدقيق', 'audit.view', 'من فعل ماذا ومتى'], ['#/me/security', 'shield', 'أماني والبصمة', null, 'البصمة وكلمة المرور والتحقق']] },
@@ -67,7 +69,7 @@
     $('who').textContent = me.display_name; $('whorole').textContent = ST.isAdmin() ? 'مدير النظام' : 'موظف';
     $('meav').textContent = (me.display_name || '?').trim().charAt(0); $('meav').classList.toggle('adm', ST.isAdmin());
     $('logout').hidden = false; $('nav').hidden = false; $('bbar').hidden = false;
-    paintSide(); paintCrumb(); paintEvent(); closeDrawer();
+    paintSide(); paintCrumb(); paintEvent(); closeDrawer(); if (ST.paintShiftPill) ST.paintShiftPill();
   };
 
   // ---------- حالة الدخول/الخروج ----------
@@ -75,9 +77,9 @@
   new MutationObserver(() => { const out = navEl.hidden; document.body.classList.toggle('out', out); if (out) { $('bbar').hidden = true; closeDrawer(); } }).observe(navEl, { attributes: true, attributeFilter: ['hidden'] });
 
   // ---------- طيّ الشريط الجانبي والدرج على الجوال ----------
-  const setFold = v => { document.body.classList.toggle('folded', v); $('sidefold').setAttribute('aria-label', v ? 'توسيع القائمة' : 'طي القائمة'); $('sidefold').title = v ? 'توسيع القائمة' : 'طي القائمة'; store.set('tm_fold', v); };
+  const setFold = (v, anim) => { if (anim) { document.body.classList.add('fold-anim'); setTimeout(() => document.body.classList.remove('fold-anim'), 400); } document.body.classList.toggle('folded', v); $('sidefold').setAttribute('aria-label', v ? 'توسيع القائمة' : 'طي القائمة'); $('sidefold').title = v ? 'توسيع القائمة' : 'طي القائمة'; store.set('tm_fold', v); };
   setFold(!!store.get('tm_fold', false));
-  $('sidefold').onclick = () => setFold(!document.body.classList.contains('folded'));
+  $('sidefold').onclick = () => setFold(!document.body.classList.contains('folded'), true);
   function openDrawer() { document.body.classList.add('drawer'); $('scrim').hidden = false; $('burger').setAttribute('aria-expanded', 'true'); const f = $('navin').querySelector('a.on') || $('navin').querySelector('a'); if (f) setTimeout(() => f.focus(), 120); }
   function closeDrawer() { if (!document.body.classList.contains('drawer')) return; document.body.classList.remove('drawer'); $('scrim').hidden = true; $('burger').setAttribute('aria-expanded', 'false'); }
   $('burger').onclick = openDrawer; $('scrim').onclick = closeDrawer;
@@ -230,4 +232,26 @@
     el.querySelector('button').onclick = () => { store.set('tm_bio_nudge', 'later'); el.remove(); };
     document.body.appendChild(el);
   };
+
+  // ---------- رأس موحّد لكل صفحة: أيقونة المجموعة + العنوان + الوصف + الإجراءات ----------
+  const GC = { 'الرئيسية': '#35378f', 'الفريق': '#d9480f', 'الجناح والميدان': '#0e8f6e', 'التحليل': '#b7791f', 'المحتوى والإعدادات': '#7a49d6', 'الأمان والنظام': '#c0392b' };
+  function decorate() {
+    if (!ST.me || document.body.classList.contains('out') || (location.hash || '').startsWith('#/r/')) return;
+    const h1 = app.querySelector('h1'); if (!h1 || h1.closest('.pgh, .cc, .sec, .login, .receipt, .modal')) return;
+    const h = (location.hash || '#/').startsWith('#/r/') ? null : ALL.find(i => isOn(i.h));
+    let top = h1; while (top.parentElement && top.parentElement !== app) top = top.parentElement;
+    if (top.parentElement !== app) return;
+    let lead = h1.nextElementSibling && h1.nextElementSibling.matches('p.lead') ? h1.nextElementSibling : null;
+    if (!lead && top !== h1 && top.nextElementSibling && top.nextElementSibling.matches('p.lead')) lead = top.nextElementSibling;
+    const acts = top === h1 ? [] : [...top.querySelectorAll(':scope > button, :scope > a.btn, :scope > .badge, :scope > .tm-day, :scope > .row-actions')].filter(x => !x.contains(h1));
+    const head = document.createElement('header'); head.className = 'pgh'; head.style.setProperty('--gc', GC[h ? h.g : 'الرئيسية'] || '#35378f');
+    head.innerHTML = `<span class="pgh-ic" aria-hidden="true">${ico(h ? h.ic : 'list', 26)}</span><div class="pgh-t">${h && h.g !== 'الرئيسية' ? `<small>${esc(h.g)}</small>` : ''}</div><div class="pgh-a"></div>`;
+    h1.removeAttribute('style'); head.querySelector('.pgh-t').appendChild(h1); if (lead) head.querySelector('.pgh-t').appendChild(lead);
+    acts.forEach(a => head.querySelector('.pgh-a').appendChild(a));
+    if (!head.querySelector('.pgh-a').children.length) head.querySelector('.pgh-a').remove();
+    app.insertBefore(head, app.firstChild);
+    if (top !== h1 && !top.textContent.trim() && !top.querySelector('img,svg,input,select,textarea,canvas')) top.remove();
+  }
+  let decT = 0; new MutationObserver(() => { clearTimeout(decT); decT = setTimeout(decorate, 0); }).observe(app, { childList: true });
+  ST.decorate = decorate;
 })();

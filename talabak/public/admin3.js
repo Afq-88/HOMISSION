@@ -40,6 +40,7 @@
       <section class="cc-hero"><div class="cc-hi"><small>${esc(today)}</small><h1>مرحبًا ${esc(me.display_name)}</h1><p>نظرة حيّة على المعرض: من يزور الصفحة الآن، وما الذي ينتظر المتابعة.</p></div>
         <div class="cc-live" id="cc-live"><div class="cc-sk"></div></div></section>
       <div class="cc-cols"><section class="card cc-card" id="cc-vis"></section><section class="card cc-card" id="cc-req"></section></div>
+      <section class="card cc-card cc-duty" id="cc-duty"></section>
       ${isAdmin ? '<section class="card cc-card" id="cc-pres"></section>' : ''}
       <div class="cc-cols" id="cc-act"></div>
       <section class="card cc-card cc-sec" id="cc-sec"></section>
@@ -72,6 +73,7 @@
           ${p.recent.length ? `<h3 class="cc-sub">كانوا متصلين خلال ٢٤ ساعة</h3><div class="cc-pl off">${p.recent.map(x => `<div class="pr"><span class="av" aria-hidden="true">${esc((x.name || '?').trim().charAt(0))}</span><div class="pi"><b>${esc(x.name)}</b><small>${esc(pageName(x.page))}</small></div><div class="pt"><small>آخر نشاط ${ago(x.last_seen)} · دخل ${fmtT(x.since)}</small></div></div>`).join('')}</div>` : ''}
           ${p.logins.length ? `<h3 class="cc-sub">آخر عمليات الدخول</h3><ul class="cc-log">${p.logins.map(l => `<li><b>${esc(l.actor || '')}</b><span>${ago(l.created_at)} · ${fmtT(l.created_at)}</span></li>`).join('')}</ul>` : ''}`;
       }
+      const du = d.duty || []; document.getElementById('cc-duty').innerHTML = `<div class="du-h"><h2>في المناوبة الآن <b class="tm-n">${nar(du.length)}</b></h2>${d.settings.auto_assign ? '<span class="chip2">⚡ التوزيع التلقائي مفعّل</span>' : ''}<a class="btn btn-ghost btn-sm" href="#/team/shift">مناوبتي</a></div>${du.length ? `<div class="du-l">${du.map(x => `<span class="du"><i>${esc((x.name || '?').trim().charAt(0))}</i><b>${esc(x.name)}</b><small>${x.station ? esc(x.station) + ' · ' : ''}منذ ${fmtT(x.since)}</small></span>`).join('')}</div>` : '<p class="muted" style="margin:0">لم يسجّل أحد حضوره بعد. اطلب من الفريق الضغط على «ابدأ مناوبتك» أعلى الصفحة.</p>'}`;
       if (first) buildActions(d);
       const s = d.server, ok = d.settings;
       const sc = d.security || { users: 0, totp: 0, pk: 0 }, pc2 = n => Math.round((n || 0) / Math.max(1, sc.users) * 100), mine = ST.me.passkeys;
@@ -86,6 +88,7 @@
         <label class="qa"><span><b>قسم خط المباركية</b><small>الشارة والخريطة في الصفحة الرئيسية</small></span><span class="sw"><input type="checkbox" data-set="route_enabled" ${ok.route_enabled ? 'checked' : ''}></span></label>
         ${isAdmin ? `<label class="qa"><span><b>الصلاحيات التفصيلية</b><small>إن أُطفئت يعمل الجميع بصلاحية الموظف الافتراضية</small></span><span class="sw"><input type="checkbox" data-set="perms_enabled" ${ok.perms_enabled ? 'checked' : ''}></span></label>` : ''}
         ${isAdmin ? `<label class="qa"><span><b>الدخول والتأكيد بالبصمة</b><small>Face ID / Touch ID / Windows Hello لكل الموظفين</small></span><span class="sw"><input type="checkbox" data-set="passkeys_enabled" ${ok.passkeys_enabled ? 'checked' : ''}></span></label>` : ''}
+        ${can('settings.manage') ? `<label class="qa"><span><b>التوزيع التلقائي للطلبات</b><small>كل طلب جديد يُسند للمناوب الأقل حملًا</small></span><span class="sw"><input type="checkbox" data-set="auto_assign" ${ok.auto_assign ? 'checked' : ''}></span></label>` : ''}
         ${can('backups.manage') ? '<button type="button" class="qa btn-qa" data-backup><span><b>نسخة احتياطية الآن</b><small>نسخة مشفّرة فورية</small></span><i aria-hidden="true">💾</i></button>' : ''}</div></section>`);
       if (d.notices) { const n = d.notices, f = (k, t, v) => `<form class="cc-an" data-an="${k}"><h3>${t}</h3><label class="sw"><input type="checkbox" name="on" ${v && v.on ? 'checked' : ''}> <span>مفعّل</span></label><div class="field"><input name="text" maxlength="240" placeholder="نص الإعلان…" value="${esc(v ? v.text : '')}"></div><div class="an-row"><select name="level"><option value="info" ${!v || v.level === 'info' ? 'selected' : ''}>معلومة</option><option value="warn" ${v && v.level === 'warn' ? 'selected' : ''}>تنبيه</option><option value="urgent" ${v && v.level === 'urgent' ? 'selected' : ''}>عاجل</option></select><select name="dur"><option value="">بلا انتهاء</option><option value="1">ساعة</option><option value="4">٤ ساعات</option><option value="12">١٢ ساعة</option><option value="24">يوم</option></select><button class="btn btn-primary btn-sm">حفظ</button></div>${v && v.on && v.until ? `<small class="muted">ينتهي ${fmtT(v.until)}</small>` : ''}</form>`;
         parts.push(`<section class="card cc-card"><h2>الإعلانات <small class="muted">شريط يظهر أعلى الصفحة</small></h2><div class="cc-ans">${f('staff', '📣 للموظفين', n.staff)}${f('visitors', '🌐 للزوار', n.visitors)}</div></section>`); }
