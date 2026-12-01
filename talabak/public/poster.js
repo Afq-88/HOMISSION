@@ -24,7 +24,7 @@
     <g fill="#fff" opacity=".16"><path d="M380 260V70h10v190z"/><ellipse cx="385" cy="92" rx="26" ry="14"/><ellipse cx="385" cy="92" rx="26" ry="14" opacity=".4" transform="translate(0 -3)"/><path d="M455 260V120h8v140z"/><circle cx="459" cy="132" r="14"/><path d="M510 260V90h6v170z"/></g></svg>`;
   const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   const SVCS = [['subscriptions', 'اشتراكات النقل', 'Subscriptions'], ['charter', 'رحلات وحافلات VIP', 'Trips & VIP buses'], ['ads', 'إعلانات الحافلات', 'Bus advertising'], ['towing', 'أوناش ونقل مركبات', 'Towing'], ['workshop', 'ورش وإصلاح', 'Workshop'], ['other', 'أي استفسار', 'Any enquiry']];
-  const SCAN = [['en', 'Scan with your phone camera', 'ltr'], ['ur', 'اپنے فون کے کیمرے سے اسکین کریں', 'rtl'], ['hi', 'अपने फ़ोन के कैमरे से स्कैन करें', 'ltr'], ['bn', 'আপনার ফোনের ক্যামেরা দিয়ে স্ক্যান করুন', 'ltr'], ['fil', 'I-scan gamit ang camera ng iyong phone', 'ltr']];
+  const SCAN = [['en', 'Scan with your phone camera', 'ltr'], ['ur', 'اپنے فون کے کیمرے سے اسکین کریں', 'rtl'], ['hi', 'अपने फ़ोन के कैमरे से स्कैन करें', 'ltr'], ['bn', 'আপনার ফোনের ক্যামেরা দিয়ে স্ক্যান করুন', 'ltr'], ['fil', 'I-scan gamit ang camera ng iyong phone', 'ltr'], ['si', 'ඔබේ දුරකථන කැමරාවෙන් ස්කෑන් කරන්න', 'ltr']];
 
   function draw() {
     const tag = clean(tagIn.value), url = `${base.replace(/\/+$/, '')}/?s=qr_booth${tag ? '&b=' + tag : ''}`, show = url.replace(/^https?:\/\//, '');

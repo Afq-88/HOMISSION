@@ -44,7 +44,7 @@ html[dir=ltr] .b-title::after { transform-origin: left; }
 @keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
 .band-road { position: absolute; inset-inline: 0; bottom: 0; height: 22px; background: rgba(10, 12, 50, .45); }
 .band-road::before { content: ""; position: absolute; inset-inline: 0; top: 10px; height: 3px; background: repeating-linear-gradient(90deg, rgba(255, 203, 5, .9) 0 22px, transparent 22px 48px); }
-.band-bus { position: absolute; left: 0; bottom: 8px; width: clamp(120px, 18vw, 190px); animation: drive 26s linear infinite; } .band-bus .bus { display: block; width: 100%; height: auto; }
+.band-bus { position: absolute; left: 0; bottom: 5px; width: clamp(150px, 24vw, 270px); animation: drive 26s linear infinite; } .band-bus .bus { display: block; width: 100%; height: auto; }
 @keyframes drive { from { transform: translateX(105vw); } to { transform: translateX(-120%); } }
 .bus { animation: bob .5s ease-in-out infinite alternate; } @keyframes bob { to { transform: translateY(-1.5px); } }
 .bus .wheel { transform-box: fill-box; transform-origin: center; animation: spin .55s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }
@@ -66,7 +66,7 @@ html[dir=ltr] .b-title::after { transform-origin: left; }
 .trip li.cur.arrive b { animation: arrive .6s var(--ease) both; } @keyframes arrive { 0% { transform: scale(.6); } 60% { transform: scale(1.3); } 100% { transform: scale(1.12); } }
 .trk { position: absolute; top: 41px; inset-inline: 38px; height: 4px; border-radius: 4px; background: repeating-linear-gradient(90deg, #d3d7e8 0 9px, transparent 9px 16px); }
 .trk i { position: absolute; inset-block: 0; inset-inline-start: 0; width: calc(100% * var(--p)); border-radius: 4px; background: var(--navy); transition: width .8s var(--ease); }
-.tbus { position: absolute; top: 3px; width: 46px; inset-inline-start: calc(38px + (100% - 76px) * var(--p)); transform: translateX(calc(var(--d) * -50%)); transition: inset-inline-start .8s var(--ease); filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .2)); }
+.tbus { position: absolute; top: -4px; width: 78px; height: auto; inset-inline-start: calc(38px + (100% - 76px) * var(--p)); transform: translateX(calc(var(--d) * -50%)); transition: inset-inline-start .8s var(--ease); filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .2)); }
 html[dir=ltr] .tbus { transform: none; translate: -50% 0; scale: -1 1; } .tbus .wheel { animation: none; }
 
 /* ---------- حركة الخطوات ---------- */
@@ -157,7 +157,7 @@ html[dir=ltr] .tbus { transform: none; translate: -50% 0; scale: -1 1; } .tbus .
 .shake .invalid { animation: shake .45s cubic-bezier(.36, .07, .19, .97) both; } @keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
 
 /* ---------- التذكرة (نجاح الإرسال) ---------- */
-.success-wrap { padding-top: 112px; } .visitor .drive { position: relative; height: 56px; overflow: hidden; margin: 0 0 8px; } .visitor .drive svg { position: absolute; bottom: 4px; width: 118px; left: 110%; animation: exit 2.6s var(--ease) .2s forwards; } @keyframes exit { to { left: -30%; } }
+.success-wrap { padding-top: 112px; } .visitor .drive { position: relative; height: 56px; overflow: hidden; margin: 0 0 8px; } .visitor .drive img { position: absolute; bottom: 4px; width: 150px; height: auto; left: 110%; animation: exit 2.6s var(--ease) .2s forwards; } @keyframes exit { to { left: -30%; } }
 .visitor .okbar { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 18px; background: #e2f4ea; color: var(--ok); font-weight: 600; margin-bottom: 16px; animation: rise .6s var(--ease) both; }
 .okmark { width: 38px; height: 38px; border-radius: 50%; background: var(--ok); display: grid; place-items: center; flex: none; animation: stamp .55s var(--ease) both .1s; } .okmark svg { width: 22px; } .okmark path { stroke-dasharray: 26; stroke-dashoffset: 26; animation: draw .5s .45s ease-out forwards; }
 .visitor .receipt::before { display: none; }
@@ -186,7 +186,8 @@ html[dir=ltr] .tbus { transform: none; translate: -50% 0; scale: -1 1; } .tbus .
 body.lang-hi { --f-body: "IBM Plex Sans Arabic", "Noto Sans Devanagari", "Segoe UI", system-ui, sans-serif; --f-head: "IBM Plex Sans Arabic", "Noto Sans Devanagari", "Segoe UI", sans-serif; --f-kufi: "IBM Plex Sans Arabic", "Noto Sans Devanagari", "Segoe UI", sans-serif; }
 body.lang-bn { --f-body: "IBM Plex Sans Arabic", "Noto Sans Bengali", "Segoe UI", system-ui, sans-serif; --f-head: "IBM Plex Sans Arabic", "Noto Sans Bengali", "Segoe UI", sans-serif; --f-kufi: "IBM Plex Sans Arabic", "Noto Sans Bengali", "Segoe UI", sans-serif; }
 body.lang-en, body.lang-fil { --f-kufi: "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif; }
-body.lang-hi, body.lang-bn { line-height: 1.85; } body.lang-hi .band .b-title, body.lang-bn .band .b-title { line-height: 1.5; }
+body.lang-si { --f-body: "IBM Plex Sans Arabic", "Noto Sans Sinhala", "Segoe UI", system-ui, sans-serif; --f-head: "IBM Plex Sans Arabic", "Noto Sans Sinhala", "Segoe UI", sans-serif; --f-kufi: "IBM Plex Sans Arabic", "Noto Sans Sinhala", "Segoe UI", sans-serif; }
+body.lang-hi, body.lang-bn, body.lang-si { line-height: 1.85; } body.lang-hi .band .b-title, body.lang-bn .band .b-title, body.lang-si .band .b-title { line-height: 1.5; }
 html[dir=ltr] .visitor .receipt .rline .tr svg { scale: -1 1; } html[dir=ltr] .visitor .phone-row { direction: ltr; } html[dir=ltr] .visitor .phone-row input { text-align: left; }
 .langwrap { position: relative; pointer-events: auto; }
 .langbtn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border-radius: 99px; color: #fff; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .3); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: .25s var(--ease); }
@@ -202,7 +203,7 @@ body.kiosk .langbtn { min-height: 56px; font-size: 18px; }
   body.visitor { font-size: 16px; } .brand span { display: none; } .brand { padding: 6px; } .fgrid { grid-template-columns: 1fr; } .visitor .phone-row { grid-template-columns: 128px 1fr; }
   .band { padding: 98px 0 108px; border-radius: 0 0 30px 30px; } .band.big { padding: 100px 0 110px; min-height: 0; } .shell { margin-top: -54px; } .brand small { display: none; } .brand { padding-inline-end: 14px; } .langbtn span { max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .routes { grid-template-columns: 1fr; gap: 12px; } .rcard { flex-direction: row; align-items: stretch; border-radius: 20px; } .rt-art { width: 112px; height: auto; min-height: 116px; flex: none; } .rt-art svg { inset: 8px 0; height: calc(100% - 16px); width: 88%; } .plq { top: 8px; min-width: 32px; height: 28px; line-height: 28px; font-size: 16px; } .rt-go { display: none; } .rt-body { align-self: center; } .rt-body b { font-size: 18px; }
-  .trip { margin-bottom: 20px; } .trip li { width: 64px; } .trip li span { font-size: 12px; } .trk { inset-inline: 32px; } .tbus { inset-inline-start: calc(32px + (100% - 64px) * var(--p)); width: 40px; }
+  .trip { margin-bottom: 20px; } .trip li { width: 64px; } .trip li span { font-size: 12px; } .trk { inset-inline: 32px; } .tbus { inset-inline-start: calc(32px + (100% - 64px) * var(--p)); width: 66px; }
   .visitor .review li { flex-direction: column; gap: 0; } .visitor .review li b { flex: none; } .dock { gap: 10px; } .dk-msg { flex-basis: 100%; } .dock .btn { flex: 1; } .visitor .actions .btn { flex: 1 1 42%; min-width: 0; padding-inline: 14px; font-size: 16px; } .visitor .receipt dl { grid-template-columns: 1fr; gap: 0; } .visitor .receipt dd { margin-bottom: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -281,3 +282,8 @@ body.has-note .band { padding-top: 200px; } body.has-note .band.mini { padding-t
 .band { --ov: 72px; } .band.mini { --ov: 44px; }
 .band-road { bottom: calc(var(--ov) + 4px); }
 @media (max-width: 640px) { .band { --ov: 60px; } .band.mini { --ov: 44px; } }
+
+/* الباص من المجسّم ثلاثي الأبعاد: ظل أرضي ناعم، وعرض بنسبة الصورة */
+.band-bus .bus, .tbus, .visitor .drive img { display: block; height: auto; user-select: none; -webkit-user-drag: none; }
+.band-bus .bus { filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, .75)) drop-shadow(0 6px 5px rgba(8, 10, 40, .5)); animation: bob .6s ease-in-out infinite alternate; }
+@media (max-width: 640px) { .band-bus { width: clamp(130px, 38vw, 190px); } }
