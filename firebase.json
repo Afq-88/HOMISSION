@@ -9,7 +9,8 @@
       "tools/**",
       "node_modules/**",
       "*.zip",
-      "FIREBASE.txt"
+      "FIREBASE.txt",
+      "playground/**"
     ],
     "cleanUrls": false,
     "headers": [
