@@ -71,7 +71,8 @@
 // ---------- دليل الركوب: ثلاث خطوات بسيطة بدل بطاقات ومعلومات متفرقة ----------
 (function () {
   const M = window.MUB, S = window.MUB_SERVICE, h = M.html, esc = M.esc;
-  M.guideEl = function (ctx, cls) {
+  M.guideEl = function (ctx, cls, opts) {
+    opts = opts || {};
     const g = h('section', 'mub-guide ' + (cls || ''), ''); const T = M.T; g.setAttribute('aria-label', T('كيف تركب خط المباركية'));
     const flag = `<svg viewBox="-6 -92 56 100" aria-hidden="true" class="gd-flag">${M.flagG(8, 0, .95)}</svg>`;
     const bus = `<svg viewBox="0 0 92 46" aria-hidden="true" class="gd-bus"><rect x="2" y="6" width="88" height="29" rx="8" fill="#35378f"/><rect x="2" y="24" width="88" height="5" fill="#ffcb05"/><rect x="7" y="10" width="15" height="14" rx="3" fill="#cfe6ff"/><rect x="26" y="11" width="14" height="10" rx="2" fill="#cfe6ff"/><rect x="44" y="11" width="14" height="10" rx="2" fill="#cfe6ff"/><rect x="62" y="11" width="14" height="10" rx="2" fill="#cfe6ff"/><circle cx="24" cy="37" r="7" fill="#0b1226"/><circle cx="68" cy="37" r="7" fill="#0b1226"/><circle cx="24" cy="37" r="3" fill="#ffcb05"/><circle cx="68" cy="37" r="3" fill="#ffcb05"/></svg>`;
@@ -81,11 +82,17 @@
       step(1, flag, T('اذهب إلى راية المحطة'), T('محطة الباص <u>على الشارع</u> {b}<br><em>وليس داخل المواقف</em>', { b: esc(T(S.boarding)) })) +
       step(2, bus, T('اركب مجانًا'), T('رحلة كل <b>{n} دقيقة</b><br>من <b>{a}</b> حتى <b>{z}</b>', { n: esc(T(S.everyMin)), a: esc(T(S.first.time)), z: esc(T(S.last.time)) }), `<span class="gd-tags">${(S.free ? [T('خدمة مجانية')] : []).concat(S.bus.map(x => T(x))).map(x => `<i>${esc(x)}</i>`).join('')}</span>`) +
       step(3, pin, T('انزل عند المهرجان'), T('بعد نحو <b>{n} دقائق</b><br>عند «{d}»', { n: esc(T(S.durationMin)), d: esc(T(S.destination)) })) + `</ol>
-      <details class="gd-more"><summary>${esc(T('ملاحظات حول المواعيد والخريطة'))}</summary><div>${esc(S.last.note ? T('آخر رحلة {t}: {n}.', { t: T(S.last.time), n: T(S.last.note) }) : '')}</div></details>`;
-    const more = g.querySelector('.gd-more > div'); more.appendChild(M.notesEl(ctx, 'gd-notes', { short: true }));
+${opts.top ? '' : `      <details class="gd-more"><summary>${esc(T('ملاحظات حول المواعيد والخريطة'))}</summary><div>${esc(S.last.note ? T('آخر رحلة {t}: {n}.', { t: T(S.last.time), n: T(S.last.note) }) : '')}</div></details>`}`;
+    const more = g.querySelector('.gd-more > div'); if (more) more.appendChild(M.notesEl(ctx, 'gd-notes', { short: true }));
     // يُبرز الخطوة الحالية أثناء «تتبّع الرحلة»
     const mark = i => g.querySelectorAll('.gd-s').forEach(el => el.classList.toggle('now', i != null && +el.dataset.gd === i));
     ctx.on('progress', L => { if (!L) return mark(null); if (L.dir !== 'out') return mark(null); const f = L.d / ctx.LEN.out; mark(f < .12 ? 1 : f < .88 ? 2 : 3); }).on('mode', () => mark(null));
     return g;
+  };
+  // الملاحظات (المواعيد والتنبيهات) تبقى أسفل الخريطة بعد نقل خطوات الركوب إلى أعلاها
+  M.guideNotes = function (ctx, cls) {
+    const T = M.T, g = h('section', 'mub-guide gd-notes-only ' + (cls || ''), '');
+    g.innerHTML = `<details class="gd-more"><summary>${esc(T('ملاحظات حول المواعيد والخريطة'))}</summary><div>${esc(S.last.note ? T('آخر رحلة {t}: {n}.', { t: T(S.last.time), n: T(S.last.note) }) : '')}</div></details>`;
+    g.querySelector('.gd-more > div').appendChild(M.notesEl(ctx, 'gd-notes', { short: true })); return g;
   };
 })();

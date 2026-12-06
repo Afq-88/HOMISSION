@@ -308,3 +308,15 @@ body.lang-si .brand b, body.lang-ta .brand b { font-size: 16px; line-height: 1.3
 .emo-art { position: absolute; inset: 0; display: grid; place-items: center; font-size: 62px; line-height: 1; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .28)); transition: transform .5s var(--ease); animation: emo-float 3.4s ease-in-out infinite alternate; }
 .rcard:hover .emo-art { transform: scale(1.12) rotate(-4deg); } .svc-head .art .emo-art { font-size: 30px; animation: none; } @keyframes emo-float { to { transform: translateY(-5px); } }
 @media (max-width: 640px) { .rt-art .emo-art { font-size: 50px; } } @media (prefers-reduced-motion: reduce) { .emo-art { animation: none; } }
+
+/* ===== بطاقات الخدمات: نص متوسّط، ارتفاعات متوازنة، وصف متناسق، وآخر صف في المنتصف ===== */
+.routes { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(12px, 2vw, 20px); }
+.routes > .rcard { flex: 0 0 calc((100% - 2 * clamp(12px, 2vw, 20px)) / 3); min-width: 0; }
+.rt-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; gap: 6px; padding: 18px 16px 22px; }
+.rt-body b { text-wrap: balance; line-height: 1.5; min-height: 3em; display: flex; align-items: center; justify-content: center; }
+.rt-body small { text-wrap: balance; line-height: 1.7; max-width: 30ch; margin-inline: auto; }
+.rcard:hover .rt-go, .rcard:focus-visible .rt-go { inset-inline-end: 12px; bottom: 12px; }
+@media (max-width: 860px) { .routes > .rcard { flex-basis: calc((100% - clamp(12px, 2vw, 20px)) / 2); } }
+@media (max-width: 640px) { .routes > .rcard { flex-basis: 100%; } .rt-body { align-items: flex-start; text-align: start; padding: 14px 14px 16px; justify-content: center; } .rt-body b { min-height: 0; justify-content: flex-start; } .rt-body small { margin-inline: 0; max-width: none; } }
+.routes { align-items: stretch; } .routes > .rcard { height: auto; align-self: stretch; }
+.routes > .rcard .rt-art { flex: none; }

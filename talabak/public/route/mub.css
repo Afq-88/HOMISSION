@@ -202,3 +202,22 @@
 
 .mub-guide .gd-b > .gd-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 @media (max-width: 760px) { .mub-guide .gd-b > .gd-tags { justify-content: flex-start; } }
+
+/* ===== خطوات الركوب أعلى الخريطة: شريط مدمج من ثلاث خطوات ===== */
+.mub-guide.gd-top { padding: 14px 18px 16px; background: linear-gradient(180deg, #0a1d2c, #071524); border-bottom: 1px solid rgba(143, 233, 207, .14); }
+.mub-guide.gd-top .gd-h { display: none; }
+.mub-guide.gd-top .gd-l { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mub-guide.gd-top .gd-l::before { display: none; }
+.mub-guide.gd-top .gd-s { display: grid; grid-template-columns: 38px minmax(0, 1fr) 52px; align-items: center; gap: 12px; text-align: start; padding: 12px 14px; border-radius: 18px; background: rgba(255, 255, 255, .045); border: 1px solid rgba(143, 233, 207, .16); box-shadow: none; transform: none; min-width: 0; overflow: hidden; }
+.mub-guide.gd-top .gd-s .gd-n { margin: 0; width: 34px; height: 34px; font-size: 19px; box-shadow: 0 0 0 4px rgba(255, 203, 5, .16); grid-column: 1; }
+.mub-guide.gd-top .gd-b { grid-column: 2; min-width: 0; } .mub-guide.gd-top .gd-art { grid-column: 3; order: 0; height: 52px; width: 52px; padding: 0; overflow: hidden; place-items: center; }
+.mub-guide.gd-top .gd-art svg { max-height: 50px; max-width: 50px; width: auto; filter: none; } .mub-guide.gd-top .gd-art .gd-bus { width: 52px !important; animation: none; }
+.mub-guide.gd-top .gd-b > b:first-child { font-size: 16px; margin-bottom: 2px; } .mub-guide.gd-top .gd-b > span { font-size: 13.5px; line-height: 1.6; } .mub-guide.gd-top .gd-b > span b { font-size: 14.5px; }
+.mub-guide.gd-top .gd-b em { font-size: 12.5px; padding: 0 9px; margin-top: 2px; } .mub-guide.gd-top .gd-b > .gd-tags { display: none; }
+.mub-guide.gd-top .gd-s.now { border-color: #ffcb05; background: rgba(255, 203, 5, .1); box-shadow: 0 0 0 1px #ffcb05; transform: none; }
+.mub-pulse .p-notes { padding: 0; } .mub-pulse .p-notes .gd-more { margin-top: 0; border-top: 0; }
+@media (max-width: 980px) { .mub-guide.gd-top .gd-l { grid-template-columns: 1fr; gap: 8px; } .mub-guide.gd-top .gd-s { padding: 10px 12px; } .mub-guide.gd-top .gd-art { height: 44px; width: 44px; } .mub-guide.gd-top .gd-art svg { max-height: 42px; max-width: 42px; } .mub-guide.gd-top .gd-art .gd-bus { width: 44px !important; } .mub-guide.gd-top .gd-s { grid-template-columns: 34px minmax(0, 1fr) 44px; } }
+@media (max-width: 639px) { .mub-guide.gd-top { padding: 12px 12px 14px; } .mub-guide.gd-top .gd-b > b:first-child { font-size: 15px; } .mub-guide.gd-top .gd-b > span { font-size: 13px; } }
+.mub-guide.gd-top .gd-s > * { align-self: center; } .mub-guide.gd-top .gd-art { display: grid; place-items: center; align-self: center; }
+.mub-guide.gd-top .gd-art svg { margin: 0; }
+.mub-guide.gd-top .gd-s .gd-n, .mub-guide.gd-top .gd-b, .mub-guide.gd-top .gd-art { grid-row: 1; }
