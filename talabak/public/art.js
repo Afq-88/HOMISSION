@@ -72,26 +72,31 @@
   }
 
   // ---------- أيقونات الخدمات (مرسومة على لوحة ملوّنة؛ currentColor = لون الخط) ----------
-  const wheel = (x, y) => `<g class="a-wheel"><circle cx="${x}" cy="${y}" r="8" fill="#14173f"/><circle cx="${x}" cy="${y}" r="3" fill="#ffcb05"/><path d="M${x} ${y - 6}v12M${x - 6} ${y}h12" stroke="#ffcb05" stroke-width="1.4"/></g>`;
-  const wins = (xs, y, w, h, o) => xs.map(x => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="currentColor" opacity="${o}"/>`).join('');
-  const icons = {
-    subscriptions: `<svg viewBox="0 0 120 90"><g class="a-card"><rect x="20" y="22" width="66" height="44" rx="8" fill="#fff"/><rect x="20" y="32" width="66" height="9" fill="currentColor" opacity=".35"/><rect x="28" y="49" width="24" height="5" rx="2.5" fill="currentColor" opacity=".5"/><circle cx="74" cy="54" r="6.5" fill="#ffcb05"/></g><g class="a-waves" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M95 36q9 11 0 22" opacity=".95"/><path d="M103 29q14 18 0 36" opacity=".6"/></g></svg>`,
-    charter: `<svg viewBox="0 0 120 90"><g class="a-bus"><rect x="8" y="26" width="104" height="38" rx="10" fill="#fff"/><rect x="8" y="49" width="104" height="7" fill="currentColor" opacity=".45"/>${wins([15, 39, 57, 75], 32, 15, 13, '.32')}<path class="a-star" d="M97 31l2.7 5.4 6 .9-4.3 4.2 1 5.9-5.4-2.8-5.4 2.8 1-5.9-4.3-4.2 6-.9z" fill="#ffcb05"/>${wheel(34, 66)}${wheel(88, 66)}</g></svg>`,
-    ads: `<svg viewBox="0 0 120 90"><g class="a-bus"><rect x="8" y="30" width="104" height="36" rx="10" fill="#fff"/><g fill="currentColor" opacity=".55"><path d="M20 48l8-8 8 8-8 8z"/><path d="M40 48l8-8 8 8-8 8z"/><path d="M60 48l8-8 8 8-8 8z"/><path d="M80 48l8-8 8 8-8 8z"/></g>${wheel(34, 68)}${wheel(88, 68)}</g><g class="a-sparks" fill="#ffcb05"><path d="M18 16l2.5 6.5 6.5 2.5-6.5 2.5L18 34l-2.5-6.5L9 25l6.5-2.5z"/><path d="M98 10l1.8 4.7 4.7 1.8-4.7 1.8L98 23l-1.8-4.7-4.7-1.8 4.7-1.8z" opacity=".8"/></g></svg>`,
-    towing: `<svg viewBox="0 0 120 90"><g class="a-truck"><rect x="8" y="42" width="62" height="16" rx="4" fill="#fff"/><path d="M72 34h18l12 14v12H72z" fill="#fff"/><path d="M78 38h10l8 9H78z" fill="currentColor" opacity=".35"/><path class="a-boom" d="M26 42L56 14" stroke="#ffcb05" stroke-width="6" stroke-linecap="round"/><g class="a-hook"><path d="M56 14v22" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M56 36q-6 0-6 5t6 4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g>${wheel(26, 62)}${wheel(58, 62)}${wheel(90, 62)}</g></svg>`,
-    workshop: `<svg viewBox="0 0 120 90"><g class="a-gear"><circle cx="46" cy="46" r="19" fill="none" stroke="#fff" stroke-width="11" stroke-dasharray="7.4 7.4"/><circle cx="46" cy="46" r="14" fill="#fff"/><circle cx="46" cy="46" r="6" fill="currentColor" opacity=".5"/></g><g class="a-wrench" transform="rotate(38 82 46)"><rect x="77" y="26" width="10" height="46" rx="5" fill="#ffcb05"/><path d="M71 22a11 11 0 1 1 22 0v8H71z" fill="#ffcb05"/><rect x="78" y="14" width="8" height="12" fill="currentColor" opacity=".9"/></g></svg>`,
-    other: `<svg viewBox="0 0 120 90"><g class="a-chat1"><path d="M22 20h50a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H44l-14 11V56h-8a8 8 0 0 1-8-8V28a8 8 0 0 1 8-8z" fill="#fff"/><circle cx="36" cy="38" r="3.4" fill="currentColor" opacity=".55"/><circle cx="48" cy="38" r="3.4" fill="currentColor" opacity=".55"/><circle cx="60" cy="38" r="3.4" fill="currentColor" opacity=".55"/></g><g class="a-chat2"><path d="M70 50h26a8 8 0 0 1 8 8v12a8 8 0 0 1-8 8h-4v9l-11-9H70a8 8 0 0 1-8-8V58a8 8 0 0 1 8-8z" fill="#ffcb05"/></g></svg>`,
+  // ---------- أيقونات الخدمات: شارة كلاسيكية كريمية بإطار ذهبي مزدوج ----------
+  const NV = '#14173f', CR = '#f6efd9', GD = '#d9a82b';
+  const sk = (w, f = 'none') => `fill="${f}" stroke="${NV}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+  const starP = (cx, cy, r) => { let p = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, R = i % 2 ? r * .45 : r; p += (i ? 'L' : 'M') + (cx + R * Math.cos(a)).toFixed(1) + ' ' + (cy + R * Math.sin(a)).toFixed(1); } return p + 'Z'; };
+  const glyph = {
+    subscriptions: `<path d="M42 22L50 6l8 16" ${sk(4)}/><rect x="27" y="22" width="46" height="64" rx="8" ${sk(4.4)}/><rect x="41" y="28" width="18" height="5" rx="2.5" fill="${NV}"/><circle cx="50" cy="51" r="9" ${sk(3.6, GD)}/><path d="M35 69h30M38 77h24" ${sk(4)}/>`,
+    charter: `<path d="M8 66V40a9 9 0 0 1 9-9h46q9 0 15 8l11 15v12a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" ${sk(4.4)}/><path d="M15 38h22v14H15zM41 38h22v14H41zM69 38l11 14H69z" ${sk(3.4)}/><path d="M8 59h84" ${sk(4)}/><circle cx="28" cy="70" r="8.5" fill="${NV}"/><circle cx="74" cy="70" r="8.5" fill="${NV}"/><path d="${starP(50, 24, 7)}" ${sk(3.6, GD)}/>`,
+    ads: `<path d="M8 28h84l-9 20 9 20H8l9-20z" ${sk(4.4)}/><path d="${starP(50, 48, 13)}" ${sk(3.6, GD)}/><path d="M24 78h52" ${sk(4)}/><path d="M88 14l2 4.6 4.6 2-4.6 2-2 4.6-2-4.6-4.6-2 4.6-2z" ${sk(2.4, GD)}/>`,
+    towing: `<path d="M6 66L58 46l4 9L10 76z" ${sk(4.4)}/><path d="M62 42h16l14 16v14H62z" ${sk(4.4)}/><path d="M67 46h9l10 12H67z" ${sk(3.4)}/><g transform="rotate(-20 34 48)"><rect x="16" y="38" width="42" height="13" rx="6" ${sk(3.6, GD)}/><path d="M26 38q5-8 14-8h5q6 0 9 8z" ${sk(3.6, GD)}/><circle cx="26" cy="53" r="4" fill="${NV}"/><circle cx="48" cy="53" r="4" fill="${NV}"/></g><circle cx="30" cy="78" r="7.5" fill="${NV}"/><circle cx="56" cy="78" r="7.5" fill="${NV}"/><circle cx="82" cy="78" r="7.5" fill="${NV}"/>`,
+    workshop: `<path d="M6 70v-9q0-5 5-6l11-3 10-14h30l14 14 12 3q5 1 5 6v9z" ${sk(4.4)}/><path d="M36 42h17v11H28zM58 42h10l9 11H58z" ${sk(3.4)}/><circle cx="26" cy="72" r="9" fill="${NV}"/><circle cx="74" cy="72" r="9" fill="${NV}"/><g transform="translate(78 22) rotate(40)"><rect x="-5" y="2" width="10" height="44" rx="5" ${sk(3.6, GD)}/><circle cx="0" cy="-6" r="13" ${sk(3.6, GD)}/><rect x="-5" y="-25" width="10" height="16" fill="${CR}"/></g>`,
+    other: `<path d="M50 14a36 36 0 1 0 0 72a36 36 0 1 0 0-72zM50 32a18 18 0 1 1 0 36a18 18 0 1 1 0-36z" fill-rule="evenodd" ${sk(4.4)}/><path d="M42 14h16v18H42zM42 68h16v18H42zM14 42h18v16H14zM68 42h18v16H68z" ${sk(3.6, GD)}/>`,
   };
+  const badge = inner => `<svg viewBox="0 0 120 90" aria-hidden="true" class="kbadge"><circle cx="60" cy="45" r="39" fill="${CR}" stroke="${GD}" stroke-width="3"/><circle cx="60" cy="45" r="34" fill="none" stroke="${NV}" stroke-width="1.2"/><circle cx="60" cy="45" r="31.5" fill="none" stroke="${GD}" stroke-width=".8" stroke-dasharray="1.6 2.4"/>${inner}</svg>`;
+  const icons = Object.fromEntries(Object.entries(glyph).map(([k, g]) => [k, badge(`<g transform="translate(60 45) scale(.47) translate(-50 -50)">${g}</g>`)]));
+  // ألوان بطاقات الخدمات: درجات رصينة تنتهي بالكحلي
   const lines = {
-    subscriptions: ['#2f6fe0', '#1c4cb4'], charter: ['#6c47d8', '#46299f'], ads: ['#f0901f', '#c4600a'],
-    towing: ['#dc4a40', '#a52a26'], workshop: ['#17a37b', '#0c7152'], other: ['#35378f', '#232562'],
+    subscriptions: ['#2b4fa8', '#14173f'], charter: ['#4b3a96', '#14173f'], ads: ['#a8671b', '#2a1a0a'],
+    towing: ['#a63a33', '#2a0f12'], workshop: ['#1c7a5c', '#0c2a2a'], other: ['#33368a', '#14173f'],
   };
-  // خدمة جديدة: لون ثابت يتنوّع بحسب معرّفها، فلا تتشابه البطاقات المخصّصة
-  const PAL = [['#0e8f9c', '#0a6670'], ['#c0397a', '#8d2257'], ['#7a8f0e', '#566608'], ['#2a7fd1', '#1a58a0'], ['#b5651d', '#8a4a10'], ['#5a4fd6', '#3b32a6'], ['#1f9d55', '#146d3a']];
+  const PAL = [['#1f7f8c', '#0c2b3a'], ['#9a3269', '#2a1030'], ['#6b7d12', '#1f2a0a'], ['#2a6db8', '#0e1f4a'], ['#97561a', '#2a1708'], ['#5646c4', '#1a1550'], ['#1f8a4e', '#0c2a1c']];
   const lineOf = id => lines[id] || PAL[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % PAL.length];
   const DEF_ICON = { subscriptions: '🎫', charter: '🚌', ads: '📢', towing: '🚛', workshop: '🔧', other: '💬' };
-  const emo = e => `<span class="emo-art">${String(e).replace(/[<>&"']/g, '')}</span>`;
-  // رسمة الخدمة: الرسمة المدمجة للخدمات الأصلية، وإلا الأيقونة التي اختارها المدير
+  // أيقونة اختارها المدير (إيموجي) داخل نفس الشارة
+  const emo = e => badge(`<text x="60" y="58" text-anchor="middle" font-size="34" style="font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif">${String(e).replace(/[<>&"']/g, '')}</text>`);
+  // رسمة الخدمة: شارة الخدمة الأصلية، أو الإيموجي الذي اختاره المدير (للخدمات الجديدة أو إن غيّر أيقونة أصلية)
   const icon = (id, sv) => { const e = sv && sv.icon; if (e && (sv.custom || !icons[id] || e !== DEF_ICON[id])) return emo(e); return icons[id] || icons.other; };
   const AR = '٠١٢٣٤٥٦٧٨٩';
   const num = n => String(n).replace(/\d/g, d => AR[d]);

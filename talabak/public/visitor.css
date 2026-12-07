@@ -320,3 +320,9 @@ body.lang-si .brand b, body.lang-ta .brand b { font-size: 16px; line-height: 1.3
 @media (max-width: 640px) { .routes > .rcard { flex-basis: 100%; } .rt-body { align-items: flex-start; text-align: start; padding: 14px 14px 16px; justify-content: center; } .rt-body b { min-height: 0; justify-content: flex-start; } .rt-body small { margin-inline: 0; max-width: none; } }
 .routes { align-items: stretch; } .routes > .rcard { height: auto; align-self: stretch; }
 .routes > .rcard .rt-art { flex: none; }
+
+/* شارة الخدمة: أكبر قليلًا وبظل ناعم، دون حركة الأيقونات القديمة */
+.rt-art .kbadge { inset: 8px 0 0; width: 62%; max-width: 168px; height: calc(100% - 8px); filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .35)); }
+.svc-head .art .kbadge { position: static; width: 100%; height: 100%; max-width: none; filter: none; }
+.rcard:hover .rt-art .kbadge { transform: scale(1.06) rotate(-1.5deg); }
+@media (max-width: 640px) { .rt-art .kbadge { width: 84%; } }
