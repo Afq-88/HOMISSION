@@ -326,3 +326,32 @@ body.lang-si .brand b, body.lang-ta .brand b { font-size: 16px; line-height: 1.3
 .svc-head .art .kbadge { position: static; width: 100%; height: 100%; max-width: none; filter: none; }
 .rcard:hover .rt-art .kbadge { transform: scale(1.06) rotate(-1.5deg); }
 @media (max-width: 640px) { .rt-art .kbadge { width: 84%; } }
+
+/* ======================================================================
+   نظام الخطوط والمسافات — الخطوة الأولى (اختيار الخدمة)
+   مقياس الخطوط: عنوان ٢٢–٣٢ / وصف ١٥ / عنوان البطاقة ١٨ / وصف البطاقة ١٤
+   مقياس المسافات (٤ بكسل): ٨ · ١٢ · ١٦ · ٢٤ · ٣٢
+   ====================================================================== */
+.sec-h { margin: 0 0 24px; }
+.sec-h h2 { font-size: clamp(23px, 5.6vw, 32px); line-height: 1.4; margin: 0 0 8px; text-wrap: balance; }
+.sec-h p { font-size: 15px; line-height: 1.85; margin: 0 auto; max-width: 40ch; text-wrap: balance; }
+.rt-body b { font-size: 18px; line-height: 1.5; }
+.rt-body small { font-size: 14px; line-height: 1.7; }
+.rt-body { gap: 6px; padding: 18px 20px 22px; }
+.rt-art { height: clamp(116px, 12.5vw, 136px); }
+
+@media (max-width: 640px) {
+  .sec-h { margin-bottom: 20px; } .sec-h p { font-size: 14.5px; }
+  .routes { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: 12px; }
+  .routes > .rcard { display: grid; grid-template-columns: 104px minmax(0, 1fr); flex: none; min-width: 0; border-radius: 20px; overflow: hidden; height: auto; }
+  .routes > .rcard .rt-art { grid-column: 1; grid-row: 1; width: 104px; height: auto !important; min-height: 0; align-self: stretch; border-radius: 0; }
+  .routes > .rcard .rt-body { grid-column: 2; grid-row: 1; align-items: flex-start; justify-content: center; text-align: start; gap: 4px; padding: 14px 16px; }
+  .rt-art .kbadge, .rt-art .emo-art { width: 78px; max-width: 78px; height: 78px; margin: auto; inset: 0; }
+  .rt-art .emo-art { font-size: 40px; }
+  .rt-body b { font-size: 17px; min-height: 0; justify-content: flex-start; text-align: start; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .rt-body small { font-size: 13.5px; line-height: 1.65; max-width: none; margin: 0; text-align: start; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .rt-go { display: none; }
+}
+@media (min-width: 641px) and (max-width: 860px) { .rt-body { padding: 16px 16px 20px; } .rt-body b { font-size: 17px; } }
+/* العنوان يلتصق بوصفه: يُحجز له سطران ثم يُحاذى للأسفل، فتتساوى المسافة بين العنوان والوصف في كل البطاقات */
+@media (min-width: 641px) { .rt-body { gap: 0; padding: 16px 20px 22px; } .rt-body b { align-items: flex-end; min-height: 3em; margin-bottom: 8px; } .rt-body small { margin-top: 0; } }
