@@ -301,8 +301,6 @@ footer{background:var(--indigo-ink);color:#A9A7C9;font-size:14px;padding:0 0 26p
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1100' height='150' viewBox='0 0 1100 150' fill='none' stroke='%23CFCCBF' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M40 150V96h46v54M52 108h22M52 120h22M52 132h22'/%3E%3Cpath d='M118 150V70h34v80M126 82h18M126 94h18M126 106h18M126 118h18'/%3E%3Cpath d='M196 150 204 38l8 112M204 38V22'/%3E%3Cellipse cx='204' cy='84' rx='20' ry='13'/%3E%3Cellipse cx='204' cy='58' rx='11' ry='8'/%3E%3Cpath d='M246 150 252 62l6 88'/%3E%3Cellipse cx='252' cy='98' rx='15' ry='11'/%3E%3Cpath d='M170 150 174 76l4 74'/%3E%3Cpath d='M318 150V104h58v46M330 116h34M330 128h34'/%3E%3Cpath d='M418 150V112c0-18 44-18 44 0v38M440 98v-10M478 150V72l5-8 5 8v78M474 92h18'/%3E%3Cpath d='M548 150V50l6-10h4V14M558 40h4l6 10v100'/%3E%3Cellipse cx='558' cy='50' rx='17' ry='5'/%3E%3Cpath d='M620 150V88h40v62M630 100h20M630 112h20M630 124h20'/%3E%3Cpath d='M704 150V34l14-18 16 24v110M704 60l30 10M704 90l30 10'/%3E%3Cpath d='M776 150V80h50v70M788 92h26M788 104h26M788 116h26M788 128h26'/%3E%3Cpath d='M872 150v-34M872 116c-10-14-22-12-26-6M872 116c10-14 22-12 26-6M872 116c-4-14-14-18-20-16M872 116c4-14 14-18 20-16'/%3E%3Cpath d='M930 150V98h62v52M942 110h38M942 122h38M942 134h38'/%3E%3Cpath d='M1030 150V76h34v74M1038 88h18M1038 100h18M1038 112h18'/%3E%3C/svg%3E") left 4% bottom/auto 100% no-repeat}
 .hero .wrap{z-index:1}
 .hero-road{position:absolute;inset-inline:0;bottom:3px;height:26px;pointer-events:none;overflow:hidden}
-.hero-road i{position:absolute;bottom:0;width:58px;height:26px;background:var(--kp-bus) center bottom/contain no-repeat;animation:drive 34s linear infinite}
-@keyframes drive{0%{right:-80px}55%,100%{right:calc(100% + 80px)}}
 
 .hero h1{animation:kp-in .7s var(--kp-ease) both}
 .hero h1::after{transform-origin:right;animation:rule .6s .45s var(--kp-ease) both}
@@ -561,18 +559,18 @@ footer{background:var(--indigo-ink);color:#A9A7C9;font-size:14px;padding:0 0 26p
   repeating-linear-gradient(90deg,#fff 0 34px,transparent 34px 80px) 0 62%/100% 3px no-repeat,
   linear-gradient(180deg,#FFC93C 0 4px,#14133A 4px 5px,#27255F 5px 100%)}
 /* the bus: the same K-Bus model as the 3D pages, seen from the kerb, wheels turning on the road */
-.st-bus{--bw:clamp(118px,11vw,196px);position:absolute;left:0;bottom:calc(var(--road) * .22);width:var(--bw);animation:drive 44s linear infinite;will-change:transform}
-.st-bob{position:relative;isolation:isolate;animation:bob .62s ease-in-out infinite alternate}
-.st-bob img{display:block;width:100%;height:auto}
+.st-bus{--bw:clamp(118px,11vw,196px);position:absolute;left:100%;bottom:calc(var(--road) * .22);width:var(--bw);animation:stdrive 44s linear infinite}
+.st-bob{position:relative;top:0;animation:stbob .62s ease-in-out infinite alternate}
+.st-bob img{display:block;position:relative;width:100%;height:auto}
 /* clean wheel discs (rendered from the same model) turn exactly on the wheel centres; a fixed highlight sits on top so the light does not spin */
-.st-bob .w{position:absolute;top:66.44%;width:9.45%;aspect-ratio:1;margin:-.15% 0 0 -.15%}
-.st-bob .w b{position:absolute;inset:0;border-radius:50%;background:url(../assets/hero-wheel.webp) center/100% 100%;animation:spin 1.3s linear infinite}
+.st-bob .w{position:absolute;top:66.19%;width:9.6%;height:0;padding-bottom:9.6%}
+.st-bob .w b{position:absolute;inset:0;border-radius:50%;background:url(../assets/hero-wheel.webp) center/100% 100%;animation:stspin 1.3s linear infinite}
 .st-bob .w::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.16),transparent 55%)}
-.st-bob .w.a{left:14.56%}.st-bob .w.b{left:75.23%}
-.st-bob::after{content:"";position:absolute;left:5%;right:1%;bottom:-3%;height:10%;z-index:-1;background:radial-gradient(ellipse at center,rgba(10,9,40,.5),transparent 70%)}
-@keyframes drive{from{transform:translateX(100vw)}to{transform:translateX(calc(-1 * var(--bw) - 40px))}}
-@keyframes bob{to{transform:translateY(-1.4px)}}
-@keyframes spin{to{transform:rotate(-360deg)}}
+.st-bob .w.a{left:14.485%}.st-bob .w.b{left:75.155%}
+.st-bob::before{content:"";position:absolute;left:5%;right:1%;bottom:-3%;height:10%;background:radial-gradient(ellipse at center,rgba(10,9,40,.5),transparent 70%)}
+@keyframes stdrive{from{left:100%}to{left:calc(-1 * var(--bw) - 40px)}}
+@keyframes stbob{to{top:-1.4px}}
+@keyframes stspin{to{transform:rotate(-360deg)}}
 /* the stop sign becomes a billboard on two steel legs, standing on the pavement */
 .hero[data-street] .hero-side{align-self:stretch;display:flex;flex-direction:column;padding:39px 0 0}
 .hero[data-street] .hero-side::before{display:none}
