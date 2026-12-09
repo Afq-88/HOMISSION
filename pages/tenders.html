@@ -14,6 +14,21 @@ function fix(){busy=0;var els=document.body?document.body.querySelectorAll('*'):
 function sched(){if(busy)return;busy=1;setTimeout(fix,250)}
 function go(){fix();try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(x){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();window.addEventListener('load',function(){setTimeout(fix,600)})})();
+/* app mode: wide data tables become stacked cards (cells get their column title) */
+(function(){var d=document.documentElement;if(!d.classList.contains('kp-app'))return;var busy=0;
+function run(){busy=0;var ts=document.querySelectorAll('table:not(.kp-st):not(.kp-keep)');for(var i=0;i<ts.length;i++){var t=ts[i];var hs=t.querySelectorAll('thead th');if(hs.length<4)continue;var labs=[];for(var k=0;k<hs.length;k++)labs.push(hs[k].textContent.trim());var rows=t.querySelectorAll('tbody tr');for(var r=0;r<rows.length;r++){var cs=rows[r].children;for(var c=0;c<cs.length;c++){if(labs[c])cs[c].setAttribute('data-l',labs[c])}}t.classList.add('kp-st')}}
+function sched(){if(busy)return;busy=1;setTimeout(run,200)}
+function go(){run();try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(x){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
+/* siteadmin on a phone: the tool list lives in a full-screen menu opened from a sticky button */
+(function(){var d=document.documentElement;if(!d.classList.contains('kp-app')||d.getAttribute('data-page')!=='siteadmin')return;
+function go(){var a=document.querySelector('body>aside:not(.fh)');if(!a||document.getElementById('kpNavBar'))return;var bar=document.createElement('div');bar.id='kpNavBar';bar.innerHTML='<button type="button" id="kpNavBtn"><i></i>الأدوات</button><span id="kpNavT"></span>';document.body.insertBefore(bar,document.body.firstChild);
+var btn=document.getElementById('kpNavBtn'),T=document.getElementById('kpNavT');
+function set(on){d.classList.toggle('kp-nav-open',on)}
+btn.addEventListener('click',function(){set(!d.classList.contains('kp-nav-open'))});
+a.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.nv-l button');if(b){setTimeout(function(){T.textContent=(b.textContent||'').trim().slice(0,28);set(false);window.scrollTo(0,0)},60)}});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();setInterval(go,1500)})();
 </script><!--/kptc:app-js-->
 <!--kptc:head-js--><script id="kptc-store">
 /* KPTC shared data layer (runs in <head>, before any page script).
@@ -888,6 +903,7 @@ label.f{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--kp-muted
 label.f input,label.f select,label.f textarea{border:1.5px solid var(--kp-line-2);border-radius:4px;padding:10px 12px;font:500 15px var(--f-body);color:var(--kp-ink);background:#fff;width:100%}
 label.f input:focus,label.f select:focus,label.f textarea:focus{outline:0;border-color:var(--kp-indigo);box-shadow:0 0 0 3px rgba(46,44,120,.12)}
 .form{display:grid;gap:14px}
+[hidden]{display:none!important}
 .err{color:var(--kp-bad);font-size:13.5px;font-weight:600;min-height:1.4em}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:2px;background:var(--kp-paper);color:var(--kp-ink);white-space:nowrap}
 .tag.ok{background:#E3F3EB;color:var(--kp-ok)}.tag.warn{background:#FBEFD9;color:#8A5407}.tag.bad{background:#F9E2E0;color:var(--kp-bad)}.tag.in{background:#E4E3F5;color:var(--kp-indigo)}
@@ -1091,9 +1107,214 @@ html.kp-app :is(input[type=checkbox],input[type=radio]){width:22px;height:22px}
 html.kp-app :is(.toast,.kp-toast){bottom:calc(var(--sab,0px) + 88px)!important;max-width:calc(100vw - 24px)!important}
 
 /* floating helpers that duplicate the shell (call pill, chat bubbles) */
-html.kp-app :is(.floating-call,.chat-fab,.kp-fab,#chatFab,#cwFab,#aiFab,.fab-badge){display:none!important}
+html.kp-app :is(.floating-call,.chat-fab,#chatFab,#cwFab){display:none!important}
+html.kp-app:not([data-page=reai]):not([data-page=adminai]) :is(.kp-fab,#aiFab,.fab-badge){display:none!important}
+html.kp-app :is([data-page=reai],[data-page=adminai]) .fab-main{bottom:calc(var(--sab,0px) + 16px)}
 html.kp-app[data-page=reclient] .filter-sec{position:static!important}
 html.kp-app :is(.toast,.flash){z-index:60}
+
+/* ═══════════ ROUTES ═══════════ */
+html.kp-app[data-page=routes] .page-hero{padding:14px 0 0!important}
+html.kp-app[data-page=routes] .hero-top{display:block!important;margin:0 0 12px!important}
+html.kp-app[data-page=routes] .hero-top>div:first-child>div,html.kp-app[data-page=routes] .live-badge{display:none!important}
+html.kp-app[data-page=routes] .page-hero h1{font-size:25px!important;line-height:1.25;margin:0}
+html.kp-app[data-page=routes] .page-hero{padding-inline:16px!important}
+html.kp-app[data-page=routes] .search-box{margin:0 -16px;border-radius:24px 24px 0 0!important;padding:16px 16px 14px!important}
+html.kp-app[data-page=routes] .search-row{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;position:relative}
+html.kp-app[data-page=routes] .search-row .s-field{grid-column:1/-1;background:#F4F3FA;border-radius:16px;padding:9px 14px 4px}
+html.kp-app[data-page=routes] .search-row .s-field:nth-of-type(3){grid-column:1}
+html.kp-app[data-page=routes] .s-field label{display:block;font-size:12.5px;color:#6B6A8C}
+html.kp-app[data-page=routes] .s-input{border:0!important;background:transparent!important;padding:2px 0 6px!important;font-weight:700;color:#14133A;min-height:36px}
+html.kp-app[data-page=routes] .swap-btn{position:absolute;left:12px;top:78px;z-index:2;width:42px;height:42px;border-radius:50%;background:#fff;border:2px solid #E3E2EF;color:#2E2C78;font-size:18px;padding:0;box-shadow:0 6px 14px -6px rgba(31,29,92,.4)}
+html.kp-app[data-page=routes] .btn-search{grid-column:2;align-self:end;height:56px;border-radius:16px;font-size:16px;font-weight:800}
+html.kp-app[data-page=routes] .search-quick{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:12px -16px 0;padding:2px 16px;scrollbar-width:none}
+html.kp-app[data-page=routes] .search-quick::-webkit-scrollbar{display:none}
+html.kp-app[data-page=routes] .search-quick>span{display:none}
+html.kp-app[data-page=routes] .quick-tag{flex:0 0 auto;white-space:nowrap;background:#F4F3FA;border:0;border-radius:999px;padding:10px 14px;font-weight:700;color:#2E2C78}
+html.kp-app[data-page=routes] .main{display:flex!important;flex-direction:column;padding:0!important}
+html.kp-app[data-page=routes] .map-panel{order:1;padding:0!important}
+html.kp-app[data-page=routes] #mapView{height:46vh!important;min-height:300px!important}
+html.kp-app[data-page=routes] .sidebar{order:2;padding:0!important}
+html.kp-app[data-page=routes] .route-list{display:flex!important;flex-direction:column;gap:10px;overflow:visible!important;padding:4px 0 24px;grid-auto-flow:row}
+html.kp-app[data-page=routes] .route-card{width:auto!important;border-radius:18px!important;padding:14px!important}
+html.kp-app[data-page=routes] .filter-tabs{overflow-x:auto;scrollbar-width:none;gap:6px}
+html.kp-app[data-page=routes] .filter-tab{flex:0 0 auto;border-radius:999px!important;border:1px solid #E3E2EF!important;padding:10px 16px!important;min-height:42px}
+html.kp-app[data-page=routes] .filter-tab.active{background:#2E2C78!important;color:#fff!important;border-color:#2E2C78!important}
+html.kp-app[data-page=routes] .map-toolbar{padding:10px 12px;gap:8px;flex-wrap:wrap}
+html.kp-app[data-page=routes] .map-toolbar-title{flex:1 0 100%;font-size:15px}
+html.kp-app[data-page=routes] .route-card{padding:12px 14px!important}
+html.kp-app[data-page=routes] .route-card .rc-path{display:none!important}
+
+/* ═══════════ SUBS ═══════════ */
+html.kp-app[data-page=subs] .page-hero{padding:14px 16px 0!important}
+html.kp-app[data-page=subs] .hero-tag{display:none!important}
+html.kp-app[data-page=subs] .hero-inner p{display:none}
+html.kp-app[data-page=subs] .hero-tabs{margin:14px 0 0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;background:rgba(255,255,255,.1);padding:4px;border-radius:16px}
+html.kp-app[data-page=subs] .hero-tab{border-radius:12px!important;padding:10px 4px!important;font-size:14px!important;display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap}
+html.kp-app[data-page=subs] .tab-badge{position:static!important;font-size:11px}
+html.kp-app[data-page=subs] .content{padding:16px!important}
+html.kp-app[data-page=subs] .sub-hero-grid{display:flex!important;flex-direction:column;gap:14px}
+html.kp-app[data-page=subs] .sub-card{padding:18px 18px 16px!important;border-radius:22px!important;display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center}
+html.kp-app[data-page=subs] .sub-card>*{grid-column:1/-1}
+html.kp-app[data-page=subs] .sub-icon{display:none}
+html.kp-app[data-page=subs] .sub-title{grid-column:1;font-size:17px!important;margin:0!important}
+html.kp-app[data-page=subs] .sub-price-wrap{grid-column:2;grid-row:1/3;margin:0!important;text-align:left}
+html.kp-app[data-page=subs] .sub-price{font-size:40px!important;line-height:1}
+html.kp-app[data-page=subs] .sub-period{grid-column:1;margin:2px 0 8px!important;font-size:13px!important}
+html.kp-app[data-page=subs] .sub-savings{margin:0 0 6px!important;font-size:13px!important}
+html.kp-app[data-page=subs] .sub-feats{margin:6px 0 14px!important}
+html.kp-app[data-page=subs] .sub-feat:nth-child(n+4){display:none}
+html.kp-app[data-page=subs] .sub-feat{padding:6px 0!important;font-size:14px!important}
+html.kp-app[data-page=subs] .btn-sub{height:52px;border-radius:16px;font-size:16px}
+html.kp-app[data-page=subs] .featured-badge{top:-1px;inset-inline-start:18px;inset-inline-end:auto}
+html.kp-app[data-page=subs] #billingToggle{min-height:0}
+
+/* ═══════════ UMRAH ═══════════ */
+html.kp-app[data-page=umrah] .hero-sub{display:none}
+html.kp-app[data-page=umrah] .hero-content{padding:16px 16px 14px!important}
+html.kp-app[data-page=umrah] .hero-stats{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px!important;padding:0!important;border:0!important}
+html.kp-app[data-page=umrah] .hero-stats>*{border:0!important;background:rgba(255,255,255,.1);border-radius:16px;padding:10px 12px!important;text-align:center}
+html.kp-app[data-page=umrah] .hero-stats>.hstat-div,html.kp-app[data-page=umrah] .hero-stats>.hstat:nth-of-type(n+5){display:none}
+html.kp-app[data-page=umrah] .hero h1{font-size:25px!important}
+html.kp-app[data-page=umrah] .wizard-steps{padding:10px 8px!important;overflow-x:auto;scrollbar-width:none}
+html.kp-app[data-page=umrah] .trips-filter{padding:12px 16px!important;gap:8px!important;overflow-x:auto;flex-wrap:nowrap!important;scrollbar-width:none}
+html.kp-app[data-page=umrah] .trips-filter>*{flex:0 0 auto;white-space:nowrap}
+html.kp-app[data-page=umrah] .trips-filter>div{display:none!important}
+html.kp-app[data-page=umrah] .trips-grid{gap:10px!important;padding:0 16px 16px!important}
+html.kp-app[data-page=umrah] .trip-card{border-radius:18px!important;overflow:hidden}
+html.kp-app[data-page=umrah] .trip-route{display:none!important}
+html.kp-app[data-page=umrah] .trip-date-col{min-width:64px!important;padding:10px 6px!important}
+html.kp-app[data-page=umrah] .step-nav{padding:10px 16px calc(10px + var(--sab,0px))!important;box-shadow:0 -10px 24px -14px rgba(20,19,58,.4)}
+html.kp-app[data-page=umrah] .step-nav button{min-height:48px;border-radius:14px;font-size:15px}
+
+/* ═══════════ VIP ═══════════ */
+html.kp-app[data-page=vip] .booking-layout{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
+html.kp-app[data-page=vip] .tab-content{padding:0!important}
+html.kp-app[data-page=vip] .main-content{padding:14px 12px!important}
+html.kp-app[data-page=vip] .form-card{border-radius:20px!important}
+html.kp-app[data-page=vip] .form-card-body{padding:16px 14px!important}
+html.kp-app[data-page=vip] .field-grid{grid-template-columns:1fr 1fr!important;gap:10px!important}
+html.kp-app[data-page=vip] .field-grid .field.full,html.kp-app[data-page=vip] .field-grid .field:has(textarea){grid-column:1/-1}
+html.kp-app[data-page=vip] .bus-types{grid-template-columns:1fr 1fr!important;gap:10px!important}
+html.kp-app[data-page=vip] .order-panel{position:static!important;border-radius:20px!important}
+html.kp-app[data-page=vip] .f-input,html.kp-app[data-page=vip] .f-select{min-width:0;width:100%}
+
+/* ═══════════ WINCH ═══════════ */
+html.kp-app[data-page=winch] .hero-sub,html.kp-app[data-page=winch] .hero-stats{display:none!important}
+html.kp-app[data-page=winch] .hero-content{padding:16px!important}
+html.kp-app[data-page=winch] .hero h1{font-size:25px!important;margin-bottom:12px}
+html.kp-app[data-page=winch] .emergency-number{padding:14px!important;margin:0 0 12px!important}
+html.kp-app[data-page=winch] .hero-actions{display:grid!important;grid-template-columns:1.3fr 1fr;gap:10px}
+html.kp-app[data-page=winch] .hero-actions>*{min-height:50px;justify-content:center}
+html.kp-app[data-page=winch] .form-card{border-radius:20px!important}
+html.kp-app[data-page=winch] .main-tabs{border-radius:0!important}
+
+/* ═══════════ LOST ═══════════ */
+html.kp-app[data-page=lost] .found-status-tag{position:static!important;display:inline-block;margin:4px 0 6px}
+html.kp-app[data-page=lost] .found-card{border-radius:18px!important}
+html.kp-app[data-page=lost] .lf-t::before{display:none!important}
+html.kp-app [hidden]{display:none!important}
+
+/* ═══════════ ACCOUNT ═══════════ */
+html.kp-app[data-page=account] .kp-hero p{display:none!important}
+html.kp-app[data-page=account] .auth{display:flex!important;flex-direction:column-reverse;gap:14px;border:0!important;background:none!important;box-shadow:none!important}
+html.kp-app[data-page=account] .auth-b{border-radius:22px;background:#fff;padding:18px 16px!important;box-shadow:0 14px 30px -20px rgba(31,29,92,.45)}
+html.kp-app[data-page=account] .auth-a{border-radius:22px;padding:18px 18px 10px!important}
+html.kp-app[data-page=account] .auth-a h2{font-size:19px!important;margin:0 0 6px}
+html.kp-app[data-page=account] .auth-a li{font-size:14px;padding:9px 0}
+html.kp-app[data-page=account] .seg button{min-height:46px}
+
+/* stacked tables */
+html.kp-app table.kp-st,html.kp-app table.kp-st tbody{display:block;width:100%!important;min-width:0!important}
+html.kp-app table.kp-st thead{display:none}
+html.kp-app table.kp-st tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding:14px;margin:0 0 10px;border:1px solid var(--line-2,#E3E2EF);border-radius:18px;background:#fff}
+html.kp-app table.kp-st td{display:block;padding:0!important;border:0!important;min-width:0;font-size:14.5px;overflow-wrap:break-word;text-align:start!important}
+html.kp-app table.kp-st td::before{content:attr(data-l);display:block;font-size:12.5px;color:#6B6A8C;margin-bottom:1px}
+html.kp-app table.kp-st td:first-child{grid-column:1/-1}
+html.kp-app .tw{overflow:visible!important}
+
+/* ═══════════ ASSISTANT ═══════════ */
+html.kp-app[data-page=assistant] .demo-card{display:none!important}
+html.kp-app[data-page=assistant] .kp-askchips{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;scrollbar-width:none;margin:10px -16px 0;padding:0 16px}
+html.kp-app[data-page=assistant] .kp-askchips>*{flex:0 0 auto;white-space:nowrap}
+html.kp-app[data-page=assistant] .kp-askbtn{width:100%;height:54px;font-size:17px;border-radius:16px}
+html.kp-app[data-page=assistant] .kp-askrow{display:block}
+html.kp-app[data-page=assistant] .ck-g{display:flex!important;flex-direction:column;gap:8px!important}
+html.kp-app[data-page=assistant] .ck-g>*{display:grid!important;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:12px 14px!important;border-radius:18px!important;min-height:0!important;text-align:start}
+html.kp-app[data-page=assistant] .ck-g>*>:first-child{grid-row:1/3;width:44px;height:44px}
+html.kp-app[data-page=assistant] .ck-g>* :is(h3,b,strong,.t){font-size:16px!important;margin:0!important}
+html.kp-app[data-page=assistant] .ck-h{padding:14px 0 6px!important}
+html.kp-app[data-page=assistant] .ck-h :is(p,small){font-size:14px}
+
+/* ═══════════ ADS ═══════════ */
+html.kp-app[data-page=ads] .hero-right{display:none!important}
+html.kp-app[data-page=ads] .hero{padding-bottom:6px!important}
+html.kp-app[data-page=ads] .page-body{padding:14px 0 0!important}
+html.kp-app[data-page=ads] .main-grid{display:block!important;padding:0 16px}
+html.kp-app[data-page=ads] .main-grid>div{min-width:0}
+html.kp-app[data-page=ads] .sec-header{margin:22px 0 12px!important;text-align:start!important}
+html.kp-app[data-page=ads] .sec-title{font-size:21px!important}
+html.kp-app[data-page=ads] .pkg-grid,html.kp-app[data-page=ads] .why-grid,html.kp-app[data-page=ads] .brands-grid{display:flex!important;gap:12px!important;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:6px 16px 12px;scrollbar-width:none}
+html.kp-app[data-page=ads] .pkg-grid>*,html.kp-app[data-page=ads] .why-grid>*,html.kp-app[data-page=ads] .brands-grid>*{flex:0 0 80%;scroll-snap-align:center;min-width:0}
+html.kp-app[data-page=ads] .why-grid>*{flex-basis:70%}
+html.kp-app[data-page=ads] .brands-grid>*{flex-basis:44%}
+html.kp-app[data-page=ads] .brands-section{padding:16px 0!important}
+html.kp-app[data-page=ads] .positions-grid{grid-template-columns:1fr 1fr!important;gap:10px!important}
+html.kp-app[data-page=ads] .builder-card{border-radius:20px!important}
+html.kp-app[data-page=ads] .stats-section{padding:14px 0!important}
+html.kp-app[data-page=ads] .hero-nums{display:none!important}
+html.kp-app[data-page=ads] .kp-up-g{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;width:auto!important;flex-direction:row!important}
+html.kp-app[data-page=ads] .kp-up-c{min-width:0;width:auto!important;padding:10px!important}
+
+/* ═══════════ RECLIENT ═══════════ */
+html.kp-app[data-page=reclient] .uc-banner{height:76px!important}
+html.kp-app[data-page=reclient] .uc-banner .ki{width:34px;height:34px}
+html.kp-app[data-page=reclient] .uc-features{display:none!important}
+html.kp-app[data-page=reclient] .uc-body{padding:12px 14px!important;gap:4px}
+html.kp-app[data-page=reclient] .units-grid{gap:12px!important}
+html.kp-app[data-page=reclient] .locs-sec,html.kp-app[data-page=reclient] .why-sec{padding:28px 0!important}
+
+/* ═══════════ TENANT ═══════════ */
+html.kp-app[data-page=tenant] .nav{display:none!important}
+html.kp-app[data-page=tenant] .hero-card{display:none!important}
+html.kp-app[data-page=tenant] .hero{padding-bottom:18px!important}
+html.kp-app[data-page=tenant] .kpi-strip{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+html.kp-app[data-page=tenant] .kpi-c{padding:14px 10px!important;min-height:0}
+html.kp-app[data-page=tenant] .g2{display:flex!important;flex-direction:column;gap:14px}
+html.kp-app[data-page=tenant] section{padding-block:22px!important}
+html.kp-app[data-page=tenant] .card-a,html.kp-app[data-page=tenant] .hbtn-p,html.kp-app[data-page=tenant] .hbtn-s{min-height:46px}
+
+/* ═══════════ EXEC ═══════════ */
+html.kp-app[data-page=exec] .metrics-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+html.kp-app[data-page=exec] .metric{padding:16px 10px!important;text-align:center}
+html.kp-app[data-page=exec] .metric-icon{width:40px!important;height:40px!important;margin-inline:auto}
+html.kp-app[data-page=exec] .metric-val{font-size:28px!important}
+html.kp-app[data-page=exec] .metric-lbl{font-size:13.5px!important}
+html.kp-app[data-page=exec] .vc-icon{background:#2E2C78!important;color:#FFC93C!important;width:46px!important;height:46px!important}
+html.kp-app[data-page=exec] .vc-icon :is(svg,i){color:#FFC93C!important;stroke:#FFC93C!important;width:24px;height:24px}
+html.kp-app[data-page=exec] .vision-grid{gap:12px!important}
+html.kp-app[data-page=exec] .vision-card{padding:18px!important}
+html.kp-app[data-page=exec] section{padding-block:36px!important}
+html.kp-app[data-page=exec] .nav .nav-cta{min-height:42px}
+html.kp-app[data-page=realestate] .tb-date{display:none}
+
+/* ═══════════ SITEADMIN ═══════════ */
+html.kp-app[data-page=siteadmin] body>aside:not(.fh){display:none!important}
+html.kp-app[data-page=siteadmin].kp-nav-open body>aside:not(.fh){display:block!important;position:fixed!important;inset:0;z-index:50;overflow:auto;height:auto!important;padding-bottom:30px}
+html.kp-app[data-page=siteadmin] #kpNavBar{display:none}
+html.kp-app[data-page=siteadmin] body:not(.gated) #kpNavBar{display:flex}
+#kpNavBar{position:sticky;top:0;z-index:40;align-items:center;gap:12px;padding:8px 12px;background:#14133A;color:#fff}
+#kpNavBtn{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-radius:14px;background:#FFC93C;color:#14133A;font:800 15px var(--f-body,inherit)}
+#kpNavBtn i{width:16px;height:2px;background:#14133A;box-shadow:0 5px #14133A,0 -5px #14133A}
+#kpNavT{font-weight:700;font-size:15px;color:#fff;opacity:.9}
+
+/* ═══════════ PORTAL ═══════════ */
+html.kp-app[data-page=portal] .main-area{min-width:0!important;flex:1 1 0!important;width:100%!important;max-width:100vw}
+html.kp-app[data-page=portal] .page-view{min-width:0}
+html.kp-app[data-page=portal] .topbar{padding-inline:12px!important}
+html.kp-app[data-page=portal] .tb-user>div,html.kp-app[data-page=portal] .tb-uname,html.kp-app[data-page=portal] .tb-urole{display:none!important}
+html.kp-app[data-page=portal] .tb-user{min-width:0!important;width:auto!important;padding:4px 6px!important;gap:6px}
+html.kp-app.ux2 body{padding-bottom:calc(104px + var(--sab,0px))!important}
 </style><!--/kptc:app-css-->
 </head>
 <body>

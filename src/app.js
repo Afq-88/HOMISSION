@@ -5,3 +5,18 @@ function fix(){busy=0;var els=document.body?document.body.querySelectorAll('*'):
 function sched(){if(busy)return;busy=1;setTimeout(fix,250)}
 function go(){fix();try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(x){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();window.addEventListener('load',function(){setTimeout(fix,600)})})();
+/* app mode: wide data tables become stacked cards (cells get their column title) */
+(function(){var d=document.documentElement;if(!d.classList.contains('kp-app'))return;var busy=0;
+function run(){busy=0;var ts=document.querySelectorAll('table:not(.kp-st):not(.kp-keep)');for(var i=0;i<ts.length;i++){var t=ts[i];var hs=t.querySelectorAll('thead th');if(hs.length<4)continue;var labs=[];for(var k=0;k<hs.length;k++)labs.push(hs[k].textContent.trim());var rows=t.querySelectorAll('tbody tr');for(var r=0;r<rows.length;r++){var cs=rows[r].children;for(var c=0;c<cs.length;c++){if(labs[c])cs[c].setAttribute('data-l',labs[c])}}t.classList.add('kp-st')}}
+function sched(){if(busy)return;busy=1;setTimeout(run,200)}
+function go(){run();try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(x){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
+/* siteadmin on a phone: the tool list lives in a full-screen menu opened from a sticky button */
+(function(){var d=document.documentElement;if(!d.classList.contains('kp-app')||d.getAttribute('data-page')!=='siteadmin')return;
+function go(){var a=document.querySelector('body>aside:not(.fh)');if(!a||document.getElementById('kpNavBar'))return;var bar=document.createElement('div');bar.id='kpNavBar';bar.innerHTML='<button type="button" id="kpNavBtn"><i></i>الأدوات</button><span id="kpNavT"></span>';document.body.insertBefore(bar,document.body.firstChild);
+var btn=document.getElementById('kpNavBtn'),T=document.getElementById('kpNavT');
+function set(on){d.classList.toggle('kp-nav-open',on)}
+btn.addEventListener('click',function(){set(!d.classList.contains('kp-nav-open'))});
+a.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.nv-l button');if(b){setTimeout(function(){T.textContent=(b.textContent||'').trim().slice(0,28);set(false);window.scrollTo(0,0)},60)}});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();setInterval(go,1500)})();

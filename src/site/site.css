@@ -28,6 +28,7 @@ label.f{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--kp-muted
 label.f input,label.f select,label.f textarea{border:1.5px solid var(--kp-line-2);border-radius:4px;padding:10px 12px;font:500 15px var(--f-body);color:var(--kp-ink);background:#fff;width:100%}
 label.f input:focus,label.f select:focus,label.f textarea:focus{outline:0;border-color:var(--kp-indigo);box-shadow:0 0 0 3px rgba(46,44,120,.12)}
 .form{display:grid;gap:14px}
+[hidden]{display:none!important}
 .err{color:var(--kp-bad);font-size:13.5px;font-weight:600;min-height:1.4em}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:2px;background:var(--kp-paper);color:var(--kp-ink);white-space:nowrap}
 .tag.ok{background:#E3F3EB;color:var(--kp-ok)}.tag.warn{background:#FBEFD9;color:#8A5407}.tag.bad{background:#F9E2E0;color:var(--kp-bad)}.tag.in{background:#E4E3F5;color:var(--kp-indigo)}
