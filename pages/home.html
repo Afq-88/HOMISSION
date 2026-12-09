@@ -1394,6 +1394,64 @@ footer{background:var(--indigo-ink);color:#A9A7C9;font-size:14px;padding:0 0 26p
 .util .wrap{height:40px}
 .lang{color:var(--indigo-ink);border-inline-start:1px solid var(--line-2)}
 .util-l>*{padding-inline:0;border:0}
+
+/* ══ street scene: sky, city, road, the company bus, and the stop sign as a roadside billboard ══════════ */
+.hero[data-street]{--road:46px;--walk:9px;--post:calc(190px - var(--road) - var(--walk));padding:64px 0 190px;isolation:isolate;
+  background:linear-gradient(180deg,#A5D3E5 0%,#C6E5F0 48%,#E4F2F6 100%)}
+.hero[data-street]::before{inset:0 0 auto 0;height:260px;opacity:1;background:url(../assets/hero-clouds.svg) repeat-x 0 0/1700px auto;animation:clouds 240s linear infinite}
+@keyframes clouds{to{background-position-x:-1700px}}
+.hero[data-street]::after{inset-inline:0;bottom:var(--road);height:190px;border:0;background:url(../assets/hero-city.svg) repeat-x center bottom/auto 100%}
+.hero[data-street] .lead{color:#3A3970}
+.hero[data-street] .kx-eyebrow{color:#2E2C78}
+.hero-road{position:absolute;inset-inline:0;bottom:0;height:var(--road);z-index:3;pointer-events:none;overflow:visible}
+.hero-road::before{content:"";position:absolute;inset:0;background:
+  repeating-linear-gradient(90deg,#fff 0 34px,transparent 34px 80px) 0 62%/100% 3px no-repeat,
+  linear-gradient(180deg,#FFC93C 0 4px,#14133A 4px 5px,#27255F 5px 100%)}
+/* the bus: the same K-Bus model as the 3D pages, seen from the kerb, wheels turning on the road */
+.st-bus{--bw:clamp(190px,19vw,330px);position:absolute;left:0;bottom:calc(var(--road) * .22);width:var(--bw);animation:drive 44s linear infinite;will-change:transform}
+.st-bob{position:relative;isolation:isolate;animation:bob .62s ease-in-out infinite alternate}
+.st-bob img{display:block;width:100%;height:auto}
+.st-bob .w{position:absolute;top:66.99%;width:8.98%;aspect-ratio:1;background:url(../assets/hero-wheel.webp) center/100% 100%;animation:spin 1.3s linear infinite}
+.st-bob .w.a{left:14.72%}.st-bob .w.b{left:75.39%}
+.st-bob::after{content:"";position:absolute;left:5%;right:1%;bottom:-3%;height:10%;z-index:-1;background:radial-gradient(ellipse at center,rgba(10,9,40,.5),transparent 70%)}
+.st-bob .p{position:absolute;right:-1.5%;bottom:20%;width:5.5%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.55);opacity:0;animation:puff 1.9s ease-out infinite}
+@keyframes drive{from{transform:translateX(100vw)}to{transform:translateX(calc(-1 * var(--bw) - 40px))}}
+@keyframes bob{to{transform:translateY(-1.4px)}}
+@keyframes spin{to{transform:rotate(-360deg)}}
+@keyframes puff{0%{opacity:.7;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(46px,-16px) scale(2.3)}}
+/* the stop sign becomes a billboard on two steel legs, standing on the pavement */
+.hero[data-street] .hero-side{align-self:end;padding-bottom:0}
+.hero[data-street] .hero-side::before{display:none}
+.hero[data-street] .sign-box{position:relative;padding:0 0 6px;background:linear-gradient(180deg,#1D1C52,#12113A);border:9px solid #0D0C2C;border-radius:12px;
+  box-shadow:0 0 0 2px rgba(255,201,60,.55) inset,0 30px 44px -22px rgba(14,13,46,.75);animation:kp-in .8s .25s var(--kp-ease) both;transform:none;overflow:visible}
+.hero[data-street] .sign-box::after{content:"";position:absolute;inset:0;border-radius:4px;pointer-events:none;background:radial-gradient(ellipse 62% 34% at 50% 0,rgba(255,236,170,.22),transparent 72%)}
+.hero[data-street] .sign-head{margin:0 0 14px;padding:11px 16px;border-radius:3px 3px 0 0}
+.hero[data-street] .led,.hero[data-street] .arrivals,.hero[data-street] .sign-note{margin-inline:14px}
+.hero[data-street] .arrivals{margin-top:8px}
+.hero[data-street] .led{box-shadow:inset 0 0 0 3px #0A0920,inset 0 0 22px rgba(0,0,0,.6)}
+.bb-lamps{position:absolute;left:7%;right:7%;top:-27px;height:16px;pointer-events:none}
+.bb-lamps::before{content:"";position:absolute;left:0;right:0;top:9px;height:6px;border-radius:4px;background:#0D0C2C}
+.bb-lamps i{position:absolute;top:-1px;width:30px;height:13px;margin-left:-15px;border-radius:7px 7px 3px 3px;background:#0D0C2C}
+.bb-lamps i:nth-child(1){left:12%}.bb-lamps i:nth-child(2){left:50%}.bb-lamps i:nth-child(3){left:88%}
+.bb-lamps i::after{content:"";position:absolute;left:5px;right:5px;bottom:-4px;height:5px;border-radius:50%;background:#FFE9A0;box-shadow:0 3px 16px 7px rgba(255,226,140,.6)}
+.bb-legs{position:absolute;left:14%;right:14%;top:calc(100% - 2px);height:var(--post);pointer-events:none}
+.bb-legs i{position:absolute;top:0;bottom:0;width:16px;background:linear-gradient(90deg,#46447D,#BAB8DC 42%,#3A386B);border:2px solid #14133A;border-radius:2px}
+.bb-legs i:first-child{left:0}.bb-legs i:last-child{right:0}
+.bb-legs::before{content:"";position:absolute;inset:6px 16px 6px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0 100 100M100 0 0 100' stroke='%2314133A' stroke-width='3' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.bb-legs::after{content:"";position:absolute;left:-16px;right:-16px;bottom:-5px;height:11px;background:#9795BA;border:2px solid #14133A;border-radius:3px;box-shadow:0 8px 14px -4px rgba(14,13,46,.45)}
+@media (max-width:920px){
+  .hero[data-street]{--road:36px;--walk:8px;--post:calc(118px - var(--road) - var(--walk));padding:40px 0 118px}
+  .hero[data-street]::after{height:150px;opacity:1}
+  .hero[data-street] .hero-side{align-self:auto;order:2}
+  .hero[data-street] .bb-legs{left:12%;right:12%}
+  .hero-road{display:block}
+  .st-bus{--bw:clamp(130px,34vw,200px);animation-duration:30s}
+  .hero[data-street]::before{height:200px}
+}
+@media (prefers-reduced-motion:reduce){
+  .st-bus,.st-bob,.st-bob .w,.st-bob .p,.hero[data-street]::before{animation:none!important}
+  .st-bus{left:auto;right:7vw}.st-bob .p{display:none}
+}
 </style>
 </head>
 <body>
@@ -1417,7 +1475,7 @@ footer{background:var(--indigo-ink);color:#A9A7C9;font-size:14px;padding:0 0 26p
 </div>
 
 <main>
-<section class="hero">
+<section class="hero" data-street>
   <div class="wrap">
     <div class="hero-main">
       <p class="kx-eyebrow">أكثر من <b class="num">400</b> حافلة · نحرّك الكويت منذ <b class="num">1962</b></p>
@@ -1459,10 +1517,11 @@ footer{background:var(--indigo-ink);color:#A9A7C9;font-size:14px;padding:0 0 26p
       </form>
     </div>
 
-    <aside class="hero-side" aria-label="الحافلات القادمة">
+    <aside class="hero-side bb" aria-label="الحافلات القادمة">
       <div class="sign-box">
+        <div class="bb-lamps" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="sign-head">
-          <span>لافتة المحطة — مثال</span>
+          <span>لوحة الطريق — الحافلات القادمة</span>
           <span class="live"><i></i>توضيحي</span>
         </div>
         <div class="led" id="led" aria-live="polite">
@@ -1471,10 +1530,12 @@ footer{background:var(--indigo-ink);color:#A9A7C9;font-size:14px;padding:0 0 26p
           <div class="led-min"><b class="num" id="ledMin">3</b><span>دقائق</span></div>
         </div>
         <div class="arrivals" id="arrivals"></div>
-        <p class="sign-note">أمثلة توضيحية لشكل اللافتة. للمواعيد الفعلية اتصل بالخط الساخن 1880001.</p>
+        <p class="sign-note">أمثلة توضيحية لشكل اللوحة. للمواعيد الفعلية اتصل بالخط الساخن 1880001.</p>
       </div>
+      <div class="bb-legs" aria-hidden="true"><i></i><i></i></div>
     </aside>
   </div>
+  <div class="hero-road" aria-hidden="true"><div class="st-bus"><div class="st-bob"><img src="../assets/hero-bus.webp" width="1000" height="289" alt=""><i class="w a"></i><i class="w b"></i><i class="p"></i><i class="p" style="animation-delay:.9s"></i></div></div></div>
 </section>
 
 <section class="kx-tasks" aria-label="الخدمات الأكثر طلباً">
@@ -2085,7 +2146,7 @@ footer{background:var(--indigo-ink);color:#A9A7C9;font-size:14px;padding:0 0 26p
 
   function homeExtras(){
     var hero = document.querySelector('main > section.hero'); if (!hero) return;
-    var road = document.createElement('div'); road.className = 'hero-road'; road.setAttribute('aria-hidden','true'); road.innerHTML = '<i></i>'; hero.appendChild(road);
+    if (!hero.hasAttribute('data-street')){ var road = document.createElement('div'); road.className = 'hero-road'; road.setAttribute('aria-hidden','true'); road.innerHTML = '<i></i>'; hero.appendChild(road); }
     var sw = document.getElementById('swap'), f = document.getElementById('finder');
     if (sw && f) sw.addEventListener('click', function(){ f.classList.remove('swapped'); void f.offsetWidth; f.classList.add('swapped'); });
   }

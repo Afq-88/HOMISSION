@@ -1274,7 +1274,7 @@ table.t tr:hover td{background:var(--kp-paper-2)}
 
   function homeExtras(){
     var hero = document.querySelector('main > section.hero'); if (!hero) return;
-    var road = document.createElement('div'); road.className = 'hero-road'; road.setAttribute('aria-hidden','true'); road.innerHTML = '<i></i>'; hero.appendChild(road);
+    if (!hero.hasAttribute('data-street')){ var road = document.createElement('div'); road.className = 'hero-road'; road.setAttribute('aria-hidden','true'); road.innerHTML = '<i></i>'; hero.appendChild(road); }
     var sw = document.getElementById('swap'), f = document.getElementById('finder');
     if (sw && f) sw.addEventListener('click', function(){ f.classList.remove('swapped'); void f.offsetWidth; f.classList.add('swapped'); });
   }
