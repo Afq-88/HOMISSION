@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KPTC — بوابة الموظفين</title>
+<!--kptc:app-js--><script id="kptc-app-js">(function(){var q=location.search,d=document.documentElement;if(!/[?&]app=1/.test(q))return;var u=(q.match(/[?&]ux=(\d)/)||[])[1]||'1',t=(q.match(/[?&]sat=(\d+)/)||[])[1]||'0',b=(q.match(/[?&]sab=(\d+)/)||[])[1]||'0';d.classList.add('kp-app','ux'+u);d.setAttribute('data-page',(location.pathname.split('/').pop()||'').replace(/\.html$/,''));d.style.setProperty('--sat',t+'px');d.style.setProperty('--sab',b+'px')})();
+/* app mode: floor for tiny text so nothing on a phone is smaller than 12.5px */
+(function(){var d=document.documentElement;if(!d.classList.contains('kp-app'))return;var busy=0;
+function fix(){busy=0;var els=document.body?document.body.querySelectorAll('*'):[];for(var i=0;i<els.length;i++){var e=els[i];if(e.__fl)continue;var t=e.tagName;if(t==='SCRIPT'||t==='STYLE'||t==='svg'||t==='path'||t==='g'||t==='IMG')continue;var has=false;for(var n=e.firstChild;n;n=n.nextSibling){if(n.nodeType===3&&n.nodeValue.trim().length>0){has=true;break}}if(!has)continue;var fs=parseFloat(getComputedStyle(e).fontSize);if(fs<12.5&&fs>0){e.style.setProperty('font-size','12.5px','important');e.__fl=1}}}
+function sched(){if(busy)return;busy=1;setTimeout(fix,250)}
+function go(){fix();try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(x){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();window.addEventListener('load',function(){setTimeout(fix,600)})})();
+</script><!--/kptc:app-js-->
 <!--kptc:head-js--><script id="kptc-store">
 /* KPTC shared data layer (runs in <head>, before any page script).
    - Latin digits everywhere: date/number formatting and anything typed.
@@ -1160,6 +1168,174 @@ body{font-family:var(--f-body);background:var(--light);color:var(--dark);min-hei
 .widget-head,.fcard-head{font-family:var(--f-display)!important}
 @media(max-width:900px){.page-view{padding:18px 14px 50px!important}.topbar{padding:0 14px!important}.tb-out span{display:none}.tb-out{padding:0 12px}}
 </style><!--/kptc:page-css-->
+<!--kptc:app-css--><style id="kptc-app">
+/* ══ PHONE APP MODE ═══════════════════════════════════════════════════════════════════════════════
+   Active only inside the app shell (index.html on a phone): html.kp-app. The shell provides the top bar and the
+   tab bar, so every page drops its own header, ticker, footer and floating buttons and is laid out as app screens:
+   16px text, 48px controls, cards instead of tables, compact heroes. Desktop and tablet never see any of this. */
+html.kp-app{font-size:16px;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+html.kp-app body{font-size:16px;line-height:1.7;padding-bottom:calc(28px + var(--sab,0px))!important;overflow-x:hidden}
+html.kp-app :is(.k2-util,.k2-head,body>header,.k2-foot,body>footer,.kx-ticker,.kp-ask,.kp-top,.kp-strip,.k2-drawer,.drawer,.kp-more,.menu-btn,.hero-road){display:none!important}
+html.kp-app :is(.main-tabs,.lf-bar,nav.sub,.step-nav,.filter-sec,.line,.tabs-sticky){top:0!important}
+/* typography floor and rhythm */
+html.kp-app :is(h1,h2,h3){text-wrap:balance}
+html.kp-app :is(.wrap,.w:not(.st-bob .w),.k2-w,.main,.content,.main-content,.page-body,.demo-content){padding-inline:16px!important;max-width:none!important}
+html.kp-app :is(.hero,.page-hero,.kp-hero,.demo-hero,.ride) :is(h1){font-size:clamp(26px,7.4vw,32px)!important;line-height:1.3!important;margin-bottom:8px!important}
+html.kp-app :is(.hero,.page-hero,.kp-hero,.demo-hero,.ride) :is(p,.lead,.sub){font-size:15px!important;line-height:1.75!important;margin-bottom:14px!important}
+/* controls: finger-sized, and 16px so iOS never zooms the page when a field is focused */
+html.kp-app :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){font-size:16px!important;min-height:50px;border-radius:14px}
+html.kp-app :is(.btn,.k2-btn,button.primary,.cta,a.button){min-height:50px;font-size:16px;border-radius:14px}
+html.kp-app :is(.toast,#toast,.flash,#toastEl){left:16px!important;right:16px!important;bottom:calc(16px + var(--sab,0px))!important;width:auto!important;max-width:none!important;border-radius:14px!important;font-size:14.5px!important}
+html.kp-app button,html.kp-app a{-webkit-tap-highlight-color:transparent}
+html.kp-app :is(button,.btn,a.btn):active{scale:.97}
+html.kp-app img,html.kp-app video,html.kp-app canvas{max-width:100%}
+html.kp-app :is(table){max-width:100%}
+html.kp-app .num{font-variant-numeric:tabular-nums}
+/* the hero becomes a compact "large title" header that continues the top bar */
+html.kp-app .kp-hero{padding-block:2px 18px!important;min-height:0!important}
+html.kp-app .kp-hero :is(.kp-deco,.hero-bg,.hero-crescent,.hero-stars,.hero-glow,.hero-glow2,.hero-crown,.hero-grid,.hero-bg-shapes,.hero-pattern){display:none!important}
+html.kp-app .kp-hero :is(.kp-tag,.kicker,.dh-chip,.eyebrow,.hero-tag,.hero-badge,.hero-kicker,.sec-tag){display:none!important}
+html.kp-app .kp-hero h1{font-size:clamp(25px,7vw,30px)!important;line-height:1.35!important;margin:6px 0 8px!important}
+html.kp-app .kp-hero :is(p,.lead){font-size:14.5px!important;line-height:1.75!important;margin:0 0 12px!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ══ HOME — app layout ══════════════════════════════════════════════════════════════════════════════
+   One street-scene header (the brand moment: sky, skyline, the K-Bus driving past), then the trip planner,
+   what is arriving, the four things people come to do, offers, and one-tap calling. Desktop sections are not shown. */
+html.kp-app .ah-offers,html.kp-app .ah-more,html.kp-app .ah-call{display:block}
+.ah-offers,.ah-more,.ah-call{display:none}
+html.kp-app[data-page=home],html.kp-app[data-page=home] body{background:var(--paper)}
+html.kp-app[data-page=home] main{display:flex;flex-direction:column}
+html.kp-app[data-page=home] :is(.facts,#services,#calc,#fares,.fares-sec,.kx-steps-sec,.kx-umrah,.sos,#business,.block.app,.kx-close,#contact,.kx-ticker){display:none!important}
+html.kp-app[data-page=home] .hero[data-street]{--sceneH:208px;--road:30px;--walk:6px;position:relative;padding:0 0 4px!important;overflow:hidden;background:linear-gradient(180deg,#9FD0E4 0%,#C5E4F0 52%,#E4F2F6 100%)}
+html.kp-app[data-page=home] .hero[data-street]::before{height:110px;background-size:900px auto;animation-duration:200s}
+html.kp-app[data-page=home] .hero[data-street]::after{inset-inline:0;top:calc(var(--sceneH) - var(--road) - 92px);bottom:auto;height:92px;border:0;background:
+  url(../assets/hero-lm-left.svg) no-repeat 0 bottom/auto 100%,
+  url(../assets/hero-lm-right.svg) no-repeat right 0 bottom/auto 100%,
+  url(../assets/hero-city.svg) repeat-x center bottom/auto 100%}
+html.kp-app[data-page=home] .hero-road{display:block!important;top:calc(var(--sceneH) - var(--road));bottom:auto;height:var(--road);overflow:visible}
+html.kp-app[data-page=home] .st-bus{--bw:100px;bottom:calc(var(--road) * .2)}
+html.kp-app[data-page=home] .hero .wrap{display:flex;flex-direction:column;gap:14px;padding:calc(var(--sceneH) + 16px) 0 0!important}
+html.kp-app[data-page=home] .hero-main{display:block}
+html.kp-app[data-page=home] .hero-main .kx-eyebrow,html.kp-app[data-page=home] .hero h1::after{display:none}
+html.kp-app[data-page=home] .hero h1{position:absolute;top:16px;right:16px;left:16px;margin:0;font:800 24px/1.3 var(--f-display);color:var(--indigo-ink);z-index:2;animation:none}
+html.kp-app[data-page=home] .hero .lead{position:absolute;top:52px;right:16px;left:16px;margin:0;font-size:14px;line-height:1.5;color:#3A3970;z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:none;display:block}
+html.kp-app[data-page=home] .finder{margin:0 16px;padding:16px 16px 14px;border-radius:22px;border:0;box-shadow:0 18px 36px -22px rgba(31,29,92,.55);animation:none}
+html.kp-app[data-page=home] .finder::before{display:none}
+html.kp-app[data-page=home] .finder::after{top:-12px;right:18px;border-radius:8px;font-size:11.5px;padding:3px 10px}
+html.kp-app[data-page=home] .finder-row{grid-template-columns:1fr;gap:0;position:relative}
+html.kp-app[data-page=home] .field label{font-size:12.5px;margin-bottom:2px}
+html.kp-app[data-page=home] .field select{height:50px;font-size:18px}
+html.kp-app[data-page=home] .swap{position:absolute;left:0;top:52%;translate:0 -50%;width:42px;height:42px;margin:0;background:#fff;box-shadow:0 6px 14px -6px rgba(31,29,92,.5);z-index:2}
+html.kp-app[data-page=home] .finder-foot{display:grid;gap:10px;margin-top:14px}
+html.kp-app[data-page=home] .when{border-radius:14px;width:100%}
+html.kp-app[data-page=home] .when button{flex:1;min-height:46px;font-size:14px;padding:0 4px;white-space:nowrap}
+html.kp-app[data-page=home] .finder .btn-go{width:100%;justify-content:center;min-height:52px;border-radius:14px;font-size:16.5px}
+html.kp-app[data-page=home] .quick{display:flex;gap:8px;overflow-x:auto;white-space:nowrap;margin-top:12px;padding-top:12px;scrollbar-width:none}
+html.kp-app[data-page=home] .quick a{margin:0;flex:0 0 auto;min-height:38px;display:inline-flex;align-items:center;padding:0 14px;border:1.5px solid var(--line);border-bottom-width:1.5px;border-radius:19px;font-size:14px}
+html.kp-app[data-page=home] .kx-assure{display:none}
+/* arrivals: the roadside board turns into a live card */
+html.kp-app[data-page=home] .hero-side{margin:0 16px!important;padding:0!important;order:2;align-self:auto}
+html.kp-app[data-page=home] .bb-lamps,html.kp-app[data-page=home] .bb-hang{display:none}
+html.kp-app[data-page=home] .hero[data-street] .sign-box{border:0;border-radius:22px;box-shadow:0 18px 36px -22px rgba(14,13,46,.8);padding:0 0 4px;animation:none}
+html.kp-app[data-page=home] .hero[data-street] .sign-box::after{display:none}
+html.kp-app[data-page=home] .sign-head{padding:10px 14px;border-radius:21px 21px 0 0;font-size:13.5px;margin-bottom:10px}
+html.kp-app[data-page=home] .led{min-height:96px;padding:12px 14px;gap:12px;margin-inline:12px!important}
+html.kp-app[data-page=home] .led-route{font-size:44px}
+html.kp-app[data-page=home] .led-dest b{font-size:22px}
+html.kp-app[data-page=home] .led-dest span{font-size:13.5px}
+html.kp-app[data-page=home] .led-min b{font-size:30px}
+html.kp-app[data-page=home] .led-min span{font-size:12.5px}
+html.kp-app[data-page=home] .arrivals{margin-inline:12px!important}
+html.kp-app[data-page=home] .arr{padding:9px 2px;gap:12px;font-size:15px}
+html.kp-app[data-page=home] .sign-note{display:none}
+/* the four tasks */
+html.kp-app[data-page=home] .kx-tasks{padding:24px 0 0!important;background:none!important;border:0!important;order:3}
+html.kp-app[data-page=home] .kx-tasks h2{font:800 18px var(--f-display);margin:0 16px 12px;text-align:start}
+html.kp-app[data-page=home] .kx-task-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 16px}
+html.kp-app[data-page=home] .kx-task{min-height:118px;padding:14px;border-radius:20px;background:#fff;border:1px solid var(--line);display:flex;flex-direction:column;gap:3px;align-items:flex-start;box-shadow:none}
+html.kp-app[data-page=home] .kx-task b{font-size:15.5px}
+html.kp-app[data-page=home] .kx-task span{font-size:12.5px;line-height:1.5;color:var(--muted)}
+html.kp-app[data-page=home] .kx-task .ki{width:44px;height:44px;border-radius:14px;margin-bottom:6px}
+html.kp-app[data-page=home] .kx-task.kx-hot{background:#FFF0ED;border-color:#F6C9BF}
+html.kp-app[data-page=home] .ah-offers{order:4;margin-top:26px}
+html.kp-app[data-page=home] .ah-more{order:5;margin-top:26px}
+html.kp-app[data-page=home] .ah-call{order:6;margin:26px 16px 0}
+html.kp-app .ah-h{font:800 18px var(--f-display);margin:0 16px 12px;color:var(--ink)}
+.ah-rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 16px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ah-rail::-webkit-scrollbar{display:none}
+.ah-card{flex:0 0 76%;max-width:300px;scroll-snap-align:center;display:flex;flex-direction:column;gap:4px;min-height:158px;padding:16px;border-radius:22px;color:#fff;text-decoration:none;position:relative;overflow:hidden}
+.ah-card small{font:700 12.5px var(--f-body);opacity:.85}
+.ah-card b{font:800 32px/1.15 var(--f-display)}
+.ah-card>span{font-size:13.5px;line-height:1.6;opacity:.92}
+.ah-card i{margin-top:auto;align-self:flex-start;font-style:normal;font:700 13px var(--f-body);background:rgba(255,255,255,.18);border-radius:14px;padding:5px 12px}
+.ah-card.o1{background:linear-gradient(145deg,#2E2C78,#4B49AD)}.ah-card.o1 b{color:#FFC93C}
+.ah-card.o2{background:linear-gradient(145deg,#FFC93C,#F2A900);color:#14133A}.ah-card.o2 i{background:rgba(20,19,58,.12)}
+.ah-card.o3{background:linear-gradient(145deg,#1E7F55,#2BA36F)}.ah-card.o3 b{color:#fff}
+.ah-card::after{content:"";position:absolute;inset-inline-start:-30px;bottom:-40px;width:130px;height:130px;border-radius:50%;border:22px solid rgba(255,255,255,.08)}
+.ah-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 16px}
+.ah-chips a{min-height:46px;display:inline-flex;align-items:center;padding:0 18px;border-radius:23px;background:#fff;border:1.5px solid var(--line);color:var(--indigo);font:700 14.5px var(--f-body);text-decoration:none}
+.ah-chips a:active{background:#FFF6D6;border-color:var(--sign)}
+.ah-call{display:none;align-items:center;justify-content:space-between;gap:14px;background:#14133A;color:#fff;border-radius:22px;padding:16px 16px 16px 14px}
+html.kp-app .ah-call{display:flex}
+.ah-call small{display:block;font-size:12.5px;opacity:.75}
+.ah-call b{font:800 30px var(--f-display);letter-spacing:.04em;color:#FFC93C}
+.ah-tel{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 20px;border-radius:26px;background:#FFC93C;color:#14133A;font:800 15.5px var(--f-body);text-decoration:none}
+.ah-tel svg{width:20px;height:20px}
+html.kp-app[data-page=home] .kx-task-grid{border:0!important;background:none!important}
+.ah-call{background:#14133A!important}
+.ah-grid{display:none}
+
+/* ── home · option 2: the street scene fills the top, the trip planner is a sheet sliding over it ── */
+html.kp-app.ux2[data-page=home] .hero[data-street]{--sceneH:318px;--road:36px;background:linear-gradient(180deg,#7DBEDD 0%,#B5DCEB 42%,#E1F1F6 100%)}
+html.kp-app.ux2[data-page=home] .hero[data-street]::before{height:180px;background-size:1100px auto}
+html.kp-app.ux2[data-page=home] .hero[data-street]::after{top:calc(var(--sceneH) - var(--road) - 140px);height:140px}
+html.kp-app.ux2[data-page=home] .st-bus{--bw:146px}
+html.kp-app.ux2[data-page=home] .hero h1{top:calc(var(--sat,0px) + 64px);font-size:31px}
+html.kp-app.ux2[data-page=home] .hero .lead{top:calc(var(--sat,0px) + 110px);font-size:15px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+html.kp-app.ux2[data-page=home] .hero .wrap{padding-top:calc(var(--sceneH) - 22px)!important;gap:0}
+html.kp-app.ux2[data-page=home] .finder{position:relative;margin:0;border-radius:28px 28px 0 0;padding:30px 18px 16px;box-shadow:0 -16px 34px -20px rgba(31,29,92,.55);z-index:3}
+html.kp-app.ux2[data-page=home] .finder::before{content:"";display:block;position:absolute;inset:auto;top:10px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:var(--line-2)}
+html.kp-app.ux2[data-page=home] .finder::after{display:none}
+html.kp-app.ux2[data-page=home] .hero-side{margin:0!important;background:#fff;padding:2px 16px 22px!important}
+/* ── home · option 3: services grid ── */
+html.kp-app.ux3[data-page=home] .hero[data-street]{--sceneH:178px;--road:26px;background:linear-gradient(165deg,#2E2C78 0%,#3F3C9A 100%)}
+html.kp-app.ux3[data-page=home] .hero[data-street]::before,html.kp-app.ux3[data-page=home] .hero[data-street]::after{display:none}
+html.kp-app.ux3[data-page=home] .hero-road::before{background:repeating-linear-gradient(90deg,#fff 0 30px,transparent 30px 70px) 0 62%/100% 3px no-repeat,linear-gradient(180deg,#FFC93C 0 3px,#14133A 3px 100%)}
+html.kp-app.ux3[data-page=home] .st-bus{--bw:92px}
+html.kp-app.ux3[data-page=home] .hero h1{color:#fff;top:16px;font-size:25px}
+html.kp-app.ux3[data-page=home] .hero .lead{color:rgba(255,255,255,.82);top:54px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+html.kp-app.ux3[data-page=home] .hero .wrap{padding-top:calc(var(--sceneH) - 48px)!important}
+html.kp-app.ux3[data-page=home] .kx-tasks{display:none!important}
+html.kp-app.ux3 .ah-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 2px;margin:0 16px 4px;padding:14px 6px 8px;background:#fff;border-radius:24px;box-shadow:0 18px 36px -22px rgba(31,29,92,.55);position:relative;z-index:3}
+.ah-grid a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0;color:#14133A;text-decoration:none;font:700 12.5px/1.3 var(--f-body);text-align:center;min-height:84px}
+.ah-grid a span{width:52px;height:52px;border-radius:18px;background:var(--tint);color:var(--ink2);display:grid;place-items:center;transition:scale .15s}
+.ah-grid a:active span{scale:.9}
+.ah-grid svg{width:25px;height:25px}
+html.kp-app.ux3[data-page=home] .finder{margin:0 16px;padding:14px 14px 12px}
+html.kp-app.ux3[data-page=home] .finder::after{display:none}
+html.kp-app.ux3[data-page=home] .hero .wrap{padding-top:calc(var(--sceneH) + 14px)!important}
+html.kp-app.ux3[data-page=home] .hero[data-street]{--sceneH:150px}
+html.kp-app.ux3 .ah-grid{margin-top:0}
+html.kp-app.ux2[data-page=home] .hero h1{top:calc(var(--sat,0px) + 58px)}
+html.kp-app.ux2[data-page=home] .hero .lead{top:calc(var(--sat,0px) + 102px);padding-inline:2px}
+html.kp-app.ux2[data-page=home] body{padding-bottom:96px}
+html.kp-app.ux3[data-page=home] .hero h1{color:#fff!important}
+html.kp-app.ux3[data-page=home] .hero .lead{color:rgba(255,255,255,.85)!important}
+html.kp-app.ux2[data-page=home] .finder{margin-inline:-16px!important;width:auto!important;border-radius:28px 28px 0 0!important}
+html.kp-app.ux2[data-page=home] .hero-side{margin-inline:-16px!important}
+
+/* ── touch targets: nothing you have to hit is smaller than ~42px ── */
+html.kp-app :is(button,select,[role=button],.btn,.chip,.fchip,.filter-btn,.view-btn,.tab,.cs-s,.kp-hero3d-go,.card-a,.wg-a,.modal-close,.cr,.quick-tag):not(.st-bob *):not(.leaflet-control *):not(.cs-s){min-height:42px}
+html.kp-app :is(button,.chip,.fchip,.filter-btn,.view-btn,.modal-close,.cr,.card-a,.wg-a,.kp-hero3d-go){min-width:42px;padding-block:9px}
+html.kp-app .cs-s{min-width:40px;min-height:40px}
+html.kp-app :is(input[type=checkbox],input[type=radio]){width:22px;height:22px}
+html.kp-app :is(.toast,.kp-toast){bottom:calc(var(--sab,0px) + 88px)!important;max-width:calc(100vw - 24px)!important}
+
+/* floating helpers that duplicate the shell (call pill, chat bubbles) */
+html.kp-app :is(.floating-call,.chat-fab,.kp-fab,#chatFab,#cwFab,#aiFab,.fab-badge){display:none!important}
+html.kp-app[data-page=reclient] .filter-sec{position:static!important}
+html.kp-app :is(.toast,.flash){z-index:60}
+</style><!--/kptc:app-css-->
 </head>
 <body>
 

@@ -277,6 +277,119 @@ body.touring .tour-tag{display:flex}
 /* very narrow screens (folded phones' cover displays): the header shrinks instead of clipping its buttons */
 @media(max-width:420px){.hd{gap:3px;padding-inline:6px}.hb{min-width:34px;height:36px;padding:0 6px}.crumb{padding-inline:6px}.crumb b{font-size:.78rem}}
 @media(max-width:340px){.hd{padding-inline:4px;gap:2px}.hb{min-width:30px;padding:0 4px}.hb .i{width:16px;height:16px}.crumb{display:none}.hd .hb:nth-last-of-type(2){display:none}}
+
+/* ═══ APP SHELL — phones only (≤700px). Desktop and tablet keep the presentation layout above. ═══════════ */
+.ab,.tb,.sh,.sh-scrim{display:none}
+body.app{--abh:calc(56px + env(safe-area-inset-top));--tbh:calc(66px + env(safe-area-inset-bottom));overscroll-behavior:none}
+html.app,html.app body{background:var(--indigo)}
+body.app .hd,body.app .strip,body.app .home,body.app .drawer,body.app .scrim,body.app .pal{display:none!important}
+body.app .viewer{display:block!important;top:var(--abh)!important;bottom:var(--tbh);left:0;right:0;background:var(--paper)}
+body.app .viewer iframe{background:var(--paper)}
+/* top app bar */
+body.app .ab{display:flex;position:fixed;top:0;left:0;right:0;height:var(--abh);padding:env(safe-area-inset-top) 6px 0;align-items:center;gap:2px;background:var(--indigo);color:#fff;z-index:50;transition:background .25s,color .25s,border-color .25s}
+.ab-b{width:46px;height:46px;border:0;border-radius:14px;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;flex-shrink:0;transition:background .15s,opacity .2s,scale .15s}
+.ab-b:active{background:rgba(255,255,255,.16);scale:.92}
+.ab-b .i{width:24px;height:24px}
+.ab-b[hidden]{display:none}
+.ab-b.back .i{transform:none}
+.ab-t{flex:1;min-width:0;text-align:center;font:700 17px/1.2 var(--f-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab-brand{display:none;align-items:center;gap:10px;flex:1;min-width:0;padding-inline-start:8px}
+.ab-brand .lg{width:34px;height:34px;border-radius:11px;background:var(--sign);display:grid;place-items:center;flex-shrink:0}
+.ab-brand b{font:800 15px var(--f-display);letter-spacing:.12em;direction:ltr;color:inherit}
+.ab-brand small{display:block;font:500 11.5px var(--f-body);opacity:.72;letter-spacing:0;margin-top:1px}
+body.app.root .ab-brand{display:flex}
+body.app.root .ab-t{display:none}
+body.app.root .ab-b.back{display:none}
+.ab::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--sign);transform-origin:right;transform:scaleX(0);opacity:0}
+body.app.loading .ab::after{opacity:1;animation:abload 1.1s var(--ease) infinite}
+@keyframes abload{0%{transform:scaleX(0)}70%{transform:scaleX(.85)}100%{transform:scaleX(1);opacity:.2}}
+/* bottom tab bar */
+body.app .tb{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;height:var(--tbh);padding:6px 4px env(safe-area-inset-bottom);background:#fff;border-top:1px solid var(--line);z-index:50;transition:background .25s}
+.tb button{position:relative;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#5F5E78;font:600 11.5px/1 var(--f-body);cursor:pointer;min-width:0;padding:0}
+.tb .ic{width:56px;height:32px;border-radius:16px;display:grid;place-items:center;transition:background .25s var(--ease),color .2s,scale .2s}
+.tb .ic .i{width:24px;height:24px}
+.tb button:active .ic{scale:.9}
+.tb button.on{color:var(--ink)}
+.tb button.on .ic{background:var(--sign);color:var(--ink)}
+.tb button span.lb{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb button.k .ic{background:transparent}
+/* bottom sheet: all services, search, app style */
+body.app .sh-scrim{display:block;position:fixed;inset:0;background:rgba(20,19,58,.52);z-index:70;opacity:0;pointer-events:none;transition:opacity .28s}
+body.app .sh{display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:0;max-height:90vh;max-height:90dvh;background:var(--paper-2);border-radius:26px 26px 0 0;z-index:71;transform:translateY(106%);transition:transform .34s cubic-bezier(.2,.85,.25,1);box-shadow:0 -20px 50px -20px rgba(20,19,58,.45);padding-bottom:env(safe-area-inset-bottom);will-change:transform}
+body.app.sheet .sh{transform:none}
+body.app.sheet .sh-scrim{opacity:1;pointer-events:auto}
+.sh.drag{transition:none}
+.sh-grab{display:grid;place-items:center;height:26px;flex-shrink:0;touch-action:none;cursor:grab}
+.sh-grab i{width:44px;height:5px;border-radius:3px;background:var(--line-2)}
+.sh-sc{padding:0 16px 18px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sh-q{display:flex;align-items:center;gap:10px;height:50px;border:1.5px solid var(--line-2);border-radius:16px;padding:0 14px;background:#fff;margin-bottom:14px}
+.sh-q:focus-within{border-color:var(--indigo);box-shadow:0 0 0 4px rgba(46,44,120,.12)}
+.sh-q .i{color:var(--indigo)}
+.sh-q input{flex:1;min-width:0;border:0;outline:0;background:none;font:500 16px var(--f-body);color:var(--ink)}
+.sh h4{font:800 13px var(--f-display);color:var(--muted);margin:16px 2px 10px;display:flex;align-items:center;gap:8px}
+.sh h4::before{content:"";width:18px;height:4px;border-radius:2px;background:var(--sign)}
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sg button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 12px;border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--ink);font:600 12.5px/1.35 var(--f-body);cursor:pointer;text-align:center;min-height:92px;transition:scale .15s,background .15s,border-color .15s}
+.sg button:active{scale:.95;background:#FFF6D6;border-color:var(--sign)}
+.sg .ti{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--tint,#EFEEFB);color:var(--ink2,var(--indigo))}
+.sg .ti .i{width:23px;height:23px}
+.sl{display:grid;gap:8px}
+.sl button{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 14px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);font:600 14.5px var(--f-body);text-align:start;cursor:pointer}
+.sl button small{display:block;font-weight:500;font-size:12px;color:var(--muted);margin-top:2px}
+.sl button .i{color:var(--indigo)}
+.sl button:active{background:#FFF6D6}
+.sl button .ch{margin-inline-start:auto;color:var(--line-2)}
+.uxs{display:grid;gap:8px}
+.uxs button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;min-height:62px;padding:10px 14px;border:1.5px solid var(--line);border-radius:18px;background:#fff;color:var(--ink);text-align:start;cursor:pointer;font:700 14.5px var(--f-body)}
+.uxs button small{display:block;font-weight:500;font-size:12px;color:var(--muted);margin-top:2px}
+.uxs button .nm{width:38px;height:38px;border-radius:12px;background:var(--indigo);color:var(--sign);display:grid;place-items:center;font:800 16px var(--f-display)}
+.uxs button .ck{width:24px;height:24px;border-radius:50%;border:2px solid var(--line-2);display:grid;place-items:center;color:transparent}
+.uxs button.on{border-color:var(--indigo);background:#F4F3FF}
+.uxs button.on .ck{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.sh-none{padding:26px 8px;color:var(--muted);text-align:center;font-size:14.5px}
+.toast-a{position:fixed;left:16px;right:16px;bottom:calc(var(--tbh) + 14px);z-index:90;background:var(--ink);color:#fff;border-radius:16px;padding:13px 16px;font:600 14px/1.5 var(--f-body);text-align:center;opacity:0;translate:0 12px;transition:opacity .25s,translate .25s;pointer-events:none}
+.toast-a.on{opacity:1;translate:0 0}
+/* page transitions: tabs cross-fade, deeper pages slide in from the leading edge, back slides the other way */
+body.app .viewer iframe.on{animation:tabin .22s ease-out both}
+body.app .viewer.push iframe.on{animation:pushin .3s var(--ease) both}
+body.app .viewer.back iframe.on{animation:backin .3s var(--ease) both}
+@keyframes tabin{from{opacity:0}}
+@keyframes pushin{from{opacity:.4;translate:-34px 0}}
+@keyframes backin{from{opacity:.4;translate:34px 0}}
+body.app .loader{background:var(--paper)}
+body.app .loader .next{font-size:1.05rem}
+/* ── option 2: map-first. a floating dock, a glass top bar that melts into the street scene on the home screen ── */
+body.app.ux2{--tbh:0px}
+body.app.ux2 .viewer{bottom:0}
+body.app.ux2 .tb{left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));height:64px;padding:6px;border-radius:26px;background:rgba(20,19,58,.94);border:1px solid rgba(255,255,255,.1);box-shadow:0 18px 40px -12px rgba(14,13,46,.7);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+body.app.ux2 .tb button{color:rgba(255,255,255,.62);flex-direction:row;justify-content:center;gap:0;border-radius:20px;transition:flex .3s var(--ease),background .25s,color .2s}
+body.app.ux2 .tb button .lb{display:none}
+body.app.ux2 .tb button.on{background:var(--sign);color:var(--ink);flex:1.8;gap:6px}
+body.app.ux2 .tb button.on .lb{display:inline;font-size:12.5px}
+body.app.ux2 .tb button .ic{width:auto;height:auto;background:none!important}
+body.app.ux2 .tb{grid-template-columns:none;display:flex}
+body.app.ux2 .tb button{flex:1}
+body.app.ux2 .ab{background:rgba(255,255,255,.88);color:var(--ink);border-bottom:1px solid rgba(20,19,58,.08);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+body.app.ux2 .ab-b:active{background:rgba(20,19,58,.08)}
+body.app.ux2.root .ab{background:transparent;border-color:transparent;color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.app.ux2.root .viewer{top:0!important}
+body.app.ux2 .ab::after{display:none}
+/* ── option 3: services grid. white top bar, a raised assistant button in the middle of the bar ── */
+body.app.ux3 .ab{background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}
+body.app.ux3 .ab-b:active{background:rgba(20,19,58,.08)}
+body.app.ux3 .ab-brand .lg{background:var(--indigo)}
+body.app.ux3 .ab-brand .lg path{stroke:#FFC93C}body.app.ux3 .ab-brand .lg circle{fill:#FFC93C}
+body.app.ux3 .tb{overflow:visible;background:#fff}
+body.app.ux3 .tb button.k{position:relative}
+body.app.ux3 .tb button.k .ic{position:absolute;top:-22px;width:62px;height:62px;border-radius:50%;background:var(--sign);color:var(--ink);box-shadow:0 10px 22px -8px rgba(201,151,26,.9),0 0 0 6px #fff;transition:scale .2s}
+body.app.ux3 .tb button.k .ic .i{width:28px;height:28px}
+body.app.ux3 .tb button.k .lb{margin-top:34px}
+body.app.ux3 .tb button.k:active .ic{scale:.92}
+body.app.ux3 .tb button.on .ic{background:transparent;color:var(--indigo)}
+body.app.ux3 .tb button.k.on .ic{background:var(--sign)}
+body.app.ux3 .tb button.on::after{content:"";position:absolute;top:0;width:28px;height:4px;border-radius:0 0 4px 4px;background:var(--sign)}
+@media(max-width:340px){.sg{grid-template-columns:repeat(2,1fr)}.tb button{font-size:10.5px}}
+@media(prefers-reduced-motion:reduce){body.app .viewer iframe.on,body.app .viewer.push iframe.on,body.app .viewer.back iframe.on{animation:none}.sh{transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -341,6 +454,18 @@ body.touring .tour-tag{display:flex}
   </div>
 </div>
 
+<header class="ab" id="ab">
+  <button class="ab-b back" id="abBack" aria-label="رجوع" hidden><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+  <div class="ab-brand"><span class="lg"><svg viewBox="0 0 30 38" width="17" height="21" aria-hidden="true"><path d="M15 1C7.3 1 1 7.2 1 14.9 1 25.3 15 37 15 37s14-11.7 14-22.1C29 7.2 22.7 1 15 1z" fill="none" stroke="#2E2C78" stroke-width="3"/><circle cx="15" cy="14.5" r="5" fill="#2E2C78"/></svg></span><span><b>KPTC</b><small>شركة النقل العام الكويتية</small></span></div>
+  <div class="ab-t" id="abT"></div>
+  <button class="ab-b" id="abAcc" hidden aria-label="حسابي"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+  <button class="ab-b" id="abSearch" aria-label="بحث في الخدمات"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20.5 20.5-4.8-4.8"/></svg></button>
+  <button class="ab-b" id="abK" aria-label="اسأل كابتن K"><svg class="i" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 0 1-12.3 7.6L3.5 21l1.4-4.6A8.5 8.5 0 1 1 20.5 12z"/></svg></button>
+</header>
+<nav class="tb" id="tb" aria-label="التنقل الرئيسي"></nav>
+<div class="sh-scrim" id="shScrim"></div>
+<section class="sh" id="sh" role="dialog" aria-label="كل الخدمات"><div class="sh-grab" id="shGrab"><i></i></div><div style="padding:0 16px"><label class="sh-q"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20.5 20.5-4.8-4.8"/></svg><input id="shQ" type="search" placeholder="ابحث عن خدمة أو صفحة…" autocomplete="off" enterkeyhint="search" aria-label="بحث"></label></div><div class="sh-sc" id="shSc"></div></section>
+<div class="toast-a" id="toastA" role="status" aria-live="polite"></div>
 <script>
 var PAGES=[{"id": "exec", "t": "العرض التنفيذي", "g": "exec", "ic": "🎯", "d": "خطة التحول الرقمي — 90 يوماً"}, {"id": "home", "t": "الصفحة الرئيسية", "g": "site", "ic": "🏠", "d": "واجهة الموقع الرسمي"}, {"id": "routes", "t": "الخطوط والمسارات", "g": "site", "ic": "🗺️", "d": "26 مساراً"}, {"id": "subs", "t": "الاشتراكات والتذاكر", "g": "site", "ic": "💳", "d": "الباقات والدفع الإلكتروني"}, {"id": "umrah", "t": "رحلات العمرة", "g": "site", "ic": "🕌", "d": "الحجز والمقاعد المتاحة"}, {"id": "vip", "t": "باصات VIP", "g": "site", "ic": "👑", "d": "داخلية وخارجية وديوانيات"}, {"id": "winch", "t": "الونش والورشة", "g": "site", "ic": "🔧", "d": "طلب طارئ وتتبع"}, {"id": "lost", "t": "المفقودات", "g": "site", "ic": "🔍", "d": "بلاغ وتتبع الأغراض"}, {"id": "ads", "t": "الإعلانات على الحافلات", "g": "site", "ic": "📢", "d": "باقات المعلنين"}, {"id": "assistant", "t": "كابتن K — Captain-K", "g": "site", "ic": "💬", "d": "كابتن K"}, {"id": "account", "t": "حسابي والمحفظة", "g": "site", "ic": "", "d": "حجوزات العميل ومحفظته"}, {"id": "media", "t": "المركز الإعلامي", "g": "site", "ic": "", "d": "الأخبار، الصور، الحوكمة"}, {"id": "tenders", "t": "المناقصات", "g": "site", "ic": "", "d": "الفرص وتسجيل الاهتمام"}, {"id": "careers", "t": "الوظائف", "g": "site", "ic": "", "d": "الشواغر والتقديم الإلكتروني"}, {"id": "pdi", "t": "فحص PDI", "g": "site", "ic": "", "d": "فحص ما قبل التسليم — الإدارة الهندسية"}, {"id": "board", "t": "مجلس الإدارة", "g": "site", "ic": "🏛️", "d": "أعضاء المجلس والإدارة التنفيذية"}, {"id": "org", "t": "الهيكل التنظيمي", "g": "site", "ic": "🧭", "d": "خريطة تفاعلية للإدارات"}, {"id": "siteadmin", "t": "مركز التحكم", "g": "admin", "ic": "", "d": "لوحة القيادة والحسابات والموقع والعمليات في مكان واحد"}, {"id": "adminai", "t": "المساعد الإداري الذكي", "g": "admin", "ic": "🧠", "d": "ملخصات وتقارير وتنبيهات"}, {"id": "portal", "t": "بوابة الموظفين", "g": "admin", "ic": "👥", "d": "الإجازات والطلبات"}, {"id": "realestate", "t": "إدارة الأصول العقارية", "g": "re", "ic": "🏢", "d": "8 مواقع — 54 وحدة"}, {"id": "reai", "t": "المساعد العقاري", "g": "re", "ic": "🏗️", "d": "تحليلات وتوصيات الإيجار"}, {"id": "reclient", "t": "مساحات للإيجار", "g": "re", "ic": "🏪", "d": "الصفحة العامة للمستأجرين"}, {"id": "tenant", "t": "بوابة المستأجر", "g": "re", "ic": "🔑", "d": "خدمات المستأجر الحالي"}];var MODE="files";var DATA={};
 var GROUPS=[
@@ -461,10 +586,10 @@ function show(id){
   if(!f){
     ld.classList.add('on');
     f=document.createElement('iframe');f.title=p.t;
-    f.onload=function(){ld.classList.remove('on')};
+    f.onload=function(){ld.classList.remove('on');f.__ld=1;document.body.classList.remove('loading')};
     document.getElementById('viewer').appendChild(f);frames[id]=f;
     setTimeout(function(){
-      if(MODE==='embed')f.srcdoc=decode(DATA[id]);else f.src='pages/'+id+'.html';
+      if(MODE==='embed')f.srcdoc=decode(DATA[id]);else f.src=frameUrl(id);
       setTimeout(function(){ld.classList.remove('on')},2500);
     },30);
   }
@@ -510,6 +635,124 @@ document.addEventListener('keydown',function(e){
 },true);
 window.addEventListener('hashchange',function(){show(location.hash.replace(/^#\/?/,''))});
 document.addEventListener('keydown',function(e){if(!cur)return;if(e.key==='ArrowLeft')step(1);if(e.key==='ArrowRight')step(-1);if(e.key==='Escape')nav('')});
+
+/* ═══ APP SHELL (phones) ═══════════════════════════════════════════════════════════════════════════════ */
+var APP = false, UX = 1, SAT = 0, SAB = 0, stack = [], sheetOn = false;
+var SHORT = {home:'الرئيسية', routes:'الخطوط والمسارات', subs:'الاشتراكات والتذاكر', umrah:'رحلات العمرة', vip:'باصات VIP', winch:'الونش والورشة', lost:'المفقودات', ads:'الإعلان على الحافلات', assistant:'كابتن K', account:'حسابي والمحفظة', media:'المركز الإعلامي', tenders:'المناقصات', careers:'الوظائف', pdi:'فحص PDI', board:'مجلس الإدارة', org:'الهيكل التنظيمي', siteadmin:'مركز التحكم', adminai:'المساعد الإداري', portal:'بوابة الموظفين', realestate:'الأصول العقارية', reai:'المساعد العقاري', reclient:'مساحات للإيجار', tenant:'بوابة المستأجر', exec:'العرض التنفيذي'};
+var SERV = [['umrah', '#FFF1CF', '#8A5A00'], ['vip', '#E8E6FF', '#2E2C78'], ['winch', '#FFE3DC', '#B42318'], ['lost', '#DDF3E8', '#1E7F55'], ['ads', '#E3EEFF', '#1F5FB0'], ['reclient', '#F6E9D3', '#8A5A00'], ['media', '#EDEBFA', '#2E2C78'], ['careers', '#DDF3E8', '#1E7F55'], ['tenders', '#FFF1CF', '#8A5A00'], ['pdi', '#E3EEFF', '#1F5FB0'], ['board', '#EDEBFA', '#2E2C78'], ['org', '#F4EDE0', '#8A5A00']];
+var STAFF = [['portal', 'للموظفين'], ['siteadmin', 'للشاشات الأكبر'], ['realestate', 'إدارة التأجير'], ['tenant', 'للمستأجرين'], ['adminai', 'ذكاء اصطناعي'], ['exec', 'عرض الإدارة العليا']];
+var UXN = [['1', 'تطبيق الركّاب', 'شريط تبويبات سفلي واضح وبطاقات هادئة. الأسرع لإنجاز المهام.'], ['2', 'خريطة الشارع', 'مشهد المدينة بملء الشاشة، وشريط عائم صغير، ولوحة تنزلق فوق المشهد.'], ['3', 'منصة الخدمات', 'شبكة خدمات كبيرة وبحث في الأعلى، وزر كابتن K في المنتصف.']];
+var TAB_IDS = ['home', 'routes', 'subs', 'account'];
+function detectApp(){ var q = location.search; if (/[?&]app=0/.test(q)) return false; if (/[?&]app=1/.test(q)) return true; return window.matchMedia('(max-width:700px)').matches; }
+function probeSafe(){ var d = document.createElement('div'); d.style.cssText = 'position:fixed;top:0;left:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);visibility:hidden;pointer-events:none'; document.body.appendChild(d); var c = getComputedStyle(d); SAT = parseFloat(c.paddingTop) || 0; SAB = parseFloat(c.paddingBottom) || 0; d.remove(); }
+function frameUrl(id){ return 'pages/' + id + '.html' + (APP ? '?app=1&ux=' + UX + '&sat=' + Math.round(SAT) + '&sab=' + Math.round(SAB) : ''); }
+function isTab(id){ return TAB_IDS.indexOf(id) > -1 || (UX === 3 && id === 'assistant'); }
+function icon(id){ return svg(id); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+function setUX(n, quiet){
+  n = +n; if (!(n >= 1 && n <= 3)) n = 1; var ch = n !== UX; UX = n;
+  ['ux1', 'ux2', 'ux3'].forEach(function(c){ document.body.classList.remove(c); document.documentElement.classList.remove(c); });
+  document.body.classList.add('ux' + UX); document.documentElement.classList.add('ux' + UX);
+  try { localStorage.setItem('kptc.ux', String(UX)); } catch(x){}
+  renderTabs(); renderSheet();
+  if (ch && APP){ Object.keys(frames).forEach(function(k){ frames[k].remove(); delete frames[k]; }); if (cur) show(cur); }
+  if (ch && !quiet) appToast('تم اختيار شكل «' + UXN[UX - 1][1] + '»');
+}
+function renderTabs(){
+  var tb = document.getElementById('tb'); if (!tb) return;
+  var T = UX === 3 ? [['home', 'الرئيسية'], ['routes', 'الخطوط'], ['assistant', 'كابتن K'], ['subs', 'الاشتراكات'], ['more', 'المزيد']] : [['home', 'الرئيسية'], ['routes', 'الخطوط'], ['subs', 'الاشتراكات'], ['account', 'حسابي'], ['more', 'المزيد']];
+  var MORE = '<svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>';
+  tb.innerHTML = T.map(function(t){ var ic = t[0] === 'more' ? MORE : svg(t[0] === 'home' ? 'home' : t[0]); return '<button type="button" data-tab="' + t[0] + '"' + (t[0] === 'assistant' ? ' class="k"' : '') + ' aria-label="' + t[1] + '"><span class="ic">' + ic + '</span><span class="lb">' + t[1] + '</span></button>'; }).join('');
+  markTabs();
+}
+function markTabs(){
+  [].forEach.call(document.querySelectorAll('#tb button'), function(b){ var t = b.getAttribute('data-tab'); b.classList.toggle('on', t === cur || (t === 'more' && sheetOn) || (t !== 'more' && !isTab(cur) && false)); });
+}
+function renderSheet(){
+  var sc = document.getElementById('shSc'); if (!sc) return;
+  var q = (document.getElementById('shQ') || {}).value || '', nq = norm(q.trim());
+  var f = function(id, label){ return !nq || norm(label + ' ' + id).indexOf(nq) > -1; };
+  var h = '';
+  var serv = SERV.filter(function(s){ return f(s[0], SHORT[s[0]]); });
+  if (serv.length) h += '<h4>خدمات الشركة</h4><div class="sg">' + serv.map(function(s){ return '<button type="button" data-go="' + s[0] + '" style="--tint:' + s[1] + ';--ink2:' + s[2] + '"><span class="ti">' + svg(s[0]) + '</span>' + esc(SHORT[s[0]]) + '</button>'; }).join('') + '</div>';
+  var asst = f('assistant', SHORT.assistant) ? '<h4>مساعدك</h4><div class="sl"><button type="button" data-go="assistant"><span class="ti" style="width:38px;height:38px;border-radius:12px;background:#FFF1CF;display:grid;place-items:center;color:#8A5A00">' + svg('assistant') + '</span><span>اسأل كابتن K<small>مساعد ذكي يجيب عن الخطوط والأسعار والخدمات</small></span><svg class="i ch" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div>' : '';
+  h += asst;
+  var st = STAFF.filter(function(s){ return f(s[0], SHORT[s[0]]); });
+  if (st.length) h += '<h4>للموظفين والإدارة</h4><div class="sl">' + st.map(function(s){ return '<button type="button" data-go="' + s[0] + '">' + svg(s[0]) + '<span>' + esc(SHORT[s[0]]) + '<small>' + s[1] + '</small></span><svg class="i ch" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>'; }).join('') + '</div>';
+  if (!nq){
+    h += '<h4>شكل التطبيق على هاتفك</h4><div class="uxs">' + UXN.map(function(u){ return '<button type="button" data-ux="' + u[0] + '" class="' + (+u[0] === UX ? 'on' : '') + '"><span class="nm">' + u[0] + '</span><span>' + u[1] + '<small>' + u[2] + '</small></span><span class="ck"><svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="m5 12.5 4.5 4.5L19 7.5" stroke-width="3"/></svg></span></button>'; }).join('') + '</div>';
+    h += '<h4>للعرض على الشاشات الكبيرة</h4><div class="sl"><button type="button" data-desk><svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="12.5" rx="1.5"/><path d="M8 20.5h8M12 16.5v4"/></svg><span>عرض المنظومة كاملة<small>خريطة الصفحات وجولة العرض (تصميم الشاشات الكبيرة)</small></span><svg class="i ch" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div>';
+  }
+  if (!serv.length && !st.length && !asst) h = '<div class="sh-none">لا توجد نتيجة باسم «' + esc(q) + '»</div>';
+  sc.innerHTML = h;
+}
+function openSheet(focus){ if (!APP) return; sheetOn = true; document.body.classList.add('sheet'); markTabs(); var q = document.getElementById('shQ'); if (q){ q.value = ''; renderSheet(); if (focus) setTimeout(function(){ q.focus(); }, 340); } }
+function closeSheet(){ sheetOn = false; document.body.classList.remove('sheet'); var sh = document.getElementById('sh'); if (sh) sh.style.transform = ''; var q = document.getElementById('shQ'); if (q) q.blur(); markTabs(); }
+var toastT = null;
+function appToast(m){ var t = document.getElementById('toastA'); if (!t) return; t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('on'); }, 2200); }
+function appBar(id){
+  var root = !id || id === 'home';
+  document.body.classList.toggle('root', root);
+  document.body.classList.toggle('tabroot', isTab(id));
+  var p = byId[id] || {}; var t = document.getElementById('abT'); if (t) t.textContent = SHORT[id] || p.t || '';
+  var back = document.getElementById('abBack'); if (back) back.hidden = isTab(id) || root;
+  var acc = document.getElementById('abAcc'); if (acc) acc.hidden = !(UX === 3);
+  var kb = document.getElementById('abK'); if (kb) kb.hidden = (UX === 3);
+  document.body.classList.toggle('loading', !frames[id] || !frames[id].__ld);
+  markTabs();
+}
+function appBack(){ if (stack.length > 1 && history.length > 1){ history.back(); } else nav('home'); }
+function appGo(id){
+  closeSheet(); if (!id) return;
+  if (id === cur){ var f = frames[id]; try { if (f && f.contentWindow) f.contentWindow.scrollTo({top: 0, behavior: 'smooth'}); } catch(x){} return; }
+  if (isTab(id) && isTab(cur)){ document.getElementById('viewer').classList.remove('push', 'back'); document.getElementById('viewer').classList.add('tab'); location.replace('#/' + id); }
+  else { location.hash = '#/' + id; }
+}
+(function(){
+  document.addEventListener('click', function(e){
+    if (!APP) return;
+    var g = e.target.closest('[data-go]'); if (g){ appGo(g.getAttribute('data-go')); return; }
+    var u = e.target.closest('[data-ux]'); if (u){ setUX(u.getAttribute('data-ux')); return; }
+    if (e.target.closest('[data-desk]')){ location.href = 'index.html?app=0'; return; }
+    var tb = e.target.closest('#tb button'); if (tb){ var t = tb.getAttribute('data-tab'); if (t === 'more'){ sheetOn ? closeSheet() : openSheet(false); } else appGo(t); return; }
+    if (e.target.closest('#abBack')){ appBack(); return; }
+    if (e.target.closest('#abSearch')){ openSheet(true); return; }
+    if (e.target.closest('#abK')){ appGo('assistant'); return; }
+    if (e.target.closest('#abAcc')){ appGo('account'); return; }
+    if (e.target.closest('#shScrim')){ closeSheet(); return; }
+  });
+  var q = document.getElementById('shQ'); if (q) q.addEventListener('input', renderSheet);
+  /* drag the sheet down to close it */
+  var sh = document.getElementById('sh'), grab = document.getElementById('shGrab'), y0 = null, dy = 0;
+  if (grab) {
+    grab.addEventListener('pointerdown', function(e){ y0 = e.clientY; dy = 0; sh.classList.add('drag'); try { grab.setPointerCapture(e.pointerId); } catch(x){} });
+    grab.addEventListener('pointermove', function(e){ if (y0 == null) return; dy = Math.max(0, e.clientY - y0); sh.style.transform = 'translateY(' + dy + 'px)'; });
+    var end = function(){ if (y0 == null) return; sh.classList.remove('drag'); y0 = null; if (dy > 90) closeSheet(); else sh.style.transform = ''; dy = 0; };
+    grab.addEventListener('pointerup', end); grab.addEventListener('pointercancel', end);
+  }
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && sheetOn){ e.stopImmediatePropagation(); closeSheet(); } }, true);
+})();
+
+var _show=show;
+show=function(id){
+  if(!APP)return _show(id);
+  if(id==='dashboard')id='siteadmin';
+  if(!id||!byId[id]){location.replace('#/home');return}
+  var dir=isTab(id)?'tab':(stack.length>1&&stack[stack.length-2]===id?'back':'push');
+  if(isTab(id))stack=[id];else if(dir==='back')stack.pop();else stack.push(id);
+  _show(id);
+  var v=document.getElementById('viewer');v.classList.remove('push','back','tab');v.classList.add(dir);
+  appBar(id);
+};
+(function(){
+  APP=detectApp();
+  var m=location.search.match(/[?&]ux=(\d)/),sv='';try{sv=localStorage.getItem('kptc.ux')||''}catch(x){}
+  var want=+(m&&m[1])||+sv||1;
+  document.body.classList.toggle('app',APP);document.documentElement.classList.toggle('app',APP);
+  if(APP)probeSafe();
+  setUX(want,true);
+  window.matchMedia('(max-width:700px)').addEventListener('change',function(){if(!/[?&]app=/.test(location.search))location.reload()});
+})();
 
 renderHome();
 show(location.hash.replace(/^#\/?/,''));

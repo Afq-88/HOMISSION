@@ -1,0 +1,7 @@
+(function(){var q=location.search,d=document.documentElement;if(!/[?&]app=1/.test(q))return;var u=(q.match(/[?&]ux=(\d)/)||[])[1]||'1',t=(q.match(/[?&]sat=(\d+)/)||[])[1]||'0',b=(q.match(/[?&]sab=(\d+)/)||[])[1]||'0';d.classList.add('kp-app','ux'+u);d.setAttribute('data-page',(location.pathname.split('/').pop()||'').replace(/\.html$/,''));d.style.setProperty('--sat',t+'px');d.style.setProperty('--sab',b+'px')})();
+/* app mode: floor for tiny text so nothing on a phone is smaller than 12.5px */
+(function(){var d=document.documentElement;if(!d.classList.contains('kp-app'))return;var busy=0;
+function fix(){busy=0;var els=document.body?document.body.querySelectorAll('*'):[];for(var i=0;i<els.length;i++){var e=els[i];if(e.__fl)continue;var t=e.tagName;if(t==='SCRIPT'||t==='STYLE'||t==='svg'||t==='path'||t==='g'||t==='IMG')continue;var has=false;for(var n=e.firstChild;n;n=n.nextSibling){if(n.nodeType===3&&n.nodeValue.trim().length>0){has=true;break}}if(!has)continue;var fs=parseFloat(getComputedStyle(e).fontSize);if(fs<12.5&&fs>0){e.style.setProperty('font-size','12.5px','important');e.__fl=1}}}
+function sched(){if(busy)return;busy=1;setTimeout(fix,250)}
+function go(){fix();try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(x){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();window.addEventListener('load',function(){setTimeout(fix,600)})})();
