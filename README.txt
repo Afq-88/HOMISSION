@@ -374,3 +374,5 @@ v43 (phone only): fixes from independent review - winch tab label and vehicle ti
 v44 (phone only): home form moves up, portal header compact, ads buttons paired, lost chips scroll.
 
 v45 (phone only): fixes from real-iPhone screenshots - subs tabs/badge, routes swap button and time field.
+
+v47 (phone only): calm map card, unified light ground, yellow primary / white secondary buttons, lighter portal header, simplified umrah stepper, brand-coloured winch badge.

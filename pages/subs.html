@@ -2086,6 +2086,39 @@ html.kp-app[data-page=tenant] :is(.stats,.stat-grid,.t-stats,.kpi-grid,.hero-sta
 html.kp-app[data-page=org] .n.cmt{border:1.5px solid #D9D8EA!important;background:#fff!important}
 html.kp-app{--kp-paper:#F3F4F8;--kp-paper-2:#FFFFFF;--paper:#F3F4F8;--cream:#F3F4F8;--light:#F3F4F8}
 html.kp-app[data-page=media] .kp-hero h1,html.kp-app[data-page=media] .kp-hero h1 *{text-shadow:none!important}
+/* v47 judge round 2 */
+html.kp-app:is([data-page=subs],[data-page=ads],[data-page=tenant],[data-page=careers],[data-page=reclient],[data-page=pdi],[data-page=vip],[data-page=winch],[data-page=lost],[data-page=media]) .kp-hero :is(.btn,button,a.btn,.btn-hero-primary,.btn-hero-sec):not(.hero-tab):not(.active){background:#FFC93C!important;color:#14133A!important;border-color:#FFC93C!important;box-shadow:0 8px 18px -10px rgba(255,201,60,.9)}
+html.kp-app :is(.btn-hero-sec,.hero-btns .sec,.btn.ghost,.btn-ghost):not(.hero-tab){background:#fff!important;color:#2E2C78!important;border:1.5px solid #D9D8EA!important;box-shadow:none!important}
+html.kp-app[data-page=subs] :is(.btn-sub,.btn-cart,.btn-add){background:#2E2C78!important;color:#fff!important}
+html.kp-app[data-page=winch] :is(.badge-call,.call-badge,[class*=live],[class*=pulse]) {background:#EDEEF8!important;color:#2E2C78!important}
+html.kp-app[data-page=winch] [style*="C2352E"],html.kp-app[data-page=winch] .call-tag{background:#EDEEF8!important;color:#2E2C78!important}
+html.kp-app[data-page=lost] .lf-sp{border:1.5px solid #D9D8EA!important;box-shadow:none!important;background:#fff!important;padding:4px!important}
+html.kp-app[data-page=lost] .lf-sp input{border:0!important;box-shadow:none!important}
+html.kp-app[data-page=tenant] .kpi-strip{padding-inline:16px!important;margin-inline:0!important;box-sizing:border-box;gap:10px!important}
+html.kp-app[data-page=tenant] .kpi-strip .kpi-c{min-width:0}
+html.kp-app[data-page=umrah] .wstep-label{display:none!important}
+html.kp-app[data-page=umrah] .wstep.active .wstep-label{display:block!important;font-size:12px!important;font-weight:800;color:#2E2C78!important}
+html.kp-app[data-page=umrah] .wstep :is(svg,.wstep-icon,i){display:none!important}
+html.kp-app[data-page=media] :is(.kp-hero,.ride,.page-hero)::before,html.kp-app[data-page=media] :is(.kp-hero,.ride,.page-hero)::after{display:none!important}
+html.kp-app[data-page=media] .ride-a .btn{background:#fff!important;color:#2E2C78!important;border:1.5px solid #D9D8EA!important;box-shadow:none!important}
+html.kp-app[data-page=media] :is(h1,h2) {text-shadow:none!important;-webkit-text-stroke:0!important}
+html.kp-app[data-page=vip] :is(.vip-call,.call-box,a[href^="tel"]){border-radius:20px!important}
+html.kp-app[data-page=home] :is(.finder .chips,.finder-hot) :is(a,button){border-style:solid!important;border-color:#D9D8EA!important;font-size:13px!important}
+html.kp-app[data-page=portal] .lc-top{background:#fff!important}
+html.kp-app[data-page=portal] .lc-top *{color:#14133A!important}
+html.kp-app :is(small,.sub,.cap,.hint,.stat-l){font-size:max(12px,1em)}
+
+html.kp-app :is(.btn-secondary,.pd-a a.btn.o,.pd-a .btn:nth-child(2),.hero-actions .btn-secondary,.ride-a .btn.o){background:#fff!important;color:#2E2C78!important;border:1.5px solid #D9D8EA!important;box-shadow:none!important}
+html.kp-app[data-page=lost] .lf-q{border:1.5px solid #D9D8EA!important;box-shadow:none!important;background:#fff!important;outline:0!important;padding:4px!important;border-radius:999px!important}
+html.kp-app[data-page=lost] .lf-q input{border:0!important;box-shadow:none!important;background:transparent!important}
+html.kp-app[data-page=lost] .lf-q button{background:#2E2C78!important;color:#fff!important}
+html.kp-app[data-page=umrah] .hero :is(.fchip,.chip,.filter-btn,button){background:#fff!important;color:#2E2C78!important;border:1px solid #D9D8EA!important;box-shadow:none!important}
+html.kp-app[data-page=umrah] .hero :is(.fchip,.chip,.filter-btn,button).active{background:#2E2C78!important;color:#fff!important}
+html.kp-app:is([data-page=winch],[data-page=pdi],[data-page=ads],[data-page=media],[data-page=subs],[data-page=tenant],[data-page=careers],[data-page=reclient],[data-page=vip],[data-page=lost]) .kp-hero :is(.btn-secondary,.btn.o,.btn-hero-sec,.ride-a .btn.o,.hero-actions .btn-secondary):not(.hero-tab){background:#fff!important;color:#2E2C78!important;border:1.5px solid #D9D8EA!important;box-shadow:none!important}
+html.kp-app[data-page=winch] .en-badge{background:#2E2C78!important;color:#fff!important;border-radius:999px!important;padding:5px 12px!important}
+html.kp-app[data-page=winch] .emergency-number{border:1px solid #E3E2EF!important}
+html.kp-app[data-page=subs] .sub-card :is(button,.btn,a.btn){background:#2E2C78!important;color:#fff!important;border-color:#2E2C78!important}
+html.kp-app[data-page=subs] .sub-card.featured :is(button,.btn){background:#FFC93C!important;color:#14133A!important;border-color:#FFC93C!important}
 </style><!--/kptc:app-css-->
 </head>
 <body>
