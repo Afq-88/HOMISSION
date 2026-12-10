@@ -698,3 +698,10 @@ html.kp-app[data-page=home] .hero .finder{margin-inline:0!important}
 html.kp-app[data-page=ads] .kp-hero :is(.btn-hero-primary,.btn-hero-sec){display:flex;width:100%;justify-content:center}
 html.kp-app[data-page=ads] .hero-ctas{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;width:100%}
 html.kp-app[data-page=ads] .hero-ctas>*{width:100%;padding-inline:8px!important;font-size:14px!important}
+/* v45 from real-phone screenshots */
+html.kp-app[data-page=subs] .hero-tabs{margin-inline:0!important;box-sizing:border-box;width:100%;overflow:visible}
+html.kp-app[data-page=subs] .hero-tab.active .tab-badge,html.kp-app:is([data-page=subs]) .kp-hero .hero-tab.active .tab-badge{background:#FFC93C!important;color:#14133A!important;border:0!important}
+html.kp-app[data-page=routes] .swap-btn{left:50%!important;right:auto!important;top:74px!important;translate:-50% 0}
+html.kp-app[data-page=routes] :is(.s-input,input[type=time],select){height:52px!important;line-height:52px;padding-block:0!important;display:flex;align-items:center;text-align:start}
+html.kp-app[data-page=routes] input[type=time]{display:block;min-height:52px;text-align:center}
+html.kp-app[data-page=routes] .btn-search{height:52px;align-self:end}

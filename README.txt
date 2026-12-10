@@ -372,3 +372,5 @@ v41/v42 (phone only): clean light app screens - white cards, light transparent h
 v43 (phone only): fixes from independent review - winch tab label and vehicle tile colour (brand indigo), PDI tab pill, umrah stepper, subs tab contrast, home swap button.
 
 v44 (phone only): home form moves up, portal header compact, ads buttons paired, lost chips scroll.
+
+v45 (phone only): fixes from real-iPhone screenshots - subs tabs/badge, routes swap button and time field.

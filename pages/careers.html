@@ -84,6 +84,7 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
 (function(){if(!document.documentElement.classList.contains('kp-app'))return;
 function soft(){document.querySelectorAll('div,section,article').forEach(function(e){if(e.classList.contains('kp-soft')||e.closest('.tb,.ab,.bb-c,.ride-w,.stamp,.modal,.kp-3d'))return;var c=getComputedStyle(e);if(parseFloat(c.borderTopWidth)>=2&&c.borderTopStyle==='solid'&&c.borderTopColor==='rgb(20, 19, 58)'&&e.offsetWidth>100&&e.offsetHeight>50)e.classList.add('kp-soft')})}
 setTimeout(soft,800);setTimeout(soft,2000)})();
+;(function(){try{if(!document.documentElement.classList.contains('kp-app'))return;document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('.hero-tab').forEach(function(b){b.childNodes.forEach(function(n){if(n.nodeType===3)n.nodeValue=n.nodeValue.replace(/[\u{1F300}-\u{1FAFF}☀-➿]️?\s*/gu,'')})})})}catch(e){}})();
 </script><!--/kptc:app-js-->
 <!--kptc:head-js--><script id="kptc-store">
 /* KPTC shared data layer (runs in <head>, before any page script).
@@ -1711,6 +1712,13 @@ html.kp-app[data-page=home] .hero .finder{margin-inline:0!important}
 html.kp-app[data-page=ads] .kp-hero :is(.btn-hero-primary,.btn-hero-sec){display:flex;width:100%;justify-content:center}
 html.kp-app[data-page=ads] .hero-ctas{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;width:100%}
 html.kp-app[data-page=ads] .hero-ctas>*{width:100%;padding-inline:8px!important;font-size:14px!important}
+/* v45 from real-phone screenshots */
+html.kp-app[data-page=subs] .hero-tabs{margin-inline:0!important;box-sizing:border-box;width:100%;overflow:visible}
+html.kp-app[data-page=subs] .hero-tab.active .tab-badge,html.kp-app:is([data-page=subs]) .kp-hero .hero-tab.active .tab-badge{background:#FFC93C!important;color:#14133A!important;border:0!important}
+html.kp-app[data-page=routes] .swap-btn{left:50%!important;right:auto!important;top:74px!important;translate:-50% 0}
+html.kp-app[data-page=routes] :is(.s-input,input[type=time],select){height:52px!important;line-height:52px;padding-block:0!important;display:flex;align-items:center;text-align:start}
+html.kp-app[data-page=routes] input[type=time]{display:block;min-height:52px;text-align:center}
+html.kp-app[data-page=routes] .btn-search{height:52px;align-self:end}
 </style><!--/kptc:app-css-->
 </head>
 <body>

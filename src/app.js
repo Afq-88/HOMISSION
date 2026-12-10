@@ -75,3 +75,4 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
 (function(){if(!document.documentElement.classList.contains('kp-app'))return;
 function soft(){document.querySelectorAll('div,section,article').forEach(function(e){if(e.classList.contains('kp-soft')||e.closest('.tb,.ab,.bb-c,.ride-w,.stamp,.modal,.kp-3d'))return;var c=getComputedStyle(e);if(parseFloat(c.borderTopWidth)>=2&&c.borderTopStyle==='solid'&&c.borderTopColor==='rgb(20, 19, 58)'&&e.offsetWidth>100&&e.offsetHeight>50)e.classList.add('kp-soft')})}
 setTimeout(soft,800);setTimeout(soft,2000)})();
+;(function(){try{if(!document.documentElement.classList.contains('kp-app'))return;document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('.hero-tab').forEach(function(b){b.childNodes.forEach(function(n){if(n.nodeType===3)n.nodeValue=n.nodeValue.replace(/[\u{1F300}-\u{1FAFF}☀-➿]️?\s*/gu,'')})})})}catch(e){}})();
