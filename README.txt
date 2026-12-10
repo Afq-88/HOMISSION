@@ -368,3 +368,5 @@ v40 (نسخة الهاتف فقط) — تطبيق كل المقترحات
 - لوحة الأصول العقارية: أرقام أكبر.
 
 v41/v42 (phone only): clean light app screens - white cards, light transparent headers with brand colours as accent, folded secondary sections, contrast fixes.
+
+v43 (phone only): fixes from independent review - winch tab label and vehicle tile colour (brand indigo), PDI tab pill, umrah stepper, subs tab contrast, home swap button.

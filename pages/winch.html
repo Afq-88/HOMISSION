@@ -1949,8 +1949,34 @@ html.kp-app .pos-price{color:#8A6500!important}
 html.kp-app[data-page=home] .hero[data-street] .lead{color:#5C5B78!important}
 html.kp-app:is([data-page]):not([data-page=home]) :is(.kp-hero,.page-hero,.hero,.lf-hero,.ride,.login-page) :is(em,span,b,i,strong,.h-accent,.vip-text,.gold,.red,.yellow):not(.num):not(.pill):not(.tbadge):not([class*=chip]):not([class*=tab]){color:#14133A!important}
 html.kp-app[data-page=winch] :is(.btn-emergency,.emergency) b,html.kp-app[data-page=winch] .btn-emergency{color:#fff!important}
-html.kp-app[data-page=winch] .mtab.active{color:#14133A!important}
 html.kp-app[data-page=home] .hero h1 :is(em,span,b){color:#14133A!important}
+
+/* v43 fixes from judge */
+html.kp-app[data-page=winch] :is(.ct-card.sel,.ct-card.active,.prob-card.sel,.prob-card.active,.ct.sel,.prob.sel,[class*=card].selected){border-color:#2E2C78!important;box-shadow:0 0 0 2px #2E2C78 inset!important}
+html.kp-app[data-page=umrah] .wizard-steps{background:#fff!important;border-bottom:1px solid #E3E2EF}
+html.kp-app[data-page=umrah] .wstep{padding:10px 2px!important}
+html.kp-app[data-page=umrah] .wstep-label{font-size:12px!important}
+html.kp-app[data-page=pdi] :is(.tabs,.tab-nav,.main-tabs,.ptabs){overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+html.kp-app[data-page=pdi] .rep-stamp,html.kp-app[data-page=pdi] [class*=stamp]{transform:none!important;position:static!important;display:inline-block;margin-top:8px}
+html.kp-app[data-page=portal] .login-page.kp-hero{padding-top:78px!important;padding-bottom:18px!important;min-height:0!important}
+html.kp-app :is(.kp-fold>summary,details>summary)::marker{content:''}
+html.kp-app[data-page=home] .swap{left:6px!important;top:auto!important;bottom:-20px!important;translate:0 0!important;width:36px!important;height:36px!important}
+html.kp-app body{padding-bottom:110px!important}
+html.kp-app[data-page=winch] :is(.ctype.sel,.ptype.sel,.prob.sel,[class*=type].sel){border-color:#2E2C78!important;background:#EEEDF8!important;box-shadow:0 0 0 2px #2E2C78 inset!important}
+html.kp-app[data-page=pdi] nav.sub{position:static!important;overflow-x:auto;scrollbar-width:none;margin:0 16px 8px;background:#fff;border-radius:999px;border:1px solid #E3E2EF}
+html.kp-app[data-page=pdi] nav.sub .w{display:flex;gap:2px;padding:4px;width:max-content;min-width:100%}
+html.kp-app[data-page=pdi] nav.sub a{white-space:nowrap;padding:8px 14px;border-radius:999px;font-size:13px}
+html.kp-app[data-page=pdi] nav.sub a.on{background:#2E2C78;color:#fff!important;box-shadow:none}
+html.kp-app[data-page=pdi] .stamp{transform:none!important;position:static!important;display:inline-block;margin:10px 0 0}
+html.kp-app[data-page=subs] .hero-tab{background:#fff!important;color:#5C5B78!important;border:1px solid #E3E2EF!important}
+html.kp-app[data-page=subs] .hero-tab.active{background:#2E2C78!important;color:#fff!important;border-color:#2E2C78!important}
+html.kp-app[data-page=subs] .hero-tab .tab-badge{background:#FFC93C!important;color:#14133A!important}
+html.kp-app[data-page=routes] :is(.chips,.line-chips,.quick,.recent,#quick){display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-inline:16px;margin-inline:-16px}
+html.kp-app[data-page=routes] :is(.chips,.line-chips,.quick,.recent,#quick)>*{flex:0 0 auto;white-space:nowrap}
+html.kp-app[data-page=subs] .hero .hero-tab,html.kp-app[data-page=subs] .hero-tabs .hero-tab,html.kp-app[data-page=subs] button.hero-tab{background:#fff!important;color:#3A3970!important;border:1px solid #D9D8EA!important;box-shadow:none!important}
+html.kp-app[data-page=subs] .hero .hero-tab.active,html.kp-app[data-page=subs] button.hero-tab.active{background:#2E2C78!important;color:#fff!important}
+html.kp-app:is([data-page=subs],[data-page=ads],[data-page=tenant],[data-page=careers],[data-page=reclient],[data-page=pdi]) .kp-hero :is(.hero-tab,.hero-tabs *):not(.active):not(.tab-badge){color:#3A3970!important;background:#fff!important;border:1px solid #D9D8EA!important}
+html.kp-app:is([data-page=subs],[data-page=ads],[data-page=tenant],[data-page=careers],[data-page=reclient],[data-page=pdi]) .kp-hero .hero-tabs{background:#EDEEF5!important}
 </style><!--/kptc:app-css-->
 </head>
 <body>
