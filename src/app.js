@@ -20,3 +20,30 @@ btn.addEventListener('click',function(){set(!d.classList.contains('kp-nav-open')
 a.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.nv-l button');if(b){setTimeout(function(){T.textContent=(b.textContent||'').trim().slice(0,28);set(false);window.scrollTo(0,0)},60)}});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();setInterval(go,1500)})();
+/* subs on a phone: stay on the plans after "add to cart" and show a sticky checkout bar */
+(function(){var d=document.documentElement;if(!d.classList.contains('kp-app')||d.getAttribute('data-page')!=='subs')return;
+function money(n){return n.toFixed(3)}
+function go(){if(typeof addToCart==='function'&&!window.__kpAT){window.__kpAT=1;var o=addToCart;window.addToCart=function(t){o.apply(this,arguments);setTimeout(function(){var h=document.querySelectorAll('.hero-tab')[0];if(h&&t!=='school')h.click()},720)}}
+var bar=document.getElementById('kpCartBar');if(!bar){bar=document.createElement('div');bar.id='kpCartBar';bar.innerHTML='<div><b id="kpCN"></b><span>إجمالي السلة</span></div><button type="button" id="kpCB">إتمام الدفع</button>';document.body.appendChild(bar);document.getElementById('kpCB').addEventListener('click',function(){if(typeof openModal==='function')openModal()})}
+var n=0,tot=0;try{n=cart.length;tot=cart.reduce(function(s,i){return s+i.price},0)}catch(e){}
+bar.classList.toggle('on',n>0&&!(document.getElementById('payOverlay')||{classList:{contains:function(){return false}}}).classList.contains('show'));document.getElementById('kpCN').textContent=money(tot)+' د.ك · '+n+(n>1?' عناصر':' عنصر')}
+setInterval(go,400)})();
+/* numeric keypad for code / card fields */
+(function(){var d=document.documentElement;if(!d.classList.contains('kp-app'))return;
+function fixIn(){var s=document.querySelectorAll('input.otp-input,input[placeholder*="••"],input[placeholder="MM/YY"],input[type=tel]');for(var i=0;i<s.length;i++){if(!s[i].getAttribute('inputmode'))s[i].setAttribute('inputmode','numeric')}}
+setInterval(fixIn,900)})();
+/* winch: the real ETA is set by the tow centre, so do not show "— minutes" */
+(function(){var d=document.documentElement;if(!d.classList.contains('kp-app')||d.getAttribute('data-page')!=='winch')return;
+setInterval(function(){var e=document.getElementById('mEta');if(e&&/^\s*—/.test(e.textContent))e.textContent='يؤكدها المركز عند الاتصال'},400)})();
+/* routes: after a search jump straight to the results list */
+(function(){var d=document.documentElement;if(!d.classList.contains('kp-app')||d.getAttribute('data-page')!=='routes')return;
+function go(){['doSearch','quickSearch'].forEach(function(n){if(typeof window[n]==='function'&&!window['__kp'+n]){window['__kp'+n]=1;var o=window[n];window[n]=function(){var r=o.apply(this,arguments);setTimeout(function(){var s=document.querySelector('.sidebar');if(s)s.scrollIntoView({behavior:'smooth',block:'start'})},650);return r}}})}
+setInterval(go,500)})();
+/* v37: reclient units -> show 4 then "show more" */
+(function(){if(!document.documentElement.classList.contains('kp-app'))return;
+setInterval(function(){var g=document.getElementById('unitsGrid');if(!g||document.documentElement.dataset.page!=='reclient')return;
+var n=g.children.length,b=document.getElementById('kpMore');
+if(n<=4){if(b)b.remove();return}
+if(!b){b=document.createElement('button');b.id='kpMore';b.type='button';b.className='kp-more';g.after(b);
+b.onclick=function(){g.classList.toggle('kp-all');upd()}}
+function upd(){b.textContent=g.classList.contains('kp-all')?'عرض أقل':'عرض كل الوحدات ('+g.children.length+')'}upd()},700)})();
