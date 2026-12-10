@@ -376,3 +376,5 @@ v44 (phone only): home form moves up, portal header compact, ads buttons paired,
 v45 (phone only): fixes from real-iPhone screenshots - subs tabs/badge, routes swap button and time field.
 
 v47 (phone only): calm map card, unified light ground, yellow primary / white secondary buttons, lighter portal header, simplified umrah stepper, brand-coloured winch badge.
+
+v48 (phone only): motion system - press feedback, staggered scroll reveal, smooth accordions, animated dock label, tab-pane/modal entrances, reduced-motion support.

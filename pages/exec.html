@@ -82,6 +82,57 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
 function soft(){document.querySelectorAll('div,section,article').forEach(function(e){if(e.classList.contains('kp-soft')||e.closest('.tb,.ab,.bb-c,.ride-w,.stamp,.modal,.kp-3d'))return;var c=getComputedStyle(e);if(parseFloat(c.borderTopWidth)>=2&&c.borderTopStyle==='solid'&&c.borderTopColor==='rgb(20, 19, 58)'&&e.offsetWidth>100&&e.offsetHeight>50)e.classList.add('kp-soft')})}
 setTimeout(soft,800);setTimeout(soft,2000)})();
 ;(function(){try{if(!document.documentElement.classList.contains('kp-app'))return;document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('.hero-tab').forEach(function(b){b.childNodes.forEach(function(n){if(n.nodeType===3)n.nodeValue=n.nodeValue.replace(/[\u{1F300}-\u{1FAFF}☀-➿]️?\s*/gu,'')})})})}catch(e){}})();
+/* ===== v48 motion system: press feedback, staggered reveal, smooth accordions ===== */
+;(function(){try{
+  if(!document.documentElement.classList.contains('kp-app'))return;
+  var RM=matchMedia('(prefers-reduced-motion:reduce)').matches; if(RM)return;
+  var E='cubic-bezier(.22,1,.36,1)', can=!!Element.prototype.animate;
+  if(!can)return;
+  /* 1. press feedback on tappable things (WAAPI, so it never fights page CSS) */
+  var PRESS='button,a.btn,.btn,[class*="btn-"],[role=button],.chip,.fchip,.hero-tab,.mtab,.stab,.view-btn,.sub-card,.trip-card,.kx-task,.card[onclick],[class*=card][onclick],a[class*=card],summary,label.opt,.opt';
+  var cur=null,anim=null;
+  addEventListener('pointerdown',function(e){
+    var t=e.target.closest&&e.target.closest(PRESS); if(!t||t.disabled)return;
+    if(t.matches('input,select,textarea'))return;
+    cur=t; try{anim&&anim.cancel()}catch(_){}
+    anim=t.animate([{scale:'1'},{scale:'.96'}],{duration:130,easing:'ease-out',fill:'forwards'});
+  },{passive:true,capture:true});
+  function rel(){ if(!cur)return; var t=cur,a=anim; cur=null; anim=null;
+    try{ var s=t.animate([{scale:'.96'},{scale:'1.015'},{scale:'1'}],{duration:320,easing:E}); a&&a.cancel(); s.onfinish=function(){}}catch(_){} }
+  addEventListener('pointerup',rel,{passive:true,capture:true});
+  addEventListener('pointercancel',rel,{passive:true,capture:true});
+  addEventListener('scroll',function(){ if(cur){try{anim&&anim.cancel()}catch(_){} cur=null;anim=null} },{passive:true});
+  /* 2. staggered reveal for cards as they enter the screen (visible by default; nothing is hidden if JS fails) */
+  var SEL='article.job,.job,.kp-st tr,.tw>*,.unit,.loc-card,.row-card,.sub-card,.trip-card,.kx-task,.kpi-c,.stat-card,.lf-item,.lf-card,.ride-card,.unit-card,.tender-card,.job-card,.ct-card,.ctype,.prob,.pos-card,.pkg,.package,.bus-card,.vip-card,.news-card,.press-card,.card:not(.nw-card),.board-card,[class$="-card"]:not(.nw-card):not(.login-card),section>.wrap>div>div,.fold-body>*';
+  var seen=new WeakSet(), q=0, tmr=0;
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(en){ if(!en.isIntersecting)return; var el=en.target; io.unobserve(el);
+      if(seen.has(el))return; seen.add(el);
+      var r=el.getBoundingClientRect(); if(r.height<28||r.height>760)return;
+      var d=Math.min(q++,6)*55; clearTimeout(tmr); tmr=setTimeout(function(){q=0},160);
+      try{el.animate([{opacity:0,translate:'0 22px'},{opacity:1,translate:'0 0'}],{duration:520,delay:d,easing:E,fill:'backwards'})}catch(_){}
+    });
+  },{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+  function scan(root){ (root||document).querySelectorAll(SEL).forEach(function(el){ if(!seen.has(el)&&!el.__kpo){el.__kpo=1;io.observe(el)} }) }
+  var st; new MutationObserver(function(){clearTimeout(st);st=setTimeout(scan,120)}).observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('DOMContentLoaded',function(){scan()}); setTimeout(scan,400);
+  /* 3. smooth accordions (animate height of the body instead of snapping) */
+  document.addEventListener('click',function(e){
+    var s=e.target.closest&&e.target.closest('details.kp-fold>summary'); if(!s)return;
+    var d=s.parentElement; if(d.__kpAnim)return; e.preventDefault();
+    var body=[].slice.call(d.children).filter(function(c){return c!==s}); var wrap=d.querySelector(':scope>.kp-fold-body')||null;
+    var opening=!d.open; d.__kpAnim=1;
+    function hOf(){return body.reduce(function(a,c){return a+c.getBoundingClientRect().height},0)}
+    if(opening){ d.open=true; var h=hOf(); d.style.overflow='hidden';
+      var a=d.animate([{height:s.offsetHeight+'px'},{height:(s.offsetHeight+h)+'px'}],{duration:380,easing:E});
+      body.forEach(function(c){c.animate([{opacity:0,translate:'0 -8px'},{opacity:1,translate:'0 0'}],{duration:380,easing:E})});
+      a.onfinish=a.oncancel=function(){d.style.overflow='';d.__kpAnim=0};
+    } else { var h2=hOf(); d.style.overflow='hidden';
+      var a2=d.animate([{height:(s.offsetHeight+h2)+'px'},{height:s.offsetHeight+'px'}],{duration:300,easing:E});
+      a2.onfinish=a2.oncancel=function(){d.open=false;d.style.overflow='';d.__kpAnim=0};
+    }
+  });
+}catch(e){}})();
 </script><!--/kptc:app-js-->
 <!--kptc:head-js--><script id="kptc-store">
 /* KPTC shared data layer (runs in <head>, before any page script).
@@ -1971,6 +2022,23 @@ html.kp-app[data-page=winch] .en-badge{background:#2E2C78!important;color:#fff!i
 html.kp-app[data-page=winch] .emergency-number{border:1px solid #E3E2EF!important}
 html.kp-app[data-page=subs] .sub-card :is(button,.btn,a.btn){background:#2E2C78!important;color:#fff!important;border-color:#2E2C78!important}
 html.kp-app[data-page=subs] .sub-card.featured :is(button,.btn){background:#FFC93C!important;color:#14133A!important;border-color:#FFC93C!important}
+/* ===== v48 motion system (phone) ===== */
+html.kp-app{--kp-e:cubic-bezier(.22,1,.36,1);scroll-behavior:smooth;scroll-padding-top:72px;overscroll-behavior-y:none}
+html.kp-app :is(.tab-pane,.tab-content,.step-page,.mpane,.sec-pane,.panel-in).active,
+html.kp-app :is(.tab-pane,.tab-content,.step-page){animation:kpPane .38s var(--kp-e) both}
+@keyframes kpPane{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+html.kp-app details.kp-fold>summary{transition:background-color .2s}
+html.kp-app details.kp-fold>summary::after,html.kp-app details.kp-fold>summary svg:last-child{transition:rotate .3s var(--kp-e)}
+html.kp-app details.kp-fold[open]>summary::after{rotate:180deg}
+html.kp-app :is(.modal,.pay-modal,.m-box,.modal-box,.sheet){animation:kpSheet .42s var(--kp-e) both}
+@keyframes kpSheet{from{opacity:0;translate:0 28px;scale:.985}to{opacity:1;translate:0 0;scale:1}}
+html.kp-app :is(.modal-bg,.modal-overlay,.overlay,.m-bg){animation:kpFade .28s ease-out both}
+@keyframes kpFade{from{opacity:0}}
+html.kp-app img{transition:opacity .4s ease}
+html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
+@media (prefers-reduced-motion:reduce){
+  html.kp-app,html.kp-app *{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
 </style><!--/kptc:app-css-->
 </head>
 <body>

@@ -771,3 +771,20 @@ html.kp-app[data-page=winch] .en-badge{background:#2E2C78!important;color:#fff!i
 html.kp-app[data-page=winch] .emergency-number{border:1px solid #E3E2EF!important}
 html.kp-app[data-page=subs] .sub-card :is(button,.btn,a.btn){background:#2E2C78!important;color:#fff!important;border-color:#2E2C78!important}
 html.kp-app[data-page=subs] .sub-card.featured :is(button,.btn){background:#FFC93C!important;color:#14133A!important;border-color:#FFC93C!important}
+/* ===== v48 motion system (phone) ===== */
+html.kp-app{--kp-e:cubic-bezier(.22,1,.36,1);scroll-behavior:smooth;scroll-padding-top:72px;overscroll-behavior-y:none}
+html.kp-app :is(.tab-pane,.tab-content,.step-page,.mpane,.sec-pane,.panel-in).active,
+html.kp-app :is(.tab-pane,.tab-content,.step-page){animation:kpPane .38s var(--kp-e) both}
+@keyframes kpPane{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+html.kp-app details.kp-fold>summary{transition:background-color .2s}
+html.kp-app details.kp-fold>summary::after,html.kp-app details.kp-fold>summary svg:last-child{transition:rotate .3s var(--kp-e)}
+html.kp-app details.kp-fold[open]>summary::after{rotate:180deg}
+html.kp-app :is(.modal,.pay-modal,.m-box,.modal-box,.sheet){animation:kpSheet .42s var(--kp-e) both}
+@keyframes kpSheet{from{opacity:0;translate:0 28px;scale:.985}to{opacity:1;translate:0 0;scale:1}}
+html.kp-app :is(.modal-bg,.modal-overlay,.overlay,.m-bg){animation:kpFade .28s ease-out both}
+@keyframes kpFade{from{opacity:0}}
+html.kp-app img{transition:opacity .4s ease}
+html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
+@media (prefers-reduced-motion:reduce){
+  html.kp-app,html.kp-app *{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
