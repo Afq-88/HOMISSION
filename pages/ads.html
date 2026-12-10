@@ -1944,6 +1944,23 @@ html.kp-app[data-page=subs] .hero .hero-tab,html.kp-app[data-page=subs] .hero-ta
 html.kp-app[data-page=subs] .hero .hero-tab.active,html.kp-app[data-page=subs] button.hero-tab.active{background:#2E2C78!important;color:#fff!important}
 html.kp-app:is([data-page=subs],[data-page=ads],[data-page=tenant],[data-page=careers],[data-page=reclient],[data-page=pdi]) .kp-hero :is(.hero-tab,.hero-tabs *):not(.active):not(.tab-badge){color:#3A3970!important;background:#fff!important;border:1px solid #D9D8EA!important}
 html.kp-app:is([data-page=subs],[data-page=ads],[data-page=tenant],[data-page=careers],[data-page=reclient],[data-page=pdi]) .kp-hero .hero-tabs{background:#EDEEF5!important}
+/* v44 */
+html.kp-app[data-page=home] .hero .lead{display:none!important}
+html.kp-app[data-page=home] .hero h1{font-size:clamp(24px,7vw,28px)!important;margin:0 0 10px!important}
+html.kp-app[data-page=home] .hero .wrap{padding-bottom:0!important}
+html.kp-app[data-page=portal] .login-page.kp-hero{padding:70px 16px 10px!important}
+html.kp-app[data-page=portal] .login-page.kp-hero :is(.logo,.brand,.pin,svg){transform:scale(.8);transform-origin:center}
+html.kp-app :is(small,.sub,.cap,figcaption,.hint){min-font-size:12px}
+html.kp-app[data-page=home] .hero .finder{margin-inline:-14px!important}
+html.kp-app[data-page=ads] .kp-hero :is(.hero-btns,.cta-btns){display:grid;grid-template-columns:1fr;gap:10px;width:100%}
+html.kp-app[data-page=ads] .kp-hero :is(.hero-btns,.cta-btns) :is(a,button){width:100%;justify-content:center;text-align:center}
+html.kp-app[data-page=lost] :is(.lf-cats,.lf-chips,.lf-filters,.lf-cat-row){display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+html.kp-app[data-page=lost] :is(.lf-cats,.lf-chips,.lf-filters,.lf-cat-row)>*{flex:0 0 auto;white-space:nowrap}
+html.kp-app[data-page=home] .hero .hero-main{padding-inline:0!important}
+html.kp-app[data-page=home] .hero .finder{margin-inline:0!important}
+html.kp-app[data-page=ads] .kp-hero :is(.btn-hero-primary,.btn-hero-sec){display:flex;width:100%;justify-content:center}
+html.kp-app[data-page=ads] .hero-ctas{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+html.kp-app[data-page=ads] .hero-ctas>*{width:100%;padding-inline:8px!important;font-size:14px!important}
 </style><!--/kptc:app-css-->
 </head>
 <body>
