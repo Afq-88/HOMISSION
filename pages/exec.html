@@ -1905,6 +1905,39 @@ html.kp-app[data-page=routes] .swap-btn{left:50%!important;right:auto!important;
 html.kp-app[data-page=routes] :is(.s-input,input[type=time],select){height:52px!important;line-height:52px;padding-block:0!important;display:flex;align-items:center;text-align:start}
 html.kp-app[data-page=routes] input[type=time]{display:block;min-height:52px;text-align:center}
 html.kp-app[data-page=routes] .btn-search{height:52px;align-self:end}
+/* v46 calm map (phone) */
+html.kp-app[data-page=routes] .map-panel{margin:12px 16px 0!important;background:#fff;border-radius:24px;overflow:hidden;border:1px solid #E6E7F0;box-shadow:0 10px 30px -18px rgba(20,19,58,.35)}
+html.kp-app[data-page=routes] .map-toolbar{padding:14px 14px 10px!important;gap:6px!important;display:flex;flex-wrap:wrap;align-items:center;border:0!important;background:#fff!important}
+html.kp-app[data-page=routes] .map-toolbar-title{width:100%;font-size:15px!important;font-weight:800;color:#14133A}
+html.kp-app[data-page=routes] .view-btn{border:1px solid #E3E2EF!important;background:#F3F4F8!important;color:#3A3970!important;font-size:12.5px!important;padding:7px 13px!important;min-height:0!important}
+html.kp-app[data-page=routes] .view-btn.active{background:#2E2C78!important;color:#fff!important;border-color:#2E2C78!important}
+html.kp-app[data-page=routes] .fake-map{min-height:0!important;height:330px!important;border-top:1px solid #EEF}
+html.kp-app[data-page=routes] .nw-pin i{width:11px!important;height:11px!important;border-width:3px!important}
+html.kp-app[data-page=routes] .nw-pin.main i{width:16px!important;height:16px!important;border-width:4px!important;box-shadow:0 0 0 2px #fff}
+html.kp-app[data-page=routes] .nw-pin b{display:none!important;font-size:11px!important;padding:2px 7px!important;border-radius:999px!important;box-shadow:0 2px 8px -3px rgba(20,19,58,.4)!important}
+html.kp-app[data-page=routes] .nw-pin.main b,html.kp-app[data-page=routes] .nw-pin.on b{display:flex!important}
+html.kp-app[data-page=routes] .nw-pin.main b{background:rgba(255,255,255,.95)!important;color:#14133A!important;font-weight:800;font-size:11.5px!important}
+html.kp-app[data-page=routes] .nw-pin b em,html.kp-app[data-page=routes] .nw-pin em{display:none!important}
+html.kp-app[data-page=routes] .nw-skin{top:auto!important;bottom:10px!important;left:10px!important;border:0!important;border-radius:999px!important;box-shadow:0 4px 14px -6px rgba(20,19,58,.5)}
+html.kp-app[data-page=routes] .nw-skin button{padding:5px 10px!important;font-size:11px!important}
+html.kp-app[data-page=routes] .nw-skin button.on{background:#2E2C78!important;color:#fff!important}
+html.kp-app[data-page=routes] .map-zoom,html.kp-app[data-page=routes] .leaflet-control-zoom{display:none!important}
+html.kp-app[data-page=routes] .map-overlay{display:none!important}
+html.kp-app[data-page=routes] .nw-hud{top:10px!important;right:10px!important;width:calc(100% - 20px)!important}
+html.kp-app[data-page=routes] .nw-card{border:1px solid #E3E2EF!important;border-radius:16px!important;box-shadow:0 8px 24px -12px rgba(20,19,58,.4)!important;background:#fff!important}
+html.kp-app[data-page=routes] .nw-hint{border-style:solid!important;padding:10px 14px!important}
+html.kp-app[data-page=routes] :is(.sidebar-head,.sb-head,.sidebar>div:first-child){background:#fff!important}
+/* v46 visual unification */
+html.kp-app body,html.kp-app[data-page] body{background:#F3F4F8!important;background-image:none!important}
+html.kp-app[data-page=lost] :is(.lf-hero,.lf-w,body,main){background:#F3F4F8!important;background-image:none!important}
+html.kp-app[data-page=exec] :is(.slide,section,.pillar,main,.hero){background-color:transparent}
+html.kp-app :is([style*="#F5F3EC"],[style*="#F3F1EA"],[style*="#F4F1E8"],[style*="#EFEBDD"]){background:#F3F4F8!important}
+html.kp-app[data-page=winch] .ct-head,html.kp-app[data-page=winch] [class*=card-head],html.kp-app[data-page=winch] [class*=card-h]{background:#fff!important}
+html.kp-app[data-page=org] :is(.node,.org-node,.unit,.u-card,[class*=node]){border-style:solid!important;border-color:#E3E2EF!important;background:#fff!important}
+html.kp-app[data-page=tenant] :is(.stats,.stat-grid,.t-stats,.kpi-grid,.hero-stats){padding-inline:16px!important;margin-inline:0!important;box-sizing:border-box}
+html.kp-app[data-page=org] .n.cmt{border:1.5px solid #D9D8EA!important;background:#fff!important}
+html.kp-app{--kp-paper:#F3F4F8;--kp-paper-2:#FFFFFF;--paper:#F3F4F8;--cream:#F3F4F8;--light:#F3F4F8}
+html.kp-app[data-page=media] .kp-hero h1,html.kp-app[data-page=media] .kp-hero h1 *{text-shadow:none!important}
 </style><!--/kptc:app-css-->
 </head>
 <body>
