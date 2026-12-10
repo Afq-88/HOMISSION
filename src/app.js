@@ -57,3 +57,9 @@ if(document.readyState!=='loading')go();else document.addEventListener('DOMConte
 (function(){var de=document.documentElement;if(!de.classList.contains('kp-app'))return;
 function f(){document.querySelectorAll('.kp-hero h1,.hero h1').forEach(function(h){if((h.textContent||'').trim().length>26)h.classList.add('kp-long')})}
 if(document.readyState!=='loading')f();else document.addEventListener('DOMContentLoaded',f);setTimeout(f,500)})();
+/* v40: nothing on the phone is smaller than 12px */
+(function(){if(!document.documentElement.classList.contains('kp-app'))return;var t;
+function fix(){document.querySelectorAll('body *').forEach(function(e){if(e.children.length>8||!e.firstChild)return;var has=false;for(var n=e.firstChild;n;n=n.nextSibling)if(n.nodeType===3&&n.nodeValue.trim()){has=true;break}if(!has)return;var s=parseFloat(getComputedStyle(e).fontSize);if(s&&s<12)e.style.fontSize='12px'})}
+function sched(){clearTimeout(t);t=setTimeout(fix,500)}
+if(document.readyState!=='loading')sched();else document.addEventListener('DOMContentLoaded',sched);
+try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(x){}})();

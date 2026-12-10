@@ -63,6 +63,12 @@ if(document.readyState!=='loading')go();else document.addEventListener('DOMConte
 (function(){var de=document.documentElement;if(!de.classList.contains('kp-app'))return;
 function f(){document.querySelectorAll('.kp-hero h1,.hero h1').forEach(function(h){if((h.textContent||'').trim().length>26)h.classList.add('kp-long')})}
 if(document.readyState!=='loading')f();else document.addEventListener('DOMContentLoaded',f);setTimeout(f,500)})();
+/* v40: nothing on the phone is smaller than 12px */
+(function(){if(!document.documentElement.classList.contains('kp-app'))return;var t;
+function fix(){document.querySelectorAll('body *').forEach(function(e){if(e.children.length>8||!e.firstChild)return;var has=false;for(var n=e.firstChild;n;n=n.nextSibling)if(n.nodeType===3&&n.nodeValue.trim()){has=true;break}if(!has)return;var s=parseFloat(getComputedStyle(e).fontSize);if(s&&s<12)e.style.fontSize='12px'})}
+function sched(){clearTimeout(t);t=setTimeout(fix,500)}
+if(document.readyState!=='loading')sched();else document.addEventListener('DOMContentLoaded',sched);
+try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(x){}})();
 </script><!--/kptc:app-js-->
 <!--kptc:head-js--><script id="kptc-store">
 /* KPTC shared data layer (runs in <head>, before any page script).
@@ -1742,6 +1748,42 @@ html.kp-app :is(.units-grid,#unitsGrid,.trips-grid,.lf-g,.lf-hg,.positions-grid)
 html.kp-app :is(.units-sec,.locs-sec,.why-sec,.cta-sec,.compare-section,.stats-section){padding-block:28px!important}
 html.kp-app :is(.sec-header,.sec-title-wrap){margin-bottom:16px!important}
 html.kp-app :is(div)>.bus-type:last-child:nth-child(odd){grid-column:1/-1}
+
+/* ===== v40: flat colour-block cards, bigger hero subject, motion ===== */
+/* subscriptions: two big flat blocks */
+html.kp-app[data-page=subs] .sub-card{border-radius:32px!important;padding:28px 24px!important;background:#fff!important;border:0!important}
+html.kp-app[data-page=subs] .sub-card .sub-price{font-size:76px!important;line-height:1!important;font-weight:800;font-family:var(--f-display)}
+html.kp-app[data-page=subs] .sub-card .sub-price-unit{font-size:20px!important;font-weight:800}
+html.kp-app[data-page=subs] .sub-card .sub-title{font-size:19px!important;font-weight:800}
+html.kp-app[data-page=subs] .sub-card .sub-feat{font-size:15px!important;padding-block:9px}
+html.kp-app[data-page=subs] .sub-card .btn-sub{min-height:58px;font-size:17px!important;background:#14133A!important;color:#fff!important;border:0!important}
+html.kp-app[data-page=subs] .sub-card.featured{background:#FFC93C!important;color:#14133A!important}
+html.kp-app[data-page=subs] .sub-card.featured :is(.sub-title,.sub-price,.sub-price-unit,.sub-period,.sub-feat,.sub-savings){color:#14133A!important}
+html.kp-app[data-page=subs] .sub-card.featured .sub-savings{background:rgba(20,19,58,.1)!important;border-radius:16px;padding:10px 12px}
+html.kp-app[data-page=subs] .sub-card.featured .feat-check{color:#14133A!important}
+html.kp-app[data-page=subs] .sub-card.featured .featured-badge{background:#14133A!important;color:#FFC93C!important;border-radius:999px!important}
+/* umrah: big yellow date block */
+html.kp-app[data-page=umrah] .trip-date-col{background:#FFC93C!important;min-width:76px!important}
+html.kp-app[data-page=umrah] .trip-day{font-size:34px!important;color:#14133A!important;font-weight:800;line-height:1}
+html.kp-app[data-page=umrah] :is(.trip-month,.trip-weekday){color:rgba(20,19,58,.8)!important;font-size:13px!important;font-weight:700}
+html.kp-app[data-page=umrah] .trip-card{border:0!important;box-shadow:0 1px 0 rgba(20,19,58,.05),0 22px 40px -30px rgba(20,19,58,.45)!important}
+/* hero subject */
+html.kp-app .kp-ph{height:250px;border-radius:32px;transform:rotate(-.6deg)}
+/* staff dashboards: bigger tiles */
+html.kp-app[data-page=realestate] .kpi{padding:18px!important}
+html.kp-app[data-page=realestate] .kpi :is(b,strong,.v,.num,[class*=val]){font-size:34px!important;line-height:1.1;font-weight:800}
+/* motion (reduced-motion safe) */
+@media (prefers-reduced-motion:no-preference){
+  html.kp-app .kp-hero h1{animation:kpHrise .7s cubic-bezier(.2,.8,.2,1) both}
+  html.kp-app .kp-hero :is(p,.lead){animation:kpHrise .7s .12s cubic-bezier(.2,.8,.2,1) both}
+  html.kp-app .kp-ph{animation:kpPh .8s .2s cubic-bezier(.2,.8,.2,1) both}
+  html.kp-app .kp-hero::after{animation:kpBlob 9s ease-in-out infinite alternate}
+  html.kp-app :is(.btn,.btn-sub,.btn-next,.hbtn-p,.btn-hero-primary):active{transform:scale(.97);transition:transform .12s}
+  @keyframes kpHrise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  @keyframes kpPh{from{opacity:0;transform:translateY(26px) rotate(-3deg)}to{opacity:1;transform:rotate(-.6deg)}}
+  @keyframes kpBlob{from{transform:rotate(18deg) translate(0,0)}to{transform:rotate(34deg) translate(10px,-8px)}}
+}
+html.kp-app:is([data-page=vip],[data-page=winch],[data-page=lost],[data-page=umrah],[data-page=account],[data-page=tenders]) .kp-hero::after{display:none!important}
 </style><!--/kptc:app-css-->
 </head>
 <body>
