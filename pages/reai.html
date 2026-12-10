@@ -53,6 +53,12 @@ if(n<=4){if(b)b.remove();return}
 if(!b){b=document.createElement('button');b.id='kpMore';b.type='button';b.className='kp-more';g.after(b);
 b.onclick=function(){g.classList.toggle('kp-all');upd()}}
 function upd(){b.textContent=g.classList.contains('kp-all')?'عرض أقل':'عرض كل الوحدات ('+g.children.length+')'}upd()},700)})();
+/* v38: real fleet photo inside each page hero (phone only) */
+(function(){var de=document.documentElement;if(!de.classList.contains('kp-app'))return;
+var M={subs:'coach-2.jpg',umrah:'umrah-art.jpg',vip:'coach-1.jpg',winch:'tow-1.jpg',lost:'coach-door.jpg',ads:'kbus-side.jpg',reclient:'kbus-depot.jpg',tenant:'hq.jpg',tenders:'kbus-street.jpg',careers:'workshop-1.jpg',pdi:'workshop-2.jpg',account:'kbus-ev.jpg',realestate:'hq.jpg',routes:'kbus-network-map.jpg'};
+function go(){var pg=de.dataset.page,f=M[pg];if(!f)return;var h=document.querySelector('.kp-hero');if(!h||h.querySelector('.kp-ph'))return;
+var d=document.createElement('div');d.className='kp-ph';var i=new Image();i.src='../assets/'+f;i.alt='';i.loading='eager';i.onerror=function(){d.remove()};d.appendChild(i);var t=h.querySelector('h1'),host=(t&&t.closest('[class*=wrap],[class*=inner],[class*=content],[class*=left],.container'))||h;if(!h.contains(host))host=h;if(host===h)d.style.margin='18px 16px 0';host.appendChild(d)}
+if(document.readyState!=='loading')go();else document.addEventListener('DOMContentLoaded',go);setTimeout(go,600)})();
 </script><!--/kptc:app-js-->
 <!--kptc:head-js--><script id="kptc-store">
 /* KPTC shared data layer (runs in <head>, before any page script).
@@ -1475,6 +1481,90 @@ html.kp-app[data-page=ads] .positions-grid{grid-template-columns:1fr 1fr!importa
 html.kp-app.ux2[data-page=subs] #kpCartBar.on{bottom:calc(88px + var(--sab,0px));inset-inline:12px;border-radius:18px;padding-bottom:10px}
 html.kp-app.ux2 :is(.overlay,.modal-overlay,.modal-bg,[id$=Overlay]){padding-bottom:calc(92px + var(--sab,0px))!important;box-sizing:border-box}
 html.kp-app.ux2 :is(.overlay,.modal-overlay,.modal-bg,[id$=Overlay]) .modal{max-height:calc(100% - 8px)!important}
+
+/* ===== v38 "taste layer" — phone only =====
+   references: bold oversized type, flat saturated blocks, pill UI, organic blobs, few borders.
+   KPTC identity kept: indigo #2E2C78 / ink #14133A / yellow #FFC93C. No gradients, no glass, no neon. */
+html.kp-app{--cream:#F5F1E6;--r-card:26px;--r-pill:999px}
+html.kp-app body{background:var(--cream)}
+/* 1 — oversized heavy headlines, last line in yellow */
+html.kp-app :is(.hero,.page-hero,.kp-hero,.demo-hero,.ride) h1,html.kp-app .kp-hero h1{font-family:var(--f-display)!important;font-weight:800!important;font-size:clamp(38px,11.6vw,47px)!important;line-height:1.14!important;letter-spacing:-.01em;margin:4px 0 12px!important;text-wrap:balance}
+html.kp-app .kp-hero :is(p,.lead){color:rgba(255,255,255,.72)!important;font-size:15.5px!important;max-width:34ch}
+html.kp-app .kp-hero{position:relative;overflow:hidden;padding-bottom:34px!important}
+/* organic yellow blob (flat, offset) */
+html.kp-app .kp-hero::after{content:""!important;display:block!important;position:absolute;left:-54px;bottom:-62px;top:auto;width:132px;height:132px;background:#FFC93C;border-radius:58% 42% 46% 54%/52% 56% 44% 48%;transform:rotate(18deg);opacity:1;z-index:0;pointer-events:none}
+html.kp-app .kp-hero>*{position:relative;z-index:1}
+html.kp-app .kp-hero.kp-ink::after{background:#FFC93C}
+/* 2 — pill buttons, heavy label */
+html.kp-app :is(.btn,.btn-next,.btn-back,.btn-primary,.btn-secondary,.btn-outline,.btn-gold,.btn-lg,.cta-btn){border-radius:var(--r-pill)!important;min-height:54px;font-weight:800!important;font-size:16px!important;letter-spacing:0;box-shadow:none!important}
+html.kp-app :is(.btn.sm,.btn.small){min-height:44px;font-size:14.5px!important}
+/* 3 — soft solid cards: no hairlines, big radius */
+html.kp-app :is(.card,.pkg-card,.unit-card,.loc-card,.why-card,.pos-card,.builder-card,.rc,.route-card,.bk,.bb,.sheet-card,.box){border-radius:var(--r-card)!important;border:0!important;background:#fff;box-shadow:0 1px 0 rgba(20,19,58,.05),0 22px 40px -30px rgba(20,19,58,.45)!important}
+/* 4 — fill-style inputs */
+html.kp-app :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){background:#fff!important;border:1.5px solid transparent!important;border-radius:18px!important;min-height:54px;font-size:16px!important;box-shadow:inset 0 0 0 1.5px rgba(46,44,120,.14)}
+html.kp-app :is(input,select,textarea):focus{box-shadow:inset 0 0 0 2.5px #2E2C78!important;outline:none}
+html.kp-app textarea{min-height:110px}
+/* 5 — chips / tabs as pills */
+html.kp-app :is(.chip,.tab,.hero-tab,.filter-btn,.fbtn,.pill){border-radius:var(--r-pill)!important}
+/* 6 — section titles bigger, tag as quiet pill */
+html.kp-app :is(.sec-title,.section-title,h2.t,.stn h2){font-family:var(--f-display)!important;font-weight:800!important;font-size:clamp(27px,8vw,32px)!important;line-height:1.22!important;text-wrap:balance}
+html.kp-app :is(.sec-tag,.kp-tag,.eyebrow){border-radius:var(--r-pill)!important;font-weight:800!important}
+/* 7 — toast: dark card with yellow edge (as the privacy card reference) */
+html.kp-app :is(.toast,.flash){background:#14133A!important;color:#fff!important;border:1.5px solid #FFC93C!important;border-radius:22px!important;box-shadow:0 18px 40px -16px rgba(20,19,58,.7)!important}
+html.kp-app[data-page=home] .kp-hero h1,html.kp-app[data-page=home] .hero h1{font-size:clamp(28px,8vw,32px)!important;line-height:1.3!important}
+html.kp-app[data-page=home] .kp-hero::after{display:none!important}
+html.kp-app :is(.btn-sub,.btn-book,.btn-emergency,.btn-request,.btn-hero-primary,.btn-hero-sec,.btn-order,.btn-consult,.btn-ghost,.ua-btn,.hbtn-p,.hbtn-s,.card-a,.view-btn,.stab,.mtab,.fchip,.cs-auto,.th,.up,.hero-tab){border-radius:var(--r-pill)!important}
+html.kp-app :is(.filter-tabs,.service-tabs,.main-tabs,.hero-tabs,.cta-btns,.hero-btns){border-radius:var(--r-pill)!important}
+html.kp-app :is(div,nav,section)>button:not([class]),html.kp-app button.on:not(.tb *){border-radius:var(--r-pill)!important}
+html.kp-app :is(.btn-sub,.btn-book,.btn-emergency,.btn-request,.btn-order,.btn-consult,.hbtn-p,.hbtn-s,.card-a,.ua-btn){min-height:54px;font-weight:800!important}
+/* v38: UX2 floating top pill overlays the page top → make room */
+html.kp-app.ux2:not([data-page=home]) .kp-hero{padding-top:66px!important}
+html.kp-app.ux2:not([data-page=home]) body:not(:has(.kp-hero)){padding-top:64px!important}
+html.kp-app .s-field{background:transparent!important;padding:0!important}
+html.kp-app[data-page=home] .hero{padding-top:12px!important}
+html.kp-app .kp-hero::after{left:-60px!important;bottom:-86px!important}
+html.kp-app :is(.main-tabs,.wt,.service-tabs,.filter-tabs){border:0!important;outline:0!important;box-shadow:0 1px 0 rgba(20,19,58,.06),0 16px 30px -24px rgba(20,19,58,.5)!important;background:#fff;padding:5px!important}
+/* v38: remaining boxy outlined blocks → soft radius + hairline */
+html.kp-app :is(.led,.kx-task,.trip-card,.form-card,.bus-type,.extra-item,.seat-map-wrap,.seat-panel,.order-panel,.fcard,.prob-card,.loc-box,.eta-estimate,.lf-t,.kp-3d,.kp-up,.kp-up-c,.upload-area,.brands-section,.brand-slot,.reach-box,.kpi-c,.kpi,.svc,.pay-opt,.req-type,.job,.sheet,.ck,.bb-c,.wg,.emergency-number,.how,.tw,.step-nav,.demo){border-radius:22px!important}
+html.kp-app :is(.trip-card,.form-card,.bus-type,.extra-item,.fcard,.prob-card,.loc-box,.lf-t,.kp-up-c,.brand-slot,.reach-box,.kpi-c,.kpi,.svc,.pay-opt,.req-type,.job,.ck,.wg):not(.selected):not(.sel):not(.on):not(.active){border-color:rgba(20,19,58,.1)!important;border-width:1.5px!important}
+html.kp-app :is(.bus-type.selected,.prob-card.sel,.pay-opt.on){border-width:2.5px!important}
+html.kp-app :is(.lf-t){box-shadow:0 18px 34px -26px rgba(20,19,58,.5)}
+html.kp-app .uc-banner{position:relative;display:flex!important;flex-direction:row-reverse;align-items:flex-start!important;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px!important;min-height:112px;border-radius:22px 22px 0 0}
+html.kp-app :is(.uc-status,.uc-location){position:static!important;margin:0!important;inset:auto!important}
+html.kp-app .uc-banner>svg,html.kp-app .uc-banner>.i{position:absolute;left:16px;bottom:12px;width:44px;height:44px}
+html.kp-app :is(.uc-status,.uc-location){border-radius:999px!important;padding:6px 12px!important}
+html.kp-app :is(div,nav,section,span)>button[class=""],html.kp-app :is(div,nav,section)>button:not([class]){border-radius:999px!important}
+/* v38 round 2: hero photo, yellow heroes, legibility */
+html.kp-app .kp-ph{margin:18px 0 0;height:176px;border-radius:28px;overflow:hidden;box-shadow:0 24px 40px -26px rgba(0,0,0,.7);position:relative;z-index:1}
+html.kp-app .kp-ph img{width:100%;height:100%;object-fit:cover;display:block}
+html.kp-app:is([data-page=subs],[data-page=ads],[data-page=tenant],[data-page=careers],[data-page=reclient],[data-page=pdi]) .kp-hero{background-color:#FFC93C!important}
+html.kp-app:is([data-page=subs],[data-page=ads],[data-page=tenant],[data-page=careers],[data-page=reclient],[data-page=pdi]) .kp-hero::after{background:#2E2C78!important}
+html.kp-app:is([data-page=subs],[data-page=ads],[data-page=tenant],[data-page=careers],[data-page=reclient],[data-page=pdi]) .kp-hero :is(h1,.hero-stats *,.stat *){color:#14133A!important}
+html.kp-app:is([data-page=subs],[data-page=ads],[data-page=tenant],[data-page=careers],[data-page=reclient],[data-page=pdi]) .kp-hero h1 :is(em,span,b,i){color:#2E2C78!important}
+html.kp-app:is([data-page=subs],[data-page=ads],[data-page=tenant],[data-page=careers],[data-page=reclient],[data-page=pdi]) .kp-hero :is(p,.lead,small,.sub){color:rgba(20,19,58,.78)!important}
+html.kp-app:is([data-page=subs],[data-page=ads],[data-page=tenant],[data-page=careers],[data-page=reclient],[data-page=pdi]) .kp-hero :is(.btn,button,a.btn):not(.hero-tab):not(.active){background:#14133A!important;color:#fff!important;border-color:#14133A!important}
+html.kp-app:is([data-page=subs],[data-page=ads],[data-page=tenant],[data-page=careers],[data-page=reclient],[data-page=pdi]) .kp-hero :is(.btn,button,a.btn) *{color:inherit!important}
+html.kp-app .kp-hero :is(small,.lbl,.label,.stat-l,.hs-l){color:rgba(255,255,255,.78)}
+html.kp-app :is(.hero-stats,.stats) :is(small,span,div){font-size:12.5px}
+html.kp-app :is(.service-tabs,.filter-tabs){overflow-x:auto!important}
+html.kp-app .kp-ph{margin-inline:0}
+html.kp-app:is([data-page=subs],[data-page=ads],[data-page=tenant],[data-page=careers],[data-page=reclient],[data-page=pdi]) .kp-hero :is(.hero-tab,.hero-tabs *):not(.active){color:#14133A!important;background:rgba(20,19,58,.1)!important}
+html.kp-app .service-tabs{background:transparent!important;box-shadow:none!important;padding:0!important}
+/* chunky hard-shadow photo (playful, flat) */
+html.kp-app .kp-ph{box-shadow:7px 7px 0 #FFC93C!important;transform:rotate(-1.2deg);margin-bottom:14px;height:200px}
+html.kp-app:is([data-page=subs],[data-page=ads],[data-page=tenant],[data-page=careers],[data-page=reclient],[data-page=pdi]) .kp-ph{box-shadow:7px 7px 0 #14133A!important}
+html.kp-app:is([data-page=media],[data-page=home]) .kp-hero::after{display:none!important}
+html.kp-app .kp-hero::after{width:170px;height:170px}
+html.kp-app :is(.kp-hero,.hero) :is(small,figcaption,.cap,.hs-l,.stat-label,.stat-l,[class*=label]){font-size:12.5px!important;color:rgba(255,255,255,.82)!important}
+html.kp-app .hero[data-street]{background:#FFC93C!important}
+html.kp-app .hero[data-street] h1{color:#14133A!important}
+html.kp-app .hero[data-street] h1 :is(em,span,b){color:#2E2C78!important}
+html.kp-app .hero[data-street] .lead{color:rgba(20,19,58,.8)!important}
+html.kp-app :is(.kp-hero,.hero,.page-hero) h1{font-size:clamp(40px,12.2vw,50px)!important}
+html.kp-app[data-page=home] .hero h1{font-size:clamp(30px,8.6vw,34px)!important}
+html.kp-app .service-tabs .stab:not(.active),html.kp-app .main-tabs .mtab:not(.active){color:rgba(255,255,255,.88)}
+html.kp-app .main-tabs .mtab:not(.active){color:#14133A}
+html.kp-app[data-page=lost] .kp-hero :is(p,span,small,div){color:rgba(255,255,255,.85)}
 </style><!--/kptc:app-css-->
 </head>
 <body>

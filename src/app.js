@@ -47,3 +47,9 @@ if(n<=4){if(b)b.remove();return}
 if(!b){b=document.createElement('button');b.id='kpMore';b.type='button';b.className='kp-more';g.after(b);
 b.onclick=function(){g.classList.toggle('kp-all');upd()}}
 function upd(){b.textContent=g.classList.contains('kp-all')?'عرض أقل':'عرض كل الوحدات ('+g.children.length+')'}upd()},700)})();
+/* v38: real fleet photo inside each page hero (phone only) */
+(function(){var de=document.documentElement;if(!de.classList.contains('kp-app'))return;
+var M={subs:'coach-2.jpg',umrah:'umrah-art.jpg',vip:'coach-1.jpg',winch:'tow-1.jpg',lost:'coach-door.jpg',ads:'kbus-side.jpg',reclient:'kbus-depot.jpg',tenant:'hq.jpg',tenders:'kbus-street.jpg',careers:'workshop-1.jpg',pdi:'workshop-2.jpg',account:'kbus-ev.jpg',realestate:'hq.jpg',routes:'kbus-network-map.jpg'};
+function go(){var pg=de.dataset.page,f=M[pg];if(!f)return;var h=document.querySelector('.kp-hero');if(!h||h.querySelector('.kp-ph'))return;
+var d=document.createElement('div');d.className='kp-ph';var i=new Image();i.src='../assets/'+f;i.alt='';i.loading='eager';i.onerror=function(){d.remove()};d.appendChild(i);var t=h.querySelector('h1'),host=(t&&t.closest('[class*=wrap],[class*=inner],[class*=content],[class*=left],.container'))||h;if(!h.contains(host))host=h;if(host===h)d.style.margin='18px 16px 0';host.appendChild(d)}
+if(document.readyState!=='loading')go();else document.addEventListener('DOMContentLoaded',go);setTimeout(go,600)})();

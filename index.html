@@ -369,9 +369,10 @@ body.app.ux2 .tb button.on .lb{display:inline;font-size:12.5px}
 body.app.ux2 .tb button .ic{width:auto;height:auto;background:none!important}
 body.app.ux2 .tb{grid-template-columns:none;display:flex}
 body.app.ux2 .tb button{flex:1}
-body.app.ux2 .ab{background:rgba(255,255,255,.88);color:var(--ink);border-bottom:1px solid rgba(20,19,58,.08);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+body.app.ux2 .ab{top:calc(env(safe-area-inset-top) + 8px);left:12px;right:12px;height:48px;padding:0 6px;border-radius:999px;background:#14133A;color:#fff;border:0;box-shadow:0 14px 30px -14px rgba(14,13,46,.8)}
+body.app.ux2:not(.root) .viewer{top:0!important}
 body.app.ux2 .ab-b:active{background:rgba(20,19,58,.08)}
-body.app.ux2.root .ab{background:transparent;border-color:transparent;color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.app.ux2.root .ab{background:#14133A;color:#fff}
 body.app.ux2.root .viewer{top:0!important}
 body.app.ux2 .ab::after{display:none}
 /* ── option 3: services grid. white top bar, a raised assistant button in the middle of the bar ── */
@@ -747,7 +748,7 @@ show=function(id){
 (function(){
   APP=detectApp();
   var m=location.search.match(/[?&]ux=(\d)/),sv='';try{sv=localStorage.getItem('kptc.ux')||''}catch(x){}
-  var want=+(m&&m[1])||+sv||1;
+  var want=+(m&&m[1])||+sv||2;
   document.body.classList.toggle('app',APP);document.documentElement.classList.toggle('app',APP);
   if(APP)probeSafe();
   setUX(want,true);
