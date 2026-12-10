@@ -1568,6 +1568,26 @@ html.kp-app[data-page=lost] .kp-hero :is(p,span,small,div){color:rgba(255,255,25
 html.kp-app :is(.kp-hero,.hero,.page-hero) h1.kp-long{font-size:clamp(32px,9.4vw,38px)!important;line-height:1.2!important}
 html.kp-app .kp-ph{height:230px;transform:rotate(-.8deg)}
 html.kp-app input::placeholder{font-size:14px}
+/* v38 round 4: one gutter (16px) everywhere — remove stacked paddings */
+html.kp-app:is([data-page=subs],[data-page=winch]) :is(.tab-page,.tab-pane){padding-inline:0!important}
+html.kp-app[data-page=umrah] .step-page{padding-inline:16px!important}
+html.kp-app[data-page=umrah] :is(.trips-filter,.trips-grid){padding-inline:0!important}
+html.kp-app[data-page=ads] .main-grid{padding-inline:0!important}
+html.kp-app[data-page=reclient] :is(.units-sec,.filter-sec,.locs-sec,.why-sec,.cta-sec){padding-inline:16px!important}
+html.kp-app[data-page=reclient] .hero-wrap{padding-inline:16px!important}
+html.kp-app[data-page=reclient] :is(.filter-wrap,.units-grid){padding-inline:0!important;margin-inline:0!important}
+html.kp-app[data-page=tenant] :is(.hero-inner){padding-inline:16px!important}
+html.kp-app[data-page=tenant] section:not(.kp-hero)>.wrap,html.kp-app[data-page=tenant] section{padding-inline:0!important}
+html.kp-app[data-page=vip] .service-tabs{margin-inline:0!important}
+html.kp-app[data-page=lost] .lf-w{padding-inline:16px!important}
+html.kp-app[data-page=home] .kx-task-grid{margin-inline:0!important}
+html.kp-app :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),select,textarea){color:#14133A!important}
+html.kp-app :is(input,textarea)::placeholder{color:#7A7992!important}
+/* vertical rhythm: 28px between page sections, 14px between cards */
+html.kp-app :is(.units-grid,#unitsGrid,.trips-grid,.lf-g,.lf-hg,.positions-grid){gap:14px!important}
+html.kp-app :is(.units-sec,.locs-sec,.why-sec,.cta-sec,.compare-section,.stats-section){padding-block:28px!important}
+html.kp-app :is(.sec-header,.sec-title-wrap){margin-bottom:16px!important}
+html.kp-app :is(div)>.bus-type:last-child:nth-child(odd){grid-column:1/-1}
 </style><!--/kptc:app-css-->
 </head>
 <body><div class="topbar">
