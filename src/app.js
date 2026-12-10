@@ -63,3 +63,15 @@ function fix(){document.querySelectorAll('body *').forEach(function(e){if(e.chil
 function sched(){clearTimeout(t);t=setTimeout(fix,500)}
 if(document.readyState!=='loading')sched();else document.addEventListener('DOMContentLoaded',sched);
 try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(x){}})();
+/* v41: secondary sections fold into "more" accordions (content stays in the DOM) */
+(function(){var de=document.documentElement;if(!de.classList.contains('kp-app'))return;
+var F={reclient:[['#locations','مواقع المساحات'],['#why','لماذا KPTC؟'],['.cta-sec','تواصل معنا']],ads:[['.stats-section','أرقام الإعلان على الحافلات'],['.brands-section','علامات تعلن معنا']],tenant:[['#notifications','إشعاراتي']],pdi:[['#scope','ما يشمله الفحص'],['#how','كيف يتم الفحص']],careers:[['.why','لماذا تعمل معنا؟']],media:[['#gallery','نوافذ الحافلة'],['#video','شاشات الحافلة'],['#pubs','كشك المطبوعات'],['#about','عدّاد السنين'],['#csr','إشارات الطريق'],['#gov','حق الاطلاع'],['#press','للصحفيين']],tenders:[['ol.how','كيف تشارك في مناقصة؟']],home:[['.hero-side','لوحة الحافلات القادمة']],subs:[['.compare-section','مقارنة البطاقات']],lost:[['.lf-info','كيف تعمل خدمة المفقودات؟']]};
+function title(el){var h=el.querySelector('h2,h3,.sec-title,.stn-t,summary');var t=h&&h.textContent.trim();return t||'المزيد'}
+function run(){var L=F[de.dataset.page];if(!L)return;L.forEach(function(pr){var s=pr[0];document.querySelectorAll(s).forEach(function(el){if(el.dataset.kf||el.closest('.kp-fold'))return;var d=document.createElement('details');d.className='kp-fold';var m=document.createElement('summary');m.textContent=pr[1]||title(el);el.parentNode.insertBefore(d,el);d.appendChild(m);d.appendChild(el);el.dataset.kf='1'})})}
+function openFor(){var id=(location.hash||'').slice(1);if(!id)return;var t=document.getElementById(id);var d=t&&t.closest('.kp-fold');if(d)d.open=true}
+if(document.readyState!=='loading')run();else document.addEventListener('DOMContentLoaded',run);setTimeout(run,700);setTimeout(run,1800);window.addEventListener('hashchange',openFor)})();
+
+/* v41: heavy ink-outlined boxes -> soft white cards */
+(function(){if(!document.documentElement.classList.contains('kp-app'))return;
+function soft(){document.querySelectorAll('div,section,article').forEach(function(e){if(e.classList.contains('kp-soft')||e.closest('.tb,.ab,.bb-c,.ride-w,.stamp,.modal,.kp-3d'))return;var c=getComputedStyle(e);if(parseFloat(c.borderTopWidth)>=2&&c.borderTopStyle==='solid'&&c.borderTopColor==='rgb(20, 19, 58)'&&e.offsetWidth>100&&e.offsetHeight>50)e.classList.add('kp-soft')})}
+setTimeout(soft,800);setTimeout(soft,2000)})();

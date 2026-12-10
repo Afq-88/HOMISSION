@@ -72,6 +72,18 @@ function fix(){document.querySelectorAll('body *').forEach(function(e){if(e.chil
 function sched(){clearTimeout(t);t=setTimeout(fix,500)}
 if(document.readyState!=='loading')sched();else document.addEventListener('DOMContentLoaded',sched);
 try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(x){}})();
+/* v41: secondary sections fold into "more" accordions (content stays in the DOM) */
+(function(){var de=document.documentElement;if(!de.classList.contains('kp-app'))return;
+var F={reclient:[['#locations','مواقع المساحات'],['#why','لماذا KPTC؟'],['.cta-sec','تواصل معنا']],ads:[['.stats-section','أرقام الإعلان على الحافلات'],['.brands-section','علامات تعلن معنا']],tenant:[['#notifications','إشعاراتي']],pdi:[['#scope','ما يشمله الفحص'],['#how','كيف يتم الفحص']],careers:[['.why','لماذا تعمل معنا؟']],media:[['#gallery','نوافذ الحافلة'],['#video','شاشات الحافلة'],['#pubs','كشك المطبوعات'],['#about','عدّاد السنين'],['#csr','إشارات الطريق'],['#gov','حق الاطلاع'],['#press','للصحفيين']],tenders:[['ol.how','كيف تشارك في مناقصة؟']],home:[['.hero-side','لوحة الحافلات القادمة']],subs:[['.compare-section','مقارنة البطاقات']],lost:[['.lf-info','كيف تعمل خدمة المفقودات؟']]};
+function title(el){var h=el.querySelector('h2,h3,.sec-title,.stn-t,summary');var t=h&&h.textContent.trim();return t||'المزيد'}
+function run(){var L=F[de.dataset.page];if(!L)return;L.forEach(function(pr){var s=pr[0];document.querySelectorAll(s).forEach(function(el){if(el.dataset.kf||el.closest('.kp-fold'))return;var d=document.createElement('details');d.className='kp-fold';var m=document.createElement('summary');m.textContent=pr[1]||title(el);el.parentNode.insertBefore(d,el);d.appendChild(m);d.appendChild(el);el.dataset.kf='1'})})}
+function openFor(){var id=(location.hash||'').slice(1);if(!id)return;var t=document.getElementById(id);var d=t&&t.closest('.kp-fold');if(d)d.open=true}
+if(document.readyState!=='loading')run();else document.addEventListener('DOMContentLoaded',run);setTimeout(run,700);setTimeout(run,1800);window.addEventListener('hashchange',openFor)})();
+
+/* v41: heavy ink-outlined boxes -> soft white cards */
+(function(){if(!document.documentElement.classList.contains('kp-app'))return;
+function soft(){document.querySelectorAll('div,section,article').forEach(function(e){if(e.classList.contains('kp-soft')||e.closest('.tb,.ab,.bb-c,.ride-w,.stamp,.modal,.kp-3d'))return;var c=getComputedStyle(e);if(parseFloat(c.borderTopWidth)>=2&&c.borderTopStyle==='solid'&&c.borderTopColor==='rgb(20, 19, 58)'&&e.offsetWidth>100&&e.offsetHeight>50)e.classList.add('kp-soft')})}
+setTimeout(soft,800);setTimeout(soft,2000)})();
 </script><!--/kptc:app-js-->
 <!--kptc:head-js--><script id="kptc-store">
 /* KPTC shared data layer (runs in <head>, before any page script).
@@ -1702,6 +1714,106 @@ html.kp-app[data-page=realestate] .kpi :is(b,strong,.v,.num,[class*=val]){font-s
   @keyframes kpBlob{from{transform:rotate(18deg) translate(0,0)}to{transform:rotate(34deg) translate(10px,-8px)}}
 }
 html.kp-app:is([data-page=vip],[data-page=winch],[data-page=lost],[data-page=umrah],[data-page=account],[data-page=tenders]) .kp-hero::after{display:none!important}
+
+/* ===== v41: clean app screens — light ground, white cards, compact header, one task per screen ===== */
+html.kp-app{--ground:#F3F4F8}
+html.kp-app body{background:var(--ground)!important}
+/* header band: compact, calm */
+html.kp-app :is(.kp-hero,.page-hero,.hero:not([data-street]),.lf-hero),html.kp-app:is([data-page=subs],[data-page=ads],[data-page=tenant],[data-page=careers],[data-page=reclient],[data-page=pdi]) .kp-hero{background:#2E2C78!important;background-image:none!important;padding:68px 16px 22px!important;min-height:0!important;border-radius:0 0 28px 28px}
+html.kp-app :is(.kp-hero,.page-hero,.hero,.lf-hero)::after,html.kp-app .kp-ph{display:none!important}
+html.kp-app :is(.kp-hero,.page-hero,.hero:not([data-street]),.lf-hero) h1,html.kp-app :is(.kp-hero,.page-hero,.hero:not([data-street]),.lf-hero) h1.kp-long{font-size:clamp(24px,7vw,28px)!important;line-height:1.3!important;color:#fff!important;font-weight:800!important;margin:0 0 8px!important;letter-spacing:0}
+html.kp-app :is(.kp-hero,.page-hero,.hero:not([data-street]),.lf-hero) h1 :is(em,span,b,i){color:#FFC93C!important}
+html.kp-app :is(.kp-hero,.page-hero,.hero:not([data-street]),.lf-hero) :is(p,.lead,.hero-sub){color:rgba(255,255,255,.78)!important;font-size:14.5px!important;line-height:1.7!important;max-width:none;margin:0 0 12px!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.kp-app :is(.kp-hero,.hero:not([data-street])) :is(.btn,.hbtn-p,.btn-hero-primary){background:#FFC93C!important;color:#14133A!important;border-color:#FFC93C!important}
+html.kp-app :is(.kp-hero,.hero:not([data-street])) :is(.btn-hero-sec,.hbtn-s,.btn-ghost,.btn.o,.btn.ghost){background:transparent!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.4)!important}
+html.kp-app :is(.kp-hero,.hero) :is(.hero-stats,.stats,.hero-kpis){display:none!important}
+html.kp-app[data-page=lost] .lf-hero :is(svg,canvas,.lf-radar){display:none!important}
+html.kp-app[data-page=media] .ride{border-radius:0 0 28px 28px}
+/* home: compact blue header instead of the street scene */
+html.kp-app[data-page=home] .hero[data-street]{background:#2E2C78!important;padding:68px 0 18px!important;border-radius:0 0 28px 28px}
+html.kp-app[data-page=home] .hero[data-street]::before,html.kp-app[data-page=home] .hero[data-street]::after,html.kp-app[data-page=home] :is(.hero-road,.st-bus){display:none!important}
+html.kp-app[data-page=home] .hero[data-street] h1{color:#fff!important;font-size:26px!important}
+html.kp-app[data-page=home] .hero[data-street] h1 :is(em,span,b){color:#FFC93C!important}
+html.kp-app[data-page=home] .hero[data-street] .lead{color:rgba(255,255,255,.78)!important}
+/* sections: white cards on light ground */
+html.kp-app :is(.card,.pkg-card,.unit-card,.loc-card,.why-card,.pos-card,.builder-card,.trip-card,.sub-card,.form-card,.order-panel,.sheet,.lf-t){background:#fff!important;border:0!important;box-shadow:0 1px 2px rgba(20,19,58,.05),0 10px 24px -16px rgba(20,19,58,.25)!important;border-radius:20px!important}
+html.kp-app[data-page=subs] .sub-card.featured{background:#fff!important;box-shadow:inset 0 0 0 2.5px #FFC93C,0 10px 24px -16px rgba(20,19,58,.25)!important}
+html.kp-app[data-page=subs] .sub-card.featured :is(.sub-title,.sub-price,.sub-price-unit,.sub-period,.sub-feat,.sub-savings){color:inherit!important}
+html.kp-app[data-page=subs] .sub-card .sub-price{font-size:52px!important}
+html.kp-app[data-page=subs] .sub-card.featured .sub-savings{background:#FFF6D8!important}
+html.kp-app[data-page=subs] .sub-card.featured .featured-badge{background:#FFC93C!important;color:#14133A!important}
+html.kp-app[data-page=umrah] .trip-date-col{background:#2E2C78!important}
+html.kp-app[data-page=umrah] .trip-day{color:#FFC93C!important}
+html.kp-app[data-page=umrah] :is(.trip-month,.trip-weekday){color:rgba(255,255,255,.8)!important}
+html.kp-app :is(.sec-title,.section-title,.stn h2,.kx-h){font-size:20px!important;line-height:1.35!important;font-weight:800!important;color:#14133A}
+html.kp-app h2{font-size:20px!important;line-height:1.35!important;font-weight:800!important}
+/* secondary content folds into "more" */
+html.kp-app .kp-fold{margin:14px 16px 0;background:#fff;border-radius:20px;box-shadow:0 1px 2px rgba(20,19,58,.05),0 10px 24px -16px rgba(20,19,58,.25);overflow:hidden}
+html.kp-app .kp-fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px;padding:0 18px;font:800 16px var(--f-display,inherit);color:#14133A;cursor:pointer}
+html.kp-app .kp-fold>summary::-webkit-details-marker{display:none}
+html.kp-app .kp-fold>summary::after{content:"";width:9px;height:9px;border:solid #2E2C78;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s;margin-top:-4px}
+html.kp-app .kp-fold[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+html.kp-app .kp-fold>:not(summary){padding-bottom:6px}
+html.kp-app .kp-fold>:not(summary) :is(h2,.sec-title,.sec-header){display:none}
+html.kp-app[data-page=home] .hero .wrap{padding-top:0!important}
+html.kp-app .kp-soft{border:0!important;background:#fff!important;border-radius:20px!important;box-shadow:0 1px 2px rgba(20,19,58,.05),0 10px 24px -16px rgba(20,19,58,.25)!important}
+html.kp-app[data-page=home] :is(.hero-main,.finder){margin-top:0!important;transform:none!important}
+html.kp-app[data-page=home] .hero-main{padding-top:0!important}
+html.kp-app .kp-fold{margin-bottom:14px}
+html.kp-app .kp-fold+*{margin-top:0}
+html.kp-app:is(.ux1,.ux2,.ux3)[data-page=home] .hero .wrap{padding-top:0!important}
+html.kp-app[data-page=home] .hero :is(h1,.lead){position:relative!important;inset:auto!important;transform:none!important;width:auto!important;max-width:none!important}
+html.kp-app:is(.ux1,.ux2,.ux3)[data-page=home] .hero .wrap{padding-inline:16px!important}
+html.kp-app[data-page=home] .finder{border-radius:22px!important;padding-top:20px!important}
+html.kp-app[data-page=home] .finder::before{display:none!important}
+html.kp-app[data-page=home] .hero-side{margin-top:14px!important}
+
+/* ===== v42: light headers — brand colour as accent, not the ground ===== */
+html.kp-app :is(.kp-hero,.page-hero,.hero:not([data-street]),.lf-hero,.ride),html.kp-app:is([data-page=subs],[data-page=ads],[data-page=tenant],[data-page=careers],[data-page=reclient],[data-page=pdi]) .kp-hero,html.kp-app .hero[data-street]{background:transparent!important;background-image:none!important;border-radius:0!important;padding:66px 16px 6px!important;border-bottom:0!important}
+html.kp-app .login-page.kp-hero{background:#2E2C78!important;padding:0!important}
+html.kp-app :is(.kp-hero,.page-hero,.hero:not([data-street]),.lf-hero,.ride) h1,html.kp-app :is(.kp-hero,.page-hero,.hero:not([data-street]),.lf-hero,.ride) h1.kp-long,html.kp-app[data-page=home] .hero[data-street] h1{color:#14133A!important;font-size:clamp(23px,6.6vw,26px)!important;line-height:1.35!important}
+html.kp-app :is(.kp-hero,.page-hero,.hero,.lf-hero,.ride) h1 :is(em,span,b,i){color:#14133A!important;background:none!important;box-shadow:inset 0 -.36em 0 #FFC93C;padding:0 3px;border-radius:3px}
+html.kp-app :is(.kp-hero,.page-hero,.hero,.lf-hero,.ride) :is(p,.lead,.hero-sub),html.kp-app[data-page=home] .hero[data-street] .lead{color:#5C5B78!important;-webkit-line-clamp:3}
+html.kp-app :is(.kp-hero,.hero:not([data-street]),.lf-hero) :is(.btn,.hbtn-p,.btn-hero-primary,.btn-emergency){background:#2E2C78!important;color:#fff!important;border-color:#2E2C78!important}
+html.kp-app :is(.kp-hero,.hero:not([data-street]),.lf-hero) :is(.btn-hero-sec,.hbtn-s,.btn-ghost,.btn.o,.btn.ghost,.btn-secondary){background:#fff!important;color:#2E2C78!important;border:1.5px solid rgba(46,44,120,.22)!important}
+html.kp-app .lf-hero :is(small,.lf-tag){color:#2E2C78!important;background:#E9E8F6!important}
+html.kp-app .lf-hero :is(.lf-cats,.lf-fl) button{background:#fff!important;color:#14133A!important;border:1.5px solid rgba(46,44,120,.16)!important}
+html.kp-app .lf-hero :is(.lf-cats,.lf-fl) :is(button.on,button.active,button[aria-pressed=true]){background:#2E2C78!important;color:#fff!important}
+html.kp-app[data-page=vip] .service-tabs .stab{background:#fff!important;color:#14133A!important;border:0!important;box-shadow:0 1px 2px rgba(20,19,58,.05),0 10px 24px -16px rgba(20,19,58,.25)}
+html.kp-app[data-page=vip] .service-tabs .stab.active{background:#2E2C78!important;color:#fff!important}
+html.kp-app[data-page=vip] .service-tabs .stab *{color:inherit!important}
+html.kp-app[data-page=vip] .hero-hotline{background:#FFC93C!important;border-radius:20px}
+html.kp-app[data-page=winch] .emergency-number{background:#fff!important;border:0!important;box-shadow:0 1px 2px rgba(20,19,58,.05),0 10px 24px -16px rgba(20,19,58,.25)}
+html.kp-app[data-page=winch] .emergency-number :is(div,span,small,b,strong):not([class*=badge]):not(.en-call){color:#14133A!important}
+html.kp-app[data-page=winch] .main-tabs{background:#fff}
+/* media: no illustrated banner, just a clean title */
+html.kp-app[data-page=media] .ride-w :is(.sun,.lay){display:none!important}
+html.kp-app[data-page=media] :is(.led,.grab){display:none!important}
+html.kp-app[data-page=media] :is(.ride,.ride-w){background:transparent!important;border:0!important;box-shadow:none!important;min-height:0!important;height:auto!important}
+html.kp-app[data-page=media] .ride-t{position:static!important;padding:0!important}
+html.kp-app[data-page=media] .ride-t small{background:#E9E8F6!important;color:#2E2C78!important;border-radius:999px;padding:4px 12px}
+html.kp-app[data-page=media] nav.line{display:none}
+/* home: board folds, white form card on light ground */
+html.kp-app[data-page=home] .finder{box-shadow:0 1px 2px rgba(20,19,58,.05),0 10px 24px -16px rgba(20,19,58,.25)!important}
+html.kp-app[data-page=home] .hero-side{margin-top:0!important}
+html.kp-app .swap,html.kp-app [class*=swap]{z-index:2}
+html.kp-app .kp-hero :is(.hero-tabs){background:#fff!important}
+html.kp-app[data-page=subs] .hero-tab:not(.active){color:#14133A!important;background:transparent!important}
+html.kp-app :is(.kp-hero,.page-hero) .hero-stats *{color:#14133A}
+html.kp-app :is(.kp-hero,.page-hero,.hero:not([data-street]),.lf-hero,.ride) :is(p,.lead,.hero-sub){color:#5C5B78!important}
+html.kp-app[data-page=home] .hero[data-street]{background:transparent!important;padding:66px 0 6px!important;border-radius:0!important}
+html.kp-app[data-page=home] .hero[data-street] .lead{color:#5C5B78!important}
+html.kp-app[data-page=home] .hero[data-street] h1{color:#14133A!important}
+html.kp-app :is(.kp-hero,.page-hero,.hero:not([data-street]),.lf-hero) .hero-stats *{color:#14133A!important}
+html[data-page].kp-app :is(h1,.h-accent) :is(em,span,b,i,strong),html[data-page].kp-app h1 .h-accent,html[data-page].kp-app h1{color:#14133A!important}
+html[data-page].kp-app :is(h1,.h-accent) :is(em,span,b,i,strong){background:none!important;box-shadow:inset 0 -.36em 0 #FFC93C}
+html.kp-app .wstep-label,html.kp-app[data-page=umrah] .wstep-label{color:#3A3970!important}
+html.kp-app .pos-price{color:#8A6500!important}
+html.kp-app[data-page=home] .hero[data-street] .lead{color:#5C5B78!important}
+html.kp-app:is([data-page]):not([data-page=home]) :is(.kp-hero,.page-hero,.hero,.lf-hero,.ride,.login-page) :is(em,span,b,i,strong,.h-accent,.vip-text,.gold,.red,.yellow):not(.num):not(.pill):not(.tbadge):not([class*=chip]):not([class*=tab]){color:#14133A!important}
+html.kp-app[data-page=winch] :is(.btn-emergency,.emergency) b,html.kp-app[data-page=winch] .btn-emergency{color:#fff!important}
+html.kp-app[data-page=winch] .mtab.active{color:#14133A!important}
+html.kp-app[data-page=home] .hero h1 :is(em,span,b){color:#14133A!important}
 </style><!--/kptc:app-css-->
 </head>
 <body>

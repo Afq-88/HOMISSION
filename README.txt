@@ -366,3 +366,5 @@ v40 (نسخة الهاتف فقط) — تطبيق كل المقترحات
 - صورة الترويسة أكبر (250px)، وحركات خفيفة: دخول العنوان والصورة وطفو الفقاعة (تتوقف مع تقليل الحركة).
 - لا نص أصغر من 12px على الهاتف.
 - لوحة الأصول العقارية: أرقام أكبر.
+
+v41/v42 (phone only): clean light app screens - white cards, light transparent headers with brand colours as accent, folded secondary sections, contrast fixes.
