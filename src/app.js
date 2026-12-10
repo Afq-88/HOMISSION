@@ -53,3 +53,7 @@ var M={subs:'coach-2.jpg',umrah:'umrah-art.jpg',vip:'coach-1.jpg',winch:'tow-1.j
 function go(){var pg=de.dataset.page,f=M[pg];if(!f)return;var h=document.querySelector('.kp-hero');if(!h||h.querySelector('.kp-ph'))return;
 var d=document.createElement('div');d.className='kp-ph';var i=new Image();i.src='../assets/'+f;i.alt='';i.loading='eager';i.onerror=function(){d.remove()};d.appendChild(i);var t=h.querySelector('h1'),host=(t&&t.closest('[class*=wrap],[class*=inner],[class*=content],[class*=left],.container'))||h;if(!h.contains(host))host=h;if(host===h)d.style.margin='18px 16px 0';host.appendChild(d)}
 if(document.readyState!=='loading')go();else document.addEventListener('DOMContentLoaded',go);setTimeout(go,600)})();
+/* v38: long headlines get a slightly smaller size so they stay at <=4 lines */
+(function(){var de=document.documentElement;if(!de.classList.contains('kp-app'))return;
+function f(){document.querySelectorAll('.kp-hero h1,.hero h1').forEach(function(h){if((h.textContent||'').trim().length>26)h.classList.add('kp-long')})}
+if(document.readyState!=='loading')f();else document.addEventListener('DOMContentLoaded',f);setTimeout(f,500)})();
