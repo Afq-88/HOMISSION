@@ -378,3 +378,5 @@ v45 (phone only): fixes from real-iPhone screenshots - subs tabs/badge, routes s
 v47 (phone only): calm map card, unified light ground, yellow primary / white secondary buttons, lighter portal header, simplified umrah stepper, brand-coloured winch badge.
 
 v48 (phone only): motion system - press feedback, staggered scroll reveal, smooth accordions, animated dock label, tab-pane/modal entrances, reduced-motion support.
+
+deploy/: personal-server kit (Caddy/Nginx config, deploy.sh, Arabic guide) with free DuckDNS domain + automatic HTTPS.
