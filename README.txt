@@ -384,3 +384,5 @@ deploy/: personal-server kit (Caddy/Nginx config, deploy.sh, Arabic guide) with 
 v49 (desktop): nav active indicator lifted clear of the reading-progress bus line; subscriptions list as ticket cards; rentals = awning concourse scene; ads = driving bus with rotating ad panel.
 
 v50: صفحة الخطوط — خط الرحلة (سطح المكتب: اضغط محطتين على الشريط) وجملة واحدة (الجوال: أريد الذهاب من … إلى …) + بطاقات الخطوط كتذاكر. النموذج الأصلي وكل الدوال محفوظة.
+
+v51: صفحة الاشتراكات — تنسيق خفيف لنموذج التذكرة الفردية، وأزرار تذاكري كبطاقات (التطبيق أولاً مميّز).

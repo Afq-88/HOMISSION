@@ -105,3 +105,32 @@ div:has(>#billingToggle){display:none!important}
 .qty-btn{width:auto!important;height:100%!important;font-size:1.3rem!important}
 .qty-val{width:100%!important;height:100%;padding:0;background:#fff}
 @media(max-width:420px){.route-sel-row{grid-template-columns:1fr!important}.swap-sm{justify-self:center;rotate:90deg}.date-row{grid-template-columns:1fr}}
+
+/* ===== v51: ticket form polish (zone 1) + quick-action tiles (zone 2) ===== */
+.ticket-actions{grid-template-columns:1fr 1fr!important;gap:12px!important;align-content:start}
+.ticket-actions>.account-card{grid-column:1/-1}
+.ticket-action-card{grid-template-columns:1fr!important;justify-items:start;gap:4px!important;padding:16px!important;position:relative;min-height:150px;align-content:start;transition:translate .25s cubic-bezier(.22,1,.36,1),border-color .2s,background .2s,box-shadow .25s!important}
+.ticket-action-card:hover{translate:0 -3px;box-shadow:0 16px 26px -20px rgba(20,19,58,.7)!important}
+.ticket-action-card:active{translate:0 0}
+.ticket-action-card .tac-icon{grid-row:auto!important;width:46px!important;height:46px!important;border-radius:50%!important;border:0!important;background:var(--kp-paper,#F4F3EC);margin-bottom:10px!important}
+.ticket-action-card .tac-icon svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ticket-action-card .tac-title{font-size:.95rem!important;margin:0!important}
+.ticket-action-card .tac-desc{font-size:.76rem!important;line-height:1.55;color:var(--kp-muted,#5F5E7C)}
+.ticket-action-card::after{content:"←";position:absolute;inset-block-end:14px;inset-inline-end:16px;color:var(--kp-indigo);opacity:0;translate:6px 0;transition:opacity .2s,translate .25s}
+.ticket-action-card:hover::after{opacity:1;translate:0 0}
+.ticket-actions>.account-card+.ticket-action-card{grid-column:1/-1;min-height:0;background:var(--kp-indigo);border-color:var(--kp-indigo)!important;grid-template-columns:auto 1fr!important;align-items:center;gap:2px 14px!important}
+.ticket-actions>.account-card+.ticket-action-card .tac-icon{grid-row:span 2!important;background:var(--kp-sign);color:var(--kp-ink);margin:0!important}
+.ticket-actions>.account-card+.ticket-action-card .tac-title{color:#fff}
+.ticket-actions>.account-card+.ticket-action-card .tac-desc{color:rgba(255,255,255,.78)}
+.ticket-actions>.account-card+.ticket-action-card::after{color:var(--kp-sign);inset-block-end:auto;inset-block-start:50%;margin-top:-10px}
+.ticket-action-card:hover .tac-icon{background:var(--kp-indigo);color:var(--kp-sign)}
+.ttype-card{transition:border-color .2s,background .2s,translate .2s,box-shadow .2s!important;position:relative}
+.ttype-card:hover{translate:0 -2px}
+.ttype-card.selected{background:#FFF9E0!important;border-color:var(--kp-ink)!important;box-shadow:0 14px 22px -18px rgba(20,19,58,.7)}
+.ttype-card.selected::after{content:"✓";position:absolute;inset-block-start:10px;inset-inline-end:12px;width:22px;height:22px;border-radius:50%;background:var(--kp-sign);color:var(--kp-ink);display:grid;place-items:center;font:800 12px var(--f-body)}
+.date-input{min-height:52px;line-height:1.2;padding-block:0!important}
+.qty-row{background:#fff;border:1px solid var(--kp-line);border-radius:12px;padding:10px 14px}
+.btn-checkout{border-radius:999px!important}
+.ticket-actions>.ticket-action-card:last-child{grid-column:1/-1;min-height:0;grid-template-columns:auto 1fr!important;align-items:center;gap:2px 14px!important}
+.ticket-actions>.ticket-action-card:last-child .tac-icon{grid-row:span 2!important;margin:0!important}
+.ticket-actions>.ticket-action-card:last-child::after{inset-block-end:auto;inset-block-start:50%;margin-top:-10px}
