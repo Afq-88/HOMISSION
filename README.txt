@@ -382,3 +382,5 @@ v48 (phone only): motion system - press feedback, staggered scroll reveal, smoot
 deploy/: personal-server kit (Caddy/Nginx config, deploy.sh, Arabic guide) with free DuckDNS domain + automatic HTTPS.
 
 v49 (desktop): nav active indicator lifted clear of the reading-progress bus line; subscriptions list as ticket cards; rentals = awning concourse scene; ads = driving bus with rotating ad panel.
+
+v50: صفحة الخطوط — خط الرحلة (سطح المكتب: اضغط محطتين على الشريط) وجملة واحدة (الجوال: أريد الذهاب من … إلى …) + بطاقات الخطوط كتذاكر. النموذج الأصلي وكل الدوال محفوظة.
