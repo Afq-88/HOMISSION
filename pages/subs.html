@@ -1418,12 +1418,24 @@ div:has(>#billingToggle){display:none!important}
 .ttype-card:hover{translate:0 -2px}
 .ttype-card.selected{background:#FFF9E0!important;border-color:var(--kp-ink)!important;box-shadow:0 14px 22px -18px rgba(20,19,58,.7)}
 .ttype-card.selected::after{content:"✓";position:absolute;inset-block-start:10px;inset-inline-end:12px;width:22px;height:22px;border-radius:50%;background:var(--kp-sign);color:var(--kp-ink);display:grid;place-items:center;font:800 12px var(--f-body)}
-.date-input{min-height:52px;line-height:1.2;padding-block:0!important}
+
 .qty-row{background:#fff;border:1px solid var(--kp-line);border-radius:12px;padding:10px 14px}
 .btn-checkout{border-radius:999px!important}
 .ticket-actions>.ticket-action-card:last-child{grid-column:1/-1;min-height:0;grid-template-columns:auto 1fr!important;align-items:center;gap:2px 14px!important}
 .ticket-actions>.ticket-action-card:last-child .tac-icon{grid-row:span 2!important;margin:0!important}
 .ticket-actions>.ticket-action-card:last-child::after{inset-block-end:auto;inset-block-start:50%;margin-top:-10px}
+
+/* v52: date & time fields — centred values on Safari/iOS too */
+.date-row{gap:12px!important}
+.date-label{font-size:.78rem!important;margin-bottom:7px!important;color:var(--kp-ink)!important}
+.date-input{-webkit-appearance:none;appearance:none;display:flex!important;align-items:center;height:54px!important;min-height:54px!important;padding:0 16px!important;border:1.5px solid var(--kp-line-2)!important;border-radius:14px!important;background:#fff!important;font:700 1rem var(--f-body)!important;line-height:54px;color:var(--kp-ink);text-align:start;direction:ltr;font-variant-numeric:tabular-nums;transition:border-color .2s,box-shadow .2s}
+.date-input:hover{border-color:var(--kp-indigo)!important}
+.date-input:focus{border-color:var(--kp-indigo)!important;box-shadow:0 0 0 4px rgba(46,44,120,.12)!important}
+.date-input::-webkit-date-and-time-value{text-align:start;margin:0;min-height:1.4em;line-height:54px}
+.date-input::-webkit-datetime-edit{display:inline-flex;align-items:center;padding:0;line-height:54px}
+.date-input::-webkit-datetime-edit-fields-wrapper{padding:0}
+.date-input::-webkit-calendar-picker-indicator{opacity:.65;cursor:pointer;margin:0;padding:6px;border-radius:8px}
+.date-input::-webkit-calendar-picker-indicator:hover{opacity:1;background:var(--kp-paper,#F4F3EC)}
 </style><!--/kptc:page-css-->
 <!--kptc:app-css--><style id="kptc-app">
 /* ══ PHONE APP MODE ═══════════════════════════════════════════════════════════════════════════════
