@@ -146,3 +146,24 @@ div:has(>#billingToggle){display:none!important}
 .date-input::-webkit-datetime-edit-fields-wrapper{padding:0}
 .date-input::-webkit-calendar-picker-indicator{opacity:.65;cursor:pointer;margin:0;padding:6px;border-radius:8px}
 .date-input::-webkit-calendar-picker-indicator:hover{opacity:1;background:var(--kp-paper,#F4F3EC)}
+
+/* ===== v53: action cards in a row under the ticket, each with a useful fact ===== */
+.ticket-wrap>.ticket-actions{align-self:start}
+.tac-row{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tac-row .ticket-action-card{display:grid!important;grid-template-columns:auto 1fr!important;grid-template-rows:auto auto;align-items:center;gap:10px 12px!important;min-height:0!important;padding:16px!important;border-radius:16px!important;border:1.5px solid var(--kp-line)!important;background:#fff;grid-column:auto!important;translate:none}
+.tac-row .ticket-action-card:hover{translate:0 -3px;border-color:var(--kp-indigo)!important}
+.tac-row .ticket-action-card::after{display:none}
+.tac-row .tac-icon{grid-row:1!important;width:42px!important;height:42px!important;border-radius:12px!important;margin:0!important;background:#F1F2F9!important;color:var(--kp-indigo)}
+.tac-row .tac-title{grid-column:2;grid-row:1;font-size:.95rem!important}
+.tac-row .tac-desc{display:none}
+.tac-chip{grid-column:1/-1;justify-self:start;border-radius:999px;background:#F1F2F9;color:var(--kp-muted,#5F5E7C);font:700 .74rem var(--f-body);padding:4px 12px}
+.tac-row .ticket-action-card:nth-child(1){background:var(--kp-indigo);border-color:var(--kp-indigo)!important}
+.tac-row .ticket-action-card:nth-child(1) .tac-icon{background:var(--kp-sign)!important;color:var(--kp-ink)}
+.tac-row .ticket-action-card:nth-child(1) .tac-title{color:#fff}
+.tac-row .ticket-action-card:nth-child(1) .tac-chip{background:rgba(255,255,255,.16);color:#fff}
+.tac-row .ticket-action-card:nth-child(3){background:#FFF4CC;border-color:var(--kp-ink)!important}
+.tac-row .ticket-action-card:nth-child(3) .tac-chip{background:var(--kp-sign);color:var(--kp-ink)}
+.tac-row .ticket-action-card:hover .tac-icon{background:var(--kp-ink)!important;color:var(--kp-sign)}
+.tac-row .ticket-action-card:nth-child(1):hover .tac-icon{background:var(--kp-sign)!important;color:var(--kp-ink)}
+@media(max-width:980px){.tac-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.tac-row{grid-template-columns:minmax(0,1fr);gap:10px}.tac-row .ticket-action-card{grid-template-columns:auto minmax(0,1fr)!important;padding:12px 14px!important;gap:2px 12px!important}.tac-row .tac-icon{grid-row:1/span 2!important;width:42px!important;height:42px!important}.tac-row .tac-title{grid-row:1;align-self:end}.tac-chip{grid-column:2!important;grid-row:2;font-size:.72rem;padding:2px 10px;white-space:nowrap}}
