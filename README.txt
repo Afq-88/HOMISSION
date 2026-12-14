@@ -380,3 +380,5 @@ v47 (phone only): calm map card, unified light ground, yellow primary / white se
 v48 (phone only): motion system - press feedback, staggered scroll reveal, smooth accordions, animated dock label, tab-pane/modal entrances, reduced-motion support.
 
 deploy/: personal-server kit (Caddy/Nginx config, deploy.sh, Arabic guide) with free DuckDNS domain + automatic HTTPS.
+
+v49 (desktop): nav active indicator lifted clear of the reading-progress bus line; subscriptions list as ticket cards; rentals = awning concourse scene; ads = driving bus with rotating ad panel.
