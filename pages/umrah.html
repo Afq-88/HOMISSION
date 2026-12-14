@@ -1285,6 +1285,35 @@ nav{background:var(--navy-d);position:sticky;top:0;z-index:300;border-bottom:1px
 #successPage .booking-card{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0!important}
 #successPage .success-actions .sa-primary,#successPage .success-actions .sa-sec:nth-child(2){display:none}
 #successPage .success-actions{margin-top:14px}
+
+/* ===== v54: validation messages + passport reader ===== */
+.pax-field.bad .pax-input,.pax-field.bad .pax-select{border-color:#C0392B!important;background:#FFF6F5!important}
+.pax-err{color:#B3261E;font:600 .76rem/1.5 var(--f-body);margin-top:5px;display:flex;gap:6px;align-items:flex-start}
+.pax-err::before{content:"!";flex:none;width:16px;height:16px;border-radius:50%;background:#B3261E;color:#fff;display:grid;place-items:center;font:800 11px var(--f-body);margin-top:1px}
+.pax-field.kx-filled .pax-input,.pax-field.kx-filled .pax-select{animation:kxFill 2.4s ease-out}
+@keyframes kxFill{0%,40%{background:#FFF4CC;border-color:#FFC93C}100%{background:#fff}}
+.kx-scan{margin:0 0 16px}
+.kx-scan-btn{appearance:none;width:100%;display:flex;gap:14px;align-items:center;text-align:start;background:var(--kp-indigo);color:#fff;border:0;border-radius:16px;padding:14px 16px;cursor:pointer;font-family:inherit;transition:translate .2s,opacity .2s}
+.kx-scan-btn svg{flex:none;width:44px!important;height:44px!important;padding:11px;border-radius:12px;background:var(--kp-sign);color:var(--kp-ink)}
+.kx-scan-btn b{display:block;font:700 .98rem var(--f-display)}
+.kx-scan-btn small{display:block;font-size:.76rem;opacity:.82;margin-top:2px;line-height:1.5}
+.kx-scan-btn:active{translate:0 1px}
+.kx-scan-btn:disabled{opacity:.7}
+.kx-scan.busy .kx-scan-btn svg{animation:kxPulseS 1s ease-in-out infinite}
+@keyframes kxPulseS{50%{scale:.88}}
+.kx-scan-msg{margin-top:8px;font:600 .8rem/1.6 var(--f-body);color:var(--kp-muted)}
+.kx-scan-msg:empty{display:none}
+.kx-scan-msg.ok{color:#1E7F55}.kx-scan-msg.warn{color:#8A5A00}.kx-scan-msg.err{color:#B3261E}
+@media(prefers-reduced-motion:reduce){.pax-field.kx-filled .pax-input,.kx-scan.busy .kx-scan-btn svg{animation:none}}
+/* labels were white-on-white on phone */
+html[data-page=umrah] .pax-label,html.kp-app[data-page=umrah] #step2 .pax-label{color:var(--kp-ink)!important;font-weight:700!important;font-size:.78rem!important}
+html[data-page=umrah] .kx-scan .kx-scan-btn,html.kp-app[data-page=umrah] .kx-scan .kx-scan-btn{background:var(--kp-indigo)!important;color:#fff!important;border:0!important}
+html[data-page=umrah] .kx-scan-btn b{color:#fff!important}
+html[data-page=umrah] .kx-scan-btn small{color:rgba(255,255,255,.82)!important}
+html #kxScanBtn.kx-scan-btn{background:var(--kp-indigo)!important;color:#fff!important;border:0!important;box-shadow:none!important}
+html #kxScanBtn b{color:#fff!important}
+html #kxScanBtn svg{background:var(--kp-sign)!important;color:var(--kp-ink)!important}
+html .pax-field.bad input.pax-input,html .pax-field.bad select.pax-select{border-color:#C0392B!important;background:#FFF6F5!important}
 </style><!--/kptc:page-css-->
 <!--kptc:app-css--><style id="kptc-app">
 /* ══ PHONE APP MODE ═══════════════════════════════════════════════════════════════════════════════
@@ -2138,17 +2167,22 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
         <div>
           <div class="pax-section">
             <div class="pax-section-title">👤 بيانات المسافر الأول</div>
+            <div class="kx-scan" id="kxScan" hidden>
+              <button type="button" class="kx-scan-btn" id="kxScanBtn"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.2"/></svg><span><b>امسح الجواز واملأ بياناتك</b><small>صوّر صفحة بيانات الجواز، والقراءة تتم على جهازك ولا تُرفع الصورة</small></span></button>
+              <input type="file" id="kxScanFile" accept="image/*" capture="environment" hidden>
+              <div class="kx-scan-msg" id="kxScanMsg" role="status" aria-live="polite"></div>
+            </div>
             <div class="pax-grid">
               <div class="pax-field"><label class="pax-label">الاسم الأول (عربي)</label><input class="pax-input" id="fn-ar" placeholder="مثال: أحمد"></div>
               <div class="pax-field"><label class="pax-label">الاسم الأخير (عربي)</label><input class="pax-input" id="ln-ar" placeholder="مثال: القطان"></div>
               <div class="pax-field"><label class="pax-label">الاسم الأول (إنجليزي)</label><input class="pax-input" id="fn-en" placeholder="AHMED"></div>
               <div class="pax-field"><label class="pax-label">الاسم الأخير (إنجليزي)</label><input class="pax-input" id="ln-en" placeholder="ALQATTAN"></div>
               <div class="pax-field"><label class="pax-label">رقم الجواز</label><input class="pax-input" id="passport" placeholder="A12345678"></div>
-              <div class="pax-field"><label class="pax-label">تاريخ انتهاء الجواز</label><input class="pax-input" type="date" id="passport-exp" min="2026-04-11"></div>
+              <div class="pax-field"><label class="pax-label">تاريخ انتهاء الجواز</label><input class="pax-input" type="date" id="passport-exp"></div>
               <div class="pax-field"><label class="pax-label">الجنسية</label>
-                <select class="pax-select"><option>كويتية</option><option>سعودية</option><option>مصرية</option><option>هندية</option><option>باكستانية</option><option>بنغالية</option><option>فلبينية</option></select>
+                <select class="pax-select" id="nat"><option>كويتية</option><option>سعودية</option><option>مصرية</option><option>هندية</option><option>باكستانية</option><option>بنغالية</option><option>فلبينية</option></select>
               </div>
-              <div class="pax-field"><label class="pax-label">رقم الجوال</label><input class="pax-input" placeholder="+965 ●●●● ●●●●"></div>
+              <div class="pax-field"><label class="pax-label">رقم الجوال</label><input class="pax-input" id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+965 ●●●● ●●●●"></div>
             </div>
           </div>
 
@@ -2644,15 +2678,111 @@ function skipInsurance() {
   setTimeout(()=>nextStep(), 400);
 }
 
+
+// ── v54: passenger data validation (only the fields on the form) ──
+function paxFieldSet(id,msg){
+  var el=document.getElementById(id); if(!el) return;
+  var w=el.closest('.pax-field'); if(!w) return;
+  var e=w.querySelector('.pax-err');
+  if(!msg){ if(e) e.remove(); el.removeAttribute('aria-invalid'); w.classList.remove('bad'); return; }
+  if(!e){ e=document.createElement('div'); e.className='pax-err'; e.setAttribute('role','alert'); w.appendChild(e); }
+  e.textContent=msg; el.setAttribute('aria-invalid','true'); w.classList.add('bad');
+}
+function addMonthsISO(m){ var d=new Date(); d.setHours(0,0,0,0); d.setMonth(d.getMonth()+m); return d; }
+function iso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function paxRules(){
+  var v=function(id){ var e=document.getElementById(id); return e?String(e.value||'').trim():''; };
+  var r={};
+  var ar=/^[؀-ۿ]+(?:[ ـ][؀-ۿ]+)*$/, en=/^[A-Za-z]+(?:[ '\-][A-Za-z]+)*$/;
+  r['fn-ar']=!v('fn-ar')?'اكتب الاسم الأول بالعربي':(!ar.test(v('fn-ar'))||v('fn-ar').length<2)?'الاسم بالعربي فقط وبدون أرقام':'';
+  r['ln-ar']=!v('ln-ar')?'اكتب الاسم الأخير بالعربي':(!ar.test(v('ln-ar'))||v('ln-ar').length<2)?'الاسم بالعربي فقط وبدون أرقام':'';
+  r['fn-en']=!v('fn-en')?'اكتب الاسم الأول بالإنجليزي كما في الجواز':(!en.test(v('fn-en'))||v('fn-en').length<2)?'الاسم بأحرف إنجليزية فقط':'';
+  r['ln-en']=!v('ln-en')?'اكتب الاسم الأخير بالإنجليزي كما في الجواز':(!en.test(v('ln-en'))||v('ln-en').length<2)?'الاسم بأحرف إنجليزية فقط':'';
+  var pp=v('passport').toUpperCase().replace(/\s/g,'');
+  r['passport']=!pp?'اكتب رقم الجواز':!/^[A-Z0-9]{6,9}$/.test(pp)?'رقم الجواز من 6 إلى 9 خانات (أحرف وأرقام إنجليزية)':!/[0-9]/.test(pp)?'رقم الجواز يجب أن يحتوي على أرقام':'';
+  var ex=v('passport-exp'), msg='';
+  if(!ex) msg='اختر تاريخ انتهاء الجواز';
+  else {
+    var d=new Date(ex+'T00:00:00'), today=new Date(); today.setHours(0,0,0,0);
+    if(isNaN(d)) msg='تاريخ غير صحيح';
+    else if(d<=today) msg='جوازك منتهي الصلاحية، جدّده قبل الحجز';
+    else if(d<addMonthsISO(6)) msg='الجواز يجب أن يكون ساري 6 أشهر على الأقل من اليوم (ينتهي بعد '+Math.max(1,Math.round((d-today)/2629800000))+' أشهر)';
+    else if(d>addMonthsISO(12*16)) msg='تاريخ الانتهاء بعيد جداً، راجع التاريخ';
+  }
+  r['passport-exp']=msg;
+  var ph=v('phone').replace(/[\s\-()]/g,'').replace(/^\+/, '').replace(/^00/,'');
+  var phm='';
+  if(!ph) phm='اكتب رقم الجوال';
+  else if(!/^[0-9]+$/.test(ph)) phm='رقم الجوال أرقام فقط';
+  else if(ph.length===8 && !/^[569]/.test(ph)) phm='رقم الجوال الكويتي يبدأ بـ 5 أو 6 أو 9';
+  else if(ph.length===11 && ph.indexOf('965')===0 && !/^965[569]/.test(ph)) phm='رقم الجوال الكويتي يبدأ بـ 5 أو 6 أو 9';
+  else if(ph.length<8||ph.length>15) phm='رقم الجوال من 8 إلى 15 رقماً';
+  r['phone']=phm;
+  return r;
+}
+function validatePax(show){
+  var r=paxRules(), bad=null;
+  Object.keys(r).forEach(function(id){ if(r[id]){ if(!bad) bad=id; } if(show) paxFieldSet(id,r[id]); });
+  if(bad && show){
+    var el=document.getElementById(bad); if(el){ el.scrollIntoView({block:'center',behavior:'smooth'}); try{el.focus({preventScroll:true})}catch(e){} }
+    showToast('⚠️ '+r[bad]);
+  }
+  return !bad;
+}
+(function(){
+  var ids=['fn-ar','ln-ar','fn-en','ln-en','passport','passport-exp','phone'];
+  function live(e){ var id=e.target.id; if(ids.indexOf(id)<0) return; var el=e.target; if(el.closest('.pax-field').classList.contains('bad')){ var m=paxRules()[id]; paxFieldSet(id,m); } }
+  document.addEventListener('input',live); document.addEventListener('change',live);
+  var pe=document.getElementById('passport-exp'); if(pe){ pe.min=iso(addMonthsISO(6)); }
+  var pn=document.getElementById('passport'); if(pn) pn.addEventListener('input',function(){ var s=pn.selectionStart; pn.value=pn.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,9); try{pn.setSelectionRange(s,s)}catch(e){} });
+})();
+
+// ── v54: passport reader (phone only) ──
+(function(){
+  var box=document.getElementById('kxScan'), btn=document.getElementById('kxScanBtn'), file=document.getElementById('kxScanFile'), msg=document.getElementById('kxScanMsg');
+  if(!box||!btn||!file) return;
+  var isPhone=function(){ return document.documentElement.classList.contains('kp-app') || window.matchMedia('(max-width:700px)').matches; };
+  function show(){ box.hidden=!isPhone(); }
+  show(); window.addEventListener('resize',show);
+  var NAT={KWT:'كويتية',SAU:'سعودية',EGY:'مصرية',IND:'هندية',PAK:'باكستانية',BGD:'بنغالية',PHL:'فلبينية'};
+  function say(t,cls){ msg.textContent=t; msg.className='kx-scan-msg'+(cls?' '+cls:''); }
+  function loadScript(src){ return new Promise(function(res,rej){ var s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=function(){rej(new Error('load '+src))}; document.head.appendChild(s); }); }
+  var ready=null;
+  function boot(){ if(ready) return ready; var b=new URL('../assets/ocr/',location.href).href; ready=loadScript(b+'tesseract.min.js').then(function(){return loadScript(b+'kptc-scan.js')}); ready.catch(function(){ready=null}); return ready; }
+  function setVal(id,v){ var e=document.getElementById(id); if(!e||v==null||v==='') return; e.value=v; e.dispatchEvent(new Event('input',{bubbles:true})); e.dispatchEvent(new Event('change',{bubbles:true})); var w=e.closest('.pax-field'); if(w){ w.classList.add('kx-filled'); setTimeout(function(){w.classList.remove('kx-filled')},2600); } }
+  btn.addEventListener('click',function(){ file.value=''; file.click(); });
+  file.addEventListener('change',async function(){
+    var f=file.files&&file.files[0]; if(!f) return;
+    btn.disabled=true; box.classList.add('busy'); say('جارٍ تحميل القارئ (مرة واحدة)…');
+    try{
+      await boot(); say('جارٍ قراءة الجواز على جهازك…');
+      var r=await window.KPTCScan.read(f,function(st,p){ if(st==='recognizing text') say('جارٍ القراءة… '+Math.round(p*100)+'%'); });
+      if(!r||!r.docNo){ say('لم أجد السطرين السفليين من الجواز. صوّر صفحة البيانات كاملة وبإضاءة جيدة، بحيث يظهر السطران في أسفلها (فيهما الرموز <<<).','err'); return; }
+      setVal('fn-en',r.given); setVal('ln-en',r.surname); setVal('passport',r.docNo);
+      if(r.expiry) setVal('passport-exp',r.expiry);
+      var n=NAT[r.nat]; if(n){ var sel=document.getElementById('nat'); if(sel){ sel.value=n; sel.dispatchEvent(new Event('change',{bubbles:true})); } }
+      var missing=[]; if(!r.trusted) missing.push('تحقق من رقم الجواز وتاريخ الانتهاء');
+      if(!n) missing.push('اختر الجنسية يدوياً');
+      missing.push('اكتب الاسم بالعربي ورقم الجوال');
+      say((r.trusted?'تمت قراءة الجواز. ':'قُرئ الجواز بدقة منخفضة. ')+missing.join('، ')+'.', r.trusted?'ok':'warn');
+      validatePax(false);
+      var d=document.getElementById('passport-exp'); if(d&&d.value){ var m=paxRules()['passport-exp']; if(m) paxFieldSet('passport-exp',m); }
+    }catch(e){ say('تعذّرت القراءة الآن. أدخل البيانات يدوياً.','err'); }
+    finally{ btn.disabled=false; box.classList.remove('busy'); }
+  });
+})();
+
 // ── WIZARD NAV ──
 function gotoStep(n) {
   if (n>currentStep && n===2 && !selectedTrip) { showToast('⚠️ اختر رحلة أولاً'); return; }
+  if (n>currentStep && currentStep===2 && !validatePax(true)) return;
   if (n>currentStep && !canAdvance()) { showToast('⚠️ أكمل هذه الخطوة أولاً'); return; }
   currentStep = n;
   renderCurrentStep();
 }
 
 function nextStep() {
+  if (currentStep===2 && !validatePax(true)) return;
   if (!canAdvance()) return;
   if (currentStep < 5) { currentStep++; renderCurrentStep(); }
   else processPayment();
