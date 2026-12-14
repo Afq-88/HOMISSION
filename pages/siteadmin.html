@@ -233,6 +233,7 @@ setTimeout(soft,800);setTimeout(soft,2000)})();
         wallet: {worker: ''},                      // address of the free wallet-signing service (worker/wallet-worker.js), for customer passes
         texts: {},                                 // page id (or '*') -> {original text: replacement}
         hidden: {},                                // page id -> [css selectors hidden from visitors]
+        media: {vip: {}},                          // pictures replaced from the studio: media.vip['bus.mini'] = data URL
         required: {},                              // page id -> {field key: true (mandatory) | false (optional)}
         sched: {}                                  // line number (or '*') -> {work:{first,last,peak,off,bands}, rest:{...}}
       },
@@ -2060,8 +2061,8 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
     n.innerHTML = '<b>ما الذي تغيّر</b>' + d.kpSpot.slice(0, 5).map(function(x){ return '<span class="k-' + E(x.k) + '"><i>' + (W[x.k] || 'تغيّر') + '</i>' + E(x.n) + '</span>'; }).join('');
     n.classList.add('on'); clearTimeout(pvTm); pvTm = setTimeout(function(){ n.classList.remove('on'); }, 6000);
   });
-  var GROUPS = [['نظرة عامة',['overview','desk','reports']],['الموقع',['pages','sections','editor','general','sched']],['المحتوى',['news','tenders','jobs']],['التسويق والمحتوى',['writer','marketing']],['العملاء والعمليات',['wallets','bookings','found']],['الموظفون والبوابة',['intranet','benefits','occasions','org']],['الحسابات والأمان',['accounts','roles','log']],['تطبيقات مرتبطة',['apps']]];
-  var NEED = {org:['org.manage'], writer:['site.marketing'], marketing:['site.marketing'], overview:[], reports:['ops.bookings','admin.accounts','admin.log'], apps:[], accounts:['admin.accounts','admin.staff'], found:['ops.bookings'], desk:[], intranet:['portal.admin'], pages:['site.pages'], sections:['site.elements'], editor:['site.texts','site.elements'], home:['site.home'], general:['site.home','admin.backup'], sched:['site.sched'], news:['site.news'], tenders:['site.tenders'], jobs:['site.jobs'], wallets:['ops.wallets'], bookings:['ops.bookings'], staff:['admin.staff'], roles:['admin.roles'], benefits:['benefits.manage','benefits.claims'], occasions:['occasions.moderate','occasions.post'], log:['admin.log']};
+  var GROUPS = [['نظرة عامة',['overview','desk','reports']],['الموقع',['pages','sections','editor','vipimg','general','sched']],['المحتوى',['news','tenders','jobs']],['التسويق والمحتوى',['writer','marketing']],['العملاء والعمليات',['wallets','bookings','found']],['الموظفون والبوابة',['intranet','benefits','occasions','org']],['الحسابات والأمان',['accounts','roles','log']],['تطبيقات مرتبطة',['apps']]];
+  var NEED = {org:['org.manage'], writer:['site.marketing'], marketing:['site.marketing'], overview:[], reports:['ops.bookings','admin.accounts','admin.log'], apps:[], accounts:['admin.accounts','admin.staff'], found:['ops.bookings'], desk:[], intranet:['portal.admin'], pages:['site.pages'], sections:['site.elements'], editor:['site.texts','site.elements'], vipimg:['site.texts','site.elements'], home:['site.home'], general:['site.home','admin.backup'], sched:['site.sched'], news:['site.news'], tenders:['site.tenders'], jobs:['site.jobs'], wallets:['ops.wallets'], bookings:['ops.bookings'], staff:['admin.staff'], roles:['admin.roles'], benefits:['benefits.manage','benefits.claims'], occasions:['occasions.moderate','occasions.post'], log:['admin.log']};
   function allow(k){ var u = K.staffUser(); if (!u || !TABS[k] || !V[k] || !K.can('studio.access', u)) return false;
     if (!NEED[k].length && k !== 'desk') return true;
     if (k === 'desk') return K.can('admin.sections', u) || K.db().sections.some(function(x){ return x.owner === u.id || (x.team || []).indexOf(u.id) > -1; });
@@ -2931,6 +2932,46 @@ body.gated .gate{display:grid}
     else if (a === 'inedit') form(id);
     else if (a === 'inon'){ var c = d.circulars.filter(function(x){ return x.id === id; })[0]; c.on = !c.on; K.save(); }
     else if (a === 'indel'){ if (b.getAttribute('data-sure')){ d[kind] = d[kind].filter(function(x){ return x.id !== id; }); K.save(); flash('تم الحذف.'); } else { b.setAttribute('data-sure', '1'); b.textContent = 'تأكيد الحذف'; } }
+  });
+})();
+</script>
+
+<script>
+/* ---- VIP photos: every picture on the VIP page, replaced from here without touching code ---- */
+(function(){
+  var X = window.KPStudio, K = X.K, $ = X.$, E = X.E, T = X.TABS, V = X.V, flash = X.flash;
+  var GROUPS = [
+    ['الحافلات', 'تظهر في بطاقات اختيار الحافلة بصفحة الرحلات الداخلية.', [['bus.mini','حافلة كوستر','coach-door'],['bus.mid','حافلة الديوانية','coach-1'],['bus.large','حافلة VIP','coach-2']]],
+    ['وجهات الرحلات الخارجية', 'بطاقات الدول في صفحة الرحلات الخارجية.', [['dest.sa','السعودية — الخفجي','coach-3'],['dest.bh','البحرين','coach-2'],['dest.ae','الإمارات','coach-1'],['dest.jo','الأردن','coach-interior']]],
+    ['باقات الديوانية', 'بطاقات الباقات الثلاث.', [['diw.basic','الباقة الأساسية','coach-door'],['diw.mid','الباقة المميزة','coach-1'],['diw.royal','الباقة الملكية','coach-2']]],
+    ['معرض «شاهد حافلتك قبل أن تحجز»', 'الصور الخمس في القسم الداكن تحت واجهة الصفحة.', [['gal.0','الخلف والجانب','coach-2'],['gal.1','المنظر الجانبي','coach-1'],['gal.2','باب الصعود','coach-door'],['gal.3','المقصورة','coach-interior'],['gal.4','الواجهة الأمامية','coach-3']]]
+  ];
+  var LIMIT = 4500000;
+  function media(){ var S = K.site(); S.media = S.media || {}; S.media.vip = S.media.vip || {}; return S.media.vip; }
+  function used(){ try { return JSON.stringify(K.db()).length; } catch(x){ return 0; } }
+  T.vipimg = ['صور صفحة VIP', 'غيّر صورة أي حافلة أو وجهة أو باقة في صفحة VIP، أو أعدها للصورة الأصلية. تظهر الصورة الجديدة للزوار فور الحفظ.'];
+  V.vipimg = function(){
+    var m = media(), n = Object.keys(m).length;
+    $('hA').innerHTML = n ? '<button class="btn o" data-act="vpall">إرجاع كل الصور للأصلية</button>' : '';
+    return '<div class="cl"><h4>الصور المرفوعة<span class="num">' + n + '</span></h4><div class="empty" style="text-align:start;padding:10px 14px">ارفع صورة بصيغة JPG أو PNG بعرض 1000 بكسل أو أكثر. يصغّرها النظام تلقائياً ويحفظها. الصور الأصلية من أسطول KPTC تبقى كما هي حتى ترفع بديلاً. <b>تنبيه:</b> المساحة المحلية محدودة، فاستعمل صوراً بحجم معقول.</div></div>' +
+      GROUPS.map(function(g){
+        return '<h3 style="margin:22px 0 4px;font-size:15px">' + E(g[0]) + '</h3><p class="note" style="margin:0 0 10px;color:var(--kp-muted);font-size:12.5px">' + E(g[1]) + '</p><div class="cards">' +
+          g[2].map(function(s){ var url = m[s[0]], src = url || ('../assets/' + s[2] + '.jpg');
+            return '<div class="cl" style="padding:0;overflow:hidden"><div style="aspect-ratio:3/2;background:#E6E7F2 center/cover no-repeat url(\'' + src.replace(/'/g, '%27') + '\')"></div><div style="padding:12px 14px;display:grid;gap:8px"><div><b>' + E(s[1]) + '</b><br><small style="color:var(--kp-muted)">' + (url ? 'صورة مرفوعة' : 'الصورة الأصلية') + '</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn y" data-act="vpup" data-id="' + s[0] + '">' + (url ? 'تغيير الصورة' : 'رفع صورة') + '</button>' + (url ? '<button class="btn o" data-act="vprm" data-id="' + s[0] + '">استرجاع الأصلية</button>' : '') + '</div></div></div>'; }).join('') + '</div>'; }).join('');
+  };
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-act]'); if (!b) return; var a = b.getAttribute('data-act'), id = b.getAttribute('data-id');
+    if (a === 'vpup'){
+      var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.style.display = 'none'; document.body.appendChild(f);
+      f.onchange = function(){ var file = f.files && f.files[0]; f.remove(); if (!file) return; flash('جارٍ تجهيز الصورة...');
+        K.compressImage(file, 1200, .8, function(err, url){
+          if (err) return flash(err);
+          var m = media(), before = m[id] ? m[id].length : 0;
+          if (used() - before + url.length > LIMIT) return flash('مساحة التخزين المحلية شبه ممتلئة. أرجع بعض الصور أو احذف محتوى قديماً.');
+          m[id] = url; K.log('تغيير صورة VIP: ' + id); K.save(); flash('حُفظت الصورة وتظهر الآن للزوار.'); X.render(); }); };
+      f.click();
+    } else if (a === 'vprm'){ delete media()[id]; K.log('استرجاع صورة VIP: ' + id); K.save(); flash('عادت الصورة الأصلية.'); X.render(); }
+    else if (a === 'vpall'){ if (b.getAttribute('data-sure')) { K.site().media.vip = {}; K.log('استرجاع كل صور VIP'); K.save(); flash('عادت كل الصور الأصلية.'); X.render(); } else { b.setAttribute('data-sure', '1'); b.textContent = 'تأكيد: إرجاع الكل'; } }
   });
 })();
 </script>
@@ -4041,19 +4082,22 @@ body.gated .gate{display:grid}
     if (OWN !== 'vip') return;
     var hero = document.querySelector('.hero.kp-hero'); if (!hero) return;
     var shots = [['coach-2.jpg','الخلف والجانب','حافلة VIP بهوية KPTC'],['coach-1.jpg','المنظر الجانبي','نوافذ بانورامية على طول الحافلة'],['coach-door.jpg','باب الصعود','درجات واسعة ومدخل مريح'],['coach-interior.jpg','المقصورة','مقاعد وثيرة مع طاولة للجلسات'],['coach-3.jpg','الواجهة الأمامية','زجاج أمامي بانورامي']];
+    /* the photos can be replaced from the studio (Site > VIP photos); the files in /assets are the fallback */
+    function gi(i){ var m = null; try { m = window.KPTC.site().media.vip; } catch(x){} return (m && m['gal.' + i]) || ('../assets/' + shots[i][0]); }
     var sec = document.createElement('section'); sec.className = 'kp-vipg';
-    sec.innerHTML = '<div class="kp-vipg-in"><div class="kp-vipg-view"><img id="kpVipImg" src="../assets/' + shots[0][0] + '" alt="' + shots[0][2] + '"><span id="kpVipCap">' + shots[0][2] + '</span><em>حرّك المؤشر للتكبير</em></div>' +
+    sec.innerHTML = '<div class="kp-vipg-in"><div class="kp-vipg-view"><img id="kpVipImg" src="' + gi(0) + '" alt="' + shots[0][2] + '"><span id="kpVipCap">' + shots[0][2] + '</span><em>حرّك المؤشر للتكبير</em></div>' +
       '<div class="kp-vipg-side"><small>صور حقيقية من أسطول KPTC</small><h2>شاهد حافلتك قبل أن تحجز</h2><p>هذه هي الحافلة التي ستصل إلى باب ضيوفك: حافلة VIP تتسع حتى <b>45</b> راكباً، بمقصورة هادئة وسائق معتمد.</p>' +
       '<ul><li><b>45</b><span>راكباً في حافلة VIP</span></li><li><b>1962</b><span>خبرة في النقل منذ</span></li><li><b>6</b><span>محافظات ورحلات إقليمية</span></li></ul>' +
-      '<div class="kp-vipg-th">' + shots.map(function(s, i){ return '<button type="button" class="' + (i ? '' : 'on') + '" data-i="' + i + '" aria-label="' + s[1] + '"><img src="../assets/' + s[0] + '" alt=""><span>' + s[1] + '</span></button>'; }).join('') + '</div>' +
+      '<div class="kp-vipg-th">' + shots.map(function(s, i){ return '<button type="button" class="' + (i ? '' : 'on') + '" data-i="' + i + '" aria-label="' + s[1] + '"><img src="' + gi(i) + '" alt=""><span>' + s[1] + '</span></button>'; }).join('') + '</div>' +
       '<div class="kp-vipg-cta"><button type="button" class="k2-btn k2-btn-sign" id="kpVipGo">احجز هذه الحافلة</button><span>أو اتصل <b dir="ltr">1880001</b></span></div></div></div>';
-    hero.parentNode.insertBefore(sec, hero.nextSibling);
+    var mc = document.querySelector('.main-content'); if (mc) mc.parentNode.insertBefore(sec, mc.nextSibling); else hero.parentNode.insertBefore(sec, hero.nextSibling);
+    try { window.KPTC.onChange(function(){ sec.querySelectorAll('.kp-vipg-th img').forEach(function(t, k){ t.src = gi(k); }); var im = sec.querySelector('#kpVipImg'); if (im) im.src = gi(+(sec.querySelector('.kp-vipg-th .on') || {dataset:{i:0}}).dataset.i); }); } catch(x){}
     var img = sec.querySelector('#kpVipImg'), view = sec.querySelector('.kp-vipg-view'), cur = 0, auto;
-    function show(i){ cur = i; img.classList.add('out'); setTimeout(function(){ img.src = '../assets/' + shots[i][0]; img.alt = shots[i][2]; sec.querySelector('#kpVipCap').textContent = shots[i][2]; img.classList.remove('out'); }, 180); sec.querySelectorAll('.kp-vipg-th button').forEach(function(b, k){ b.classList.toggle('on', k === i); }); }
+    function show(i){ cur = i; img.classList.add('out'); setTimeout(function(){ img.src = gi(i); img.alt = shots[i][2]; sec.querySelector('#kpVipCap').textContent = shots[i][2]; img.classList.remove('out'); }, 180); sec.querySelectorAll('.kp-vipg-th button').forEach(function(b, k){ b.classList.toggle('on', k === i); }); }
     sec.querySelector('.kp-vipg-th').addEventListener('click', function(e){ var b = e.target.closest('[data-i]'); if (b){ clearInterval(auto); show(+b.getAttribute('data-i')); } });
     view.addEventListener('mousemove', function(e){ var r = view.getBoundingClientRect(); img.style.transformOrigin = ((e.clientX - r.left)/r.width*100) + '% ' + ((e.clientY - r.top)/r.height*100) + '%'; view.classList.add('zoom'); clearInterval(auto); });
     view.addEventListener('mouseleave', function(){ view.classList.remove('zoom'); });
-    sec.querySelector('#kpVipGo').addEventListener('click', function(){ var t = sec.nextElementSibling; if (t) t.scrollIntoView({behavior:'smooth', block:'start'}); });
+    sec.querySelector('#kpVipGo').addEventListener('click', function(){ var t = document.querySelector('.vb-hero .service-tabs') || hero; window.scrollTo({top: Math.max(0, t.getBoundingClientRect().top + window.scrollY - 90), behavior:'smooth'}); });
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) auto = setInterval(function(){ show((cur + 1) % shots.length); }, 4200);
   }
 

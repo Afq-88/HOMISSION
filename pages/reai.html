@@ -230,6 +230,7 @@ setTimeout(soft,800);setTimeout(soft,2000)})();
         wallet: {worker: ''},                      // address of the free wallet-signing service (worker/wallet-worker.js), for customer passes
         texts: {},                                 // page id (or '*') -> {original text: replacement}
         hidden: {},                                // page id -> [css selectors hidden from visitors]
+        media: {vip: {}},                          // pictures replaced from the studio: media.vip['bus.mini'] = data URL
         required: {},                              // page id -> {field key: true (mandatory) | false (optional)}
         sched: {}                                  // line number (or '*') -> {work:{first,last,peak,off,bands}, rest:{...}}
       },
@@ -3086,19 +3087,22 @@ setTimeout(function(){if(!opened){var b=document.getElementById('aiBadge');b.sty
     if (OWN !== 'vip') return;
     var hero = document.querySelector('.hero.kp-hero'); if (!hero) return;
     var shots = [['coach-2.jpg','الخلف والجانب','حافلة VIP بهوية KPTC'],['coach-1.jpg','المنظر الجانبي','نوافذ بانورامية على طول الحافلة'],['coach-door.jpg','باب الصعود','درجات واسعة ومدخل مريح'],['coach-interior.jpg','المقصورة','مقاعد وثيرة مع طاولة للجلسات'],['coach-3.jpg','الواجهة الأمامية','زجاج أمامي بانورامي']];
+    /* the photos can be replaced from the studio (Site > VIP photos); the files in /assets are the fallback */
+    function gi(i){ var m = null; try { m = window.KPTC.site().media.vip; } catch(x){} return (m && m['gal.' + i]) || ('../assets/' + shots[i][0]); }
     var sec = document.createElement('section'); sec.className = 'kp-vipg';
-    sec.innerHTML = '<div class="kp-vipg-in"><div class="kp-vipg-view"><img id="kpVipImg" src="../assets/' + shots[0][0] + '" alt="' + shots[0][2] + '"><span id="kpVipCap">' + shots[0][2] + '</span><em>حرّك المؤشر للتكبير</em></div>' +
+    sec.innerHTML = '<div class="kp-vipg-in"><div class="kp-vipg-view"><img id="kpVipImg" src="' + gi(0) + '" alt="' + shots[0][2] + '"><span id="kpVipCap">' + shots[0][2] + '</span><em>حرّك المؤشر للتكبير</em></div>' +
       '<div class="kp-vipg-side"><small>صور حقيقية من أسطول KPTC</small><h2>شاهد حافلتك قبل أن تحجز</h2><p>هذه هي الحافلة التي ستصل إلى باب ضيوفك: حافلة VIP تتسع حتى <b>45</b> راكباً، بمقصورة هادئة وسائق معتمد.</p>' +
       '<ul><li><b>45</b><span>راكباً في حافلة VIP</span></li><li><b>1962</b><span>خبرة في النقل منذ</span></li><li><b>6</b><span>محافظات ورحلات إقليمية</span></li></ul>' +
-      '<div class="kp-vipg-th">' + shots.map(function(s, i){ return '<button type="button" class="' + (i ? '' : 'on') + '" data-i="' + i + '" aria-label="' + s[1] + '"><img src="../assets/' + s[0] + '" alt=""><span>' + s[1] + '</span></button>'; }).join('') + '</div>' +
+      '<div class="kp-vipg-th">' + shots.map(function(s, i){ return '<button type="button" class="' + (i ? '' : 'on') + '" data-i="' + i + '" aria-label="' + s[1] + '"><img src="' + gi(i) + '" alt=""><span>' + s[1] + '</span></button>'; }).join('') + '</div>' +
       '<div class="kp-vipg-cta"><button type="button" class="k2-btn k2-btn-sign" id="kpVipGo">احجز هذه الحافلة</button><span>أو اتصل <b dir="ltr">1880001</b></span></div></div></div>';
-    hero.parentNode.insertBefore(sec, hero.nextSibling);
+    var mc = document.querySelector('.main-content'); if (mc) mc.parentNode.insertBefore(sec, mc.nextSibling); else hero.parentNode.insertBefore(sec, hero.nextSibling);
+    try { window.KPTC.onChange(function(){ sec.querySelectorAll('.kp-vipg-th img').forEach(function(t, k){ t.src = gi(k); }); var im = sec.querySelector('#kpVipImg'); if (im) im.src = gi(+(sec.querySelector('.kp-vipg-th .on') || {dataset:{i:0}}).dataset.i); }); } catch(x){}
     var img = sec.querySelector('#kpVipImg'), view = sec.querySelector('.kp-vipg-view'), cur = 0, auto;
-    function show(i){ cur = i; img.classList.add('out'); setTimeout(function(){ img.src = '../assets/' + shots[i][0]; img.alt = shots[i][2]; sec.querySelector('#kpVipCap').textContent = shots[i][2]; img.classList.remove('out'); }, 180); sec.querySelectorAll('.kp-vipg-th button').forEach(function(b, k){ b.classList.toggle('on', k === i); }); }
+    function show(i){ cur = i; img.classList.add('out'); setTimeout(function(){ img.src = gi(i); img.alt = shots[i][2]; sec.querySelector('#kpVipCap').textContent = shots[i][2]; img.classList.remove('out'); }, 180); sec.querySelectorAll('.kp-vipg-th button').forEach(function(b, k){ b.classList.toggle('on', k === i); }); }
     sec.querySelector('.kp-vipg-th').addEventListener('click', function(e){ var b = e.target.closest('[data-i]'); if (b){ clearInterval(auto); show(+b.getAttribute('data-i')); } });
     view.addEventListener('mousemove', function(e){ var r = view.getBoundingClientRect(); img.style.transformOrigin = ((e.clientX - r.left)/r.width*100) + '% ' + ((e.clientY - r.top)/r.height*100) + '%'; view.classList.add('zoom'); clearInterval(auto); });
     view.addEventListener('mouseleave', function(){ view.classList.remove('zoom'); });
-    sec.querySelector('#kpVipGo').addEventListener('click', function(){ var t = sec.nextElementSibling; if (t) t.scrollIntoView({behavior:'smooth', block:'start'}); });
+    sec.querySelector('#kpVipGo').addEventListener('click', function(){ var t = document.querySelector('.vb-hero .service-tabs') || hero; window.scrollTo({top: Math.max(0, t.getBoundingClientRect().top + window.scrollY - 90), behavior:'smooth'}); });
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) auto = setInterval(function(){ show((cur + 1) % shots.length); }, 4200);
   }
 

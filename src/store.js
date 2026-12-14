@@ -93,6 +93,7 @@
         wallet: {worker: ''},                      // address of the free wallet-signing service (worker/wallet-worker.js), for customer passes
         texts: {},                                 // page id (or '*') -> {original text: replacement}
         hidden: {},                                // page id -> [css selectors hidden from visitors]
+        media: {vip: {}},                          // pictures replaced from the studio: media.vip['bus.mini'] = data URL
         required: {},                              // page id -> {field key: true (mandatory) | false (optional)}
         sched: {}                                  // line number (or '*') -> {work:{first,last,peak,off,bands}, rest:{...}}
       },
