@@ -3132,13 +3132,17 @@ renderFound(foundItems);
     function apply(root){
       var M = maps(); busy = true;
       try {
-        st.textContent = M.h.length ? M.h.join(',') + (EDIT ? '{opacity:.35!important;outline:2px dashed #C2352E!important;outline-offset:-2px}' : '{display:none!important}') : '';
+        st.textContent = M.h.length ? M.h.join(',') + (EDIT && !browse ? '{opacity:.35!important;outline:2px dashed #C2352E!important;outline-offset:-2px}' : '{display:none!important}') : '';
         var w = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, null), n, list = [];
         while ((n = w.nextNode())) list.push(n);
         list.forEach(function(n){ if (skip(n)) return; if (n.__kpo != null && n.nodeValue !== n.__kpr) n.__kpo = null; var raw = n.__kpo != null ? n.__kpo : n.nodeValue, key = raw.replace(/\s+/g, ' ').trim(); if (!key) return;
           if (M.t[key] != null){ var v = raw.replace(raw.trim(), M.t[key]); if (n.nodeValue !== v){ if (n.__kpo == null) n.__kpo = raw; n.nodeValue = v; n.__kpr = v; } }
           else if (n.__kpo != null){ n.nodeValue = n.__kpo; n.__kpo = null; } });
         (root && root.querySelectorAll ? root : document).querySelectorAll('[placeholder]').forEach(function(e){ var o = e.getAttribute('data-kpo') || e.getAttribute('placeholder'), v = M.t['ph:' + o]; if (v != null){ e.setAttribute('data-kpo', o); if (e.placeholder !== v) e.placeholder = v; } else if (e.hasAttribute('data-kpo')){ e.placeholder = o; e.removeAttribute('data-kpo'); } });
+        var MI = ((K.site().media || {}).imgs || {}), mi = {}, mk; for (mk in (MI['*'] || {})) mi[mk] = MI['*'][mk]; for (mk in (MI[pid] || {})) mi[mk] = MI[pid][mk];
+        for (mk in mi){ var ie = null; try { ie = document.querySelector(mk); } catch(z){} if (!ie) continue; if (!ie.__kpio) ie.__kpio = {s: ie.getAttribute('src'), ss: ie.getAttribute('srcset'), b: ie.style.backgroundImage};
+          if (ie.tagName === 'IMG'){ if (ie.getAttribute('src') !== mi[mk]){ ie.removeAttribute('srcset'); ie.setAttribute('src', mi[mk]); } } else { var bv = 'url("' + mi[mk] + '")'; if (ie.style.backgroundImage !== bv) ie.style.backgroundImage = bv; ie.style.backgroundSize = ie.style.backgroundSize || 'cover'; ie.style.backgroundPosition = ie.style.backgroundPosition || 'center'; } ie.setAttribute('data-kpimg', '1'); }
+        [].forEach.call(document.querySelectorAll('[data-kpimg]'), function(ie){ var hit = false; for (var k2 in mi){ try { if (document.querySelector(k2) === ie) hit = true; } catch(z){} } if (hit || !ie.__kpio) return; var o = ie.__kpio; if (ie.tagName === 'IMG'){ if (o.s != null) ie.setAttribute('src', o.s); if (o.ss != null) ie.setAttribute('srcset', o.ss); } else ie.style.backgroundImage = o.b || ''; ie.removeAttribute('data-kpimg'); ie.__kpio = null; });
       } catch(x){}
       busy = false;
     }
@@ -3150,6 +3154,56 @@ renderFound(foundItems);
     var css = document.createElement('style');
     css.textContent = '.kp-edh{outline:2px solid #FFC93C!important;outline-offset:2px;cursor:pointer!important}.kp-ed{position:fixed;z-index:99999;width:min(340px,92vw);background:#fff;border:2px solid #14133A;border-radius:8px;box-shadow:6px 6px 0 rgba(20,19,58,.25);padding:12px;display:grid;gap:8px;font:500 13px var(--f-body);direction:rtl;text-align:right}.kp-ed b{font:700 14px var(--f-display);color:#14133A}.kp-ed textarea{width:100%;min-height:64px;border:1.5px solid #cfcde6;border-radius:5px;padding:8px;font:500 14px var(--f-body);resize:vertical;box-sizing:border-box}.kp-ed .r{display:flex;flex-wrap:wrap;gap:6px}.kp-ed button{border:2px solid #14133A;background:#fff;border-radius:4px;padding:5px 10px;font:700 12px var(--f-display);cursor:pointer;color:#14133A}.kp-ed button.y{background:#FFC93C}.kp-ed button.d{border-color:#C2352E;color:#C2352E}.kp-ed label{display:flex;gap:6px;align-items:center;font-size:12px;color:#55537a}.kp-ed small{color:#77759A}.kp-edbar{position:fixed;z-index:99998;bottom:10px;left:50%;transform:translateX(-50%);background:#14133A;color:#fff;border-radius:20px;padding:6px 16px;font:600 12.5px var(--f-body);white-space:nowrap;pointer-events:none}';
     document.head.appendChild(css);
+    var EMB = window.parent !== window, SKIPS = '.k2-util,.util,header,.k2-head,.k2-drawer,.drawer,nav.sub,footer,.k2-foot,.kp-ask,.kp-top,.kp-fab,.floating-call,.dlg,.toast,#toast,#toastEl,.flash,.kp-notice,.kp-closed,.kx-rail,.kp-edbar,.kp-ed,.kp-spot-chip,[data-kp-spot],[data-kp-peek],.success-overlay,.success-page,.overlay,.modal-overlay,.modal-bg,.mbg,#kpGT,.skiptranslate,script,style,link,noscript,iframe,canvas.kp-hidden', selEl = null;
+    function post(m){ try { parent.postMessage(m, '*'); } catch(x){} }
+    function qs(p){ try { return document.querySelector(p); } catch(x){ return null; } }
+    function bgOf(e){ var b = getComputedStyle(e).backgroundImage; return /url\(/.test(b) ? b : ''; }
+    function imgEl(t){ if (t.tagName === 'IMG') return t; if (tnode(t)) return null; for (var e = t, i = 0; e && e !== document.body && i < 3; e = e.parentElement, i++) if (bgOf(e)) return e; return null; }
+    function curImg(e){ return e.tagName === 'IMG' ? (e.getAttribute('src') || '') : bgOf(e).replace(/^url\(["']?/, '').replace(/["']?\)[\s\S]*$/, ''); }
+    function secLabel(e){ var a = e.getAttribute('aria-label') || e.getAttribute('data-label'); if (a) return a.slice(0, 40); var h = e.querySelector('h1,h2,h3,h4,.kp-tag,.sec-title,.block-title'), t = (h && h.textContent || '').replace(/\s+/g, ' ').trim(); if (!t) t = (e.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 34); return t || (e.id ? '#' + e.id : e.tagName.toLowerCase()); }
+    function fldName(x){ var l = x.getAttribute('aria-label') || ''; if (!l && x.id){ var lf = document.querySelector('label[for="' + x.id + '"]'); if (lf) l = lf.textContent; } if (!l){ var lb = x.closest('label'); if (lb) l = lb.textContent; } if (!l){ var g = x.closest('.f-group,.field,.fld,.form-group,.f'); if (g){ var lg = g.querySelector('label,.f-label,small'); if (lg) l = lg.textContent; } } l = (l || '').replace(/[*:]/g, '').replace(/\s+/g, ' ').trim(); return l || x.placeholder || x.name || 'حقل'; }
+    function describe(t, asSec){
+      var S = K.site(), im = imgEl(t), el = asSec ? t : (im || t), path = selPath(el), isPh = !asSec && !im && el.hasAttribute && el.hasAttribute('placeholder'), n = (asSec || isPh || im) ? null : tnode(el);
+      var orig = isPh ? (el.getAttribute('data-kpo') || el.placeholder) : n ? (n.__kpo != null ? n.__kpo : n.nodeValue).replace(/\s+/g, ' ').trim() : '';
+      var isFld = !asSec && !!(window.KPReq && el.matches && el.matches('input,select,textarea') && !/^(checkbox|radio|hidden|file|range|button|submit)$/.test(el.type)), rk = isFld ? KPReq.key(el) : null;
+      var d = {p: path, k: asSec ? 'section' : im ? 'image' : isFld ? 'field' : orig ? 'text' : 'other', orig: orig, key: (isPh ? 'ph:' : '') + orig, cur: isPh ? el.placeholder : n ? n.nodeValue.trim() : '', ph: isPh, hid: ((S.hidden || {})[pid] || []).indexOf(path) > -1, tag: el.tagName.toLowerCase()};
+      d.label = asSec ? secLabel(el) : im ? (el.getAttribute('alt') || 'صورة') : isFld ? fldName(el) : (d.cur || 'عنصر').slice(0, 44);
+      if (rk){ d.rk = rk; d.rEff = KPReq.isReq(el); d.rOv = ((S.required || {})[pid] || {})[rk]; }
+      var ie = asSec ? (bgOf(el) ? el : null) : im; if (ie){ d.src = curImg(ie); d.bg = ie.tagName !== 'IMG'; d.imgMod = ie.hasAttribute('data-kpimg'); d.ip = selPath(ie); }
+      d.up = el.parentElement && el.parentElement !== document.body ? selPath(el.parentElement) : '';
+      return d;
+    }
+    function mark(el){ if (selEl) selEl.classList.remove('kp-edsel'); selEl = el; if (el) el.classList.add('kp-edsel'); }
+    function selectEl(t, asSec){ var d = describe(t, asSec), el = asSec ? t : (imgEl(t) || t); el.__kpsec = !!asSec; mark(el); post({kpSelect: d}); }
+    function blocks(root, depth){ var out = []; [].slice.call(root.children).forEach(function(e){ if (e.matches(SKIPS) || e.tagName === 'ASIDE') return; var cs = getComputedStyle(e); if (cs.display === 'none' || cs.position === 'fixed') return; var h = e.getBoundingClientRect().height; if (h < 40) return; var inner = (e.tagName === 'MAIN' || (h > 700 && depth < 3)) ? blocks(e, depth + 1) : []; if (inner.length >= 2) out = out.concat(inner); else out.push(e); }); return out; }
+    function outline(){
+      var S = K.site(), H = (S.hidden || {})[pid] || [], req = (S.required || {})[pid] || {}, out = [];
+      blocks(document.body, 0).forEach(function(e){
+        var sp = selPath(e), sec = {p: sp, l: secLabel(e), h: H.indexOf(sp) > -1, bg: !!bgOf(e), items: []}, seen = {}, nT = 0, nI = 0, nF = 0, all = e.querySelectorAll('*'), i;
+        for (i = 0; i < all.length && i < 700; i++){
+          var x = all[i]; if (x.closest && x.closest(SKIPS.replace('footer,', '').replace('header,', ''))) continue;
+          if (x.tagName === 'IMG' || (x.tagName !== 'SECTION' && bgOf(x) && !tnode(x))){ if (nI < 6 && x.getBoundingClientRect().height > 20){ nI++; sec.items.push({p: selPath(x), k: 'image', l: x.getAttribute('alt') || 'صورة', h: H.indexOf(selPath(x)) > -1, m: x.hasAttribute('data-kpimg')}); } continue; }
+          if (/^(INPUT|SELECT|TEXTAREA)$/.test(x.tagName)){ if (nF < 8 && !/^(checkbox|radio|hidden|file|range|button|submit)$/.test(x.type) && x.getBoundingClientRect().height > 10){ nF++; var fp = selPath(x), fk = window.KPReq ? KPReq.key(x) : null; sec.items.push({p: fp, k: 'field', l: fldName(x), h: H.indexOf(fp) > -1, m: (fk && req[fk] !== undefined) || x.hasAttribute('data-kpo')}); } continue; }
+          if (nT >= 16 || /^(SCRIPT|STYLE|SVG|PATH|OPTION|OPTGROUP)$/i.test(x.tagName)) continue;
+          var n = null, c; for (c = x.firstChild; c; c = c.nextSibling) if (c.nodeType === 3 && c.nodeValue.trim().length > 1){ n = c; break; } if (!n || skip(n)) continue;
+          var raw = n.__kpo != null ? n.__kpo : n.nodeValue, k = raw.replace(/\s+/g, ' ').trim(); if (seen[k]) continue; seen[k] = 1; nT++; var tp = selPath(x);
+          sec.items.push({p: tp, k: 'text', l: n.nodeValue.replace(/\s+/g, ' ').trim().slice(0, 46), h: H.indexOf(tp) > -1, m: n.__kpo != null});
+        }
+        out.push(sec);
+      });
+      return out;
+    }
+    var olT = 0; function sendOutline(d){ clearTimeout(olT); olT = setTimeout(function(){ post({kpOutline: {page: pid, secs: outline()}}); }, d == null ? 400 : d); }
+    if (EMB){
+      var ecss = document.createElement('style'); ecss.textContent = 'html body .kp-edbar{display:none!important}.kp-edsel{outline:3px solid #FFC93C!important;outline-offset:2px;box-shadow:0 0 0 7px rgba(255,201,60,.3)!important}'; document.head.appendChild(ecss);
+      window.addEventListener('message', function(e){ var d = e.data || {};
+        if (d.kpAsk === 'outline') sendOutline(0);
+        if (d.kpFocus){ var el = qs(d.kpFocus); if (!el) return sendOutline(0); var r = el.getBoundingClientRect(); if (r.top < 40 || r.bottom > window.innerHeight - 40) el.scrollIntoView({behavior: 'smooth', block: d.sec ? 'start' : 'center'}); selectEl(el, !!d.sec); }
+        if (d.kpClear) mark(null); });
+      window.addEventListener('load', function(){ setTimeout(function(){ sendOutline(0); }, 900); });
+      K.onChange(function(){ sendOutline(450); if (selEl && selEl.isConnected) setTimeout(function(){ if (selEl) post({kpSelect: describe(selEl, selEl.__kpsec)}); }, 60); });
+      new MutationObserver(function(){ sendOutline(1500); }).observe(document.body, {childList: true, subtree: true});
+    }
     var box = null, hov = null;
     var bar = document.createElement('div'); bar.className = 'kp-edbar'; bar.innerHTML = '<span class="kp-edhint"></span><button type="button" data-m="edit">تحرير</button><button type="button" data-m="browse">تصفّح</button>'; document.body.appendChild(bar);
     var bcss = document.createElement('style'); bcss.textContent = '.kp-edbar{display:flex!important;align-items:center;gap:6px;padding:5px 6px 5px 14px!important}.kp-edbar button{border:0;border-radius:14px;padding:3px 12px;font:700 12px "Noto Kufi Arabic",sans-serif;cursor:pointer;background:rgba(255,255,255,.14);color:#fff}.kp-edbar button.on{background:#FFC93C;color:#14133A}.kp-edhint{margin-inline-end:6px}'; document.head.appendChild(bcss);
@@ -3163,6 +3217,7 @@ renderFound(foundItems);
     document.addEventListener('mouseover', function(e){ if (browse || e.target.closest('.kp-ed') || e.target.closest('.kp-edbar')) return; if (hov) hov.classList.remove('kp-edh'); hov = e.target; hov.classList.add('kp-edh'); }, true);
     ['click','mousedown','mouseup','submit','pointerdown'].forEach(function(ev){ document.addEventListener(ev, function(e){
       if (browse || (e.target.closest && (e.target.closest('.kp-ed') || e.target.closest('.kp-edbar')))) return; e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); if (ev !== 'click') return;
+      if (EMB){ selectEl(e.target); return; }
       var t = e.target, S = K.site(), isPh = t.hasAttribute && t.hasAttribute('placeholder'), n = isPh ? null : tnode(t), orig = isPh ? (t.getAttribute('data-kpo') || t.placeholder) : n ? (n.__kpo != null ? n.__kpo : n.nodeValue).replace(/\s+/g, ' ').trim() : '', key = (isPh ? 'ph:' : '') + orig, curv = isPh ? t.placeholder : n ? n.nodeValue.trim() : '', path = sel(t), hid = ((S.hidden || {})[pid] || []).indexOf(path) > -1;
       var isFld = !!(window.KPReq && t.matches && t.matches('input,select,textarea') && !/^(checkbox|radio|hidden|file|range|button|submit)$/.test(t.type)), rk = isFld ? KPReq.key(t) : null, rEff = isFld && rk ? KPReq.isReq(t) : false, rOv = rk ? ((S.required || {})[pid] || {})[rk] : undefined;
       close(); box = document.createElement('div'); box.className = 'kp-ed';
