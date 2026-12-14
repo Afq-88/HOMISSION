@@ -104,7 +104,7 @@
   function rr(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   function fit(g, t, max, size, w, fam){ do { g.font = (w || 700) + ' ' + size + 'px ' + (fam || FD); size -= 2; } while (g.measureText(t).width > max && size > 14); }
   function draw(d){
-    var W = 1080, P = 46, nRows = Math.ceil(Math.min(6, (d.fields || []).length) / 2), H = P * 2 + 372 + 132 + nRows * 112 + 18 + 150 + 430, c = document.createElement('canvas'); c.width = W; c.height = H;
+    var W = 1080, P = 46, nRows = Math.ceil(Math.min(6, (d.fields || []).length) / 2), H = P * 2 + 372 + 132 + 240 + nRows * 112 + 18 + 150 + 430, c = document.createElement('canvas'); c.width = W; c.height = H;
     var g = c.getContext('2d'); g.direction = 'rtl';
     var vip = d.kind === 'vip', head = vip ? INK : INDIGO, x0 = P, y0 = P, w = W - P * 2, h = H - P * 2, xr = x0 + w - 56, xl = x0 + 56, yP = y0 + h - 430;
     g.fillStyle = PAPER; g.fillRect(0, 0, W, H);
@@ -122,23 +122,28 @@
     g.textAlign = 'left'; g.fillStyle = SIGN; fit(g, d.title, 380, 40); g.fillText(d.title, xl, y0 + 116);
     g.direction = 'ltr'; g.font = '600 19px ' + FB; g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText('E - T I C K E T', xl, y0 + 156); g.direction = 'rtl';
     g.fillStyle = SIGN; g.fillRect(x0, y0 + 250, w, 10);
-    // route
-    var yr = y0 + 372;
-    g.textAlign = 'right'; g.fillStyle = MUTED; g.font = '500 24px ' + FB; g.fillText('من', xr, yr - 52);
-    g.fillStyle = INDIGO; fit(g, d.from, 360, 58); g.fillText(d.from, xr, yr + 12); var wf = g.measureText(d.from).width;
-    g.textAlign = 'left'; g.fillStyle = MUTED; g.font = '500 24px ' + FB; g.fillText('إلى', xl, yr - 52);
-    g.fillStyle = INDIGO; fit(g, d.to, 360, 58); g.fillText(d.to, xl, yr + 12); var wt = g.measureText(d.to).width;
-    var la = xl + wt + 34, lb = xr - wf - 34, ly = yr - 8, mid = (la + lb) / 2;
-    if (lb - la > 120){
-      g.strokeStyle = INK; g.lineWidth = 6; g.setLineDash([2, 16]); g.lineCap = 'round'; g.beginPath(); g.moveTo(la + 14, ly); g.lineTo(lb - 14, ly); g.stroke(); g.setLineDash([]);
-      [la, lb].forEach(function(x){ g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.arc(x, ly, 11, 0, 7); g.fill(); g.stroke(); });
-      g.fillStyle = '#fff'; g.fillRect(mid - 50, ly - 26, 100, 52);
-      g.fillStyle = INDIGO; rr(g, mid - 40, ly - 20, 80, 34, 8); g.fill(); g.fillStyle = SIGN; for (var i = 0; i < 4; i++) g.fillRect(mid - 32 + i * 17, ly - 13, 12, 11);
-      g.fillStyle = INK; g.beginPath(); g.arc(mid - 20, ly + 16, 7, 0, 7); g.arc(mid + 20, ly + 16, 7, 0, 7); g.fill();
+    // route — vertical track: two stops on a dashed line, the bus rides between them, trip facts in one chip
+    var yr = y0 + 372, y1 = yr + 12, y2 = y1 + 210, tx = xr - 14, tr = xr - 74;
+    g.strokeStyle = INK; g.lineWidth = 6; g.lineCap = 'round'; g.setLineDash([2, 16]); g.beginPath(); g.moveTo(tx, y1 - 22 + 22); g.lineTo(tx, y2 - 22 - 22); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = 8; g.beginPath(); g.arc(tx, y1 - 22, 14, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = SIGN; g.beginPath(); g.arc(tx, y2 - 22, 14, 0, 7); g.fill(); g.stroke();
+    var bx = tx, by = (y1 + y2) / 2 - 22; g.fillStyle = '#fff'; g.strokeStyle = SIGN; g.lineWidth = 5; g.beginPath(); g.arc(bx, by, 30, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = INDIGO; rr(g, bx - 18, by - 14, 36, 24, 6); g.fill(); g.fillStyle = SIGN; for (var i = 0; i < 3; i++) g.fillRect(bx - 14 + i * 10, by - 9, 7, 8);
+    g.fillStyle = INK; g.beginPath(); g.arc(bx - 9, by + 14, 4, 0, 7); g.arc(bx + 9, by + 14, 4, 0, 7); g.fill();
+    g.textAlign = 'right'; g.fillStyle = MUTED; g.font = '600 24px ' + FB; g.fillText('من', tr, y1 - 52);
+    g.fillStyle = INDIGO; fit(g, d.from, w - 200, 62); g.fillText(d.from, tr, y1 + 8);
+    g.fillStyle = MUTED; g.font = '600 24px ' + FB; g.fillText('إلى', tr, y2 - 52);
+    g.fillStyle = INDIGO; fit(g, d.to, w - 200, 62); g.fillText(d.to, tr, y2 + 8);
+    var sub = d.sub || '', dm = sub.match(/\(([^)]*)\)\s*$/), dur = dm ? dm[1] : '', txt = dm ? sub.slice(0, dm.index).trim() : sub, cy = y2 + 44, ch = 60;
+    if (txt || dur){
+      g.font = '600 27px ' + FB; var wT = txt ? g.measureText(txt).width : 0; g.font = '800 25px ' + FB; var wD = dur ? g.measureText(dur).width + 30 : 0, cw = Math.min(w - 112, wT + wD + (txt && dur ? 52 : 36));
+      g.fillStyle = '#F1F2F9'; rr(g, xr - cw, cy, cw, ch, 30); g.fill();
+      var cx = xr - 22;
+      if (txt){ g.textAlign = 'right'; g.fillStyle = INK; fit(g, txt, cw - wD - 50, 27, 600, FB); g.fillText(txt, cx, cy + 40); cx -= wT + 16; }
+      if (dur){ g.fillStyle = SIGN; rr(g, cx - wD, cy + 9, wD, ch - 18, 21); g.fill(); g.textAlign = 'center'; g.fillStyle = INK; g.font = '800 25px ' + FB; g.fillText(dur, cx - wD / 2, cy + 40); }
     }
-    g.textAlign = 'center'; g.fillStyle = INK; fit(g, d.sub || '', w - 140, 27, 600, FB); g.fillText(d.sub || '', x0 + w / 2, yr + 78);
     // fields (2 columns)
-    var yf = yr + 132, colW = (w - 112) / 2;
+    var yf = yr + 372, colW = (w - 112) / 2;
     g.strokeStyle = '#E4E2F0'; g.lineWidth = 2; g.beginPath(); g.moveTo(xl, yf - 22); g.lineTo(xr, yf - 22); g.stroke();
     (d.fields || []).slice(0, 6).forEach(function(f, i){
       var col = i % 2, row = Math.floor(i / 2), x = xr - col * (colW + 0), y = yf + row * 112 + 26; if (col) x = xr - colW - 0;
