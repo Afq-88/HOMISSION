@@ -147,3 +147,11 @@ html[data-page].kp-app .kp-up-c button.up,html[data-page].kp-app .kp-up-c .ac bu
 html[data-page].kp-app .kp-up-c .ac button.rmv{width:36px!important;padding:0!important}
 html[data-page].kp-app .kp-up-c button.up{background:#FFC93C!important;color:#14133A!important}
 html[data-page].kp-app .kp-up-c .ac button{background:#EEEDF8!important;color:#14133A!important}
+
+/* the hero's 3D stage keeps its own column instead of spilling past the screen edge */
+@media (min-width:701px){
+  .kp-hero .hero-right{width:min(620px,48vw)!important;flex:0 0 auto!important;min-width:0!important;max-width:100%;overflow:visible!important}
+  .kp-hero .bus-mockup-wrap{width:100%!important;max-width:100%}
+  .kp-hero3d{width:100%!important}
+}
+.kp-hero3d-b{padding-inline:20px!important}

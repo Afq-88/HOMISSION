@@ -113,10 +113,10 @@
       [w * .1, w * .9].forEach(function(x){ ctx.fillStyle = '#F4F7FB'; ctx.beginPath(); ctx.ellipse(x, h * .82, 30, 20, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#FFD36A'; ctx.beginPath(); ctx.arc(x, h * .9, 9, 0, 7); ctx.fill(); });
       if (on && st.images && st.images.front && st.images.front.el) adArt(ctx, st, w * .2, h * .785, w * .6, h * .1, true, 0, 0, st.images.front); else if (on && st.mode !== 'wrap') adArt(ctx, st, w * .2, h * .785, w * .6, h * .1, true); else if (!on) { ctx.fillStyle = '#F2C200'; rr(ctx, w * .4, h * .8, w * .2, h * .06, 4); ctx.fill(); ctx.fillStyle = '#14133A'; ctx.font = '800 24px sans-serif'; ctx.fillText('0000', w / 2, h * .832); }
     } else {
-      glass(ctx, w * .1, h * .15, w * .8, h * .3, 18);                                // rear window
+      glass(ctx, w * .12, h * .07, w * .76, h * .17, 14);                              // rear window
       ctx.fillStyle = '#17181C'; ctx.fillRect(w * .12, h * .86, w * .76, h * .05);
       [w * .07, w * .93].forEach(function(x){ ctx.fillStyle = '#C2352E'; rr(ctx, x - 16, h * .5, 32, h * .2, 8); ctx.fill(); ctx.fillStyle = '#F59E0B'; rr(ctx, x - 16, h * .72, 32, h * .07, 6); ctx.fill(); });
-      if (on && st.images && st.images.rear && st.images.rear.el) adArt(ctx, st, w * .15, h * .49, w * .7, h * .34, false, 0, 0, st.images.rear); else if (on && st.mode !== 'wrap') adArt(ctx, st, w * .15, h * .49, w * .7, h * .34); else if (on) adArtOnly(ctx, st, w * .15, h * .49, w * .7, h * .34); else slot(ctx, w * .15, h * .49, w * .7, h * .34, 'الخلفية');
+      if (on && st.images && st.images.rear && st.images.rear.el) adArt(ctx, st, w * .15, h * .28, w * .7, h * .56, false, 0, 0, st.images.rear); else if (on && st.mode !== 'wrap') adArt(ctx, st, w * .15, h * .28, w * .7, h * .56); else if (on) adArtOnly(ctx, st, w * .15, h * .28, w * .7, h * .56); else slot(ctx, w * .15, h * .28, w * .7, h * .56, 'الخلفية');
     }
     var sh = ctx.createLinearGradient(0, 0, 0, h); sh.addColorStop(0, 'rgba(255,255,255,.08)'); sh.addColorStop(1, 'rgba(0,0,0,.25)'); ctx.fillStyle = sh; ctx.fillRect(0, 0, w, h);
     return c;
@@ -208,7 +208,7 @@
   function zones(mode){
     var side = function(doors){ var a0 = mode === 'half' ? WHEEL_X[1] + .85 : -L / 2 + .3, a1 = mode === 'half' ? WHEEL_X[0] - .85 : (doors ? L / 2 - 2.2 : L / 2 - 1.3); return a1 - a0; };
     var wrap = mode === 'wrap', sh = H * .35;
-    return {right:{w:wrap ? L : side(true), h:wrap ? H * .82 : sh}, left:{w:wrap ? L : side(false), h:wrap ? H * .82 : sh}, rear:{w:W * .7, h:H * (.34 * 564 / 564)}, front:{w:W * .6, h:H * .1}, roof:{w:L * .56 * (1024 / 1024), h:W * .6}};
+    return {right:{w:wrap ? L : side(true), h:wrap ? H * .82 : sh}, left:{w:wrap ? L : side(false), h:wrap ? H * .82 : sh}, rear:{w:W * .7, h:H * (.56 * 564 / 564)}, front:{w:W * .6, h:H * .1}, roof:{w:L * .56 * (1024 / 1024), h:W * .6}};
   }
   window.KPBus3D = {mount: mount, zones: zones, art: {adArt: adArt, drawPhoto: drawPhoto, fit: fit, paint: paint, isLight: isLight, slot: slot}};
 })();

@@ -3595,7 +3595,7 @@ renderFound(foundItems);
       h3.addEventListener('click', function(e){ var b2 = e.target.closest('[data-s]'); if (b2){ clearInterval(timer); pick(+b2.getAttribute('data-s')); try { showToast('نمط «' + SAMPLES[si].n + '» — اضغط «جرّب تصميمك» لتطبيقه على حملتك'); } catch(z){} } var g = e.target.closest('.kp-hero3d-go'); if (g){ e.preventDefault(); clearInterval(timer); tryDesign(si); } });
       window.__kpHero3d = function(ok){
         if (ok && (window.__kpGLM || window.KPBus3D)) api = (window.__kpGLM || KPBus3D).mount(h3.querySelector('.kp-hero3d-v'), function(){ var x = SAMPLES[si]; return {color:x.color, brand:x.brand, message:x.message, contact:'1880001', faces:{right:true, left:true, rear:true}, mode:'full'}; });
-        if (api){ timer = setInterval(function(){ if (!document.hidden) pick((si + 1) % SAMPLES.length); }, 4500); h3.querySelector('.kp-hero3d-v').addEventListener('pointerdown', function(){ clearInterval(timer); }); }
+        if (api){ window.__kpHeroApi = api; timer = setInterval(function(){ if (!document.hidden) pick((si + 1) % SAMPLES.length); }, 4500); h3.querySelector('.kp-hero3d-v').addEventListener('pointerdown', function(){ clearInterval(timer); }); }
         else { h3.remove(); hero.style.display = ''; stage(hero, document.getElementById('heroBusAd'), 'kp-herobus'); }   // no WebGL: the official photo
       };
     }

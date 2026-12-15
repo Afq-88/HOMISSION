@@ -70,8 +70,20 @@ function holes(ctx, W, H, fn){ ctx.save(); ctx.globalCompositeOperation = 'desti
 
 function rearSheet(st, ppm){
   const w = REAR.z1 - REAR.z0, h = REAR.y1 - REAR.y0, c = canvas(w * ppm, h * ppm), ctx = c.getContext('2d'), W = c.width, H = c.height;
-  artOn(ctx, st, W, H, st.images && st.images.rear);
   const X = z => (z - REAR.z0) / w * W, Y = y => (REAR.y1 - y) / h * H;
+  const ph = st.images && st.images.rear;
+  if (ph && ph.el) artOn(ctx, st, W, H, ph);
+  else {   /* the printed rear panel as it is on the bus: the lamps, vent slots and plate are cut out, so the words sit in the clear bands */
+    art.paint(ctx, st.color, 0, 0, W, H);
+    const ink = inkOf(st), cx = W / 2, safe = X(.84) - X(-.84);
+    ctx.save(); ctx.globalAlpha = .1; ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(W * .1, H * 1.02, W * .42, 0, 7); ctx.fill(); ctx.restore();
+    ctx.fillStyle = ink; ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.direction = 'rtl';
+    const put = (t, y0, y1, wt, wide) => { const s0 = fitText(ctx, t, wide, y1 - y0, wt); ctx.font = wt + ' ' + s0 + 'px ' + F_DISPLAY; ctx.fillText(t, cx, (y0 + y1) / 2); };
+    put(st.brand, Y(2.74), Y(2.18), 800, safe);
+    put(st.message, Y(2.12), Y(1.72), 600, safe);
+    if (st.contact) put(st.contact, Y(1.18), Y(.84), 700, X(.5) - X(-.5));
+    ctx.fillStyle = '#FFC93C'; ctx.fillRect(0, H - Math.max(5, H * .02), W, Math.max(5, H * .02));
+  }
   holes(ctx, W, H, g => {
     [-1, 1].forEach(s => { const a = s * 1.2, b = s * .96; g.fillRect(X(Math.min(a, b)), Y(1.58), Math.abs(X(a) - X(b)), Y(.52) - Y(1.58)); });   // tail lamps
     [-.7, -.42, -.14, .14, .42, .7].forEach(zc => [1.62, 1.53, 1.44, 1.35, 1.26].forEach(yc => g.fillRect(X(zc - .09), Y(yc + .013), X(zc + .09) - X(zc - .09), Y(yc - .013) - Y(yc + .013))));   // vent slots
@@ -115,11 +127,14 @@ export function mount(box, getState){
   if (!renderer) return null;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.02;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   box.appendChild(renderer.domElement);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 2, .1, 200);
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .62;
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8fa8, .55));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.15); sun.position.set(7, 14, 10); scene.add(sun);
+  const sun = new THREE.DirectionalLight(0xffffff, 1.15); sun.position.set(7, 14, 10); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 6; sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
+  Object.assign(sun.shadow.camera, {left: -9, right: 9, top: 6, bottom: -6, near: 1, far: 40}); scene.add(sun);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.ShadowMaterial({opacity: .6})); floor.rotation.x = -Math.PI / 2; floor.position.y = .02; floor.receiveShadow = true; scene.add(floor);
   const rim = new THREE.DirectionalLight(0xcfe0ff, .45); rim.position.set(-9, 6, -8); scene.add(rim);
 
   const bus = new THREE.Group(); scene.add(bus);
@@ -127,7 +142,7 @@ export function mount(box, getState){
   const wheels = [], decals = {};
   /* soft contact shadow + lane marks, like the rest of the site's 3D */
   const gc = canvas(512, 512), gx = gc.getContext('2d'), rg = gx.createRadialGradient(256, 256, 30, 256, 256, 250);
-  rg.addColorStop(0, 'rgba(20,19,58,.42)'); rg.addColorStop(.6, 'rgba(20,19,58,.16)'); rg.addColorStop(1, 'rgba(20,19,58,0)'); gx.fillStyle = rg; gx.fillRect(0, 0, 512, 512);
+  rg.addColorStop(0, 'rgba(10,9,36,.62)'); rg.addColorStop(.55, 'rgba(10,9,36,.3)'); rg.addColorStop(1, 'rgba(20,19,58,0)'); gx.fillStyle = rg; gx.fillRect(0, 0, 512, 512);
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(21, 8.6), new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(gc), transparent: true, depthWrite: false}));
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = .01; scene.add(shadow);
 
@@ -158,6 +173,7 @@ export function mount(box, getState){
     if (!g) return;
     const model = g.scene.clone(true);
     model.traverse(o => { if (o.isMesh){ const n = (o.material && o.material.name) || ''; if (/rear_city/.test(n)) (decals.rear = decals.rear || []).push(o); if (/city_side|access/.test(n)) (decals.side = decals.side || []).push(o); } if (/^Wheel_/.test(o.name) && !/_mesh$/.test(o.name)) wheels.push(o); });
+    model.traverse(o => { if (o.isMesh) o.castShadow = true; });
     bus.add(model); refresh();
     const ph = box.querySelector('.kp-3d-load'); if (ph) ph.remove();
   });
@@ -166,10 +182,10 @@ export function mount(box, getState){
   const CY = 1.55; let yaw = .62, pitch = .2, dist = 21, tYaw = yaw, tPitch = pitch, tDist = dist, auto = true, idle = 0, drag = null;
   const VIEWS = {right: [.28, .1, 'side', 0], left: [Math.PI - .28, .1, 'side', 0], rear: [-Math.PI / 2 + .26, .1, 'end', -5.2], front: [Math.PI / 2 - .26, .12, 'end', 5.2], roof: [.35, 1.1, 'roof', 2.8], hero: [.62, .2, 'side', 0]};
   function frame(k){   // distance at which the part of the bus we are looking at fits the box, wide or tall
-    const D = {side: [13.4, 4.4, 1.5], end: [3.5, 3.8, 1.2], roof: [10, 5.6, 1.5]}[k] || [13.4, 4.4, 1.5], vf = cam.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * cam.aspect);
+    const D = {side: [16.8, 5.8, 1.5], end: [3.5, 3.8, 1.2], roof: [10, 5.6, 1.5]}[k] || [16.8, 5.8, 1.5], vf = cam.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * cam.aspect);
     return Math.max(8, Math.max((D[0] / 2) / Math.tan(hf / 2), (D[1] / 2) / Math.tan(vf / 2)) + D[2]);
   }
-  let kind = 'side', tX = 0, cX = 0;
+  let kind = 'side', tX = 0, cX = 0, bb = null, vx = 0, vy = 0;
   function look(v){ const p = VIEWS[v]; if (!p) return; let d = p[0] - tYaw; d = Math.atan2(Math.sin(d), Math.cos(d)); tYaw += d; tPitch = p[1]; kind = p[2]; tX = p[3]; tDist = frame(kind); auto = false; idle = 0; }
   const el = renderer.domElement; el.style.touchAction = 'none'; el.style.cursor = 'grab';
   const pts = new Map(); let pinch = 0;
@@ -193,6 +209,8 @@ export function mount(box, getState){
     if (auto && !drag && !reduce) tYaw += dt * .2;
     yaw += (tYaw - yaw) * Math.min(1, dt * 6); pitch += (tPitch - pitch) * Math.min(1, dt * 6); dist += (tDist - dist) * Math.min(1, dt * 6);
     cX += (tX - cX) * Math.min(1, dt * 5); cam.position.set(cX + Math.sin(yaw) * Math.cos(pitch) * dist, CY + Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist); cam.lookAt(cX, CY, 0);
+    const bw = renderer.domElement.width, bh = renderer.domElement.height;
+    if (Math.abs(vx) + Math.abs(vy) > .002) cam.setViewOffset(bw, bh, vx * bw / 2, -vy * bh / 2, bw, bh); else cam.clearViewOffset();
     renderer.render(scene, cam);
   })(last);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try { refresh(); } catch (e) {} });
