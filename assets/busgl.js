@@ -43,7 +43,10 @@ export function ready(){
   loading = (async () => {
     if (!webgl()) return false;
     if (!(await needArt())) return false;
-    try { const g = await new GLTFLoader().loadAsync(MODEL); return g; } catch (e) { return false; }
+    const L = new GLTFLoader();
+    try { return await L.loadAsync(MODEL); } catch (e) {}
+    /* hosts that only serve text files: the same model stored as base64 next to it */
+    try { const t = await (await fetch(MODEL + '.txt')).text(), bin = atob(t.trim()), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return await L.parseAsync(u.buffer, MODEL.replace(/[^/]*$/, '')); } catch (e) { return false; }
   })();
   return loading;
 }
