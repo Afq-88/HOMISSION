@@ -85,7 +85,7 @@
       notice: {on:false, text:'', tone:'yellow', link:''},   // site-wide announcement bar
       site: {                                      // everything the site studio controls
         pages: {},                                 // id -> {status:'on'|'maint'|'off', nav, label, badge, from, until, msg}
-        navOrder: ['routes','subs','umrah','vip','winch','ads','reclient'],
+        navOrder: ['routes','subs','umrah','vip','winch','workshop','ads','reclient'],
         home: {},                                  // section key -> false when switched off
         ticker: [],                                // custom ticker lines (empty = the built-in ones)
         maintenance: {on:false, text:''},
@@ -129,7 +129,7 @@
       sections: [
         {id:'transport', name:'الخطوط والاشتراكات', pages:['routes','subs'], perms:['site.sched','ops.bookings','ops.wallets'], dept:'شؤون النقل'},
         {id:'trips', name:'العمرة وتأجير VIP', pages:['umrah','vip'], perms:['ops.bookings'], dept:'التسويق والعلاقات العامة'},
-        {id:'eng', name:'الونش والورشة وفحص PDI', pages:['winch','pdi'], perms:['ops.winch','ops.pdi','ops.bookings'], dept:'الإدارة الهندسية'},
+        {id:'eng', name:'الونش والورشة وفحص PDI', pages:['winch','workshop','pdi'], perms:['ops.winch','ops.pdi','ops.bookings'], dept:'الإدارة الهندسية'},
         {id:'ads', name:'الإعلان على الحافلات', pages:['ads'], perms:['ops.bookings'], dept:'التسويق والعلاقات العامة'},
         {id:'media', name:'المركز الإعلامي والأخبار', pages:['media'], perms:['site.news'], dept:'التسويق والعلاقات العامة'},
         {id:'tenders', name:'المناقصات', pages:['tenders'], perms:['site.tenders'], dept:'الشؤون المالية'},

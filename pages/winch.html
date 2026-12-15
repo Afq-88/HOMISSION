@@ -55,7 +55,7 @@ b.onclick=function(){g.classList.toggle('kp-all');upd()}}
 function upd(){b.textContent=g.classList.contains('kp-all')?'عرض أقل':'عرض كل الوحدات ('+g.children.length+')'}upd()},700)})();
 /* v38: real fleet photo inside each page hero (phone only) */
 (function(){var de=document.documentElement;if(!de.classList.contains('kp-app'))return;
-var M={subs:'coach-2.jpg',umrah:'umrah-art.jpg',vip:'coach-1.jpg',winch:'tow-1.jpg',lost:'coach-door.jpg',ads:'kbus-side.jpg',reclient:'kbus-depot.jpg',tenant:'hq.jpg',tenders:'kbus-street.jpg',careers:'workshop-1.jpg',pdi:'workshop-2.jpg',account:'kbus-ev.jpg',realestate:'hq.jpg',routes:'kbus-network-map.jpg'};
+var M={subs:'coach-2.jpg',umrah:'umrah-art.jpg',vip:'coach-1.jpg',winch:'tow-1.jpg',workshop:'hq.jpg',lost:'coach-door.jpg',ads:'kbus-side.jpg',reclient:'kbus-depot.jpg',tenant:'hq.jpg',tenders:'kbus-street.jpg',careers:'workshop-1.jpg',pdi:'workshop-2.jpg',account:'kbus-ev.jpg',realestate:'hq.jpg',routes:'kbus-network-map.jpg'};
 function go(){var pg=de.dataset.page,f=M[pg];if(!f)return;var h=document.querySelector('.kp-hero');if(!h||h.querySelector('.kp-ph'))return;
 var d=document.createElement('div');d.className='kp-ph';var i=new Image();i.src='../assets/'+f;i.alt='';i.loading='eager';i.onerror=function(){d.remove()};d.appendChild(i);var t=h.querySelector('h1'),host=(t&&t.closest('[class*=wrap],[class*=inner],[class*=content],[class*=left],.container'))||h;if(!h.contains(host))host=h;if(host===h)d.style.margin='18px 16px 0';host.appendChild(d)}
 if(document.readyState!=='loading')go();else document.addEventListener('DOMContentLoaded',go);setTimeout(go,600)})();
@@ -222,7 +222,7 @@ setTimeout(soft,800);setTimeout(soft,2000)})();
       notice: {on:false, text:'', tone:'yellow', link:''},   // site-wide announcement bar
       site: {                                      // everything the site studio controls
         pages: {},                                 // id -> {status:'on'|'maint'|'off', nav, label, badge, from, until, msg}
-        navOrder: ['routes','subs','umrah','vip','winch','ads','reclient'],
+        navOrder: ['routes','subs','umrah','vip','winch','workshop','ads','reclient'],
         home: {},                                  // section key -> false when switched off
         ticker: [],                                // custom ticker lines (empty = the built-in ones)
         maintenance: {on:false, text:''},
@@ -266,7 +266,7 @@ setTimeout(soft,800);setTimeout(soft,2000)})();
       sections: [
         {id:'transport', name:'الخطوط والاشتراكات', pages:['routes','subs'], perms:['site.sched','ops.bookings','ops.wallets'], dept:'شؤون النقل'},
         {id:'trips', name:'العمرة وتأجير VIP', pages:['umrah','vip'], perms:['ops.bookings'], dept:'التسويق والعلاقات العامة'},
-        {id:'eng', name:'الونش والورشة وفحص PDI', pages:['winch','pdi'], perms:['ops.winch','ops.pdi','ops.bookings'], dept:'الإدارة الهندسية'},
+        {id:'eng', name:'الونش والورشة وفحص PDI', pages:['winch','workshop','pdi'], perms:['ops.winch','ops.pdi','ops.bookings'], dept:'الإدارة الهندسية'},
         {id:'ads', name:'الإعلان على الحافلات', pages:['ads'], perms:['ops.bookings'], dept:'التسويق والعلاقات العامة'},
         {id:'media', name:'المركز الإعلامي والأخبار', pages:['media'], perms:['site.news'], dept:'التسويق والعلاقات العامة'},
         {id:'tenders', name:'المناقصات', pages:['tenders'], perms:['site.tenders'], dept:'الشؤون المالية'},
@@ -1265,86 +1265,214 @@ nav{background:var(--navy-d);position:sticky;top:0;z-index:300;border-bottom:1px
 
 
 <!--kptc:page-css--><style id="kptc-layer">
-/* الونش والورشة — page layer: emergency band with hazard edge */
-.dispatch-panel{background:#1D1C45!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-color:rgba(255,255,255,.12)!important;border-top:4px solid var(--kp-bad)!important;border-radius:4px!important}
-.emergency-number{border-radius:4px!important;background:transparent!important;border:2px solid var(--kp-bad)!important}
-.en-num{font-family:var(--f-display)!important;color:#fff!important;font-weight:700}
-.en-badge,.btn-emergency{animation:none!important;border-radius:3px!important}
-.hstat{border-radius:0!important;background:none!important;border:0!important;border-inline-start:1px solid rgba(255,255,255,.18)!important}
-.hstat-num{font-family:var(--f-display)!important;color:var(--kp-sign)!important;font-weight:700}
-.floating-call{border-radius:4px!important;animation:none!important;box-shadow:var(--sh-2)!important}
+/* الونش — page layer (quick-request layout). Shared by the workshop page for the hero, tabs and price blocks. */
+.wn-ic{width:22px;height:22px;flex:none}
+.wn-ic.big{width:64px;height:64px;color:var(--kp-ink)}
+.modal-icon{display:grid!important;place-items:center;animation:none!important}
+.modal-eta-icon .wn-ic{width:30px;height:30px;color:var(--kp-bad)}
 
-/* ===== tab bar: four stations, one sliding sign ===== */
-.main-tabs.wt{position:sticky;top:80px;z-index:60;display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px;width:auto!important;max-width:1180px;margin:-34px auto 22px!important;padding:6px;background:#fff!important;border:2px solid var(--kp-ink)!important;border-radius:10px!important;box-shadow:6px 6px 0 rgba(20,19,58,.14);overflow:visible!important}
-.content{position:relative}
-.wt .wt-ink{position:absolute;top:0;left:0;border-radius:6px;background:var(--kp-ink);transition:transform .45s cubic-bezier(.3,1.3,.5,1),width .3s;pointer-events:none;z-index:0}
-.wt .mtab{position:relative;z-index:1;display:grid!important;grid-template-columns:42px 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:start;padding:9px 12px!important;border-radius:6px;background:none!important;color:var(--kp-ink)!important;transition:color .25s}
-.wt .mtab-icon{grid-row:1/3;width:42px;height:42px;margin:0!important;border-radius:8px;background:var(--kp-paper-2,#f1efe6);display:grid;place-items:center;transition:background .25s,rotate .35s var(--kp-ease)}
-.wt .mtab-icon .ki{width:20px;height:20px}
-.wt .mtab b{font:700 15px var(--f-display);align-self:end;white-space:nowrap}
-.wt .mtab small{font-size:11.5px;color:var(--kp-muted);align-self:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .25s}
-.wt .mtab:hover:not(.active) .mtab-icon{background:var(--kp-sign);rotate:-8deg}
-.wt .mtab.active{color:#fff!important}
-.wt .mtab.active small{color:#C9C7EA}
-.wt .mtab.active .mtab-icon{background:var(--kp-sign);color:var(--kp-ink)}
-.tab-pane.active{animation:wt-in .4s var(--kp-ease) both}
-@keyframes wt-in{from{opacity:0;translate:0 12px}}
-@media(max-width:820px){.main-tabs.wt{top:66px;margin:-22px 10px 14px!important;gap:3px;padding:4px}.wt .mtab{grid-template-columns:1fr;justify-items:center;text-align:center;padding:7px 2px!important;row-gap:4px}.wt .mtab-icon{grid-row:auto;width:34px;height:34px}.wt .mtab b{font-size:12px}.wt .mtab small{display:none}}
-/* ===== workshop: four steps and a live bill ===== */
-.wk-step{border:2px solid var(--kp-ink)!important;border-radius:8px!important;overflow:hidden}
-.wk-step .fcard-head{display:flex;align-items:center;gap:10px;background:#fff!important;color:var(--kp-ink)!important;font:700 16px var(--f-display)!important;border-bottom:2px solid var(--kp-ink)!important}
-.wk-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--kp-sign);color:var(--kp-ink);display:grid;place-items:center;font:700 14px var(--f-display);border:2px solid var(--kp-ink)}
-.wk-step.done .wk-n{background:var(--kp-ink);color:var(--kp-sign)}
-.wk-step .fcard-head em{margin-inline-start:auto;font:600 12px var(--f-body);color:var(--kp-muted);font-style:normal}
-.wk-step.shake{animation:wk-shake .5s}
-@keyframes wk-shake{25%{translate:6px 0}50%{translate:-6px 0}75%{translate:3px 0}}
-.wk-step .services-grid{margin:0!important;grid-template-columns:repeat(3,1fr)}
-.wk-step .service-card{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"i n" "i p" "i t";column-gap:12px;text-align:start!important;padding:12px 14px!important;border-radius:6px!important;position:relative}
-.wk-step .service-card .sc-icon{grid-area:i;align-self:center;margin:0!important}
-.wk-step .service-card .sc-name{grid-area:n;font-size:.84rem!important}.wk-step .service-card .sc-price{grid-area:p}.wk-step .service-card .sc-time{grid-area:t}
-.wk-step .service-card.sel{border-color:var(--kp-ink)!important;background:#FFF8E1!important;box-shadow:inset -5px 0 0 var(--kp-sign)}
-.wk-step .service-card.sel::after{content:"✓";position:absolute;top:8px;left:10px;width:20px;height:20px;border-radius:50%;background:var(--kp-ink);color:var(--kp-sign);font-size:12px;display:grid;place-items:center}
-.wk-modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.wk-modes button{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:14px;text-align:start;border:2px solid var(--kp-line-2,#cfcde6);background:#fff;border-radius:8px;padding:14px 16px;cursor:pointer;transition:border-color .2s,background .2s,translate .15s}
-.wk-modes button:hover{translate:0 -2px;border-color:var(--kp-ink)}
-.wk-modes button.on{border-color:var(--kp-ink);background:#FFF8E1;box-shadow:4px 4px 0 var(--kp-sign)}
-.wk-modes b{font:700 15px var(--f-display);color:var(--kp-ink);align-self:end}.wk-modes small{font-size:12px;color:var(--kp-muted)}
-.wk-ic{grid-row:1/3;width:46px;height:46px;border-radius:50%;background:var(--kp-ink) center/24px no-repeat;align-self:center}
-.wk-ic.a{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFC93C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13l2-5.5A2 2 0 0 1 7 6h10a2 2 0 0 1 2 1.5l2 5.5v5h-3v-2H6v2H3z'/%3E%3Ccircle cx='7.5' cy='13.5' r='1'/%3E%3Ccircle cx='16.5' cy='13.5' r='1'/%3E%3C/svg%3E")}
-.wk-ic.b{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFC93C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 17h2m4 0h7m4 0h3v-4l-3-4h-4v8M2 17V9h6l7-4'/%3E%3Ccircle cx='6' cy='17.5' r='2'/%3E%3Ccircle cx='17' cy='17.5' r='2'/%3E%3C/svg%3E")}
-.wk-tow{margin-top:16px;padding-top:16px;border-top:2px dashed var(--kp-line-2,#cfcde6);animation:wt-in .35s var(--kp-ease) both}
-.wk-chk{display:flex!important;align-items:center;gap:10px;font-weight:600;cursor:pointer}.wk-chk input{width:18px;height:18px;accent-color:#2E2C78}
-.wk-note{margin:12px 0 0;font-size:12.5px;color:var(--kp-muted)}
-.wk-hide{display:none!important}
-.wk-when{grid-column:1/-1;display:grid;gap:8px;margin-bottom:16px}
-.wk-when label{font-size:.78rem;font-weight:700;color:var(--kp-ink)}
-.wk-days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
-.wk-days button{border:2px solid var(--kp-line-2,#cfcde6);background:#fff;border-radius:8px;padding:8px 2px;cursor:pointer;display:grid;justify-items:center;gap:1px;transition:.15s}
-.wk-days small{font-size:11px;color:var(--kp-muted)}.wk-days b{font:700 20px var(--f-display);color:var(--kp-ink)}
-.wk-days button:hover{border-color:var(--kp-ink)}
-.wk-days button.on{background:var(--kp-ink);border-color:var(--kp-ink)}.wk-days button.on b{color:var(--kp-sign)}.wk-days button.on small{color:#C9C7EA}
-.wk-slots{display:flex;flex-wrap:wrap;gap:8px}
-.wk-slots button{border:2px solid var(--kp-line-2,#cfcde6);background:#fff;border-radius:20px;padding:6px 14px;font:700 12.5px var(--f-display);color:var(--kp-ink);cursor:pointer;direction:rtl}
-.wk-slots button:hover{border-color:var(--kp-ink)}.wk-slots button.on{background:var(--kp-sign);border-color:var(--kp-ink)}
-#pane-workshop .order-panel{border:2px solid var(--kp-ink)!important;border-radius:8px!important;position:sticky;top:176px;box-shadow:6px 6px 0 rgba(20,19,58,.12)}
-#pane-workshop .op-head{background:var(--kp-ink)!important;border-bottom:6px solid var(--kp-sign)}
-.wk-when-s{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-bottom:10px;border-bottom:2px dashed var(--kp-line-2,#cfcde6)}
-.wk-when-s small{font-size:11.5px;color:var(--kp-muted)}.wk-when-s b{font:700 13.5px var(--f-display);color:var(--kp-indigo)}
-.wk-list{display:grid;gap:7px;padding:10px 0;border-bottom:1px solid var(--kp-line)}
-.wk-list>div{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;animation:wt-in .3s both}
-.wk-list span{color:var(--kp-ink)}.wk-list span small{display:block;font-size:11px;color:var(--kp-muted)}.wk-list b{white-space:nowrap;font-family:var(--f-display);color:var(--kp-ink)}
-.wk-list p{margin:4px 0;font-size:12.5px;color:var(--kp-muted)}
-.wk-self{font-size:12px;color:#1E7F55;font-weight:600;padding:9px 0;border-bottom:1px solid var(--kp-line)}
-.wk-total{display:flex;justify-content:space-between;align-items:baseline;margin:0 -16px;padding:11px 16px;background:var(--kp-sign);border-block:2px solid var(--kp-ink);font-family:var(--f-display);font-weight:700;color:var(--kp-ink)}
-.wk-total b{font-size:19px}
-.wk-fine{font-size:11px;color:var(--kp-muted);margin:9px 0 10px;line-height:1.7}
-.wk-more{margin:0 0 12px;border:1px solid var(--kp-line);border-radius:6px;padding:8px 12px}
-.wk-more summary{cursor:pointer;font:700 12.5px var(--f-display);color:var(--kp-ink)}
-.wk-more .op-section{margin-top:10px}
-#pane-workshop .btn-book-ws{background:var(--kp-ink)!important;color:var(--kp-sign)!important;border-radius:6px!important;font-family:var(--f-display)!important}
-#pane-workshop .booking-layout{grid-template-columns:minmax(0,1fr) 320px!important}
-@media(max-width:900px){#pane-workshop .booking-layout{grid-template-columns:1fr!important}#pane-workshop .order-panel{position:static}.wk-step .services-grid{grid-template-columns:1fr 1fr}.wk-days{grid-template-columns:repeat(4,1fr)}}
-@media(max-width:560px){.wk-step .services-grid,.wk-modes{grid-template-columns:1fr}}
+/* ===== hero ===== */
+.wn-hero{position:relative;min-height:0;background:linear-gradient(100deg,rgba(20,19,58,.96) 42%,rgba(20,19,58,.72)),var(--wn-img) center/cover;color:#fff;padding:34px 24px 76px;border-bottom:4px solid var(--kp-bad)}
+.wk-hero{border-bottom-color:var(--kp-sign)}
+.wn-hero-in{max-width:1180px;margin:0 auto;display:grid;gap:16px}
+.wn-kick{display:inline-flex;align-items:center;gap:10px;font:600 13px var(--f-body);color:#D9D8F5;letter-spacing:.2px}
+.wn-pulse{width:10px;height:10px;border-radius:50%;background:var(--kp-bad);box-shadow:0 0 0 0 rgba(194,53,46,.7);animation:wn-pulse 1.8s infinite}
+@keyframes wn-pulse{70%{box-shadow:0 0 0 10px rgba(194,53,46,0)}100%{box-shadow:0 0 0 0 rgba(194,53,46,0)}}
+.wn-hero h1{font:700 clamp(26px,3.5vw,40px)/1.3 var(--f-display);color:#fff;max-width:24ch;margin:0}
+.wn-hero h1 em{font-style:normal;color:var(--kp-sign)}
+.wn-hero p{color:#CFCEF0;max-width:58ch;line-height:1.9;margin:0;font-size:15px}
+.wn-call{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.wn-callbtn{display:inline-flex;align-items:center;gap:12px;background:var(--kp-bad);color:#fff!important;text-decoration:none;padding:12px 22px;border-radius:8px;min-height:56px;box-shadow:0 12px 26px -14px rgba(194,53,46,.9)}
+.wn-callbtn.wk{background:var(--kp-sign);color:var(--kp-ink)!important;box-shadow:none}
+.wn-callbtn .wn-ic{width:26px;height:26px}
+.wn-callbtn span{display:grid;line-height:1.15}
+.wn-callbtn small{font:500 12px var(--f-body);opacity:.9}
+.wn-callbtn b{font:700 26px var(--f-display);letter-spacing:.5px}
+.wn-ghost{appearance:none;background:transparent;border:1.5px solid rgba(255,255,255,.45);color:#fff;border-radius:8px;padding:12px 18px;min-height:48px;font:600 14px var(--f-body);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.wn-ghost:hover{background:rgba(255,255,255,.1)}
+.wn-facts{display:flex;flex-wrap:wrap;gap:0;margin-top:6px}
+.wn-facts div{padding:6px 22px;border-inline-start:1px solid rgba(255,255,255,.2);display:grid;gap:2px}
+.wn-facts div:first-child{padding-inline-start:0;border-inline-start:0}
+.wn-facts b{font:700 22px var(--f-display);color:var(--kp-sign)}
+.wn-facts span{font-size:12.5px;color:#C6C5EA}
+
+/* ===== tabs ===== */
+.wn-content{max-width:1180px!important;margin:0 auto!important;padding:0 20px 36px!important;position:relative;background:transparent!important;box-shadow:none!important;border:0!important}
+.wn-tabs{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px;position:relative;z-index:5;background:#fff!important;border:2px solid var(--kp-ink);border-radius:10px;padding:6px;margin:-34px 0 20px!important;box-shadow:0 14px 30px -20px rgba(20,19,58,.5);width:auto!important}
+.wn-tabs .mtab{display:flex!important;flex-direction:row;align-items:center;justify-content:center;gap:10px;padding:11px 8px!important;border-radius:6px;border:0!important;background:transparent!important;color:var(--kp-ink)!important;font:700 15px var(--f-display);cursor:pointer;text-decoration:none;min-height:48px;position:relative;white-space:nowrap}
+.wn-tabs .mtab b{font:inherit}
+.wn-tabs .mtab small{display:none}
+.wn-tabs .mtab:hover:not(.active){background:#F3F2EC!important}
+.wn-tabs .mtab.active{background:var(--kp-ink)!important;color:#fff!important}
+.wn-tabs .mtab.active .wn-ic{color:var(--kp-sign)}
+.wn-tabs .wn-wk{border-inline-start:1.5px dashed #CFCCBF!important;border-radius:0 6px 6px 0}
+.tab-pane.active{animation:wn-in .35s ease}
+@keyframes wn-in{from{opacity:0;translate:0 10px}}
+
+/* ===== steps ===== */
+.wn-main{display:grid!important;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.wn-steps{display:grid;gap:10px}
+.wn-st{background:#fff;border:1.5px solid var(--kp-line,#E0DED4);border-radius:12px;overflow:hidden}
+.wn-st.open{border-color:var(--kp-ink);box-shadow:0 10px 24px -18px rgba(20,19,58,.6)}
+.wn-h{appearance:none;width:100%;border:0;background:none;color:var(--kp-ink);text-align:start;display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;min-height:60px;font-family:inherit}
+.wn-n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#F3F2EC;font:700 14px var(--f-display);border:2px solid transparent}
+.wn-st.done .wn-n{background:var(--kp-ok);color:#fff}
+.wn-st.open .wn-n{background:var(--kp-sign);color:var(--kp-ink);border-color:var(--kp-ink)}
+.wn-t{flex:1;font:700 16px var(--f-display)}
+.wn-v{color:var(--kp-muted);font-size:13px;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wn-h>.wn-ic{width:18px;height:18px;transition:rotate .25s;color:var(--kp-muted)}
+.wn-st.open .wn-h>.wn-ic{rotate:180deg}
+.wn-body{display:none;padding:2px 16px 18px;gap:14px}
+.wn-st.open .wn-body{display:grid}
+.wn-hint{margin:0;font-size:12.5px;color:var(--kp-muted);line-height:1.8}
+.wn-body .fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wn-body .ff{display:grid;gap:6px;min-width:0}
+.wn-body .ff label{font:600 13px var(--f-body);color:var(--kp-ink)}
+.wn-body input,.wn-body select{width:100%;min-height:46px;border:1.5px solid #CFCCBF;border-radius:8px;padding:10px 12px;font:inherit;font-size:15px;background:#fff;color:var(--kp-ink)}
+.wn-body input:focus,.wn-body select:focus{border-color:var(--kp-ink);outline:3px solid var(--kp-sign);outline-offset:1px}
+.car-types{display:grid!important;grid-template-columns:repeat(4,1fr);gap:10px}
+.problems-grid{display:grid!important;grid-template-columns:repeat(3,1fr);gap:10px}
+.ctype,.prob-card{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:92px;padding:12px 8px!important;border:1.5px solid #CFCCBF!important;border-radius:10px!important;background:#fff!important;cursor:pointer;text-align:center;color:var(--kp-ink)!important;transition:border-color .15s,background .15s}
+.ctype:hover,.prob-card:hover{border-color:var(--kp-ink)!important}
+.ctype.sel,.prob-card.sel{border-color:var(--kp-ink)!important;background:#FFF8E1!important;box-shadow:inset 0 -4px 0 var(--kp-sign)}
+.ct-icon,.prob-icon{display:grid;place-items:center;color:var(--kp-ink);font-size:0}
+.ct-icon .wn-ic,.prob-icon .wn-ic{width:30px;height:30px}
+.ct-name,.prob-name{font:700 14px var(--f-display)}
+.ctype:focus-visible,.prob-card:focus-visible{outline:3px solid var(--kp-sign);outline-offset:2px}
+
+.wn-gps{display:flex!important;align-items:center;gap:14px;width:100%;text-align:start;padding:14px 16px!important;border:1.5px dashed var(--kp-ink)!important;border-radius:10px!important;background:#FAF9F5!important;color:var(--kp-ink)!important;cursor:pointer;font-family:inherit}
+.wn-gps .wn-ic{width:32px;height:32px;color:var(--kp-ink)}
+.wn-gps span{display:grid;gap:2px}
+.wn-gps b{font:700 15px var(--f-display)}
+.wn-gps small{font-size:12.5px;color:var(--kp-muted);font-weight:400}
+.wn-gps.busy{opacity:.7}
+.wn-gps.active-loc{border-style:solid!important;border-color:var(--kp-ok)!important;background:#E5F4EC!important}
+.wn-gps.active-loc .wn-ic{color:var(--kp-ok)}
+
+.wn-wklink{display:flex;align-items:center;gap:14px;padding:14px 16px;background:#FAF9F5;border:1.5px dashed #CFCCBF;border-radius:12px;text-decoration:none;color:var(--kp-ink)}
+.wn-wklink:hover{border-color:var(--kp-ink);background:#fff}
+.wn-wklink .wn-ic{width:28px;height:28px}
+.wn-wklink span{display:grid;gap:2px}
+.wn-wklink b{font:700 15px var(--f-display)}
+.wn-wklink small{font-size:12.5px;color:var(--kp-muted)}
+
+/* ===== order bar ===== */
+.wn-bar{position:sticky!important;top:104px;background:var(--kp-ink)!important;color:#fff!important;border-radius:14px!important;padding:18px!important;display:grid;gap:12px;border:0!important;box-shadow:0 20px 40px -24px rgba(20,19,58,.8)!important;overflow:visible!important}
+.wn-bar-top{display:grid;gap:12px}
+.wn-tot{display:grid;gap:2px}
+.wn-tot small{font-size:12.5px;color:#C6C5EA}
+.wn-tot b{font:700 34px var(--f-display);color:var(--kp-sign);line-height:1.1}
+.wn-send{appearance:none;border:0;border-radius:8px!important;background:var(--kp-sign)!important;color:var(--kp-ink)!important;font:700 16px var(--f-display)!important;min-height:52px;padding:12px 16px!important;cursor:pointer;width:100%;box-shadow:none!important;animation:none!important}
+.wn-send:hover{background:#FFD768!important}
+.wn-send:disabled{opacity:.6;cursor:wait}
+.wn-peek{display:none}
+.wn-det{display:grid;gap:2px}
+.wn-det .op-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.14);font-size:13.5px}
+.wn-det .op-row span{color:#C6C5EA}
+.wn-det .op-row strong{color:#fff;font-weight:600;text-align:end;max-width:60%}
+.wn-det hr{border:0;border-top:1px solid rgba(255,255,255,.3);margin:4px 0}
+.wn-det .wn-eta{border:0!important;border-radius:0!important;display:flex;gap:8px;align-items:flex-start;color:#DAD9F5;font-size:12.5px;line-height:1.7;margin-top:8px;background:transparent!important;padding:0!important}
+.wn-det .wn-eta .wn-ic{width:18px;height:18px;margin-top:2px;color:var(--kp-sign)}
+.wn-det .wn-eta b{color:#fff}
+.wn-fine{font-size:12.5px;color:#C6C5EA;margin-top:6px;line-height:1.8}
+.wn-fine a{color:var(--kp-sign);font-weight:700}
+
+/* ===== track + prices ===== */
+.wn-track,.wn-prices{max-width:860px;margin:0 auto}
+.wn-sec-h{margin-bottom:16px}
+.wn-sec-h h2{font:700 20px var(--f-display);color:var(--kp-ink);margin:0 0 4px}
+.wn-sec-h p{margin:0;color:var(--kp-muted);font-size:14px}
+.wn-demo{background:#FFF8E1;border:1.5px solid var(--kp-sign);border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:12px;color:var(--kp-ink)}
+.wn-drv{background:#fff;border:1.5px solid var(--kp-line,#E0DED4);border-radius:12px;padding:14px 16px;margin:14px 0;display:flex;align-items:center;gap:14px}
+.wn-drv>div{flex:1;display:grid;gap:2px}
+.wn-drv b{font:700 15px var(--f-display);color:var(--kp-ink)}
+.wn-drv small{color:var(--kp-muted);font-size:12.5px}
+.wn-drv-ic{width:48px;height:48px;border-radius:50%;background:var(--kp-ink);color:var(--kp-sign);display:grid;place-items:center;flex:none}
+.wn-drv-call{background:var(--kp-ok);color:#fff!important;border-radius:8px;padding:10px 16px;font:700 14px var(--f-body);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.wn-tl{background:#fff;border:1.5px solid var(--kp-line,#E0DED4);border-radius:12px;padding:16px 18px}
+.wn-tl-h{font:700 15px var(--f-display);color:var(--kp-ink);margin-bottom:12px}
+.truck-pin .wn-ic{width:26px;height:26px;color:var(--kp-ink)}
+.wn-prices .price-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.wk-prices .price-grid{grid-template-columns:minmax(0,560px)}
+.wn-prices .price-card{background:#fff;border:1.5px solid var(--kp-line,#E0DED4);border-radius:12px;overflow:hidden}
+.wn-prices .pc-head{background:var(--kp-ink);color:#fff;padding:12px 16px;font:700 15px var(--f-display)}
+.wn-prices .pc-row{display:flex;justify-content:space-between;gap:14px;padding:10px 16px;border-top:1px solid #EEEDE6;font-size:13.5px}
+.wn-prices .pc-row strong{color:var(--kp-ink);white-space:nowrap}
+.wn-note{background:#F3F2EC;border-radius:10px;padding:14px 16px;margin-top:16px;font-size:13px;color:var(--kp-muted);line-height:1.9}
+.wn-note a{color:var(--kp-ink);font-weight:700}
+
+.floating-call{border-radius:8px!important;animation:none!important;box-shadow:0 12px 28px -14px rgba(20,19,58,.6)!important}
+.floating-call .fc-btn{display:inline-flex;align-items:center;text-decoration:none;background:var(--kp-bad);color:#fff;border-radius:6px;padding:9px 14px;font:700 15px var(--f-display)}
+.wk-content{padding-top:34px}
+body.wn-notab .wn-bar{display:none}
+
+/* ===== tablet / phone ===== */
+@media(max-width:980px){.wn-main{grid-template-columns:1fr}.wn-bar{position:static!important}.wn-prices .price-grid{grid-template-columns:1fr}}
+@media(max-width:700px){
+  .wn-hero{padding:26px 16px 70px}
+  .wn-hero p{font-size:14px}
+  .wn-callbtn{width:100%;justify-content:center}
+  .wn-ghost{width:100%;justify-content:center}
+  .wn-facts{display:grid;grid-template-columns:1fr 1fr;gap:14px 0}
+  .wn-facts div{padding:2px 14px}
+  .wn-facts div:nth-child(odd){border-inline-start:0;padding-inline-start:0}
+  .wn-facts b{font-size:18px}
+  .wn-content{padding:0 12px 28px}
+  .wn-tabs{margin:-30px 0 14px!important;gap:3px;padding:4px;grid-template-columns:repeat(4,1fr)}
+  .wn-tabs .mtab{flex-direction:column;gap:4px;font-size:12px;padding:8px 2px!important;min-height:56px;white-space:normal;text-align:center;line-height:1.3}
+  .wn-tabs .mtab .wn-ic{width:20px;height:20px}
+  .wn-body .fg{grid-template-columns:1fr}
+  .car-types{grid-template-columns:1fr 1fr}
+  .problems-grid{grid-template-columns:1fr 1fr}
+  .wn-v{max-width:36%}
+  /* the order bar becomes a fixed bottom bar */
+  .wn-main{padding-bottom:96px}
+  .wn-bar{position:fixed!important;inset-inline:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));top:auto!important;z-index:90;padding:12px 14px!important;border-radius:16px!important;gap:8px;max-height:70vh;overflow:auto!important}
+  .wn-bar-top{grid-template-columns:1fr auto;align-items:center;gap:10px}
+  .wn-tot b{font-size:24px}
+  .wn-send{width:auto;min-height:48px;padding:10px 18px!important;font-size:15px!important}
+  .wn-peek{display:flex;grid-column:1/-1;align-items:center;justify-content:center;gap:6px;appearance:none;background:rgba(255,255,255,.1);border:0;color:#fff;border-radius:8px;padding:8px;font:600 13px var(--f-body);cursor:pointer;min-height:36px}
+  .wn-peek .wn-ic{width:16px;height:16px;transition:rotate .25s}
+  .wn-bar.open .wn-peek .wn-ic{rotate:180deg}
+  .wn-det{display:none}
+  .wn-bar.open .wn-det{display:grid}
+  .floating-call{display:none!important}
+  .wn-drv{flex-wrap:wrap}
+}
+/* phone app shell: lift the bar above the dock */
+html.kp-app .wn-hero{padding:22px 16px 64px}
+html.kp-app.ux2 .wn-bar{bottom:calc(86px + var(--sab,0px))!important}
+html.kp-app.ux2 .wn-main{padding-bottom:150px}
+html.kp-app .wn-bar{position:fixed!important;inset-inline:10px;top:auto!important}
+html.kp-app .wn-peek{display:flex;grid-column:1/-1;align-items:center;justify-content:center;gap:6px;appearance:none;background:rgba(255,255,255,.1);border:0;color:#fff;border-radius:8px;padding:8px;font:600 13px var(--f-body);cursor:pointer;min-height:36px}
+html.kp-app .wn-bar-top{grid-template-columns:1fr auto}
+html.kp-app .wn-det{display:none}
+html.kp-app .wn-bar.open .wn-det{display:grid}
+html.kp-app .floating-call{display:none!important}
+html.kp-app .wn-main{grid-template-columns:1fr}
+
+/* the phone shell restyles headings, panels and tabs: pin the intended look */
+html[data-page].kp-app .wn-hero h1,html[data-page].kp-app .wn-hero h1 em{color:#fff!important;background:none!important;box-shadow:none!important;text-decoration:none!important}
+html[data-page].kp-app .wn-hero h1 em{color:var(--kp-sign)!important}
+html[data-page].kp-app .wn-hero p{color:#CFCEF0!important}
+html[data-page].kp-app .wn-kick{color:#D9D8F5!important}
+html[data-page].kp-app .wn-callbtn{background:#C2352E!important;color:#fff!important;border-radius:12px!important}
+html[data-page].kp-app .wn-callbtn.wk{background:#FFC93C!important;color:#14133A!important}
+html[data-page].kp-app .wn-ghost{border-radius:12px!important;color:#fff!important;background:transparent!important}
+html[data-page].kp-app .wn-tabs{border-radius:12px!important;border:1.5px solid #E3E2EF;margin-inline:0}
+html[data-page].kp-app .wn-tabs .mtab{border-radius:8px!important;color:#14133A!important}
+html[data-page].kp-app .wn-tabs .mtab.active{background:#14133A!important;color:#fff!important}
+html[data-page].kp-app .wn-tabs .wn-wk{border-radius:8px!important;border:0!important}
+html[data-page].kp-app .wn-bar{background:#14133A!important;color:#fff!important;border-radius:18px!important;box-shadow:0 18px 40px -12px rgba(20,19,58,.7)!important}
+html[data-page].kp-app .wn-bar :is(div,span,strong,b,small){color:inherit}
+html[data-page].kp-app .wn-gps{background:#FAF9F5!important;border:1.5px dashed #14133A!important;box-shadow:none!important;border-radius:14px!important}
+html[data-page].kp-app .wn-gps.active-loc{background:#E5F4EC!important;border:1.5px solid #1E7F55!important}
+html[data-page].kp-app .wn-bar .wn-tot b{color:#FFC93C!important}
+html[data-page].kp-app .wn-bar .wn-tot small,html[data-page].kp-app .wn-det .op-row span,html[data-page].kp-app .wn-fine{color:#C6C5EA!important}
+html[data-page].kp-app .wn-bar .wn-send{background:#FFC93C!important;color:#14133A!important;border-radius:12px!important}
+html[data-page].kp-app .wn-fine a{color:#FFC93C!important}
+html[data-page].kp-app .wn-st{border-radius:16px}
+html[data-page].kp-app .wn-wklink{border-radius:16px}
 </style><!--/kptc:page-css-->
 <!--kptc:app-css--><style id="kptc-app">
 /* ══ PHONE APP MODE ═══════════════════════════════════════════════════════════════════════════════
@@ -2144,185 +2272,88 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
 <!-- NAV -->
 <div class="k2-util"><div class="k2-w"><div class="k2-ul"><a href="tel:1880001">خدمة العملاء <span dir="ltr">1880001</span></a><a href="mailto:info@kptc.com.kw">info@kptc.com.kw</a><span>المقر الرئيسي — المرقاب</span></div><select class="k2-lang" aria-label="اللغة"><option>العربية</option><option>English</option><option>हिन्दी</option><option>বাংলা</option><option>اردو</option><option>Filipino</option></select></div></div>
 <header class="k2-head"><div class="k2-w"><a class="k2-brand" href="KPTC_Home.html" aria-label="KPTC — الرئيسية"><svg viewBox="0 0 30 38" aria-hidden="true"><path d="M15 1C7.3 1 1 7.2 1 14.9 1 25.3 15 37 15 37s14-11.7 14-22.1C29 7.2 22.7 1 15 1z" fill="none" stroke="#FFC93C" stroke-width="2.4"/><circle cx="15" cy="14.5" r="5" fill="#FFC93C"/></svg><span><b>KPTC</b><small>شركة النقل العام الكويتية</small></span></a>
-<div class="k2-nav" role="navigation" aria-label="القائمة الرئيسية"><a href="KPTC_Home.html">الرئيسية</a><a href="KPTC_Routes.html">الخطوط</a><a href="KPTC_Subscriptions.html">الاشتراكات</a><a href="KPTC_Umrah.html">العمرة</a><a href="KPTC_VIP.html">VIP</a><a href="KPTC_Winch.html" aria-current="page">الونش</a><a href="KPTC_Advertising.html">أعلن معنا</a><a href="KPTC_RE_Client.html">العقارات</a></div>
+<div class="k2-nav" role="navigation" aria-label="القائمة الرئيسية"><a href="KPTC_Home.html">الرئيسية</a><a href="KPTC_Routes.html">الخطوط</a><a href="KPTC_Subscriptions.html">الاشتراكات</a><a href="KPTC_Umrah.html">العمرة</a><a href="KPTC_VIP.html">VIP</a><a href="KPTC_Winch.html" aria-current="page">الونش</a><a href="KPTC_Workshop.html">الورشة</a><a href="KPTC_Advertising.html">أعلن معنا</a><a href="KPTC_RE_Client.html">العقارات</a></div>
 <div class="k2-act"><a class="k2-btn k2-btn-ghost" href="KPTC_Portal.html">بوابة الموظفين</a><a class="k2-btn k2-btn-sign k2-hide-m" href="KPTC_Subscriptions.html">اشترك الآن</a><button class="k2-menu" aria-label="فتح القائمة" aria-expanded="false" onclick="k2Drawer(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div></div></header>
 <div class="k2-drawer" id="k2Drawer" aria-hidden="true"><div class="k2-scrim" onclick="k2Drawer(0)"></div><div class="k2-panel" role="dialog" aria-label="القائمة"><button class="k2-close" onclick="k2Drawer(0)" aria-label="إغلاق">×</button><a href="KPTC_Home.html">الرئيسية</a><a href="KPTC_Routes.html">الخطوط والمسارات</a><a href="KPTC_Subscriptions.html">الاشتراكات والتذاكر</a><a href="KPTC_Umrah.html">رحلات العمرة</a><a href="KPTC_VIP.html">باصات VIP</a><a href="KPTC_Winch.html" aria-current="page">الونش</a><a href="KPTC_LostFound.html">المفقودات</a><a href="KPTC_Advertising.html">أعلن معنا</a><a href="KPTC_RE_Client.html">مساحات للإيجار</a><a href="KPTC_Portal.html">بوابة الموظفين</a></div></div>
 <script>function k2Drawer(o){var d=document.getElementById('k2Drawer');d.classList.toggle('open',!!o);d.setAttribute('aria-hidden',o?'false':'true');var b=document.querySelector('.k2-menu');if(b)b.setAttribute('aria-expanded',o?'true':'false')}document.addEventListener('keydown',function(e){if(e.key==='Escape')k2Drawer(0)});</script>
 
 <!-- ═══ HERO ═══ -->
-<div class="hero kp-hero kp-alert">
-  <div class="hero-bg kp-deco">
-    <div class="hero-circle kp-deco"></div>
-    <div class="hero-circle kp-deco"></div>
-    <div class="hero-glow kp-deco"></div>
-  </div>
-  <div class="hero-content">
-    <div>
-      <div class="hero-badge kp-tag"><div class="emergency-pulse kp-pulse"></div>خدمة طوارئ — تعمل 24/7/365</div>
-      <h1>تعطّلت سيارتك؟<br><span class="red">نصلك</span> في أسرع<br>وقت <span class="yellow">ممكن</span></h1>
-      <p class="hero-sub">مركز الأوناش يعمل على مدار 24 ساعة، 7 أيام في الأسبوع وخلال الإجازات الرسمية، في محافظات الكويت الست — بالإضافة إلى ورشة لإصلاح الشاحنات والحافلات للغير.</p>
-
-      <div class="emergency-number" onclick="showToast('📞 جاري الاتصال بخدمة الطوارئ...')">
-        <div class="en-left">
-          <small>الخط المباشر — متوفر الآن</small>
-          <div class="en-num">1880001</div>
-        </div>
-        <div class="en-right">
-          <span class="en-badge">🚨 اتصل الآن</span>
-          <div class="en-hours">24 ساعة · 7 أيام</div>
-        </div>
-      </div>
-
-      <div class="hero-actions">
-        <button class="btn-emergency" onclick="switchTab('winch')">🔧 اطلب ونش الآن</button>
-        <button class="btn-secondary" onclick="switchTab('workshop')">🏭 احجز في الورشة</button>
-      </div>
-
-      <div class="hero-stats">
-        <div class="hstat"><div class="hstat-num">24 ساعة</div><div class="hstat-label">طوال أيام الأسبوع</div></div>
-        <div class="hstat"><div class="hstat-num">6</div><div class="hstat-label">محافظات</div></div>
-        <div class="hstat"><div class="hstat-num">8</div><div class="hstat-label">مناطق تسعير</div></div>
-        <div class="hstat"><div class="hstat-num">5 د.ك</div><div class="hstat-label">يبدأ من</div></div>
-      </div>
+<section class="wn-hero kp-alert" style="--wn-img:url(../assets/tow-1.jpg)">
+  <div class="wn-hero-in">
+    <div class="wn-kick"><i class="wn-pulse"></i>خدمة طوارئ تعمل 24 ساعة، 7 أيام في الأسبوع</div>
+    <h1>تعطّلت سيارتك؟<br><em>نصلك</em> في أسرع وقت ممكن</h1>
+    <p>مركز الأوناش يعمل على مدار الساعة وخلال الإجازات الرسمية في محافظات الكويت الست. اتصل مباشرة، أو أرسل طلبك من الصفحة وسيتواصل معك المركز.</p>
+    <div class="wn-call">
+      <a class="wn-callbtn" href="tel:1880001" aria-label="اتصل بمركز الأوناش 1880001"><svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 4.5h3.5l1.4 4-2 1.3a10.5 10.5 0 0 0 5.3 5.3l1.3-2 4 1.4v3.5a1.5 1.5 0 0 1-1.6 1.5A15.5 15.5 0 0 1 3.5 6.1 1.5 1.5 0 0 1 5 4.5z"/></svg><span><small>اتصل الآن</small><b>1880001</b></span></a>
+      <button type="button" class="wn-ghost" onclick="wnGo('winch')">أو أرسل الطلب من هنا</button>
     </div>
-
-    <!-- Live dispatch panel -->
-    <div class="dispatch-panel">
-      <div class="dp-title"><div class="dp-live"></div>شاحنات الونش — عرض توضيحي</div>
-      <div class="truck-item">
-        <div class="truck-icon">🚛</div>
-        <div class="truck-info">
-          <div class="truck-id">KPTC-W01</div>
-          <div class="truck-loc">📍 حولي — الدائري الثالث</div>
-        </div>
-        <div class="truck-status ts-free">متاح</div>
-        <div class="truck-eta"><div class="truck-eta-num">8</div><div class="truck-eta-label">دقيقة</div></div>
-      </div>
-      <div class="truck-item">
-        <div class="truck-icon">🚛</div>
-        <div class="truck-info">
-          <div class="truck-id">KPTC-W05</div>
-          <div class="truck-loc">📍 الفروانية — شارع الملك فهد</div>
-        </div>
-        <div class="truck-status ts-free">متاح</div>
-        <div class="truck-eta"><div class="truck-eta-num">14</div><div class="truck-eta-label">دقيقة</div></div>
-      </div>
-      <div class="truck-item">
-        <div class="truck-icon">🚛</div>
-        <div class="truck-info">
-          <div class="truck-id">KPTC-W12</div>
-          <div class="truck-loc">📍 السالمية — طريق الجابرية</div>
-        </div>
-        <div class="truck-status ts-busy">مشغول</div>
-        <div class="truck-eta"><div class="truck-eta-num">22</div><div class="truck-eta-label">دقيقة</div></div>
-      </div>
-      <div class="truck-item">
-        <div class="truck-icon">🚛</div>
-        <div class="truck-info">
-          <div class="truck-id">KPTC-W18</div>
-          <div class="truck-loc">📍 الأحمدي — الفحاحيل</div>
-        </div>
-        <div class="truck-status ts-free">متاح</div>
-        <div class="truck-eta"><div class="truck-eta-num">31</div><div class="truck-eta-label">دقيقة</div></div>
-      </div>
-      <div class="truck-item">
-        <div class="truck-icon">🚛</div>
-        <div class="truck-info">
-          <div class="truck-id">KPTC-W24</div>
-          <div class="truck-loc">📍 الجهراء — طريق الدوحة</div>
-        </div>
-        <div class="truck-status ts-eta">في مهمة</div>
-        <div class="truck-eta"><div class="truck-eta-num">45</div><div class="truck-eta-label">دقيقة</div></div>
-      </div>
-      <div style="text-align:center;margin-top:10px;font-size:.7rem;color:rgba(255,255,255,.3)">📡 يتحدث كل 30 ثانية</div>
+    <div class="wn-facts">
+      <div><b>24 ساعة</b><span>طوال أيام الأسبوع</span></div>
+      <div><b>6</b><span>محافظات</span></div>
+      <div><b>8</b><span>مناطق تسعير</span></div>
+      <div><b>5 د.ك</b><span>يبدأ من</span></div>
     </div>
   </div>
-
-  <!-- TABS -->
-  <div class="main-tabs">
-    <button class="mtab active" id="tab-winch-btn" onclick="switchTab('winch')"><span class="mtab-icon">🔧</span> اطلب ونش</button>
-    <button class="mtab" id="tab-track-btn" onclick="switchTab('track')"><span class="mtab-icon">📍</span> تتبع طلبك</button>
-    <button class="mtab" id="tab-workshop-btn" onclick="switchTab('workshop')"><span class="mtab-icon">🏭</span> ورشة التصليح</button>
-    <button class="mtab" id="tab-prices-btn" onclick="switchTab('prices')"><span class="mtab-icon">💰</span> الأسعار</button>
-  </div>
-</div>
+</section>
 
 <!-- ═══ CONTENT ═══ -->
-<div class="content">
+<div class="content wn-content">
+  <nav class="main-tabs wn-tabs" role="tablist" aria-label="أقسام خدمة الونش">
+    <button class="mtab active" id="tab-winch-btn" role="tab" aria-selected="true" onclick="switchTab('winch')"><svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M2.5 16.5V12l2-3h7v7.5M2.5 16.5h9M11.5 9 16 6.5l3.5 7.5M11.5 16.5h8.5v-2.5"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg><b>اطلب ونش</b></button>
+    <button class="mtab" id="tab-track-btn" role="tab" aria-selected="false" onclick="switchTab('track')"><svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><b>تتبع طلبك</b></button>
+    <button class="mtab" id="tab-prices-btn" role="tab" aria-selected="false" onclick="switchTab('prices')"><svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3.5 12.5V4.5h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.2"/></svg><b>الأسعار</b></button>
+    <a class="mtab wn-wk" href="KPTC_Workshop.html" id="tab-workshop-btn"><svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.800M16.6 16.6l1.8 1.800M5.6 18.4l1.8-1.800M16.6 7.4l1.8-1.8"/></svg><b>ورشة التصليح</b><small>خدمة منفصلة</small></a>
+  </nav>
 
   <!-- WINCH REQUEST -->
   <div class="tab-pane active" id="pane-winch">
-    <div class="winch-layout">
-      <div>
-        <!-- Car type -->
-        <div class="fcard">
-          <div class="fcard-head">🚗 نوع سيارتك</div>
-          <div class="fcard-body">
+    <div class="wn-main winch-layout">
+      <div class="wn-steps">
+
+        <section class="wn-st open" id="st1" data-n="1">
+          <button type="button" class="wn-h" onclick="wnOpen(1)" aria-expanded="true"><span class="wn-n">1</span><span class="wn-t">نوع المركبة</span><span class="wn-v" id="wv1">سيارة عادية</span><svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="wn-body">
             <div class="car-types">
-              <div class="ctype sel" onclick="selCar(this,'سيارة عادية (صالون)',0)"><div class="ct-icon">🚗</div><div class="ct-name">سيارة عادية</div></div>
-              <div class="ctype" onclick="selCar(this,'SUV / 4×4 (مركبة كبيرة)',1)"><div class="ct-icon">🚙</div><div class="ct-name">SUV / 4×4</div></div>
-              <div class="ctype" onclick="selCar(this,'بيكأب (مركبة كبيرة)',1)"><div class="ct-icon">🛻</div><div class="ct-name">بيكأب</div></div>
-              <div class="ctype" onclick="selCar(this,'حافلة / شاحنة (مركبة كبيرة)',1)"><div class="ct-icon">🚌</div><div class="ct-name">حافلة</div></div>
+              <div class="ctype sel" role="button" tabindex="0" onclick="selCar(this,'سيارة عادية (صالون)',0)"><div class="ct-icon"><svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 16V12l1.6-4.2A2 2 0 0 1 8.5 6.5h7a2 2 0 0 1 1.9 1.3L19 12v4"/><path d="M3.5 12h17v4a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/><circle cx="7.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/></svg></div><div class="ct-name">سيارة عادية</div></div>
+              <div class="ctype" role="button" tabindex="0" onclick="selCar(this,'SUV / 4×4 (مركبة كبيرة)',1)"><div class="ct-icon"><svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 16v-4l2-3.5A2 2 0 0 1 6.7 7.5H15l4 3.5 2 1.5V16"/><path d="M3 16h18"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/><path d="M10 7.5V11"/></svg></div><div class="ct-name">SUV / 4×4</div></div>
+              <div class="ctype" role="button" tabindex="0" onclick="selCar(this,'بيكأب (مركبة كبيرة)',1)"><div class="ct-icon"><svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M2.5 16v-4l2-2.5h5.5V7.5h2.8L16 12h4.5l1 1.5V16"/><path d="M2.5 16h19"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></svg></div><div class="ct-name">بيكأب</div></div>
+              <div class="ctype" role="button" tabindex="0" onclick="selCar(this,'حافلة / شاحنة (مركبة كبيرة)',1)"><div class="ct-icon"><svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><rect x="3.5" y="4.5" width="17" height="12.5" rx="2"/><path d="M3.5 11h17M8 4.5v6.5"/><circle cx="8" cy="19" r="1.5"/><circle cx="16" cy="19" r="1.5"/></svg></div><div class="ct-name">حافلة</div></div>
             </div>
+            <p class="wn-hint">تحدد المركبة فئة السعر: صالون أو مركبة كبيرة.</p>
           </div>
-        </div>
+        </section>
 
-        <!-- Problem -->
-        <div class="fcard">
-          <div class="fcard-head">⚠️ ما المشكلة؟</div>
-          <div class="fcard-body">
+        <section class="wn-st" id="st2" data-n="2">
+          <button type="button" class="wn-h" onclick="wnOpen(2)" aria-expanded="false"><span class="wn-n">2</span><span class="wn-t">ما المشكلة؟</span><span class="wn-v" id="wv2">عطل مفاجئ</span><svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="wn-body">
             <div class="problems-grid">
-              <div class="prob-card sel" onclick="selProb(this,'عطل مفاجئ',0)"><div class="prob-icon">⚡</div><div class="prob-name">عطل مفاجئ</div><div class="prob-price">السعر الأساسي</div></div>
-              <div class="prob-card" onclick="selProb(this,'البطارية فارغة',0)"><div class="prob-icon">🔋</div><div class="prob-name">بطارية فارغة</div><div class="prob-price">+ خدمة شحن</div></div>
-              <div class="prob-card" onclick="selProb(this,'إطار مثقوب',0)"><div class="prob-icon">🛞</div><div class="prob-name">إطار مثقوب</div><div class="prob-price">تبديل إطار</div></div>
-              <div class="prob-card" onclick="selProb(this,'حادث مروري',0)"><div class="prob-icon">💥</div><div class="prob-name">حادث مروري</div><div class="prob-price">حسب الحالة</div></div>
-              <div class="prob-card" onclick="selProb(this,'نقص وقود',0)"><div class="prob-icon">⛽</div><div class="prob-name">نقص وقود</div><div class="prob-price">توصيل وقود</div></div>
-              <div class="prob-card" onclick="selProb(this,'أخرى',0)"><div class="prob-icon">🔧</div><div class="prob-name">مشكلة أخرى</div><div class="prob-price">حسب الحالة</div></div>
+              <div class="prob-card sel" role="button" tabindex="0" onclick="selProb(this,'عطل مفاجئ',0)"><div class="prob-icon"><svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M13 3 5 13.5h6L10.5 21 19 10h-6z"/></svg></div><div class="prob-name">عطل مفاجئ</div></div>
+              <div class="prob-card" role="button" tabindex="0" onclick="selProb(this,'البطارية فارغة',0)"><div class="prob-icon"><svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><rect x="3" y="7.5" width="16" height="10" rx="2"/><path d="M21 11v3M7 7.5V5.5h3v2M12 12.5h4M8 12.5h2M9 11.5v2"/></svg></div><div class="prob-name">بطارية فارغة</div></div>
+              <div class="prob-card" role="button" tabindex="0" onclick="selProb(this,'إطار مثقوب',0)"><div class="prob-icon"><svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v5.3M12 15.2v5.3M3.5 12h5.3M15.2 12h5.3"/></svg></div><div class="prob-name">إطار مثقوب</div></div>
+              <div class="prob-card" role="button" tabindex="0" onclick="selProb(this,'حادث مروري',0)"><div class="prob-icon"><svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m12 3 1.9 4.6L18.5 6l-1.2 4.8 4.4 1.7-4.4 1.7 1.2 4.8-4.6-1.6L12 21l-1.9-4.6L5.5 18l1.2-4.8L2.3 11.5l4.4-1.7L5.5 6l4.6 1.6z"/></svg></div><div class="prob-name">حادث مروري</div></div>
+              <div class="prob-card" role="button" tabindex="0" onclick="selProb(this,'نقص وقود',0)"><div class="prob-icon"><svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 20V5.5A1.5 1.5 0 0 1 6.5 4h6A1.5 1.5 0 0 1 14 5.5V20M3.5 20h12M14 9.5h2.2a1.3 1.3 0 0 1 1.3 1.3v5.2a1.5 1.5 0 0 0 3 0V9l-2.5-2.5M7.5 8h3"/></svg></div><div class="prob-name">نقص وقود</div></div>
+              <div class="prob-card" role="button" tabindex="0" onclick="selProb(this,'مشكلة أخرى',0)"><div class="prob-icon"><svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M14.5 6.2a4 4 0 0 0 4.9 4.9l-9.3 9.3a2.1 2.1 0 0 1-3-3z"/><path d="M14.5 6.2 17 8.7"/><path d="m15.7 3.8 2 2-1.7 1.7-2-2"/></svg></div><div class="prob-name">مشكلة أخرى</div></div>
             </div>
+            <p class="wn-hint">سعر السحب يحدده موقعك ووجهتك فقط. وفي حالة الحادث المروري يتصل بك المركز لتأكيد التفاصيل.</p>
           </div>
-        </div>
+        </section>
 
-        <!-- Location -->
-        <div class="fcard">
-          <div class="fcard-head">📍 موقعك الحالي</div>
-          <div class="fcard-body">
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
-              <div class="loc-box" id="autoLocBox" onclick="detectLocation()">
-                <div class="loc-box-icon">📡</div>
-                <div class="loc-box-title">تحديد موقعي تلقائياً</div>
-                <div class="loc-box-sub">GPS دقيق — أسرع وأدق</div>
-                <div class="loc-detected" id="locDetected">✅ تم تحديد موقعك</div>
-              </div>
-              <div class="loc-box show-manual" id="manualLocBox">
-                <div class="loc-box-icon">✏️</div>
-                <div class="loc-box-title">أدخل الموقع يدوياً</div>
-                <div class="loc-box-sub">اكتب المنطقة أو قريب من...</div>
-                <div class="loc-manual-input">
-                  <input style="border:1.5px solid var(--border);border-radius:9px;padding:9px;font-family:inherit;outline:none;font-size:.82rem;width:100%;margin-top:8px" placeholder="مثال: حولي، قرب دوار السبع" id="manualLoc">
-                </div>
-              </div>
-            </div>
+        <section class="wn-st" id="st3" data-n="3">
+          <button type="button" class="wn-h" onclick="wnOpen(3)" aria-expanded="false"><span class="wn-n">3</span><span class="wn-t">الموقع والوجهة</span><span class="wn-v" id="wv3">لم يُحدد</span><svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="wn-body">
+            <button type="button" class="loc-box wn-gps" id="autoLocBox" onclick="detectLocation()"><svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg><span><b id="locTitle">حدّد موقعي بالـ GPS</b><small id="locSub">أسرع وأدق، ويطلب إذن المتصفح</small></span></button>
             <div class="fg">
-              <div class="ff"><label>المحافظة</label>
+              <div class="ff"><label for="govSelect">المحافظة</label>
                 <select id="govSelect" onchange="updateWinchOrder()">
                   <option>اختر</option>
                   <option>العاصمة</option><option>حولي</option><option>الفروانية</option>
                   <option>الأحمدي</option><option>الجهراء</option><option>مبارك الكبير</option>
                 </select>
               </div>
-              <div class="ff"><label>المنطقة / أقرب نقطة</label>
+              <div class="ff"><label for="areaInput">المنطقة / أقرب نقطة</label>
                 <input id="areaInput" placeholder="مثال: السالمية، بجانب المسجد" oninput="updateWinchOrder()">
               </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Destination -->
-        <div class="fcard">
-          <div class="fcard-head">🏭 وجهة السحب (اختياري)</div>
-          <div class="fcard-body">
-            <div class="fg">
-              <div class="ff"><label>أين تريد نقل سيارتك؟</label>
+              <div class="ff"><label for="destSelect">إلى أين ننقل سيارتك؟</label>
                 <select id="destSelect" onchange="updateWinchOrder()">
                   <option value="">ورشة KPTC الرئيسية (موصى به)</option>
                   <option>ورشة خاصة (حدد موقعها)</option>
@@ -2331,9 +2362,9 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
                   <option>أي مكان آخر</option>
                 </select>
               </div>
-              <div class="ff"><label>منطقة السحب</label>
+              <div class="ff"><label for="distSelect">منطقة السحب (تحدد السعر)</label>
                 <select id="distSelect" onchange="updateWinchOrder()">
-                  <option value="5,7">المناطق القريبة من الشويخ (الخالدية، اليرموك، الري، الشويخ 1، كيفان) (صالون 5 د.ك · كبيرة 7 د.ك)</option>
+                  <option value="5,7">الشويخ وما حولها: الخالدية، اليرموك، الري، الشويخ 1، كيفان (صالون 5 د.ك · كبيرة 7 د.ك)</option>
                   <option value="6,11">خيطان — الفروانية (صالون 6 د.ك · كبيرة 11 د.ك)</option>
                   <option value="6,11">حولي — السالمية (صالون 6 د.ك · كبيرة 11 د.ك)</option>
                   <option value="7,14">الصليبية — أمغرة (صالون 7 د.ك · كبيرة 14 د.ك)</option>
@@ -2345,75 +2376,58 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
-        <!-- Contact -->
-        <div class="fcard">
-          <div class="fcard-head">👤 بيانات التواصل</div>
-          <div class="fcard-body">
+        <section class="wn-st" id="st4" data-n="4">
+          <button type="button" class="wn-h" onclick="wnOpen(4)" aria-expanded="false"><span class="wn-n">4</span><span class="wn-t">بياناتك</span><span class="wn-v" id="wv4">الاسم والجوال</span><svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="wn-body">
             <div class="fg">
-              <div class="ff"><label>الاسم</label><input id="winchName" placeholder="اسمك الكامل"></div>
-              <div class="ff"><label>رقم الجوال</label><input id="winchPhone" placeholder="+965 ●●●● ●●●●"></div>
-              <div class="ff"><label>رقم اللوحة</label><input id="winchPlate" placeholder="مثال: 12345" oninput="updateWinchOrder()"></div>
-              <div class="ff"><label>موديل السيارة</label><input id="winchModel" placeholder="مثال: Toyota Camry 2022"></div>
+              <div class="ff"><label for="winchName">الاسم</label><input id="winchName" placeholder="اسمك الكامل" oninput="updateWinchOrder()"></div>
+              <div class="ff"><label for="winchPhone">رقم الجوال</label><input id="winchPhone" type="tel" inputmode="tel" placeholder="+965 ●●●● ●●●●" oninput="updateWinchOrder()"></div>
+              <div class="ff"><label for="winchPlate">رقم اللوحة</label><input id="winchPlate" placeholder="مثال: 12345" oninput="updateWinchOrder()"></div>
+              <div class="ff"><label for="winchModel">الموديل والسنة</label><input id="winchModel" placeholder="مثال: Toyota Camry 2022"></div>
             </div>
           </div>
-        </div>
+        </section>
+
+        <a class="wn-wklink" href="KPTC_Workshop.html"><svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.800M16.6 16.6l1.8 1.800M5.6 18.4l1.8-1.800M16.6 7.4l1.8-1.8"/></svg><span><b>تحتاج إصلاحاً بعد السحب؟</b><small>حجز ورشة التصليح خدمة منفصلة، وفيها خيار نقل المركبة بالونش</small></span></a>
       </div>
 
       <!-- ORDER PANEL -->
-      <div>
-        <div class="order-panel">
-          <div class="op-head">
-            <h3>🔧 ملخص طلب الونش</h3>
-            <p>يتحدث تلقائياً</p>
-          </div>
-          <div class="op-body">
-            <div class="op-section">
-              <div class="op-stitle">تفاصيل الطلب</div>
-              <div class="op-row"><span>نوع السيارة</span><strong id="sum-car">سيارة عادية</strong></div>
-              <div class="op-row"><span>المشكلة</span><strong id="sum-prob">عطل مفاجئ</strong></div>
-              <div class="op-row"><span>الموقع</span><strong id="sum-loc">—</strong></div>
-              <div class="op-row"><span>الوجهة</span><strong id="sum-dest">ورشة KPTC</strong></div>
-              <div class="op-row"><span>رقم اللوحة</span><strong id="sum-plate">—</strong></div>
-            </div>
-            <div class="op-divider"></div>
-            <div class="op-section">
-              <div class="op-stitle">التكلفة</div>
-              <div class="op-row"><span>رسوم الخدمة الأساسية</span><span id="sum-base">مشمولة</span></div>
-              <div class="op-row"><span>رسوم السحب</span><span id="sum-tow">5.000 د.ك</span></div>
-              <div class="op-row"><span>رسوم إضافية</span><span id="sum-extra">—</span></div>
-            </div>
-            <div class="op-divider"></div>
-            <div class="op-total"><span>الإجمالي التقريبي</span><span id="sum-total">5.000 د.ك</span></div>
-            <div class="eta-estimate">⏱️ وقت الوصول: <span id="etaMin">—</span> (يحدده مركز الأوناش عند التواصل)</div>
-            <button class="btn-request" id="requestBtn" onclick="submitWinch()">
-              🚨 إرسال طلب الونش الآن
-            </button>
-            <div style="font-size:.7rem;color:var(--gray);text-align:center;line-height:1.7">
-              📞 أو اتصل مباشرة: <strong style="color:var(--red)">1880001</strong><br>
-              ✅ السعر نهائي بعد معاينة الموقع
-            </div>
-          </div>
+      <aside class="wn-bar" id="wnBar" aria-label="ملخص الطلب">
+        <div class="wn-bar-top">
+          <div class="wn-tot"><small>الإجمالي التقريبي</small><b id="sum-total">5.000 د.ك</b></div>
+          <button class="btn-request wn-send" id="requestBtn" onclick="submitWinch()">أرسل طلب الونش</button>
+          <button type="button" class="wn-peek" id="wnPeek" onclick="wnPeek()" aria-expanded="false" aria-controls="wnDet">التفاصيل<svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m6 9 6 6 6-6"/></svg></button>
         </div>
-      </div>
+        <div class="wn-det" id="wnDet">
+          <div class="op-row"><span>نوع السيارة</span><strong id="sum-car">سيارة عادية</strong></div>
+          <div class="op-row"><span>المشكلة</span><strong id="sum-prob">عطل مفاجئ</strong></div>
+          <div class="op-row"><span>الموقع</span><strong id="sum-loc">—</strong></div>
+          <div class="op-row"><span>الوجهة</span><strong id="sum-dest">ورشة KPTC</strong></div>
+          <div class="op-row"><span>رقم اللوحة</span><strong id="sum-plate">—</strong></div>
+          <hr>
+          <div class="op-row"><span>رسوم الخدمة الأساسية</span><span id="sum-base">مشمولة</span></div>
+          <div class="op-row"><span>رسوم السحب</span><span id="sum-tow">5.000 د.ك</span></div>
+          <div class="op-row"><span>رسوم إضافية</span><span id="sum-extra">—</span></div>
+          <div class="wn-eta"><svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>وقت الوصول: <b id="etaMin">—</b> يحدده مركز الأوناش عند التواصل</span></div>
+          <div class="wn-fine">السعر نهائي بعد معاينة الموقع. أو اتصل مباشرة: <a href="tel:1880001">1880001</a></div>
+        </div>
+      </aside>
     </div>
   </div>
 
-  <!-- TRACKING -->
+  <!-- TRACK -->
   <div class="tab-pane" id="pane-track">
-    <div style="max-width:800px;margin:0 auto">
-      <div style="margin-bottom:20px">
-        <div style="font-size:1rem;font-weight:700;color:var(--navy);margin-bottom:4px">📍 تتبع طلب الونش</div>
-        <div style="font-size:.8rem;color:var(--gray)">أدخل رقم طلبك لمعرفة موقع الشاحنة</div>
-      </div>
+    <div class="wn-track">
+      <div class="wn-sec-h"><h2>تتبع طلب الونش</h2><p>أدخل رقم طلبك الذي ظهر بعد الإرسال لمعرفة حالته.</p></div>
       <div class="track-form-row">
-        <input type="text" class="track-input" id="trackInput" placeholder="TOW-000000" maxlength="12">
-        <button class="btn-track" onclick="doTrack()">🔍 تتبع</button>
+        <input type="text" class="track-input" id="trackInput" placeholder="TOW-000000" maxlength="12" aria-label="رقم الطلب">
+        <button class="btn-track" onclick="doTrack()">تتبع</button>
       </div>
 
       <div id="trackResult" style="display:none">
-        <!-- Fake Map -->
+        <div class="wn-demo">عرض توضيحي لشكل صفحة التتبع. الربط الحي بمركز الأوناش قيد التجهيز.</div>
         <div class="fake-map">
           <div class="fm-grid"></div>
           <div class="fm-road-h" style="top:35%;left:0;right:0"></div>
@@ -2421,148 +2435,24 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
           <div class="fm-road-v" style="right:30%;top:0;bottom:0"></div>
           <div class="fm-road-v" style="right:60%;top:10%;bottom:10%"></div>
           <div class="route-line"></div>
-          <!-- Moving truck -->
-          <div class="truck-pin" style="top:calc(35% - 14px)">🚛</div>
-          <!-- You -->
-          <div class="you-pin">
-            <div class="you-dot"></div>
-            <div class="you-label">موقعك</div>
-          </div>
-          <div class="map-eta-badge" id="mapEta">⏱️ 12 دقيقة</div>
-          <div class="map-zoom-btns">
-            <button class="mzb" onclick="showToast('🔍 تكبير')">+</button>
-            <button class="mzb" onclick="showToast('🔍 تصغير')">−</button>
-            <button class="mzb" onclick="showToast('📍 موقعي')">📍</button>
-          </div>
+          <div class="truck-pin" style="top:calc(35% - 14px)"><svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M2.5 16.5V12l2-3h7v7.5M2.5 16.5h9M11.5 9 16 6.5l3.5 7.5M11.5 16.5h8.5v-2.5"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg></div>
+          <div class="you-pin"><div class="you-dot"></div><div class="you-label">موقعك</div></div>
+          <div class="map-eta-badge" id="mapEta">12 دقيقة</div>
         </div>
-
-        <!-- Driver info -->
-        <div style="background:white;border-radius:14px;border:1.5px solid var(--border);padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;gap:16px">
-          <div style="width:52px;height:52px;background:var(--navy);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0">🧑‍🔧</div>
-          <div style="flex:1">
-            <div style="font-weight:700;color:var(--navy)">محمد أحمد — سائق ونش KPTC</div>
-            <div style="font-size:.74rem;color:var(--gray);margin-top:3px">رقم الشاحنة: KPTC-W05 | لوحة: 45678 | ★★★★★ (4.9)</div>
-          </div>
-          <button style="background:var(--green);color:white;border:none;border-radius:10px;padding:10px 18px;font-size:.82rem;font-weight:700;cursor:pointer;font-family:inherit" onclick="showToast('📞 جاري الاتصال بالسائق...')">📞 اتصال</button>
+        <div class="wn-drv">
+          <span class="wn-drv-ic"><svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M2.5 16.5V12l2-3h7v7.5M2.5 16.5h9M11.5 9 16 6.5l3.5 7.5M11.5 16.5h8.5v-2.5"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg></span>
+          <div><b>سائق الونش في الطريق إليك</b><small>الشاحنة KPTC-W05</small></div>
+          <a class="wn-drv-call" href="tel:1880001">اتصل بالمركز</a>
         </div>
-
-        <!-- Timeline -->
-        <div style="background:white;border-radius:14px;border:1.5px solid var(--border);padding:18px 20px">
-          <div style="font-size:.85rem;font-weight:700;color:var(--navy);margin-bottom:14px">📋 مراحل الطلب</div>
+        <div class="wn-tl">
+          <div class="wn-tl-h">مراحل الطلب</div>
           <div class="track-timeline">
-            <div class="tt-item"><div class="tt-dot done">✓</div><div class="tt-content"><div class="tt-label">✅ تم استلام طلبك</div><div class="tt-detail">رقم الطلب TOW-482191 — تم التسجيل في نظامنا</div></div><div class="tt-time">09:15</div></div>
-            <div class="tt-item"><div class="tt-dot done">✓</div><div class="tt-content"><div class="tt-label">✅ تم تحديد أقرب شاحنة</div><div class="tt-detail">KPTC-W05 — محمد أحمد | المسافة 3.2 كم</div></div><div class="tt-time">09:17</div></div>
-            <div class="tt-item"><div class="tt-dot active">🚛</div><div class="tt-content"><div class="tt-label">🚛 الشاحنة في الطريق إليك</div><div class="tt-detail">على بُعد 2.1 كم — الوصول خلال 12 دقيقة تقريباً</div></div><div class="tt-time">الآن</div></div>
-            <div class="tt-item"><div class="tt-dot">4</div><div class="tt-content"><div class="tt-label">وصول الشاحنة وإنقاذ السيارة</div><div class="tt-detail">—</div></div><div class="tt-time">~09:42</div></div>
-            <div class="tt-item"><div class="tt-dot">5</div><div class="tt-content"><div class="tt-label">تسليم السيارة للوجهة المحددة</div><div class="tt-detail">ورشة KPTC الرئيسية</div></div><div class="tt-time">—</div></div>
+            <div class="tt-item"><div class="tt-dot done">✓</div><div class="tt-content"><div class="tt-label">تم استلام طلبك</div><div class="tt-detail">تم تسجيل الطلب في مركز الأوناش</div></div></div>
+            <div class="tt-item"><div class="tt-dot done">✓</div><div class="tt-content"><div class="tt-label">تم تحديد أقرب شاحنة</div><div class="tt-detail">KPTC-W05</div></div></div>
+            <div class="tt-item"><div class="tt-dot active">3</div><div class="tt-content"><div class="tt-label">الشاحنة في الطريق إليك</div><div class="tt-detail">على بعد دقائق من موقعك</div></div></div>
+            <div class="tt-item"><div class="tt-dot">4</div><div class="tt-content"><div class="tt-label">وصول الشاحنة وإنقاذ السيارة</div><div class="tt-detail">—</div></div></div>
+            <div class="tt-item"><div class="tt-dot">5</div><div class="tt-content"><div class="tt-label">تسليم السيارة للوجهة المحددة</div><div class="tt-detail">—</div></div></div>
           </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- WORKSHOP -->
-  <div class="tab-pane" id="pane-workshop">
-    <!-- Workshop Hero -->
-    <div class="workshop-hero">
-      <div>
-        <div class="wh-badge">🏭 خدمة الإصلاح للغير</div>
-        <h2>كراجات للشاحنات<br>والحافلات الثقيلة</h2>
-        <p>كراجات مصممة لاستيعاب جميع أنواع وأحجام الشاحنات والحافلات الثقيلة، وطاقم هندسي وفني عالي الكفاءة، لإصلاح مركبات الوزارات والشركات والهيئات.</p>
-        <div class="ws-stats">
-          <div class="wss"><div class="wss-num">5 د.ك</div><div class="wss-label">أجرة ساعة العمل</div></div>
-          <div class="wss"><div class="wss-num">7%</div><div class="wss-label">رسوم إدارية لموظفي الشركة</div></div>
-          <div class="wss"><div class="wss-num">10%</div><div class="wss-label">رسوم إدارية لغيرهم</div></div>
-          <div class="wss"><div class="wss-num">22</div><div class="wss-label">إصلاحاً سريعاً في اللائحة</div></div>
-        </div>
-      </div>
-      <div class="ws-services-list">
-        <div class="ws-service-item" onclick="this.classList.toggle('sel')"><div class="ws-si-icon">🔧</div><div><div class="ws-si-name">عمرة محرك 4 أسطوانات (بنزين)</div><div class="ws-si-price">80 د.ك · 16 ساعة ✓</div></div></div>
-        <div class="ws-service-item" onclick="this.classList.toggle('sel')"><div class="ws-si-icon">⚡</div><div><div class="ws-si-name">تبديل مضخة وقود داخلية</div><div class="ws-si-price">20 د.ك · 4 ساعات ✓</div></div></div>
-        <div class="ws-service-item" onclick="this.classList.toggle('sel')"><div class="ws-si-icon">❄️</div><div><div class="ws-si-name">تبديل مبرد المحرك</div><div class="ws-si-price">15 د.ك · 3 ساعات ✓</div></div></div>
-        <div class="ws-service-item" onclick="this.classList.toggle('sel')"><div class="ws-si-icon">🛞</div><div><div class="ws-si-name">تبديل علبة المقود (السكان)</div><div class="ws-si-price">20 د.ك · 4 ساعات ✓</div></div></div>
-      </div>
-    </div>
-
-    <!-- Services -->
-    <div style="font-size:.92rem;font-weight:700;color:var(--navy);margin-bottom:14px">🔩 اختر الخدمة المطلوبة</div>
-    <div class="services-grid">
-      <div class="service-card sel" onclick="this.classList.toggle('sel')"><div class="sc-icon">🔧</div><div class="sc-name">تبديل مضخة الماء</div><div class="sc-price">10 د.ك</div><div class="sc-time">⏱️ ساعتان</div></div>
-      <div class="service-card" onclick="this.classList.toggle('sel')"><div class="sc-icon">🌡️</div><div class="sc-name">تبديل منظم الحرارة (ثرموستات)</div><div class="sc-price">5 د.ك</div><div class="sc-time">⏱️ ساعة</div></div>
-      <div class="service-card" onclick="this.classList.toggle('sel')"><div class="sc-icon">🛢️</div><div class="sc-name">تبديل مضخة وقود داخلية</div><div class="sc-price">20 د.ك</div><div class="sc-time">⏱️ 4 ساعات</div></div>
-      <div class="service-card" onclick="this.classList.toggle('sel')"><div class="sc-icon">🛞</div><div class="sc-name">تبديل علبة المقود (السكان)</div><div class="sc-price">20 د.ك</div><div class="sc-time">⏱️ 4 ساعات</div></div>
-      <div class="service-card" onclick="this.classList.toggle('sel')"><div class="sc-icon">❄️</div><div class="sc-name">تبديل مبرد المحرك</div><div class="sc-price">15 د.ك</div><div class="sc-time">⏱️ 3 ساعات</div></div>
-      <div class="service-card" onclick="this.classList.toggle('sel')"><div class="sc-icon">⚡</div><div class="sc-name">تبديل سير المحرك (بسيط)</div><div class="sc-price">10 د.ك</div><div class="sc-time">⏱️ ساعتان</div></div>
-      <div class="service-card" onclick="this.classList.toggle('sel')"><div class="sc-icon">🔩</div><div class="sc-name">تبديل شجرة نقل الحركة (الجاردن)</div><div class="sc-price">10 د.ك</div><div class="sc-time">⏱️ ساعتان</div></div>
-      <div class="service-card" onclick="this.classList.toggle('sel')"><div class="sc-icon">⛽</div><div class="sc-name">تبديل خزان الوقود</div><div class="sc-price">20 د.ك</div><div class="sc-time">⏱️ 4 ساعات</div></div>
-      <div class="service-card" onclick="this.classList.toggle('sel')"><div class="sc-icon">🛠️</div><div class="sc-name">عمرة محرك 4 أسطوانات (بنزين)</div><div class="sc-price">80 د.ك</div><div class="sc-time">⏱️ 16 ساعة</div></div>
-    </div>
-
-    <!-- Booking Form -->
-    <div style="font-size:.92rem;font-weight:700;color:var(--navy);margin-bottom:14px">📅 احجز موعدك في الورشة</div>
-    <div class="booking-layout">
-      <div>
-        <div class="fcard">
-          <div class="fcard-head">🚗 بيانات سيارتك</div>
-          <div class="fcard-body">
-            <div class="fg">
-              <div class="ff"><label>نوع السيارة</label><select><option>سيارة عادية</option><option>SUV / 4×4</option><option>بيكأب</option><option>حافلة</option></select></div>
-              <div class="ff"><label>الموديل والسنة</label><input placeholder="مثال: Toyota Camry 2022"></div>
-              <div class="ff"><label>رقم اللوحة</label><input placeholder="12345 كويت"></div>
-              <div class="ff"><label>المسافة المقطوعة (كم)</label><input type="number" placeholder="مثال: 45000"></div>
-            </div>
-          </div>
-        </div>
-        <div class="fcard">
-          <div class="fcard-head">📅 موعد الزيارة</div>
-          <div class="fcard-body">
-            <div class="fg">
-              <div class="ff"><label>التاريخ المفضل</label><input type="date" value="2026-04-14"></div>
-              <div class="ff"><label>الوقت المفضل</label>
-                <select>
-                  <option>08:00 ص — 09:00 ص</option><option>09:00 ص — 10:00 ص</option>
-                  <option>10:00 ص — 11:00 ص</option><option>11:00 ص — 12:00 م</option>
-                  <option>02:00 م — 03:00 م</option><option>03:00 م — 04:00 م</option>
-                </select>
-              </div>
-              <div class="ff"><label>الاسم</label><input placeholder="اسمك الكامل"></div>
-              <div class="ff"><label>رقم الجوال</label><input placeholder="+965 ●●●● ●●●●"></div>
-              <div class="ff" style="grid-column:span 2"><label>ملاحظات إضافية عن المشكلة</label><textarea placeholder="صف المشكلة بالتفصيل لنتمكن من الاستعداد المسبق..." rows="3"></textarea></div>
-            </div>
-          </div>
-        </div>
-        <button class="btn-book-ws" onclick="submitWorkshop()">📅 تأكيد حجز الورشة</button>
-      </div>
-
-      <!-- Workshop summary -->
-      <div class="order-panel" style="--red:var(--green);--red-d:#1E7F55">
-        <div class="op-head" style="background:#065F46">
-          <h3>📋 ملخص الحجز</h3>
-          <p>ورشة KPTC الرئيسية</p>
-        </div>
-        <div class="op-body">
-          <div class="op-section">
-            <div class="op-stitle">معلومات الورشة</div>
-            <div class="op-row"><span>العنوان</span><strong>المرقاب — المقر الرئيسي</strong></div>
-            <div class="op-row"><span>أوقات العمل</span><strong>7ص - 9م يومياً</strong></div>
-            <div class="op-row"><span>الهاتف</span><strong>1880001</strong></div>
-          </div>
-          <div class="op-divider"></div>
-          <div class="op-section">
-            <div class="op-stitle">مميزات الورشة</div>
-            <div style="font-size:.76rem;color:var(--gray);line-height:2">
-              ✅ قطع غيار أصلية معتمدة<br>
-              ✅ ضمان 3 أشهر على الإصلاح<br>
-              ✅ تقرير فحص مجاني<br>
-              ✅ انتظار مريح مع واي فاي<br>
-              ✅ استلام وتوصيل السيارة
-            </div>
-          </div>
-          <div class="op-divider"></div>
-          <div style="background:rgba(30,127,85,.06);border:1px solid rgba(30,127,85,.2);border-radius:10px;padding:10px;text-align:center;font-size:.75rem;color:var(--green);font-weight:700;margin-bottom:12px">
-            📞 سنؤكد موعدك بمكالمة خلال ساعة
-          </div>
-          <button class="btn-book-ws" onclick="submitWorkshop()">📅 تأكيد الحجز</button>
         </div>
       </div>
     </div>
@@ -2570,15 +2460,12 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
 
   <!-- PRICES -->
   <div class="tab-pane" id="pane-prices">
-    <div class="prices-section" style="background:white;padding:0 0 28px">
-      <div style="text-align:center;margin-bottom:24px">
-        <div style="font-size:.72rem;font-weight:700;color:var(--gray);letter-spacing:1px;margin-bottom:6px">لوائح الأسعار المعلنة</div>
-        <div style="font-size:1.1rem;font-weight:700;color:var(--navy)">💰 جدول أسعار خدمة الونش والورشة</div>
-      </div>
+    <div class="wn-prices">
+      <div class="wn-sec-h"><h2>أسعار سحب المركبات</h2><p>اللائحة المعلنة للشركة بالدينار الكويتي، بحسب منطقة السحب وحجم المركبة.</p></div>
       <div class="price-grid">
         <div class="price-card">
-          <div class="pc-head">🔧 الونش — مركبة صالون</div>
-          <div class="pc-row"><span>المناطق القريبة من الشويخ (الخالدية، اليرموك، الري، الشويخ 1، كيفان)</span><strong>5 د.ك</strong></div>
+          <div class="pc-head">الونش — مركبة صالون</div>
+          <div class="pc-row"><span>الشويخ وما حولها: الخالدية، اليرموك، الري، الشويخ 1، كيفان</span><strong>5 د.ك</strong></div>
           <div class="pc-row"><span>خيطان — الفروانية</span><strong>6 د.ك</strong></div>
           <div class="pc-row"><span>حولي — السالمية</span><strong>6 د.ك</strong></div>
           <div class="pc-row"><span>الصليبية — أمغرة</span><strong>7 د.ك</strong></div>
@@ -2586,10 +2473,10 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
           <div class="pc-row"><span>الشاليهات</span><strong>16 د.ك</strong></div>
           <div class="pc-row"><span>الوفرة — النويصيب</span><strong>20 د.ك</strong></div>
           <div class="pc-row"><span>السالمي — العبدلي</span><strong>20 د.ك</strong></div>
-          </div>
+        </div>
         <div class="price-card">
-          <div class="pc-head">🚛 الونش — مركبة كبيرة</div>
-          <div class="pc-row"><span>المناطق القريبة من الشويخ (الخالدية، اليرموك، الري، الشويخ 1، كيفان)</span><strong>7 د.ك</strong></div>
+          <div class="pc-head">الونش — مركبة كبيرة</div>
+          <div class="pc-row"><span>الشويخ وما حولها: الخالدية، اليرموك، الري، الشويخ 1، كيفان</span><strong>7 د.ك</strong></div>
           <div class="pc-row"><span>خيطان — الفروانية</span><strong>11 د.ك</strong></div>
           <div class="pc-row"><span>حولي — السالمية</span><strong>11 د.ك</strong></div>
           <div class="pc-row"><span>الصليبية — أمغرة</span><strong>14 د.ك</strong></div>
@@ -2597,20 +2484,9 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
           <div class="pc-row"><span>الشاليهات</span><strong>23 د.ك</strong></div>
           <div class="pc-row"><span>الوفرة — النويصيب</span><strong>23 د.ك</strong></div>
           <div class="pc-row"><span>السالمي — العبدلي</span><strong>25 د.ك</strong></div>
-          </div>
-        <div class="price-card">
-          <div class="pc-head">🔩 الورشة — أجور العمل</div>
-          <div class="pc-row"><span>أجرة ساعة العمل</span><strong>5 د.ك</strong></div>
-          <div class="pc-row"><span>تبديل مضخة الماء</span><strong>10 د.ك</strong></div>
-          <div class="pc-row"><span>تبديل مبرد المحرك</span><strong>15 د.ك</strong></div>
-          <div class="pc-row"><span>تبديل مضخة وقود داخلية</span><strong>20 د.ك</strong></div>
-          <div class="pc-row"><span>عمرة محرك 4 أسطوانات (بنزين)</span><strong>80 د.ك</strong></div>
-          <div class="pc-row"><span>عمرة محرك 8 أسطوانات (بنزين)</span><strong>170 د.ك</strong></div>
-          <div class="pc-row"><span>رسوم إدارية عند توفير القطع من الشركة</span><strong>7% / 10%</strong></div>
         </div>
       </div>
-      <div style="background:rgba(46,44,120,.04);border:1px solid rgba(46,44,120,.08);border-radius:12px;padding:14px 18px;margin-top:18px;font-size:.78rem;color:var(--gray);line-height:1.9">
-        ⚠️ <strong style="color:var(--navy)">ملاحظة:</strong> الأسعار من لوائح الشركة المعلنة (بالدينار الكويتي). مركز الأوناش يعمل 24 ساعة، 7 أيام في الأسبوع، وخلال الإجازات الرسمية والعطلات. أجور الورشة بالساعة، وتُضاف 7% رسوماً إدارية لموظفي الشركة و10% لغيرهم عند توفير قطع الغيار عن طريق الشركة</div>
+      <div class="wn-note"><b>ملاحظة:</b> الأسعار من لوائح الشركة المعلنة. مركز الأوناش يعمل 24 ساعة، 7 أيام في الأسبوع. أما أجور الورشة فتجدها في <a href="KPTC_Workshop.html">صفحة ورشة التصليح</a>.</div>
     </div>
   </div>
 
@@ -2619,14 +2495,14 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
 <!-- FLOATING CALL -->
 <div class="floating-call">
   <div class="fc-label">طوارئ 24/7</div>
-  <button class="fc-btn" onclick="showToast('📞 جاري الاتصال: 1880001')">🚨 1880001</button>
+  <a class="fc-btn" href="tel:1880001">1880001</a>
 </div>
 
 <!-- SUCCESS MODAL -->
 <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)this.classList.remove('show')">
   <div class="modal">
     <div class="modal-top">
-      <span class="modal-icon" id="mIcon">🚛</span>
+      <span class="modal-icon" id="mIcon"><svg class="wn-ic big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M2.5 16.5V12l2-3h7v7.5M2.5 16.5h9M11.5 9 16 6.5l3.5 7.5M11.5 16.5h8.5v-2.5"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg></span>
       <div class="modal-title" id="mTitle">تم إرسال طلب الونش!</div>
       <div class="modal-sub" id="mSub">فريقنا يتحرك نحوك الآن</div>
     </div>
@@ -2635,14 +2511,14 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
       <div class="modal-ref-num" id="mRef">TOW-000000</div>
     </div>
     <div class="modal-eta-box" id="mEtaBox">
-      <div class="modal-eta-icon">🚛</div>
+      <div class="modal-eta-icon"><svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></div>
       <div>
         <div class="modal-eta-label">الشاحنة ستصل خلال</div>
         <div class="modal-eta-num" id="mEta">15-25 دقيقة</div>
       </div>
     </div>
     <div class="modal-actions">
-      <button class="ma-btn ma-primary" onclick="switchTab('track');document.getElementById('trackInput').value=document.getElementById('mRef').textContent;doTrack();document.getElementById('modalOverlay').classList.remove('show')">📍 تتبع الشاحنة</button>
+      <button class="ma-btn ma-primary" onclick="switchTab('track');document.getElementById('trackInput').value=document.getElementById('mRef').textContent;doTrack();document.getElementById('modalOverlay').classList.remove('show')">تتبع طلبي</button>
       <button class="ma-btn ma-sec" onclick="document.getElementById('modalOverlay').classList.remove('show')">إغلاق</button>
     </div>
   </div>
@@ -2656,131 +2532,155 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
 let carType = 'سيارة عادية (صالون)';
 let carExtra = 0;
 let probExtra = 0;
-let towDist = 8;
+let towDist = 5;
+let gpsOK = false, gpsTxt = '';
+const $w = id => document.getElementById(id);
 
 // ── TABS ──
 function switchTab(tab) {
-  document.querySelectorAll('.mtab').forEach(t=>t.classList.remove('active'));
-  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
-  document.getElementById('tab-'+tab+'-btn').classList.add('active');
-  document.getElementById('pane-'+tab).classList.add('active');
-  window.scrollTo({top:document.querySelector('.main-tabs').offsetTop-65,behavior:'smooth'});
+  document.querySelectorAll('.mtab[role=tab]').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  const b = $w('tab-' + tab + '-btn'), p = $w('pane-' + tab);
+  if (!b || !p) return;
+  b.classList.add('active'); b.setAttribute('aria-selected', 'true'); p.classList.add('active');
+  document.body.classList.toggle('wn-notab', tab !== 'winch');
+  const t = document.querySelector('.wn-tabs');
+  if (t) window.scrollTo({ top: Math.max(0, t.getBoundingClientRect().top + window.scrollY - 70), behavior: 'smooth' });
+}
+function wnGo(tab) { switchTab(tab); if (tab === 'winch') wnOpen(1); }
+
+// ── STEPS ──
+function wnOpen(n, keep) {
+  document.querySelectorAll('.wn-st').forEach(s => {
+    const on = +s.dataset.n === n;
+    if (on) s.classList.add('open'); else if (!keep) s.classList.remove('open');
+    s.querySelector('.wn-h').setAttribute('aria-expanded', s.classList.contains('open'));
+  });
+  const el = $w('st' + n);
+  if (el && !keep) setTimeout(() => { const r = el.getBoundingClientRect(); if (r.top < 60 || r.top > innerHeight * .6) window.scrollTo({ top: r.top + scrollY - 76, behavior: 'smooth' }); }, 60);
+}
+function wnPeek() {
+  const bar = $w('wnBar'), on = !bar.classList.contains('open');
+  bar.classList.toggle('open', on); $w('wnPeek').setAttribute('aria-expanded', on);
+}
+function wnDone() {
+  const gov = $w('govSelect').value, area = $w('areaInput').value.trim();
+  const locOK = gpsOK || (gov && gov !== 'اختر');
+  const me = $w('winchName').value.trim() && $w('winchPhone').value.trim();
+  $w('st1').classList.add('done');
+  $w('st2').classList.toggle('done', !!document.querySelector('.prob-card.sel'));
+  $w('st3').classList.toggle('done', !!locOK);
+  $w('st4').classList.toggle('done', !!me);
+  $w('wv1').textContent = carType.split('(')[0].trim();
+  $w('wv2').textContent = $w('sum-prob').textContent;
+  $w('wv3').textContent = locOK ? ($w('sum-loc').textContent) : 'لم يُحدد';
+  $w('wv4').textContent = me ? ($w('winchName').value.trim()) : 'الاسم والجوال';
 }
 
 // ── CAR TYPE ──
 function selCar(el, name, extra) {
-  document.querySelectorAll('.ctype').forEach(c=>c.classList.remove('sel'));
+  document.querySelectorAll('.ctype').forEach(c => c.classList.remove('sel'));
   el.classList.add('sel');
   carType = name; carExtra = extra;
   updateWinchOrder();
-  showToast(`🚗 ${name}`);
+  wnOpen(2);
 }
 
 // ── PROBLEM ──
 function selProb(el, name, extra) {
-  document.querySelectorAll('.prob-card').forEach(p=>p.classList.remove('sel'));
+  document.querySelectorAll('.prob-card').forEach(p => p.classList.remove('sel'));
   el.classList.add('sel');
   probExtra = extra;
-  document.getElementById('sum-prob').textContent = name;
+  $w('sum-prob').textContent = name;
   updateWinchOrder();
+  wnOpen(3);
 }
 
 // ── ORDER UPDATE ──
 function updateWinchOrder() {
   // published tariff: value = "salon,large"; carExtra = 0 for a salon car, 1 for a large vehicle
-  const pr = (document.getElementById('distSelect')?.value || '5,7').split(',').map(Number);
+  const pr = ($w('distSelect')?.value || '5,7').split(',').map(Number);
   const dist = carExtra ? pr[1] : pr[0];
   towDist = dist;
-  const base = 0;
   const total = dist + probExtra;
-  document.getElementById('sum-car').textContent = carType;
-  const gov = document.getElementById('govSelect')?.value || '';
-  const area = document.getElementById('areaInput')?.value || '';
-  document.getElementById('sum-loc').textContent = (gov && gov!=='اختر') ? `${gov}${area?'، '+area:''}` : '—';
-  document.getElementById('sum-dest').textContent = document.getElementById('destSelect')?.value?.split('(')[0].trim() || 'ورشة KPTC';
-  document.getElementById('sum-plate').textContent = document.getElementById('winchPlate')?.value || '—';
-  document.getElementById('sum-base').textContent = 'مشمولة';
-  document.getElementById('sum-tow').textContent = dist + '.000 د.ك';
-  document.getElementById('sum-extra').textContent = probExtra ? probExtra+'.000 د.ك' : '—';
-  document.getElementById('sum-total').textContent = total + '.000 د.ك';
-  document.getElementById('etaMin').textContent = '—';
+  $w('sum-car').textContent = carType;
+  const gov = $w('govSelect')?.value || '';
+  const area = $w('areaInput')?.value || '';
+  const hasGov = gov && gov !== 'اختر';
+  $w('sum-loc').textContent = gpsOK ? gpsTxt : (hasGov ? `${gov}${area ? '، ' + area : ''}` : '—');
+  $w('sum-dest').textContent = $w('destSelect')?.value?.split('(')[0].trim() || 'ورشة KPTC';
+  $w('sum-plate').textContent = $w('winchPlate')?.value || '—';
+  $w('sum-base').textContent = 'مشمولة';
+  $w('sum-tow').textContent = dist + '.000 د.ك';
+  $w('sum-extra').textContent = probExtra ? probExtra + '.000 د.ك' : '—';
+  $w('sum-total').textContent = total + '.000 د.ك';
+  $w('etaMin').textContent = '—';
+  wnDone();
 }
 
-// ── LOCATION ──
+// ── LOCATION (real browser GPS, nothing is stored on a server) ──
 function detectLocation() {
-  const box = document.getElementById('autoLocBox');
-  box.innerHTML = `<div style="text-align:center;padding:10px"><div class="spinner" style="border-top-color:var(--red);margin:0 auto 8px"></div><div style="font-size:.75rem;color:var(--gray)">جاري تحديد موقعك...</div></div>`;
-  setTimeout(() => {
-    box.classList.add('active-loc');
-    box.innerHTML = `
-      <div class="loc-box-icon">📡</div>
-      <div class="loc-box-title">تحديد موقعي تلقائياً</div>
-      <div class="loc-box-sub">GPS دقيق</div>
-      <div class="loc-detected" style="display:block">✅ حولي — الدائري الثالث، بجانب جمعية</div>`;
-    document.getElementById('sum-loc').textContent = 'حولي — الدائري الثالث';
-    showToast('📍 تم تحديد موقعك بنجاح');
-  }, 1800);
+  const box = $w('autoLocBox'), t = $w('locTitle'), s = $w('locSub');
+  if (!navigator.geolocation) { showToast('المتصفح لا يدعم تحديد الموقع، اختر المحافظة والمنطقة يدوياً'); wnOpen(3, true); return; }
+  box.classList.add('busy'); t.textContent = 'جاري تحديد موقعك...'; s.textContent = 'اسمح للمتصفح بالوصول إلى الموقع';
+  navigator.geolocation.getCurrentPosition(pos => {
+    const la = pos.coords.latitude.toFixed(5), lo = pos.coords.longitude.toFixed(5);
+    gpsOK = true; gpsTxt = 'موقعي الحالي (GPS ' + la + '، ' + lo + ')';
+    box.classList.remove('busy'); box.classList.add('active-loc');
+    t.textContent = 'تم تحديد موقعك'; s.textContent = la + '، ' + lo + ' — أضف المنطقة لتسهيل الوصول';
+    updateWinchOrder();
+    showToast('تم تحديد موقعك');
+  }, () => {
+    gpsOK = false; box.classList.remove('busy');
+    t.textContent = 'حدّد موقعي بالـ GPS'; s.textContent = 'لم نتمكن من تحديد موقعك، اختر المحافظة والمنطقة يدوياً';
+    showToast('تعذّر تحديد الموقع، أدخله يدوياً');
+    updateWinchOrder();
+  }, { enableHighAccuracy: true, timeout: 12000 });
 }
 
 // ── SUBMIT WINCH ──
 function submitWinch() {
-  const btn = document.getElementById('requestBtn');
-  btn.innerHTML = '<div class="spinner"></div> جاري الإرسال...';
+  const gov = $w('govSelect').value, hasLoc = gpsOK || (gov && gov !== 'اختر');
+  if (!hasLoc) { showToast('حدّد موقعك أولاً'); wnOpen(3); return; }
+  if (!$w('winchName').value.trim() || !$w('winchPhone').value.trim()) { showToast('أدخل اسمك ورقم جوالك ليتصل بك المركز'); wnOpen(4); return; }
+  const btn = $w('requestBtn');
+  btn.textContent = 'جاري الإرسال...';
   btn.disabled = true;
   setTimeout(() => {
-    btn.innerHTML = '🚨 إرسال طلب الونش الآن';
+    btn.textContent = 'أرسل طلب الونش';
     btn.disabled = false;
-    const ref = 'TOW-' + Math.floor(Math.random()*900000+100000);
-    const eta = document.getElementById('etaMin').textContent;
-    document.getElementById('mRef').textContent = ref;
-    document.getElementById('mEta').textContent = eta + ' دقيقة';
-    document.getElementById('modalOverlay').classList.add('show');
-    showToast('✅ تم إرسال طلبك — رقم: '+ref);
-  }, 2000);
+    const ref = 'TOW-' + Math.floor(Math.random() * 900000 + 100000);
+    $w('mRef').textContent = ref;
+    $w('mEta').textContent = 'يحدده مركز الأوناش عند الاتصال';
+    $w('modalOverlay').classList.add('show');
+    showToast('تم إرسال طلبك — رقم: ' + ref);
+  }, 1200);
 }
 
 // ── TRACK ──
 function doTrack() {
-  const val = document.getElementById('trackInput').value.trim();
-  if (!val) { showToast('⚠️ أدخل رقم الطلب'); return; }
+  const val = $w('trackInput').value.trim();
+  if (!val) { showToast('أدخل رقم الطلب'); return; }
   const btn = document.querySelector('.btn-track');
-  btn.innerHTML = '<div class="spinner" style="border-top-color:white"></div>';
+  btn.textContent = '...';
   setTimeout(() => {
-    btn.innerHTML = '🔍 تتبع';
-    document.getElementById('trackResult').style.display = 'block';
-    document.getElementById('mapEta').textContent = '⏱️ 12 دقيقة';
-    showToast('✅ تم العثور على طلبك');
-    document.getElementById('trackResult').scrollIntoView({behavior:'smooth'});
-  }, 1400);
-}
-
-// ── WORKSHOP ──
-function submitWorkshop() {
-  const btn = event.target;
-  const orig = btn.innerHTML;
-  btn.innerHTML = '<div class="spinner"></div> جاري الحجز...';
-  btn.disabled = true;
-  setTimeout(() => {
-    btn.innerHTML = orig; btn.disabled = false;
-    const ref = 'WS-' + Math.floor(Math.random()*90000+10000);
-    document.getElementById('mIcon').textContent = '🏭';
-    document.getElementById('mTitle').textContent = 'تم حجز موعدك في الورشة!';
-    document.getElementById('mSub').textContent = 'سنتصل لتأكيد الموعد خلال ساعة';
-    document.getElementById('mRef').textContent = ref;
-    document.getElementById('mEtaBox').style.display = 'none';
-    document.getElementById('modalOverlay').classList.add('show');
-    showToast('✅ تم الحجز: '+ref);
-  }, 1500);
+    btn.textContent = 'تتبع';
+    $w('trackResult').style.display = 'block';
+    $w('mapEta').textContent = '12 دقيقة';
+    showToast('تم العثور على طلبك');
+    $w('trackResult').scrollIntoView({ behavior: 'smooth' });
+  }, 900);
 }
 
 // ── TOAST ──
 let toastT;
 function showToast(msg) {
-  const t = document.getElementById('toast');
+  const t = $w('toast');
   t.textContent = msg; t.classList.add('show');
   clearTimeout(toastT);
   toastT = setTimeout(() => t.classList.remove('show'), 2800);
 }
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && (e.target.classList.contains('ctype') || e.target.classList.contains('prob-card'))) { e.preventDefault(); e.target.click(); } });
 
 // Init
 updateWinchOrder();
@@ -2978,7 +2878,7 @@ updateWinchOrder();
     f.insertBefore(s, f.firstChild);
   }
 
-  var MAP = {"KPTC_Executive_Landing.html":"exec","KPTC_Home.html":"home","KPTC_Routes.html":"routes","KPTC_Subscriptions.html":"subs","KPTC_Umrah.html":"umrah","KPTC_VIP.html":"vip","KPTC_Winch.html":"winch","KPTC_LostFound.html":"lost","KPTC_Advertising.html":"ads","KPTC_AI_Assistant.html":"assistant","KPTC_Admin_Dashboard_v3.html":"siteadmin","KPTC_Board.html":"board","KPTC_OrgStructure.html":"org","KPTC_Admin_AI.html":"adminai","KPTC_Portal.html":"portal","KPTC_RealEstate.html":"realestate","KPTC_RE_AI.html":"reai","KPTC_RE_Client.html":"reclient","KPTC_Client_Portal.html":"tenant","KPTC_Website_Prototype.html":"home","KPTC_Subscriptions_v2.html":"subs","KPTC_Account.html":"account","KPTC_Media.html":"media","KPTC_Tenders.html":"tenders","KPTC_Careers.html":"careers","KPTC_SiteAdmin.html":"siteadmin","KPTC_PDI.html":"pdi"};
+  var MAP = {"KPTC_Executive_Landing.html":"exec","KPTC_Home.html":"home","KPTC_Routes.html":"routes","KPTC_Subscriptions.html":"subs","KPTC_Umrah.html":"umrah","KPTC_VIP.html":"vip","KPTC_Winch.html":"winch","KPTC_Workshop.html":"workshop","KPTC_LostFound.html":"lost","KPTC_Advertising.html":"ads","KPTC_AI_Assistant.html":"assistant","KPTC_Admin_Dashboard_v3.html":"siteadmin","KPTC_Board.html":"board","KPTC_OrgStructure.html":"org","KPTC_Admin_AI.html":"adminai","KPTC_Portal.html":"portal","KPTC_RealEstate.html":"realestate","KPTC_RE_AI.html":"reai","KPTC_RE_Client.html":"reclient","KPTC_Client_Portal.html":"tenant","KPTC_Website_Prototype.html":"home","KPTC_Subscriptions_v2.html":"subs","KPTC_Account.html":"account","KPTC_Media.html":"media","KPTC_Tenders.html":"tenders","KPTC_Careers.html":"careers","KPTC_SiteAdmin.html":"siteadmin","KPTC_PDI.html":"pdi"};
   function standalone(){
     if (window.parent !== window){
       document.addEventListener('click', function(e){
@@ -3196,7 +3096,8 @@ updateWinchOrder();
       subs:{fn:['confirmPayment'], type:'اشتراك', title:'اشتراك / تذاكر', pre:'SUB'},
       umrah:{fn:['processPayment'], type:'عمرة', title:'حجز رحلة عمرة', pre:'UMR'},
       vip:{fn:['confirmBooking'], type:'VIP', title:'حجز حافلة VIP', pre:'VIP'},
-      winch:{fn:['submitWinch','submitWorkshop'], type:'ونش وورشة', title:'طلب ونش / ورشة', pre:'TOW'},
+      winch:{fn:['submitWinch'], type:'ونش', title:'طلب ونش', pre:'TOW'},
+      workshop:{fn:['submitWorkshop'], type:'ورشة', title:'حجز ورشة', pre:'WS'},
       lost:{fn:['submitReport','submitClaim'], type:'مفقودات', title:'بلاغ مفقودات', pre:'LF'},
       ads:{fn:['submitOrder'], type:'إعلان', title:'طلب حملة إعلانية', pre:'AD'}
     }, def = defs[OWN]; if (!def) return;
@@ -3287,7 +3188,7 @@ updateWinchOrder();
   }
 
   /* ---- winch: tab bar + guided workshop booking (assets/winch.js) ---- */
-  function winchKit(){ if (OWN !== 'winch') return; var n = document.createElement('script'); n.src = '../assets/winch.js'; document.head.appendChild(n); }
+  function winchKit(){ if (OWN !== 'workshop') return; var n = document.createElement('script'); n.src = '../assets/winch.js'; document.head.appendChild(n); }
 
   /* ---- studio edits: any text, placeholder or element on any page (existing or future) ---- */
   function selPath(e){ var parts = []; while (e && e !== document.body && e.nodeType === 1){ if (e.id && !/^\d/.test(e.id)){ parts.unshift('#' + (window.CSS && CSS.escape ? CSS.escape(e.id) : e.id)); break; } var i = 1, sib = e; while ((sib = sib.previousElementSibling)) if (sib.nodeName === e.nodeName) i++; parts.unshift(e.nodeName.toLowerCase() + ':nth-of-type(' + i + ')'); e = e.parentElement; } if (parts[0] && parts[0].charAt(0) !== '#') parts.unshift('body'); return parts.join('>'); }
@@ -3369,7 +3270,7 @@ updateWinchOrder();
     }
     var olT = 0; function sendOutline(d){ clearTimeout(olT); olT = setTimeout(function(){ post({kpOutline: {page: pid, secs: outline()}}); }, d == null ? 400 : d); }
     if (EMB){
-      var ecss = document.createElement('style'); ecss.textContent = 'html body .kp-edbar{display:none!important}.kp-edsel{outline:3px solid #FFC93C!important;outline-offset:2px;box-shadow:0 0 0 7px rgba(255,201,60,.3)!important}'; document.head.appendChild(ecss);
+      var ecss = document.createElement('style'); ecss.textContent = '.wn-st .wn-body{display:grid!important}html body .kp-edbar{display:none!important}.kp-edsel{outline:3px solid #FFC93C!important;outline-offset:2px;box-shadow:0 0 0 7px rgba(255,201,60,.3)!important}'; document.head.appendChild(ecss);
       window.addEventListener('message', function(e){ var d = e.data || {};
         if (d.kpAsk === 'outline') sendOutline(0);
         if (d.kpFocus){ var el = qs(d.kpFocus); if (!el) return sendOutline(0); var r = el.getBoundingClientRect(); if (r.top < 40 || r.bottom > window.innerHeight - 40) el.scrollIntoView({behavior: 'smooth', block: d.sec ? 'start' : 'center'}); selectEl(el, !!d.sec); }
@@ -3551,6 +3452,7 @@ updateWinchOrder();
   var REQ_DEFAULT = {
     umrah:['fn-ar','ln-ar','fn-en','ln-en','passport','passport-exp','l:رقم الجوال','l:الجنسية','l:رقم البطاقة','cardName','l:تاريخ الانتهاء','l:رمز الحماية CVV'],
     vip:['d-from','d-to','d-date','d-time','d-pax','l:الاسم','l:رقم الجوال','l:تاريخ المغادرة','l:عدد الركاب','l:ليلة الديوانية','l:موقع الديوانية','l:عدد الضيوف','intl-dest'],
+    workshop:['l:الاسم','l:رقم الجوال','l:رقم اللوحة'],
     winch:['winchName','winchPhone','winchPlate','govSelect','l:الاسم','l:رقم الجوال','l:رقم اللوحة','l:الموديل والسنة','trackInput'],
     ads:['brandName','adMessage','adContact','startDate','endDate'],
     subs:['tk-from','tk-to','tk-date','tk-time'],
@@ -3592,7 +3494,8 @@ updateWinchOrder();
     var G = {
       umrah:[['nextStep', function(){ try { return '#step' + currentStep; } catch(x){ return null; } }], ['processPayment', function(){ return '#step5'; }]],
       vip:[['confirmBooking', function(){ return '#tab-domestic'; }], ['showSuccess', function(t){ return t === 'international' ? '#tab-international' : t === 'diwaniya' ? '#tab-diwaniya' : null; }]],
-      winch:[['submitWinch', function(){ return '#pane-winch'; }], ['submitWorkshop', function(){ return '#pane-workshop'; }], ['doTrack', function(){ return '#pane-track'; }]],
+      winch:[['submitWinch', function(){ return '#pane-winch'; }], ['doTrack', function(){ return '#pane-track'; }]],
+      workshop:[['submitWorkshop', function(){ return '#pane-workshop'; }]],
       ads:[['submitOrder', function(){ return '.page-body'; }]],
       subs:[['addTicketToCart', function(){ return '.route-sel-box'; }]]
     };

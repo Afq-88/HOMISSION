@@ -58,7 +58,7 @@
     '<div class="ff"><label>حجم المركبة</label><select id="wkSize"><option value="0">صالون</option><option value="1">مركبة كبيرة</option></select></div>' +
     '<div class="ff" style="grid-column:span 2"><label>عنوان الاستلام</label><input id="wkAddr" placeholder="المنطقة، القطعة، الشارع، أقرب معلم"></div>' +
     '<div class="ff" style="grid-column:span 2"><label class="wk-chk"><input type="checkbox" id="wkBack"> أعيدوا المركبة بالونش بعد الإصلاح (بالتعرفة نفسها)</label></div></div>' +
-    '<p class="wk-note">يصل الونش قبل موعد الورشة بنحو ساعة، وتتابع حركته من تبويب «تتبع طلبك» برقم الحجز.</p></div></div>');
+    '<p class="wk-note">يصل الونش قبل موعد الورشة بنحو ساعة، ويمكنك متابعة طلب الونش من صفحة الونش، تبويب «تتبع طلبك»، برقم الطلب.</p></div></div>');
   left.insertBefore(c2, carCard);
   c2.addEventListener('click', function(e){ var b = e.target.closest('[data-mode]'); if (!b) return; S.mode = b.getAttribute('data-mode'); c2.querySelectorAll('[data-mode]').forEach(function(x){ x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); $('wkTow').hidden = S.mode !== 'tow'; paint(); });
   c2.addEventListener('change', paint); c2.addEventListener('input', paint);
@@ -92,7 +92,7 @@
   function picked(){ return cards.filter(function(c){ return c.classList.contains('sel'); }).map(function(c){ return {name:name(c), price:parseFloat(txt(c.querySelector('.sc-price'))) || 0, time:txt(c.querySelector('.sc-time'))}; }); }
   function towFee(){ if (S.mode !== 'tow') return 0; var p = ($('wkZone').value || '5,7').split(',').map(Number), one = p[+$('wkSize').value] || p[0]; return one * ($('wkBack').checked ? 2 : 1); }
   function paint(){
-    var list = picked(), work = list.reduce(function(a, x){ return a + x.price; }, 0), tow = towFee(), zone = S.mode === 'tow' ? $('wkZone').options[$('wkZone').selectedIndex].textContent.split('(')[0].trim() : '';
+    var list = picked(), work = list.reduce(function(a, x){ return a + x.price; }, 0), tow = towFee(), zone = S.mode === 'tow' ? $('wkZone').options[$('wkZone').selectedIndex].textContent.split('(')[0].split(':')[0].trim() : '';
     var when = S.days ? (S.day ? S.DN[S.days[S.day].getDay()] : 'غداً') + ' ' + S.days[S.day].getDate() + ' ' + S.MN[S.days[S.day].getMonth()] + ' · ' + slotSel.options[S.slot].textContent.split('—')[0].trim() : '';
     sum.innerHTML = '<div class="wk-when-s"><small>موعدك</small><b>' + when + '</b></div>' +
       '<div class="wk-list">' + (list.length ? list.map(function(x){ return '<div><span>' + x.name + '</span><b>' + kd(x.price) + '</b></div>'; }).join('') : '<p>لم تختر خدمة بعد — اختر من القائمة لتظهر التكلفة فوراً.</p>') + '</div>' +
@@ -108,7 +108,7 @@
   if (typeof sw === 'function') window.submitWorkshop = function(){
     if (!picked().length){ toast('اختر خدمة واحدة على الأقل'); c1.scrollIntoView({behavior:'smooth', block:'center'}); c1.classList.add('shake'); setTimeout(function(){ c1.classList.remove('shake'); }, 600); return; }
     if (S.mode === 'tow' && !$('wkAddr').value.trim()){ toast('اكتب عنوان استلام المركبة ليصلك الونش'); $('wkAddr').focus(); return; }
-    var r = sw.apply(this, arguments), tow = S.mode === 'tow', zone = tow ? $('wkZone').options[$('wkZone').selectedIndex].textContent.split('(')[0].trim() : '';
+    var r = sw.apply(this, arguments), tow = S.mode === 'tow', zone = tow ? $('wkZone').options[$('wkZone').selectedIndex].textContent.split('(')[0].split(':')[0].trim() : '';
     setTimeout(function(){ var m = $('mSub'); if (m && /الورشة/.test(txt($('mTitle')))) m.textContent = tow ? 'سنتصل لتأكيد الموعد، والونش يستلم مركبتك من ' + zone + ' قبل الموعد بساعة' : 'سنتصل لتأكيد الموعد خلال ساعة — نراك في الورشة'; }, 1650);
     return r;
   };

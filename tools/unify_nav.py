@@ -4,7 +4,7 @@ Idempotent. Also gives the home page the standard header (it had its own, differ
 import re, glob, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAV = [('KPTC_Home.html', 'الرئيسية'), ('KPTC_Routes.html', 'الخطوط'), ('KPTC_Subscriptions.html', 'الاشتراكات'), ('KPTC_Umrah.html', 'العمرة'), ('KPTC_VIP.html', 'VIP'),
-       ('KPTC_Winch.html', 'الونش'), ('KPTC_Advertising.html', 'أعلن معنا'), ('KPTC_RE_Client.html', 'العقارات')]
+       ('KPTC_Winch.html', 'الونش'), ('KPTC_Workshop.html', 'الورشة'), ('KPTC_Advertising.html', 'أعلن معنا'), ('KPTC_RE_Client.html', 'العقارات')]
 
 def rd(p): return open(p, encoding='utf-8').read()
 

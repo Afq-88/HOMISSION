@@ -184,7 +184,7 @@
     f.insertBefore(s, f.firstChild);
   }
 
-  var MAP = {"KPTC_Executive_Landing.html":"exec","KPTC_Home.html":"home","KPTC_Routes.html":"routes","KPTC_Subscriptions.html":"subs","KPTC_Umrah.html":"umrah","KPTC_VIP.html":"vip","KPTC_Winch.html":"winch","KPTC_LostFound.html":"lost","KPTC_Advertising.html":"ads","KPTC_AI_Assistant.html":"assistant","KPTC_Admin_Dashboard_v3.html":"siteadmin","KPTC_Board.html":"board","KPTC_OrgStructure.html":"org","KPTC_Admin_AI.html":"adminai","KPTC_Portal.html":"portal","KPTC_RealEstate.html":"realestate","KPTC_RE_AI.html":"reai","KPTC_RE_Client.html":"reclient","KPTC_Client_Portal.html":"tenant","KPTC_Website_Prototype.html":"home","KPTC_Subscriptions_v2.html":"subs","KPTC_Account.html":"account","KPTC_Media.html":"media","KPTC_Tenders.html":"tenders","KPTC_Careers.html":"careers","KPTC_SiteAdmin.html":"siteadmin","KPTC_PDI.html":"pdi"};
+  var MAP = {"KPTC_Executive_Landing.html":"exec","KPTC_Home.html":"home","KPTC_Routes.html":"routes","KPTC_Subscriptions.html":"subs","KPTC_Umrah.html":"umrah","KPTC_VIP.html":"vip","KPTC_Winch.html":"winch","KPTC_Workshop.html":"workshop","KPTC_LostFound.html":"lost","KPTC_Advertising.html":"ads","KPTC_AI_Assistant.html":"assistant","KPTC_Admin_Dashboard_v3.html":"siteadmin","KPTC_Board.html":"board","KPTC_OrgStructure.html":"org","KPTC_Admin_AI.html":"adminai","KPTC_Portal.html":"portal","KPTC_RealEstate.html":"realestate","KPTC_RE_AI.html":"reai","KPTC_RE_Client.html":"reclient","KPTC_Client_Portal.html":"tenant","KPTC_Website_Prototype.html":"home","KPTC_Subscriptions_v2.html":"subs","KPTC_Account.html":"account","KPTC_Media.html":"media","KPTC_Tenders.html":"tenders","KPTC_Careers.html":"careers","KPTC_SiteAdmin.html":"siteadmin","KPTC_PDI.html":"pdi"};
   function standalone(){
     if (window.parent !== window){
       document.addEventListener('click', function(e){
@@ -402,7 +402,8 @@
       subs:{fn:['confirmPayment'], type:'اشتراك', title:'اشتراك / تذاكر', pre:'SUB'},
       umrah:{fn:['processPayment'], type:'عمرة', title:'حجز رحلة عمرة', pre:'UMR'},
       vip:{fn:['confirmBooking'], type:'VIP', title:'حجز حافلة VIP', pre:'VIP'},
-      winch:{fn:['submitWinch','submitWorkshop'], type:'ونش وورشة', title:'طلب ونش / ورشة', pre:'TOW'},
+      winch:{fn:['submitWinch'], type:'ونش', title:'طلب ونش', pre:'TOW'},
+      workshop:{fn:['submitWorkshop'], type:'ورشة', title:'حجز ورشة', pre:'WS'},
       lost:{fn:['submitReport','submitClaim'], type:'مفقودات', title:'بلاغ مفقودات', pre:'LF'},
       ads:{fn:['submitOrder'], type:'إعلان', title:'طلب حملة إعلانية', pre:'AD'}
     }, def = defs[OWN]; if (!def) return;
@@ -493,7 +494,7 @@
   }
 
   /* ---- winch: tab bar + guided workshop booking (assets/winch.js) ---- */
-  function winchKit(){ if (OWN !== 'winch') return; var n = document.createElement('script'); n.src = '../assets/winch.js'; document.head.appendChild(n); }
+  function winchKit(){ if (OWN !== 'workshop') return; var n = document.createElement('script'); n.src = '../assets/winch.js'; document.head.appendChild(n); }
 
   /* ---- studio edits: any text, placeholder or element on any page (existing or future) ---- */
   function selPath(e){ var parts = []; while (e && e !== document.body && e.nodeType === 1){ if (e.id && !/^\d/.test(e.id)){ parts.unshift('#' + (window.CSS && CSS.escape ? CSS.escape(e.id) : e.id)); break; } var i = 1, sib = e; while ((sib = sib.previousElementSibling)) if (sib.nodeName === e.nodeName) i++; parts.unshift(e.nodeName.toLowerCase() + ':nth-of-type(' + i + ')'); e = e.parentElement; } if (parts[0] && parts[0].charAt(0) !== '#') parts.unshift('body'); return parts.join('>'); }
@@ -575,7 +576,7 @@
     }
     var olT = 0; function sendOutline(d){ clearTimeout(olT); olT = setTimeout(function(){ post({kpOutline: {page: pid, secs: outline()}}); }, d == null ? 400 : d); }
     if (EMB){
-      var ecss = document.createElement('style'); ecss.textContent = 'html body .kp-edbar{display:none!important}.kp-edsel{outline:3px solid #FFC93C!important;outline-offset:2px;box-shadow:0 0 0 7px rgba(255,201,60,.3)!important}'; document.head.appendChild(ecss);
+      var ecss = document.createElement('style'); ecss.textContent = '.wn-st .wn-body{display:grid!important}html body .kp-edbar{display:none!important}.kp-edsel{outline:3px solid #FFC93C!important;outline-offset:2px;box-shadow:0 0 0 7px rgba(255,201,60,.3)!important}'; document.head.appendChild(ecss);
       window.addEventListener('message', function(e){ var d = e.data || {};
         if (d.kpAsk === 'outline') sendOutline(0);
         if (d.kpFocus){ var el = qs(d.kpFocus); if (!el) return sendOutline(0); var r = el.getBoundingClientRect(); if (r.top < 40 || r.bottom > window.innerHeight - 40) el.scrollIntoView({behavior: 'smooth', block: d.sec ? 'start' : 'center'}); selectEl(el, !!d.sec); }
@@ -757,6 +758,7 @@
   var REQ_DEFAULT = {
     umrah:['fn-ar','ln-ar','fn-en','ln-en','passport','passport-exp','l:رقم الجوال','l:الجنسية','l:رقم البطاقة','cardName','l:تاريخ الانتهاء','l:رمز الحماية CVV'],
     vip:['d-from','d-to','d-date','d-time','d-pax','l:الاسم','l:رقم الجوال','l:تاريخ المغادرة','l:عدد الركاب','l:ليلة الديوانية','l:موقع الديوانية','l:عدد الضيوف','intl-dest'],
+    workshop:['l:الاسم','l:رقم الجوال','l:رقم اللوحة'],
     winch:['winchName','winchPhone','winchPlate','govSelect','l:الاسم','l:رقم الجوال','l:رقم اللوحة','l:الموديل والسنة','trackInput'],
     ads:['brandName','adMessage','adContact','startDate','endDate'],
     subs:['tk-from','tk-to','tk-date','tk-time'],
@@ -798,7 +800,8 @@
     var G = {
       umrah:[['nextStep', function(){ try { return '#step' + currentStep; } catch(x){ return null; } }], ['processPayment', function(){ return '#step5'; }]],
       vip:[['confirmBooking', function(){ return '#tab-domestic'; }], ['showSuccess', function(t){ return t === 'international' ? '#tab-international' : t === 'diwaniya' ? '#tab-diwaniya' : null; }]],
-      winch:[['submitWinch', function(){ return '#pane-winch'; }], ['submitWorkshop', function(){ return '#pane-workshop'; }], ['doTrack', function(){ return '#pane-track'; }]],
+      winch:[['submitWinch', function(){ return '#pane-winch'; }], ['doTrack', function(){ return '#pane-track'; }]],
+      workshop:[['submitWorkshop', function(){ return '#pane-workshop'; }]],
       ads:[['submitOrder', function(){ return '.page-body'; }]],
       subs:[['addTicketToCart', function(){ return '.route-sel-box'; }]]
     };

@@ -55,7 +55,7 @@ b.onclick=function(){g.classList.toggle('kp-all');upd()}}
 function upd(){b.textContent=g.classList.contains('kp-all')?'عرض أقل':'عرض كل الوحدات ('+g.children.length+')'}upd()},700)})();
 /* v38: real fleet photo inside each page hero (phone only) */
 (function(){var de=document.documentElement;if(!de.classList.contains('kp-app'))return;
-var M={subs:'coach-2.jpg',umrah:'umrah-art.jpg',vip:'coach-1.jpg',winch:'tow-1.jpg',lost:'coach-door.jpg',ads:'kbus-side.jpg',reclient:'kbus-depot.jpg',tenant:'hq.jpg',tenders:'kbus-street.jpg',careers:'workshop-1.jpg',pdi:'workshop-2.jpg',account:'kbus-ev.jpg',realestate:'hq.jpg',routes:'kbus-network-map.jpg'};
+var M={subs:'coach-2.jpg',umrah:'umrah-art.jpg',vip:'coach-1.jpg',winch:'tow-1.jpg',workshop:'hq.jpg',lost:'coach-door.jpg',ads:'kbus-side.jpg',reclient:'kbus-depot.jpg',tenant:'hq.jpg',tenders:'kbus-street.jpg',careers:'workshop-1.jpg',pdi:'workshop-2.jpg',account:'kbus-ev.jpg',realestate:'hq.jpg',routes:'kbus-network-map.jpg'};
 function go(){var pg=de.dataset.page,f=M[pg];if(!f)return;var h=document.querySelector('.kp-hero');if(!h||h.querySelector('.kp-ph'))return;
 var d=document.createElement('div');d.className='kp-ph';var i=new Image();i.src='../assets/'+f;i.alt='';i.loading='eager';i.onerror=function(){d.remove()};d.appendChild(i);var t=h.querySelector('h1'),host=(t&&t.closest('[class*=wrap],[class*=inner],[class*=content],[class*=left],.container'))||h;if(!h.contains(host))host=h;if(host===h)d.style.margin='18px 16px 0';host.appendChild(d)}
 if(document.readyState!=='loading')go();else document.addEventListener('DOMContentLoaded',go);setTimeout(go,600)})();
@@ -222,7 +222,7 @@ setTimeout(soft,800);setTimeout(soft,2000)})();
       notice: {on:false, text:'', tone:'yellow', link:''},   // site-wide announcement bar
       site: {                                      // everything the site studio controls
         pages: {},                                 // id -> {status:'on'|'maint'|'off', nav, label, badge, from, until, msg}
-        navOrder: ['routes','subs','umrah','vip','winch','ads','reclient'],
+        navOrder: ['routes','subs','umrah','vip','winch','workshop','ads','reclient'],
         home: {},                                  // section key -> false when switched off
         ticker: [],                                // custom ticker lines (empty = the built-in ones)
         maintenance: {on:false, text:''},
@@ -266,7 +266,7 @@ setTimeout(soft,800);setTimeout(soft,2000)})();
       sections: [
         {id:'transport', name:'الخطوط والاشتراكات', pages:['routes','subs'], perms:['site.sched','ops.bookings','ops.wallets'], dept:'شؤون النقل'},
         {id:'trips', name:'العمرة وتأجير VIP', pages:['umrah','vip'], perms:['ops.bookings'], dept:'التسويق والعلاقات العامة'},
-        {id:'eng', name:'الونش والورشة وفحص PDI', pages:['winch','pdi'], perms:['ops.winch','ops.pdi','ops.bookings'], dept:'الإدارة الهندسية'},
+        {id:'eng', name:'الونش والورشة وفحص PDI', pages:['winch','workshop','pdi'], perms:['ops.winch','ops.pdi','ops.bookings'], dept:'الإدارة الهندسية'},
         {id:'ads', name:'الإعلان على الحافلات', pages:['ads'], perms:['ops.bookings'], dept:'التسويق والعلاقات العامة'},
         {id:'media', name:'المركز الإعلامي والأخبار', pages:['media'], perms:['site.news'], dept:'التسويق والعلاقات العامة'},
         {id:'tenders', name:'المناقصات', pages:['tenders'], perms:['site.tenders'], dept:'الشؤون المالية'},
@@ -2015,7 +2015,7 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
 <!-- NAV -->
 <div class="k2-util"><div class="k2-w"><div class="k2-ul"><a href="tel:1880001">خدمة العملاء <span dir="ltr">1880001</span></a><a href="mailto:info@kptc.com.kw">info@kptc.com.kw</a><span>المقر الرئيسي — المرقاب</span></div><select class="k2-lang" aria-label="اللغة"><option>العربية</option><option>English</option><option>हिन्दी</option><option>বাংলা</option><option>اردو</option><option>Filipino</option></select></div></div>
 <header class="k2-head"><div class="k2-w"><a class="k2-brand" href="KPTC_Home.html" aria-label="KPTC — الرئيسية"><svg viewBox="0 0 30 38" aria-hidden="true"><path d="M15 1C7.3 1 1 7.2 1 14.9 1 25.3 15 37 15 37s14-11.7 14-22.1C29 7.2 22.7 1 15 1z" fill="none" stroke="#FFC93C" stroke-width="2.4"/><circle cx="15" cy="14.5" r="5" fill="#FFC93C"/></svg><span><b>KPTC</b><small>شركة النقل العام الكويتية</small></span></a>
-<div class="k2-nav" role="navigation" aria-label="القائمة الرئيسية"><a href="KPTC_Home.html">الرئيسية</a><a href="KPTC_Routes.html">الخطوط</a><a href="KPTC_Subscriptions.html">الاشتراكات</a><a href="KPTC_Umrah.html">العمرة</a><a href="KPTC_VIP.html">VIP</a><a href="KPTC_Winch.html">الونش</a><a href="KPTC_Advertising.html">أعلن معنا</a><a href="KPTC_RE_Client.html">العقارات</a></div>
+<div class="k2-nav" role="navigation" aria-label="القائمة الرئيسية"><a href="KPTC_Home.html">الرئيسية</a><a href="KPTC_Routes.html">الخطوط</a><a href="KPTC_Subscriptions.html">الاشتراكات</a><a href="KPTC_Umrah.html">العمرة</a><a href="KPTC_VIP.html">VIP</a><a href="KPTC_Winch.html">الونش</a><a href="KPTC_Workshop.html">الورشة</a><a href="KPTC_Advertising.html">أعلن معنا</a><a href="KPTC_RE_Client.html">العقارات</a></div>
 <div class="k2-act"><a class="k2-btn k2-btn-ghost" href="KPTC_Portal.html">بوابة الموظفين</a><a class="k2-btn k2-btn-sign k2-hide-m" href="KPTC_Subscriptions.html">اشترك الآن</a><button class="k2-menu" aria-label="فتح القائمة" aria-expanded="false" onclick="k2Drawer(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div></div></header>
 <div class="k2-drawer" id="k2Drawer" aria-hidden="true"><div class="k2-scrim" onclick="k2Drawer(0)"></div><div class="k2-panel" role="dialog" aria-label="القائمة"><button class="k2-close" onclick="k2Drawer(0)" aria-label="إغلاق">×</button><a href="KPTC_Home.html">الرئيسية</a><a href="KPTC_Routes.html">الخطوط والمسارات</a><a href="KPTC_Subscriptions.html">الاشتراكات والتذاكر</a><a href="KPTC_Umrah.html">رحلات العمرة</a><a href="KPTC_VIP.html">باصات VIP</a><a href="KPTC_Winch.html">الونش</a><a href="KPTC_LostFound.html" aria-current="page">المفقودات</a><a href="KPTC_Advertising.html">أعلن معنا</a><a href="KPTC_RE_Client.html">مساحات للإيجار</a><a href="KPTC_Portal.html">بوابة الموظفين</a></div></div>
 <script>function k2Drawer(o){var d=document.getElementById('k2Drawer');d.classList.toggle('open',!!o);d.setAttribute('aria-hidden',o?'false':'true');var b=document.querySelector('.k2-menu');if(b)b.setAttribute('aria-expanded',o?'true':'false')}document.addEventListener('keydown',function(e){if(e.key==='Escape')k2Drawer(0)});</script>
@@ -2811,7 +2811,7 @@ renderFound(foundItems);
     f.insertBefore(s, f.firstChild);
   }
 
-  var MAP = {"KPTC_Executive_Landing.html":"exec","KPTC_Home.html":"home","KPTC_Routes.html":"routes","KPTC_Subscriptions.html":"subs","KPTC_Umrah.html":"umrah","KPTC_VIP.html":"vip","KPTC_Winch.html":"winch","KPTC_LostFound.html":"lost","KPTC_Advertising.html":"ads","KPTC_AI_Assistant.html":"assistant","KPTC_Admin_Dashboard_v3.html":"siteadmin","KPTC_Board.html":"board","KPTC_OrgStructure.html":"org","KPTC_Admin_AI.html":"adminai","KPTC_Portal.html":"portal","KPTC_RealEstate.html":"realestate","KPTC_RE_AI.html":"reai","KPTC_RE_Client.html":"reclient","KPTC_Client_Portal.html":"tenant","KPTC_Website_Prototype.html":"home","KPTC_Subscriptions_v2.html":"subs","KPTC_Account.html":"account","KPTC_Media.html":"media","KPTC_Tenders.html":"tenders","KPTC_Careers.html":"careers","KPTC_SiteAdmin.html":"siteadmin","KPTC_PDI.html":"pdi"};
+  var MAP = {"KPTC_Executive_Landing.html":"exec","KPTC_Home.html":"home","KPTC_Routes.html":"routes","KPTC_Subscriptions.html":"subs","KPTC_Umrah.html":"umrah","KPTC_VIP.html":"vip","KPTC_Winch.html":"winch","KPTC_Workshop.html":"workshop","KPTC_LostFound.html":"lost","KPTC_Advertising.html":"ads","KPTC_AI_Assistant.html":"assistant","KPTC_Admin_Dashboard_v3.html":"siteadmin","KPTC_Board.html":"board","KPTC_OrgStructure.html":"org","KPTC_Admin_AI.html":"adminai","KPTC_Portal.html":"portal","KPTC_RealEstate.html":"realestate","KPTC_RE_AI.html":"reai","KPTC_RE_Client.html":"reclient","KPTC_Client_Portal.html":"tenant","KPTC_Website_Prototype.html":"home","KPTC_Subscriptions_v2.html":"subs","KPTC_Account.html":"account","KPTC_Media.html":"media","KPTC_Tenders.html":"tenders","KPTC_Careers.html":"careers","KPTC_SiteAdmin.html":"siteadmin","KPTC_PDI.html":"pdi"};
   function standalone(){
     if (window.parent !== window){
       document.addEventListener('click', function(e){
@@ -3029,7 +3029,8 @@ renderFound(foundItems);
       subs:{fn:['confirmPayment'], type:'اشتراك', title:'اشتراك / تذاكر', pre:'SUB'},
       umrah:{fn:['processPayment'], type:'عمرة', title:'حجز رحلة عمرة', pre:'UMR'},
       vip:{fn:['confirmBooking'], type:'VIP', title:'حجز حافلة VIP', pre:'VIP'},
-      winch:{fn:['submitWinch','submitWorkshop'], type:'ونش وورشة', title:'طلب ونش / ورشة', pre:'TOW'},
+      winch:{fn:['submitWinch'], type:'ونش', title:'طلب ونش', pre:'TOW'},
+      workshop:{fn:['submitWorkshop'], type:'ورشة', title:'حجز ورشة', pre:'WS'},
       lost:{fn:['submitReport','submitClaim'], type:'مفقودات', title:'بلاغ مفقودات', pre:'LF'},
       ads:{fn:['submitOrder'], type:'إعلان', title:'طلب حملة إعلانية', pre:'AD'}
     }, def = defs[OWN]; if (!def) return;
@@ -3120,7 +3121,7 @@ renderFound(foundItems);
   }
 
   /* ---- winch: tab bar + guided workshop booking (assets/winch.js) ---- */
-  function winchKit(){ if (OWN !== 'winch') return; var n = document.createElement('script'); n.src = '../assets/winch.js'; document.head.appendChild(n); }
+  function winchKit(){ if (OWN !== 'workshop') return; var n = document.createElement('script'); n.src = '../assets/winch.js'; document.head.appendChild(n); }
 
   /* ---- studio edits: any text, placeholder or element on any page (existing or future) ---- */
   function selPath(e){ var parts = []; while (e && e !== document.body && e.nodeType === 1){ if (e.id && !/^\d/.test(e.id)){ parts.unshift('#' + (window.CSS && CSS.escape ? CSS.escape(e.id) : e.id)); break; } var i = 1, sib = e; while ((sib = sib.previousElementSibling)) if (sib.nodeName === e.nodeName) i++; parts.unshift(e.nodeName.toLowerCase() + ':nth-of-type(' + i + ')'); e = e.parentElement; } if (parts[0] && parts[0].charAt(0) !== '#') parts.unshift('body'); return parts.join('>'); }
@@ -3202,7 +3203,7 @@ renderFound(foundItems);
     }
     var olT = 0; function sendOutline(d){ clearTimeout(olT); olT = setTimeout(function(){ post({kpOutline: {page: pid, secs: outline()}}); }, d == null ? 400 : d); }
     if (EMB){
-      var ecss = document.createElement('style'); ecss.textContent = 'html body .kp-edbar{display:none!important}.kp-edsel{outline:3px solid #FFC93C!important;outline-offset:2px;box-shadow:0 0 0 7px rgba(255,201,60,.3)!important}'; document.head.appendChild(ecss);
+      var ecss = document.createElement('style'); ecss.textContent = '.wn-st .wn-body{display:grid!important}html body .kp-edbar{display:none!important}.kp-edsel{outline:3px solid #FFC93C!important;outline-offset:2px;box-shadow:0 0 0 7px rgba(255,201,60,.3)!important}'; document.head.appendChild(ecss);
       window.addEventListener('message', function(e){ var d = e.data || {};
         if (d.kpAsk === 'outline') sendOutline(0);
         if (d.kpFocus){ var el = qs(d.kpFocus); if (!el) return sendOutline(0); var r = el.getBoundingClientRect(); if (r.top < 40 || r.bottom > window.innerHeight - 40) el.scrollIntoView({behavior: 'smooth', block: d.sec ? 'start' : 'center'}); selectEl(el, !!d.sec); }
@@ -3384,6 +3385,7 @@ renderFound(foundItems);
   var REQ_DEFAULT = {
     umrah:['fn-ar','ln-ar','fn-en','ln-en','passport','passport-exp','l:رقم الجوال','l:الجنسية','l:رقم البطاقة','cardName','l:تاريخ الانتهاء','l:رمز الحماية CVV'],
     vip:['d-from','d-to','d-date','d-time','d-pax','l:الاسم','l:رقم الجوال','l:تاريخ المغادرة','l:عدد الركاب','l:ليلة الديوانية','l:موقع الديوانية','l:عدد الضيوف','intl-dest'],
+    workshop:['l:الاسم','l:رقم الجوال','l:رقم اللوحة'],
     winch:['winchName','winchPhone','winchPlate','govSelect','l:الاسم','l:رقم الجوال','l:رقم اللوحة','l:الموديل والسنة','trackInput'],
     ads:['brandName','adMessage','adContact','startDate','endDate'],
     subs:['tk-from','tk-to','tk-date','tk-time'],
@@ -3425,7 +3427,8 @@ renderFound(foundItems);
     var G = {
       umrah:[['nextStep', function(){ try { return '#step' + currentStep; } catch(x){ return null; } }], ['processPayment', function(){ return '#step5'; }]],
       vip:[['confirmBooking', function(){ return '#tab-domestic'; }], ['showSuccess', function(t){ return t === 'international' ? '#tab-international' : t === 'diwaniya' ? '#tab-diwaniya' : null; }]],
-      winch:[['submitWinch', function(){ return '#pane-winch'; }], ['submitWorkshop', function(){ return '#pane-workshop'; }], ['doTrack', function(){ return '#pane-track'; }]],
+      winch:[['submitWinch', function(){ return '#pane-winch'; }], ['doTrack', function(){ return '#pane-track'; }]],
+      workshop:[['submitWorkshop', function(){ return '#pane-workshop'; }]],
       ads:[['submitOrder', function(){ return '.page-body'; }]],
       subs:[['addTicketToCart', function(){ return '.route-sel-box'; }]]
     };
