@@ -186,7 +186,7 @@
     host.addEventListener('change', function(e){ var g = e.target.getAttribute && e.target.getAttribute('data-sc-g'); if (g){ SC.guides[g] = e.target.checked; render(); } });
     host.addEventListener('input', function(e){ if (e.target.id === 'scDist'){ SC.dist = +e.target.value; $('#scD').textContent = SC.dist; render(); } });
     /* a "back to street view" chip is shown in 3D mode by the stylesheet */
-    var back = document.createElement('button'); back.type = 'button'; back.className = 'sc-back'; back.textContent = 'العودة إلى مشهد الشارع';
+    var back = document.createElement('button'); back.type = 'button'; back.className = 'sc-back'; back.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>العودة إلى مشهد الشارع';
     back.onclick = function(){ pc.classList.remove('sc-3d'); host.classList.remove('off'); SC.tab = 'street'; render(); };
     lp.parentNode.insertBefore(back, lp);
     ['updatePreview', 'togglePosition'].forEach(function(n){ var f = window[n]; if (typeof f === 'function') window[n] = function(){ var r = f.apply(this, arguments); try { render(); } catch (x) {} return r; }; });

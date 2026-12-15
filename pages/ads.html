@@ -1380,6 +1380,24 @@ html[data-page].kp-app .sc-back{border-radius:9px!important;padding:9px 14px!imp
 html[data-page].kp-app .kp-sc .sc-chip{background:#F3F2FA!important;border-radius:999px!important}
 html[data-page].kp-app .kp-sc .sc-chip.y{background:#FFC93C!important}
 html[data-page].kp-app .kp-sc .sc-chip.e{background:#FBEFD9!important}
+
+/* أزرار ناعمة (النمط 3) */
+.kp-up-c .ac{display:flex;gap:6px;flex-wrap:nowrap}
+.kp-up-c button.up,.kp-up-c .ac button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 12px;border-radius:12px;font:600 12.5px var(--f-display);touch-action:manipulation;transition:transform .15s,background .15s}
+.kp-up-c button.up{background:#FFC93C;color:#14133A;box-shadow:0 1px 0 rgba(20,19,58,.18),0 4px 10px -6px rgba(20,19,58,.4)}
+.kp-up-c button.up:hover{background:#FFC93C;color:#14133A;transform:translateY(-1px)}
+.kp-up-c .ac button[data-a=fit]{flex:1;background:#EEEDF8;color:#14133A;min-width:0;white-space:nowrap}
+.kp-up-c .ac button.rmv{width:36px;padding:0;flex:none;background:#EEEDF8;color:#14133A}
+.kp-up-c .ac button:hover{background:#E2E0F5;color:#14133A;transform:none}
+.kp-up-c button svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.kp-up-c button:focus-visible,.sc-back:focus-visible{outline:3px solid #FFC93C;outline-offset:2px}
+.sc-back{display:none;align-items:center;gap:6px;height:36px;padding:0 14px!important;border-radius:12px!important;background:#EEEDF8!important;color:#2E2C78!important;font:600 12.5px var(--f-display)!important;box-shadow:none}
+#previewCard.sc-3d .sc-back{display:inline-flex}
+.kp-up-c{border-radius:12px}
+html[data-page].kp-app .kp-up-c button.up,html[data-page].kp-app .kp-up-c .ac button{border-radius:12px!important;min-height:0!important;height:36px!important;font:600 12.5px var(--f-display)!important;padding:0 12px!important;border:0!important}
+html[data-page].kp-app .kp-up-c .ac button.rmv{width:36px!important;padding:0!important}
+html[data-page].kp-app .kp-up-c button.up{background:#FFC93C!important;color:#14133A!important}
+html[data-page].kp-app .kp-up-c .ac button{background:#EEEDF8!important;color:#14133A!important}
 </style><!--/kptc:page-css-->
 <!--kptc:app-css--><style id="kptc-app">
 /* ══ PHONE APP MODE ═══════════════════════════════════════════════════════════════════════════════
@@ -3730,8 +3748,8 @@ function showToast(msg) {
           var k = f[0], im = IM[k], zz = z[k], ratio = zz.w / zz.h, warn = '', ctl = '';
           if (im){ var ir = im.el.width / im.el.height, off = Math.abs(Math.log(ir / ratio));
             if (off > .15) warn = '<em>نسبة صورتك ' + ir.toFixed(1) + ':1 غير نسبة المساحة ' + ratio.toFixed(1) + ':1. ' + (im.fit === 'contain' ? 'تظهر كاملة بهوامش من لون الحملة.' : 'تُقصّ الأطراف الزائدة، حرّك موضع القص أو اختر «احتواء».') + '</em>';
-            ctl = '<div class="ac"><button type="button" data-a="fit">' + (im.fit === 'contain' ? 'ملء المساحة' : 'احتواء كامل') + '</button><button type="button" data-a="rm">إزالة</button></div>' + (im.fit !== 'contain' && off > .05 ? '<label class="rg">موضع القص<input type="range" min="0" max="100" value="' + Math.round((ir > ratio ? (im.ox == null ? .5 : im.ox) : (im.oy == null ? .5 : im.oy)) * 100) + '" data-a="pos" data-h="' + (ir > ratio ? 1 : 0) + '"></label>' : ''); }
-          return '<div class="kp-up-c' + (im ? ' has' : '') + '" data-f="' + k + '"><button type="button" class="th" data-a="up" aria-label="رفع صورة ' + f[1] + '">' + (im ? '<img src="' + im.thumb + '" alt="">' : '<span>+</span>') + '</button><b>' + f[1] + '</b><small>' + cm(zz.w) + '×' + cm(zz.h) + ' سم · ' + ratio.toFixed(1) + ':1<br>الأفضل ' + Math.round(zz.w * 250) + '×' + Math.round(zz.h * 250) + ' بكسل</small>' + warn + (im ? '' : '<button type="button" class="up" data-a="up">رفع صورة</button>') + ctl + '</div>'; }).join('') + '</div>' +
+            ctl = '<div class="ac"><button type="button" data-a="fit">' + (im.fit === 'contain' ? 'ملء المساحة' : 'احتواء كامل') + '</button><button type="button" class="rmv" data-a="rm" aria-label="إزالة الصورة" title="إزالة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' + (im.fit !== 'contain' && off > .05 ? '<label class="rg">موضع القص<input type="range" min="0" max="100" value="' + Math.round((ir > ratio ? (im.ox == null ? .5 : im.ox) : (im.oy == null ? .5 : im.oy)) * 100) + '" data-a="pos" data-h="' + (ir > ratio ? 1 : 0) + '"></label>' : ''); }
+          return '<div class="kp-up-c' + (im ? ' has' : '') + '" data-f="' + k + '"><button type="button" class="th" data-a="up" aria-label="رفع صورة ' + f[1] + '">' + (im ? '<img src="' + im.thumb + '" alt="">' : '<span>+</span>') + '</button><b>' + f[1] + '</b><small>' + cm(zz.w) + '×' + cm(zz.h) + ' سم · ' + ratio.toFixed(1) + ':1<br>الأفضل ' + Math.round(zz.w * 250) + '×' + Math.round(zz.h * 250) + ' بكسل</small>' + warn + (im ? '' : '<button type="button" class="up" data-a="up">'+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>'+'<span>رفع صورة</span></button>') + ctl + '</div>'; }).join('') + '</div>' +
           '<label class="kp-up-s"><input type="checkbox" id="kpSym"' + (sym ? ' checked' : '') + '> الجانبان بالصورة نفسها (الأيمن والأيسر)</label>';
       }
       upBox.addEventListener('click', function(e){
