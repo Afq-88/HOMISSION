@@ -97,3 +97,13 @@ html.kp-app #loginPage .lg-card .lg-demo small,html.kp-app #loginPage .lg-card .
 html.kp-app #loginPage .lg-card .lg-mark,html.kp-app #loginPage .lg-card .lg-mark svg{color:#FFC93C!important}
 html.kp-app #loginPage .lg-card .lg-demo summary span,html.kp-app #loginPage .lg-card .lg-demo summary em{color:#5E5C86!important}
 html.kp-app #loginPage .lg-card .lg-demo summary em{color:#9A4B00!important}
+/* v81 phone: top bar that fits, tiles that fill the row */
+@media(max-width:900px){
+  .tb-title{white-space:nowrap;font-size:1.05rem!important;flex:none!important}
+  .tb-search{flex:1 1 0!important;min-width:0!important;max-width:none!important;padding-inline:10px!important}.tb-search input{min-width:0;width:100%}
+  #view-dashboard .quick-actions .qa-card:last-child:nth-child(odd){grid-column:1/-1}
+  .tb-search{display:none!important}
+  .dh .in-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-2px;padding-bottom:2px}.dh .in-chips button{flex:none;white-space:nowrap}
+  .dh h2{font-size:21px}.dh .in-chips{margin-top:10px}.dh-pr{padding:6px 12px}
+}
+@media(max-width:900px){.tb-user{min-width:40px!important;height:40px!important;padding:0!important;border:0!important;background:none!important;justify-content:center}.tb-avatar{width:36px!important;height:36px!important;flex:none}}

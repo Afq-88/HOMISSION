@@ -65,6 +65,7 @@
     {id:'sign', c:'sys', t:'نظام التحقق من التوقيعات', d:'التحقق من توقيع معتمد', soon:1}, {id:'umrahsys', c:'sys', t:'نظام العمرة', d:'إدارة رحلات العمرة', soon:1}
   ];
   function form(id){ return F.filter(function(x){ return x.id === id; })[0]; }
+  window.KPFormTitle = function(id){ var x = form(id); return x ? x.t : id; };
   function cat(id){ return CATS.filter(function(c){ return c[0] === id; })[0]; }
 
   var css = document.createElement('style');

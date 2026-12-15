@@ -86,10 +86,10 @@
   document.head.appendChild(css);
 
   /* ---------- 1. sign-in ---------- */
-  var idIn = $('empId'), pwIn = $('empPass'), card = $('lgCard'), form = $('lgForm');
+  var idIn = $('empId'), pwIn = $('empPass'), lgc = $('lgCard'), form = $('lgForm');
   var err1 = $('lcErr1'), err = $('lcErr'), btn = $('lgEnter'), cur = null;
   function step(n){
-    $('lgS1').hidden = n !== 1; $('lgS2').hidden = n !== 2; card.setAttribute('data-step', n);
+    $('lgS1').hidden = n !== 1; $('lgS2').hidden = n !== 2; lgc.setAttribute('data-step', n);
     $('lgD2').classList.toggle('on', n === 2); err1.textContent = ''; err.textContent = ''; err.className = 'lc-err';
     setTimeout(function(){ (n === 1 ? idIn : pwIn).focus(); }, 30);
   }
