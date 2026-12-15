@@ -673,3 +673,34 @@ footer{background:var(--indigo-ink);color:#A9A7C9;font-size:14px;padding:0 0 26p
 .kx-wh:nth-of-type(1){inset-inline-end:18px}.kx-wh:nth-of-type(2){inset-inline-start:18px}
 @keyframes kxSpin{to{rotate:360deg}}
 @media(prefers-reduced-motion:reduce){.kx-hang,.kx-sky,.kx-asph::before,.kx-bus,.kx-wh,.kx-units .u.on::after,.kx-ad span{animation:none!important}.kx-ad span:first-child{opacity:1}}
+
+/* ===== الرئيسية على الهاتف: الرحلة أولاً مع شريط الطوارئ (شريط الأوامر) ===== */
+.mq,.mqf{display:none}
+html.kp-app.ux4[data-page=home] :is(.mq,.mqf){display:grid}
+html.kp-app.ux4[data-page=home] .kx-tasks{display:none!important}
+html.kp-app.ux4[data-page=home] .mq{order:2;gap:10px;margin:18px 16px 0}
+html.kp-app.ux4[data-page=home] .ah-grid{display:grid;order:3;grid-template-columns:repeat(5,1fr);gap:4px 0;margin:14px 16px 0;padding:12px 2px 6px;background:#fff;border-radius:22px;box-shadow:0 1px 0 #DAD8EE}
+html.kp-app.ux4[data-page=home] .ah-grid a[href*="Subscriptions"],html.kp-app.ux4[data-page=home] .ah-grid a[href*="Winch"],html.kp-app.ux4[data-page=home] .ah-grid a[href*="AI_Assistant"]{display:none}
+html.kp-app.ux4[data-page=home] .mqf{order:3;grid-template-columns:repeat(4,1fr);margin:14px 16px 0;padding:14px 4px;background:#2E2C78;color:#fff;border-radius:20px;text-align:center}
+html.kp-app.ux4[data-page=home] .mqf div{display:grid;gap:2px;padding:0 4px;border-inline-start:1px solid rgba(255,255,255,.14)}
+html.kp-app.ux4[data-page=home] .mqf div:first-child{border-inline-start:0}
+html.kp-app.ux4[data-page=home] .mqf b{font:800 18px var(--f-display);color:#FFC93C;font-variant-numeric:tabular-nums}
+html.kp-app.ux4[data-page=home] .mqf span{font:500 11px/1.4 var(--f-body);color:#C9C7EA}
+.mq-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mq-card{display:grid;gap:6px;align-content:start;padding:14px;border-radius:20px;background:#fff;color:#14133A;text-decoration:none;box-shadow:0 1px 0 #DAD8EE;min-width:0}
+.mq-card i{width:42px;height:42px;border-radius:14px;background:#FFF1CF;color:#8A5A00;display:grid;place-items:center}
+.mq-card i svg{width:23px;height:23px}
+.mq-card b{font:800 15px var(--f-display)}
+.mq-card span{font:500 12px/1.6 var(--f-body);color:#5E5D80}
+.mq-card.main{background:#2E2C78;color:#fff;box-shadow:none}
+.mq-card.main i{background:#FFC93C;color:#14133A}
+.mq-card.main span{color:#C9C7EA}
+.mq-sos{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:20px;background:#FBE4E2}
+.mq-sos-in{display:flex;align-items:center;gap:10px;flex:1;min-width:0;color:#7B1F1A;text-decoration:none}
+.mq-sos-in i{width:42px;height:42px;border-radius:14px;background:#fff;color:#C2352E;display:grid;place-items:center;flex:none}
+.mq-sos-in i svg{width:23px;height:23px}
+.mq-sos-in b{display:block;font:800 14px var(--f-display);color:#14133A}
+.mq-sos-in small{display:block;font:500 12px var(--f-body);color:#7B1F1A}
+.mq-tel{display:flex;align-items:center;gap:7px;height:44px;padding:0 14px;border-radius:14px;background:#C2352E;color:#fff;text-decoration:none;font:800 14px var(--f-display);flex:none}
+.mq-tel svg{width:18px;height:18px}
+.mq a:focus-visible{outline:3px solid #FFC93C;outline-offset:2px}
