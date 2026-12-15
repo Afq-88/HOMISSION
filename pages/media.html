@@ -1114,13 +1114,31 @@ main{background:var(--kp-paper)}
 .whl{position:absolute;bottom:-30px;width:66px;height:66px;border-radius:50%;background:#0b0a22;border:10px solid #2a2950;box-sizing:border-box}.whl::after{content:"";position:absolute;inset:12px;border-radius:50%;background:var(--kp-sign)}
 .whl.a{right:120px}.whl.b{left:140px}
 /* 3 — the on-board screens */
-.scr{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.scr>div{background:#0b0a22;border:5px solid #1d1c3f;border-radius:14px;padding:22px 20px 20px;color:#fff;position:relative;overflow:hidden;transition:translate .3s var(--kp-ease)}
-.scr>div:hover{translate:0 -6px}
-.scr>div::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 2px,transparent 2px 4px);pointer-events:none}
-.scr u{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--kp-sign);margin-bottom:14px;text-decoration:none;transition:scale .3s}.scr>div:hover u{scale:1.12}
-.scr u::after{content:"";border-style:solid;border-width:10px 0 10px 16px;border-color:transparent transparent transparent #0b0a22;margin-left:4px}
-.scr h3{color:#fff;font-size:18px}.scr p{color:#B7B5D6;font-size:13.5px;margin-top:4px}.scr small{color:var(--kp-sign);font:700 11.5px var(--f-display)}
+.tv{container-type:inline-size;position:relative;border-radius:22px;overflow:hidden;background:radial-gradient(120% 100% at 80% 0,#2f2d80 0,#14133A 60%,#0b0a22 100%);padding:clamp(18px,3.6cqw,44px);color:#fff;isolation:isolate}
+.tv-amb{position:absolute;inset:-20%;z-index:-1;opacity:.5;filter:blur(70px) saturate(1.5)}.tv-amb img{width:100%;height:100%;object-fit:cover;transition:opacity .6s}
+.tv-g{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:clamp(16px,3cqw,36px);align-items:center}
+.tv-dev{background:#05060f;border-radius:clamp(14px,2.2cqw,26px);padding:clamp(8px,1.2cqw,16px);box-shadow:0 0 0 2px #2a2950,0 30px 60px -24px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.07);position:relative}
+.tv-dev::after{content:"";position:absolute;top:50%;right:clamp(2px,.45cqw,6px);width:5px;height:5px;border-radius:50%;background:#1b1b3a}
+.tv-scn{position:relative;aspect-ratio:16/9;border-radius:clamp(8px,1.2cqw,14px);overflow:hidden;background:#000}
+.tv-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:tvkb 16s ease-in-out infinite alternate}
+@keyframes tvkb{from{transform:scale(1.02)}to{transform:scale(1.09) translate(-1%,-.6%)}}
+.tv-scn::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(8,8,28,.92) 0,rgba(8,8,28,.35) 45%,rgba(8,8,28,.2));pointer-events:none}
+.tv-tp{position:absolute;z-index:2;top:2.2cqw;right:2.4cqw;left:2.4cqw;display:flex;justify-content:space-between;font:600 max(11px,1.05cqw) var(--f-display);color:#D9D8EE}
+.tv-play{position:absolute;z-index:3;top:50%;left:50%;translate:-50% -60%;display:grid;place-items:center;width:clamp(54px,7cqw,84px);aspect-ratio:1;border-radius:50%;background:#FFC93C;box-shadow:0 8px 30px rgba(0,0,0,.45),0 0 0 8px rgba(255,201,60,.2);transition:scale .25s}
+.tv-play:hover{scale:1.08}.tv-play::after{content:"";border-style:solid;border-width:.9em 0 .9em 1.45em;border-color:transparent transparent transparent #14133A;margin-left:.3em;font-size:clamp(10px,1.4cqw,16px)}
+.tv-bt{position:absolute;z-index:2;right:2.6cqw;left:2.6cqw;bottom:2.2cqw;display:grid;gap:.6cqw}
+.tv-bt h3{margin:0;color:#fff;font-size:max(16px,2.6cqw);line-height:1.35}.tv-bt p{margin:0;font-size:max(12px,1.2cqw);line-height:1.6;color:#D9D8EE;max-width:60ch}
+.tv-cat{justify-self:start;font:700 max(11px,1.1cqw) var(--f-display);color:#14133A;background:#FFC93C;padding:.3em .8em;border-radius:5px}
+.tv-nz{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.55) 0 1px,rgba(0,0,0,.6) 1px 3px),#222;mix-blend-mode:screen}
+.tv-nz.go{animation:tvnz .45s steps(6) 1}@keyframes tvnz{0%{opacity:.9}100%{opacity:0}}
+.tv-chs>div{display:grid;gap:10px}.tv-h{font:600 max(12px,1.1cqw) var(--f-display);color:#C9C7EA;margin:0 0 10px}
+.tv-c{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;transition:background .25s,border-color .25s;color:#fff}
+.tv-c:hover{background:rgba(255,255,255,.1)}.tv-c:focus-visible{outline:3px solid #FFC93C;outline-offset:2px}
+.tv-c i{grid-row:span 2;display:grid;place-items:center;width:clamp(36px,4cqw,46px);aspect-ratio:1;border-radius:11px;background:rgba(255,255,255,.1);font:700 max(15px,1.8cqw) var(--f-display);font-style:normal}
+.tv-c small{font:600 max(11px,1cqw) var(--f-display);color:#FFC93C}.tv-c b{font:700 max(13px,1.35cqw)/1.45 var(--f-display)}
+.tv-c[aria-pressed=true]{background:#FFC93C;color:#14133A;border-color:#FFC93C}.tv-c[aria-pressed=true] i{background:#14133A;color:#FFC93C}.tv-c[aria-pressed=true] small{color:#14133A}
+@container (max-width:620px){.tv-g{grid-template-columns:minmax(0,1fr)}.tv-tp{font-size:11px}.tv-bt h3{font-size:17px}.tv-bt p{font-size:12px}.tv-c b{font-size:14px}.tv-c small{font-size:11.5px}.tv-cat{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.tv *{animation:none!important}}
 /* 4 — the kiosk */
 .kio{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;perspective:900px}
 .bk{position:relative;background:#fff;border:3px solid var(--kp-ink);border-radius:4px 10px 10px 4px;padding:22px 18px 18px 18px;min-height:230px;display:grid;align-content:space-between;gap:14px;box-shadow:-8px 0 0 var(--kp-indigo),-10px 6px 0 rgba(20,19,58,.15);transform-origin:right center;transition:transform .45s var(--kp-ease)}
@@ -1175,8 +1193,8 @@ main{background:var(--kp-paper)}
 .lb p{color:#fff;text-align:center;margin-top:10px;font-weight:600}
 .lb-n{width:46px;height:46px;border-radius:50%;border:2px solid #fff;background:transparent;color:#fff;font-size:20px;cursor:pointer}.lb-n:hover{background:var(--kp-sign);color:var(--kp-ink);border-color:var(--kp-sign)}
 .auto{position:fixed;bottom:86px;left:18px;z-index:60;background:var(--kp-ink);color:var(--kp-sign);border:2px solid var(--kp-sign);border-radius:22px;padding:8px 16px;font:700 12.5px var(--f-display);cursor:pointer;display:none}.auto.on{display:block}
-@media(max-width:920px){.line a{font-size:0;padding-top:22px}.line a.on{font-size:11.5px}.scr,.kio,.rs,.end3{grid-template-columns:1fr 1fr}.odo,.win,.rd-g{grid-template-columns:1fr}.rd-g img{min-height:200px;max-height:240px}.lb{grid-template-columns:1fr}.lb-n{display:none}.led{margin:0 14px;font-size:11.5px}.ride-w{border-radius:30px 30px 14px 14px}.sign i{width:52px;height:52px;font-size:20px}}
-@media(max-width:560px){.scr,.kio,.rs,.end3{grid-template-columns:1fr}.rs>div{padding:10px 0}}
+@media(max-width:920px){.line a{font-size:0;padding-top:22px}.line a.on{font-size:11.5px}.kio,.rs,.end3{grid-template-columns:1fr 1fr}.odo,.win,.rd-g{grid-template-columns:1fr}.rd-g img{min-height:200px;max-height:240px}.lb{grid-template-columns:1fr}.lb-n{display:none}.led{margin:0 14px;font-size:11.5px}.ride-w{border-radius:30px 30px 14px 14px}.sign i{width:52px;height:52px;font-size:20px}}
+@media(max-width:560px){.kio,.rs,.end3{grid-template-columns:1fr}.rs>div{padding:10px 0}}
 @media(prefers-reduced-motion:reduce){.lay,.grab i::after{animation:none!important}}
 
 /* ===== لوحات الطريق: لوحات إعلانية على أعمدة، تقف على الجانب ولا تتحرك. اللمعة تضيء بالمرور عليها ===== */
@@ -2123,10 +2141,18 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
   </section>
   <section class="stn" id="video">
     <div class="sign"><i>3</i><div><h2>شاشات الحافلة</h2><p>مواد مرئية من قنوات الشركة.</p></div></div>
-    <div class="scr">
-      <div><u></u><small>توعوي</small><h3>معاً.. نعود بنقل آمن</h3><p>فيلم توعوي عن إجراءات السلامة داخل الحافلات.</p></div>
-      <div><u></u><small>تعريفي</small><h3>حافلات K-Bus الجديدة</h3><p>جولة داخل الحافلة: المقاعد، الشاشات، ومنافذ الدفع.</p></div>
-      <div><u></u><small>خدمات</small><h3>مركز الأوناش على مدار الساعة</h3><p>كيف يُستقبل البلاغ وتتحرك أقرب شاحنة.</p></div>
+    <div class="tv" id="tv">
+      <div class="tv-amb" aria-hidden="true"><img id="tvAmb" alt=""></div>
+      <div class="tv-g">
+        <div class="tv-dev"><div class="tv-scn">
+          <img class="tv-pic" id="tvPic" alt="">
+          <div class="tv-tp"><span>K-Bus TV</span><span id="tvCh"></span></div>
+          <a class="tv-play" id="tvGo" href="https://www.instagram.com/kptckuwait" target="_blank" rel="noopener" aria-label="شاهد المقطع على إنستغرام"></a>
+          <div class="tv-bt"><span class="tv-cat" id="tvCat"></span><h3 id="tvT"></h3><p id="tvD"></p></div>
+          <i class="tv-nz" id="tvNz"></i>
+        </div></div>
+        <div class="tv-chs"><p class="tv-h">اختر القناة</p><div id="tvChs"></div></div>
+      </div>
     </div>
     <p class="hint">تُشاهد المقاطع على حساب الشركة في إنستغرام <b dir="ltr">@kptckuwait</b>.</p>
   </section>
@@ -2283,7 +2309,21 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
   $('autoStop').onclick = stopAuto; ['wheel','touchstart','keydown'].forEach(function(v){ window.addEventListener(v, stopAuto, {passive:true}); });
   setInterval(function(){ $('ledTime').textContent = new Date().toLocaleTimeString('ar-KW', {hour:'2-digit', minute:'2-digit'}); }, 1000);
   K.onChange(render); render(); onScroll();
+  /* شاشات الحافلة: شاشة المقعد مع إضاءة محيطة */
+  (function(){
+    var V = [['توعوي','معاً.. نعود بنقل آمن','فيلم توعوي عن إجراءات السلامة داخل الحافلات.','kbus-street.jpg'],['تعريفي','حافلات K-Bus الجديدة','جولة داخل الحافلة: المقاعد، الشاشات، ومنافذ الدفع.','kbus-cover.jpg'],['خدمات','مركز الأوناش على مدار الساعة','كيف يُستقبل البلاغ وتتحرك أقرب شاحنة.','tow-1.jpg']], cur = 0;
+    var box = $('tvChs'); if (!box) return;
+    box.innerHTML = V.map(function(v, k){ return '<button class="tv-c" type="button" data-k="'+k+'" aria-pressed="false"><i>'+(k+1)+'</i><small>'+v[0]+'</small><b>'+v[1]+'</b></button>'; }).join('');
+    function paint(sw){
+      var v = V[cur]; $('tvPic').src = '../assets/'+v[3]; $('tvAmb').src = '../assets/'+v[3]; $('tvCat').textContent = v[0]; $('tvT').textContent = v[1]; $('tvD').textContent = v[2]; $('tvCh').textContent = 'القناة '+(cur+1);
+      [].forEach.call(box.children, function(b, k){ b.setAttribute('aria-pressed', k === cur); });
+      if (sw && !matchMedia('(prefers-reduced-motion:reduce)').matches){ var n = $('tvNz'); n.classList.remove('go'); void n.offsetWidth; n.classList.add('go'); }
+    }
+    box.addEventListener('click', function(e){ var b = e.target.closest('.tv-c'); if (!b) return; cur = +b.dataset.k; paint(true); });
+    paint(false);
+  })();
 })();
+
 </script>
 
 <script>
