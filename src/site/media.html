@@ -143,9 +143,57 @@ main{background:var(--kp-paper)}
 @media(max-width:920px){.line a{font-size:0;padding-top:22px}.line a.on{font-size:11.5px}.scr,.kio,.rs,.end3{grid-template-columns:1fr 1fr}.odo,.win,.rd-g{grid-template-columns:1fr}.rd-g img{min-height:200px;max-height:240px}.lb{grid-template-columns:1fr}.lb-n{display:none}.led{margin:0 14px;font-size:11.5px}.ride-w{border-radius:30px 30px 14px 14px}.sign i{width:52px;height:52px;font-size:20px}}
 @media(max-width:560px){.scr,.kio,.rs,.end3{grid-template-columns:1fr}.rs>div{padding:10px 0}}
 @media(prefers-reduced-motion:reduce){.lay,.grab i::after{animation:none!important}}
+
+/* ===== «خط الإعلام»: night skyline plate with layered motion (image from marketing) ===== */
+.k-scene{position:absolute;inset:0;z-index:0;container-type:size;overflow:hidden;display:none;background:#05061a}
+.ride-w.k-ok .k-scene{display:block}
+.ride-w.k-ok :is(.sun,.lay){display:none}
+.k-plate{--W:max(100cqw,221.7cqh);position:absolute;bottom:0;width:var(--W);aspect-ratio:1632/736;left:clamp(calc(100cqw - var(--W)),calc(50cqw - .437*var(--W)),0px)}
+.k-plate img{display:block;width:100%;height:100%;max-width:none;user-select:none;-webkit-user-drag:none}
+.k-l{position:absolute;inset:0}
+.k-sky{position:absolute;inset:0;clip-path:inset(0 0 25.5% 0);overflow:hidden;z-index:1}
+.k-skyin{position:absolute;inset:0;animation:kdrift 40s ease-in-out infinite alternate}
+.k-skyin img{position:absolute;width:106%;height:100%;left:-3%}
+@keyframes kdrift{from{transform:translateX(-2.3%)}to{transform:translateX(2.3%)}}
+.k-road{position:absolute;inset:0;clip-path:inset(74.5% 0 0 0);overflow:hidden;z-index:2}
+.k-patch{position:absolute;left:0;width:100%;top:88.4%;height:.46%;background:#191b31}
+.k-dash{position:absolute;left:-12%;width:112%;top:88.46%;height:.34%;background:repeating-linear-gradient(90deg,rgba(236,186,122,.8) 0 4.6%,transparent 4.6% 9.2%);animation:kdm 1.5s linear infinite}
+@keyframes kdm{from{transform:translateX(0)}to{transform:translateX(9.2%)}}
+.k-dash.n{top:92.6%;height:.28%;opacity:.5;background:repeating-linear-gradient(90deg,rgba(236,186,122,.8) 0 2.5%,transparent 2.5% 5%);animation:kdm2 .8s linear infinite}
+@keyframes kdm2{from{transform:translateX(0)}to{transform:translateX(5%)}}
+.k-glint{position:absolute;left:0;width:100%;top:80.8%;height:4%;overflow:hidden;mix-blend-mode:screen}
+.k-glint::before,.k-shine::before{content:"";position:absolute;top:0;bottom:0;left:0;width:14%;background:linear-gradient(90deg,transparent,rgba(255,236,190,.65),transparent);animation:kgl 3.6s linear infinite}
+@keyframes kgl{from{transform:translateX(-120%)}to{transform:translateX(780%)}}
+.k-trail{position:absolute;height:.36%;width:9%;background:linear-gradient(90deg,transparent,rgba(255,238,200,.95));filter:blur(.7px);animation:ktr var(--d,2.6s) linear var(--s,0s) infinite}
+@keyframes ktr{from{transform:translateX(-160%)}to{transform:translateX(1250%)}}
+.k-bus{position:absolute;left:31%;top:72.8%;width:26%;height:19%;overflow:hidden;z-index:4;
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(180deg,transparent,#000 16%,#000 100%);
+ mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(180deg,transparent,#000 16%,#000 100%);
+ -webkit-mask-composite:source-in;mask-composite:intersect;animation:kbob 1.1s ease-in-out infinite alternate}
+.k-bus img{position:absolute;width:384.6%;height:526%;left:-119.2%;top:-383.2%}
+@keyframes kbob{from{transform:translateY(0)}to{transform:translateY(.16%)}}
+.k-pt{position:absolute;z-index:5;top:88.4%;height:.46%;background:#191b31}
+.k-wh{position:absolute;width:2.5%;aspect-ratio:1;z-index:6;transform:translate(-50%,-50%);animation:kspin .5s linear infinite}
+.k-wh svg{display:block;width:100%;height:100%}
+@keyframes kspin{to{transform:translate(-50%,-50%) rotate(-360deg)}}
+.k-beam{position:absolute;z-index:7;left:8%;width:24.4%;top:80.5%;height:9.5%;mix-blend-mode:screen;background:linear-gradient(270deg,rgba(255,226,160,.55),rgba(255,226,160,0));clip-path:polygon(100% 38%,0 0,0 100%,100% 62%);animation:kflick 3.2s ease-in-out infinite}
+.k-hl{position:absolute;z-index:7;left:31.4%;top:85.4%;width:3.2%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,244,210,.95),rgba(255,214,130,.35) 40%,transparent 70%);mix-blend-mode:screen;animation:kflick 3.2s ease-in-out infinite}
+@keyframes kflick{0%,100%{opacity:.85}30%{opacity:.7}50%{opacity:1}}
+.k-lamp{position:absolute;z-index:8;top:66%;height:30%;width:34%;left:0;mix-blend-mode:screen;background:linear-gradient(90deg,transparent,rgba(255,205,120,.3) 50%,transparent);animation:klp 5.5s cubic-bezier(.3,.1,.5,1) 1.2s infinite}
+@keyframes klp{from{transform:translateX(-110%)}to{transform:translateX(330%)}}
+.k-shine{position:absolute;z-index:3;left:0;width:100%;top:92%;height:2.2%;overflow:hidden;mix-blend-mode:screen}
+.k-tw{position:absolute;width:.32%;aspect-ratio:1;background:#FFE9B0;box-shadow:0 0 6px 1px rgba(255,214,120,.8);opacity:0;animation:ktw var(--d,4s) ease-in-out var(--s,0s) infinite}
+@keyframes ktw{0%,100%{opacity:0}45%,55%{opacity:var(--o,.9)}}
+.k-grade{position:absolute;inset:0;z-index:9;background:#04051c;mix-blend-mode:multiply;opacity:.22;pointer-events:none}
+.k-vig{position:absolute;inset:0;z-index:10;pointer-events:none;background:radial-gradient(120% 90% at 42% 60%,transparent 55%,rgba(2,3,14,.6) 100%)}
+.k-scrim{position:absolute;inset:0;z-index:11;pointer-events:none;background:linear-gradient(270deg,rgba(8,8,28,.82) 0%,rgba(8,8,28,.5) 36%,rgba(8,8,28,0) 62%)}
+.ride-w.k-off .k-scene *{animation-play-state:paused!important}
+html.kp-app[data-page=media] .k-scene{display:none!important}
+@media(max-width:700px){.k-scrim{background:linear-gradient(180deg,rgba(8,8,28,.9) 0%,rgba(8,8,28,.6) 45%,rgba(8,8,28,0) 72%)}.ride-w.k-ok .ride-t{align-content:start;padding-top:26px}}
+@media(prefers-reduced-motion:reduce){.k-scene *{animation:none!important}}
 </style>
 <div class="ride"><div class="w">
-  <div class="ride-w"><div class="sun"></div><div class="lay a"></div><div class="lay b"></div><div class="lay c"></div><div class="lay d"></div>
+  <div class="ride-w"><div class="k-scene" id="kScene" aria-hidden="true"></div><div class="sun"></div><div class="lay a"></div><div class="lay b"></div><div class="lay c"></div><div class="lay d"></div>
     <div class="ride-t"><small>المركز الإعلامي</small><h1>خط <em>الإعلام</em></h1><p>اجلس بجانب النافذة. ثماني محطات تمر بك على أخبار KPTC وصورها ومطبوعاتها وتاريخها.</p>
       <div class="ride-a"><button class="btn y" type="button" id="goStart">ابدأ الرحلة</button><button class="btn o" type="button" id="goAuto">رحلة تلقائية</button></div></div></div>
   <div class="led"><span id="ledNext">المحطة القادمة: الأخبار</span><span id="ledTime"></span></div>
@@ -298,5 +346,27 @@ main{background:var(--kp-paper)}
   $('autoStop').onclick = stopAuto; ['wheel','touchstart','keydown'].forEach(function(v){ window.addEventListener(v, stopAuto, {passive:true}); });
   setInterval(function(){ $('ledTime').textContent = new Date().toLocaleTimeString('ar-KW', {hour:'2-digit', minute:'2-digit'}); }, 1000);
   K.onChange(render); render(); onScroll();
+})();
+</script>
+
+<script>
+(function(){
+var w=document.querySelector('.ride-w'),sc=document.getElementById('kScene');if(!w||!sc)return;
+var SRC='../assets/kuwait-night.jpg',I='<img src="'+SRC+'" alt="" draggable="false">',r=function(a,b){return a+Math.random()*(b-a)};
+function WH(x){return '<div class="k-wh" style="left:'+x+'%;top:86.82%"><svg viewBox="0 0 100 100"><g stroke="rgba(52,32,8,.55)" stroke-width="7" stroke-linecap="round"><path d="M50 14v72M14 50h72M24 24l52 52M76 24L24 76"/></g><circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,214,140,.25)" stroke-width="5"/></svg></div>'}
+var im=new Image();
+im.onload=function(){
+  var tr='',y=[75.8,77.6,79,76.6];for(var i=0;i<6;i++)tr+='<i class="k-trail" style="top:'+y[i%4]+'%;--d:'+r(1.7,3.4).toFixed(1)+'s;--s:'+(-r(0,3)).toFixed(1)+'s"></i>';
+  var tw='';try{var c=document.createElement('canvas');c.width=408;c.height=184;var x=c.getContext('2d');x.drawImage(im,0,0,408,184);var d=x.getImageData(0,0,408,184).data,n=46,t=0;
+    while(n>0&&t++<4000){var px=Math.floor(r(0,408)),py=Math.floor(r(60,136)),o=(py*408+px)*4;if(d[o]*.3+d[o+1]*.59+d[o+2]*.11>120){n--;tw+='<i class="k-tw" style="left:'+(px/4.08).toFixed(2)+'%;top:'+(py/1.84).toFixed(2)+'%;--d:'+r(2.8,6).toFixed(1)+'s;--s:'+(-r(0,6)).toFixed(1)+'s;--o:'+r(.5,1).toFixed(2)+'"></i>'}}}catch(e){}
+  sc.innerHTML='<div class="k-plate"><div class="k-l">'+
+    '<div class="k-sky"><div class="k-skyin">'+I+'<div class="k-l" style="z-index:2">'+tw+'</div></div></div>'+
+    '<div class="k-road">'+I+'<div class="k-patch"></div><i class="k-dash"></i><i class="k-dash n"></i><div class="k-glint"></div>'+tr+'</div>'+
+    '<div class="k-bus">'+I+'</div><i class="k-pt" style="left:31.1%;width:6.4%"></i><i class="k-pt" style="left:39.95%;width:9.7%"></i><i class="k-pt" style="left:52.1%;width:6.7%"></i>'+
+    WH(38.73)+WH(50.74)+'<i class="k-beam"></i><i class="k-hl"></i><div class="k-shine"></div><i class="k-lamp"></i><div class="k-grade"></div></div></div><div class="k-vig"></div><div class="k-scrim"></div>';
+  w.classList.add('k-ok');
+};
+im.src=SRC;
+if('IntersectionObserver' in window)new IntersectionObserver(function(e){w.classList.toggle('k-off',!e[0].isIntersecting)}).observe(w);
 })();
 </script>

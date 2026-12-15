@@ -2018,7 +2018,7 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
 (function(){
   var K = KPTC, $ = function(i){ return document.getElementById(i); }, E = K.esc, tab = 'overview';
   function flash(t){ var x = $('flash'); x.textContent = t; x.classList.add('on'); clearTimeout(flash.t); flash.t = setTimeout(function(){ x.classList.remove('on'); }, 2400); }
-  var PAGES = [['home','الصفحة الرئيسية','واجهة الزوار'],['routes','الخطوط والمسارات','البحث والخريطة'],['subs','الاشتراكات والتذاكر','الباقات والدفع'],['umrah','رحلات العمرة','الحجز والمقاعد'],['vip','باصات VIP والتأجير','الحجز والمعاينة'],['winch','الونش','طلب وتتبع وأسعار'],['workshop','ورشة التصليح','حجز الموعد'],['lost','المفقودات','البلاغات'],['ads','الإعلان على الحافلات','باقات المعلنين'],['reclient','مساحات للإيجار','العقارات للزوار'],['assistant','كابتن K','كابتن K'],['media','المركز الإعلامي','الأخبار والصور'],['tenders','المناقصات','الفرص المطروحة'],['careers','الوظائف','الشواغر والتقديم'],['account','حسابي والمحفظة','تسجيل العملاء'],['tenant','بوابة المستأجر','المستأجرون الحاليون'],['portal','بوابة الموظفين','الدخول الوظيفي'],['pdi','فحص PDI','الإدارة الهندسية'],['board','مجلس الإدارة','أعضاء المجلس والإدارة التنفيذية'],['org','الهيكل التنظيمي','خريطة الإدارات']];
+  var PAGES = [['home','الصفحة الرئيسية','واجهة الزوار'],['routes','الخطوط والمسارات','البحث والخريطة'],['subs','الاشتراكات والتذاكر','الباقات والدفع'],['umrah','رحلات العمرة','الحجز والمقاعد'],['vip','باصات VIP والتأجير','الحجز والمعاينة'],['winch','الونش والورشة','الطلبات الطارئة'],['lost','المفقودات','البلاغات'],['ads','الإعلان على الحافلات','باقات المعلنين'],['reclient','مساحات للإيجار','العقارات للزوار'],['assistant','كابتن K','كابتن K'],['media','المركز الإعلامي','الأخبار والصور'],['tenders','المناقصات','الفرص المطروحة'],['careers','الوظائف','الشواغر والتقديم'],['account','حسابي والمحفظة','تسجيل العملاء'],['tenant','بوابة المستأجر','المستأجرون الحاليون'],['portal','بوابة الموظفين','الدخول الوظيفي'],['pdi','فحص PDI','الإدارة الهندسية'],['board','مجلس الإدارة','أعضاء المجلس والإدارة التنفيذية'],['org','الهيكل التنظيمي','خريطة الإدارات']];
   var TABS = {
     pages:['استوديو الصفحات','لكل صفحة: الحالة (ظاهرة، صيانة، مخفية)، مكانها وترتيبها في القائمة، اسمها وشارتها، وجدولة ظهورها. المعاينة على اليسار تتحدث فوراً.'],
     sections:['أقسام الصفحات','لوحة واحدة لكل صفحات الموقع: اختر الصفحة، وشغّل أو أوقف أي قسم منها. تُرى النتيجة في المعاينة فوراً.'],
@@ -2031,7 +2031,7 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
     bookings:['الحجوزات والطلبات','كل ما يحجزه العملاء من صفحات الخدمات، مع تغيير الحالة.'],
     log:['سجل النشاط','آخر ما حدث في الموقع.']
   };
-  var NAVABLE = ['routes','subs','umrah','vip','winch','workshop','ads','reclient'], selPg = 'home', openPg = '', dev = 'desk';
+  var NAVABLE = ['routes','subs','umrah','vip','winch','ads','reclient'], selPg = 'home', openPg = '', dev = 'desk';
   var HOME = [['ticker','الشريط المتحرك','رسائل تمر أعلى الصفحة'],['tasks','المهام السريعة','أربع بطاقات تحت الواجهة'],['facts','خط الأرقام','نحرّك الكويت منذ...'],['services','خريطة الخدمات','الخطوط الأربعة'],['calc','حاسبة التوفير','مقارنة التذاكر بالبطاقة'],['fares','جدول الاشتراكات','بطاقة التوفير'],['steps','ثلاث خطوات','كيف تبدأ'],['umrah','شريط العمرة','الأسعار والمدة'],['sos','شريط الونش','الطوارئ'],['biz','قسم الأعمال','العقارات والإعلان'],['app','قسم التطبيق','الهاتف والمتاجر'],['close','الدعوة الختامية','الشريط الأصفر'],['contact','تواصل معنا','الخط الساخن والعنوان']];
   var LINKS = [['KPTC_Routes.html','الخطوط'],['KPTC_Subscriptions.html','الاشتراكات'],['KPTC_Umrah.html','العمرة'],['KPTC_VIP.html','VIP'],['KPTC_Winch.html','الونش'],['KPTC_Media.html','المركز الإعلامي'],['KPTC_Tenders.html','المناقصات'],['KPTC_Careers.html','الوظائف']];
   function preview(){ return '<aside class="pv-slot" id="pvSlot"></aside>'; }
@@ -2061,8 +2061,8 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
     n.innerHTML = '<b>ما الذي تغيّر</b>' + d.kpSpot.slice(0, 5).map(function(x){ return '<span class="k-' + E(x.k) + '"><i>' + (W[x.k] || 'تغيّر') + '</i>' + E(x.n) + '</span>'; }).join('');
     n.classList.add('on'); clearTimeout(pvTm); pvTm = setTimeout(function(){ n.classList.remove('on'); }, 6000);
   });
-  var GROUPS = [['نظرة عامة',['overview','desk','reports']],['الموقع',['pages','sections','editor','vipimg','general','sched']],['المحتوى',['news','tenders','jobs']],['التسويق والمحتوى',['writer','marketing']],['العملاء والعمليات',['wallets','bookings','found']],['الموظفون والبوابة',['intranet','benefits','occasions','org']],['الحسابات والأمان',['accounts','roles','log']],['تطبيقات مرتبطة',['apps']]];
-  var NEED = {org:['org.manage'], writer:['site.marketing'], marketing:['site.marketing'], overview:[], reports:['ops.bookings','admin.accounts','admin.log'], apps:[], accounts:['admin.accounts','admin.staff'], found:['ops.bookings'], desk:[], intranet:['portal.admin'], pages:['site.pages'], sections:['site.elements'], editor:['site.texts','site.elements'], vipimg:['site.texts','site.elements'], home:['site.home'], general:['site.home','admin.backup'], sched:['site.sched'], news:['site.news'], tenders:['site.tenders'], jobs:['site.jobs'], wallets:['ops.wallets'], bookings:['ops.bookings'], staff:['admin.staff'], roles:['admin.roles'], benefits:['benefits.manage','benefits.claims'], occasions:['occasions.moderate','occasions.post'], log:['admin.log']};
+  var GROUPS = [['نظرة عامة',['overview','desk','reports']],['الموقع',['pages','sections','editor','general','sched']],['المحتوى',['news','tenders','jobs']],['التسويق والمحتوى',['writer','marketing']],['العملاء والعمليات',['wallets','bookings','found']],['الموظفون والبوابة',['intranet','benefits','occasions','org']],['الحسابات والأمان',['accounts','roles','log']],['تطبيقات مرتبطة',['apps']]];
+  var NEED = {org:['org.manage'], writer:['site.marketing'], marketing:['site.marketing'], overview:[], reports:['ops.bookings','admin.accounts','admin.log'], apps:[], accounts:['admin.accounts','admin.staff'], found:['ops.bookings'], desk:[], intranet:['portal.admin'], pages:['site.pages'], sections:['site.elements'], editor:['site.texts','site.elements'], home:['site.home'], general:['site.home','admin.backup'], sched:['site.sched'], news:['site.news'], tenders:['site.tenders'], jobs:['site.jobs'], wallets:['ops.wallets'], bookings:['ops.bookings'], staff:['admin.staff'], roles:['admin.roles'], benefits:['benefits.manage','benefits.claims'], occasions:['occasions.moderate','occasions.post'], log:['admin.log']};
   function allow(k){ var u = K.staffUser(); if (!u || !TABS[k] || !V[k] || !K.can('studio.access', u)) return false;
     if (!NEED[k].length && k !== 'desk') return true;
     if (k === 'desk') return K.can('admin.sections', u) || K.db().sections.some(function(x){ return x.owner === u.id || (x.team || []).indexOf(u.id) > -1; });
@@ -2244,7 +2244,6 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
   };
   function render(){
     if (!K.staffUser()){ document.body.classList.add('gated'); if (window.KPStudioGate) window.KPStudioGate(); return; } document.body.classList.remove('gated');
-    if (tab === 'editor' && window.KPStudio && KPStudio.edHold && KPStudio.edHold() && $('xeI')){ KPStudio.edLight(); return; }
     if (tab === 'home'){ tab = 'sections'; selPg = 'home'; } if (tab === 'org') selPg = 'org';
     (function(){ var was = !!K.orgEditing; K.orgEditing = tab === 'org'; try { if (K.orgEditing) sessionStorage.setItem('kptc.pvDraft', '1'); else sessionStorage.removeItem('kptc.pvDraft'); } catch(x){} if (was !== K.orgEditing) setTimeout(function(){ var f = $('pvF'); if (f && f.contentWindow) try { f.contentWindow.postMessage({kpRedraw: 1}, '*'); } catch(x){} }, 700); })();
     if (!allow(tab)){ var first = null; GROUPS.forEach(function(g){ g[1].forEach(function(k){ if (!first && allow(k)) first = k; }); }); if (!first){ nav(); $('hT').textContent = 'لا صلاحية'; $('hD').textContent = 'مركز التحكم محصور بمسؤول النظام ومدير النظام. إن احتجت دخوله فاطلب من مسؤول النظام منح حسابك صلاحية «دخول مركز التحكم».'; $('hA').innerHTML = '<a class="btn o" href="KPTC_Portal.html">بوابة الموظفين</a>'; $('view').innerHTML = ''; return; } tab = first; }
@@ -2428,56 +2427,6 @@ body.gated .gate{display:grid}
 .cd .a{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .th{border:1px solid var(--kp-line);border-radius:6px;padding:8px 10px;background:var(--kp-paper-2);font-size:12.5px;display:grid;gap:4px}
 .th div b{color:var(--kp-indigo)}
-
-.xe{display:grid;gap:10px}
-.xe-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border:1px solid var(--kp-line);border-radius:8px;padding:8px 10px}
-.xe-top select{border:1.5px solid var(--kp-line-2);border-radius:6px;padding:7px 10px;font:600 13.5px var(--f-body);background:#fff;min-height:38px;max-width:46vw}
-.xe-sp{flex:1}
-.xe-seg{display:inline-flex;border:1.5px solid var(--kp-line-2);border-radius:6px;overflow:hidden}
-.xe-seg button{border:0;background:#fff;padding:7px 12px;font:600 13px var(--f-body);cursor:pointer;color:var(--kp-ink);min-height:36px}
-.xe-seg button[aria-pressed=true]{background:var(--kp-ink);color:var(--kp-sign)}
-.xe-b{border:1.5px solid var(--kp-line-2);background:#fff;border-radius:6px;padding:7px 12px;font:600 13px var(--f-body);cursor:pointer;color:var(--kp-ink);display:inline-flex;align-items:center;gap:6px;min-height:38px;justify-content:center}
-.xe-b:hover:not(:disabled){border-color:var(--kp-ink)}.xe-b:disabled{opacity:.4;cursor:not-allowed}.xe-b.sm{min-height:30px;padding:3px 10px;font-size:12px}.xe-b.on{background:var(--kp-ink);color:var(--kp-sign);border-color:var(--kp-ink)}
-.xe-i{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.xe-n{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--kp-sign);color:var(--kp-ink);font:700 11.5px var(--f-display);padding:0 6px}
-.xe.nt .xe-body{grid-template-columns:minmax(0,1fr) 300px}.xe.nt .xe-tree{display:none}.xe-body{display:grid;grid-template-columns:250px minmax(0,1fr) 300px;gap:10px;align-items:start}
-.xe-body .ed-f{height:76vh;min-height:420px}
-.xe-tree,.xe-ins{background:#fff;border:1px solid var(--kp-line);border-radius:8px;height:76vh;min-height:420px;display:flex;flex-direction:column;overflow:hidden}
-.xe-ins{overflow:auto;display:block}
-.xe-srch{display:flex;gap:8px;align-items:center;margin:10px 10px 6px;border:2px solid var(--kp-indigo);border-radius:8px;padding:0 10px;color:var(--kp-indigo)}
-.xe-srch input{border:0;outline:0;flex:1;min-height:40px;font:500 14px var(--f-body);background:none;min-width:0}
-.xe-chips{display:flex;gap:5px;flex-wrap:wrap;padding:0 10px 8px;border-bottom:1px solid var(--kp-line)}
-.xe-chips button{border:1.5px solid var(--kp-line-2);background:#fff;border-radius:14px;padding:3px 11px;font:600 12px var(--f-body);cursor:pointer;min-height:28px}
-.xe-chips button[aria-pressed=true]{background:var(--kp-ink);color:var(--kp-sign);border-color:var(--kp-ink)}
-.xe-list{overflow:auto;flex:1;padding:6px}
-.xe-g{margin-bottom:4px}
-.xe-r{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:13px;min-height:34px}
-.xe-r:hover{background:var(--kp-paper-2)}.xe-r.on{background:#EDE9FF;box-shadow:inset 3px 0 0 var(--kp-sign)}
-.xe-sec{font-weight:700;color:var(--kp-indigo)}.xe-it{margin-inline-start:16px;color:var(--kp-ink)}
-.xe-r span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xe-r .xe-i{color:var(--kp-muted)}
-.xe-r.off span{text-decoration:line-through;color:var(--kp-muted)}
-.xe-dot{width:8px;height:8px;border-radius:50%;background:var(--kp-sign);border:1.5px solid var(--kp-ink);flex:none}
-.xe-eye{border:0;background:none;cursor:pointer;color:var(--kp-muted);padding:4px;border-radius:5px;display:grid;place-items:center}.xe-eye:hover{background:var(--kp-line)}
-.xe-emp{text-align:center;color:var(--kp-muted);padding:26px 14px;font-size:13px;line-height:1.8}.xe-emp .xe-i{width:30px;height:30px;color:var(--kp-indigo)}
-.xe-tip{margin-top:10px;font-size:12px;background:var(--kp-paper-2);border-radius:6px;padding:6px 10px}
-.xe-tabs{display:flex;border-bottom:1px solid var(--kp-line);position:sticky;top:0;background:#fff;z-index:2}
-.xe-tabs button{flex:1;border:0;background:none;padding:10px 4px;font:600 12.5px var(--f-body);cursor:pointer;color:var(--kp-muted);border-bottom:3px solid transparent;min-height:42px}
-.xe-tabs button[aria-pressed=true]{color:var(--kp-ink);border-bottom-color:var(--kp-sign)}
-.xe-ins,.xe-f,.xe-f h4,.xe-f b,.xe-ch b,.xe-chk,.xe-f label{color:var(--kp-ink)}.xe-f h5{color:var(--kp-indigo)}.xe-f{padding:14px;display:grid;gap:10px}.xe-f h4{font-size:14.5px;display:flex;gap:8px;align-items:center}.xe-f h5{font-size:12.5px;color:var(--kp-indigo);margin-top:6px}
-.xe-m{font-size:12px;color:var(--kp-muted)}.xe-orig{font-size:12px;background:var(--kp-paper-2);border-radius:6px;padding:6px 10px;color:var(--kp-muted)}
-.xe-f textarea,.xe-f input[type=text]{width:100%;border:1.5px solid var(--kp-line-2);border-radius:6px;padding:8px 10px;font:500 14px var(--f-body);min-height:42px;resize:vertical;box-sizing:border-box}
-.xe-f textarea:focus,.xe-f input[type=text]:focus{outline:0;border-color:var(--kp-indigo);box-shadow:0 0 0 3px rgba(46,44,120,.14)}
-.xe-chk{display:flex;gap:8px;align-items:center;font:600 13px var(--f-body);cursor:pointer}.xe-chk input{width:17px;height:17px;accent-color:#2E2C78}
-.xe-row{display:flex;gap:8px;flex-wrap:wrap}
-.xe-pv{height:110px;border-radius:8px;background:#e4e5ef center/cover no-repeat;border:1px solid var(--kp-line)}
-.xe-lib{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.xe-lib button,.xe-lt{aspect-ratio:3/2;border:2px solid var(--kp-line-2);border-radius:6px;padding:0;background:center/cover;cursor:pointer;position:relative;min-height:34px;overflow:hidden}
-.xe-lib button[aria-pressed=true]{border-color:var(--kp-sign);box-shadow:0 0 0 2px var(--kp-indigo)}
-.xe-lt img{width:100%;height:100%;object-fit:cover;display:block}.xe-lt input{position:absolute;top:2px;inset-inline-start:2px;width:16px;height:16px;accent-color:#2E2C78}.xe-lt.off img{opacity:.3}
-.xe-chl{display:grid;gap:0;border:1px solid var(--kp-line);border-radius:6px;overflow:hidden}
-.xe-ch{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--kp-line)}.xe-ch:last-child{border:0}.xe-ch div{min-width:0}.xe-ch b{display:block;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xe-ch small{color:var(--kp-muted);font-size:11.5px}
-.xe-opts{display:grid;gap:6px}.xe-o{display:flex;gap:6px;align-items:center}.xe-o input{flex:1}.xe-o.off input{text-decoration:line-through;opacity:.55}.xe-o.add span{flex:1;font:600 13px var(--f-body);background:var(--kp-paper-2);border-radius:6px;padding:8px 10px}.xe-o small{color:var(--kp-muted);font-size:11px}
-@media(max-width:1180px){.xe-body{grid-template-columns:1fr}.xe-body .ed-f{order:1;height:62vh}.xe-ins{order:2;height:auto;max-height:none;min-height:0}.xe-tree{order:3;height:auto;max-height:360px;min-height:0}}
 @media(max-width:1000px){.ed{grid-template-columns:1fr}}
 </style>
 <div class="gate" id="gate"><div>
@@ -2499,173 +2448,30 @@ body.gated .gate{display:grid}
   $('gF').addEventListener('submit', function(e){ e.preventDefault(); var r = K.staffLogin($('gF').elements.i.value, $('gF').elements.p.value); $('gE').textContent = r.error || ''; if (!r.error) flash('مرحباً ' + r.user.name); });
 
   /* ---- visual editor: texts and elements of any page ---- */
-  var ALL = [['home','الرئيسية'],['routes','الخطوط'],['subs','الاشتراكات'],['umrah','العمرة'],['vip','VIP'],['winch','الونش'],['workshop','الورشة'],['ads','الإعلانات'],['reclient','العقارات'],['lost','المفقودات'],['assistant','كابتن K'],['account','حسابي'],['media','المركز الإعلامي'],['tenders','المناقصات'],['careers','الوظائف'],['pdi','فحص PDI'],['board','مجلس الإدارة'],['org','الهيكل التنظيمي'],['portal','بوابة الموظفين']];
-  var edPg = 'home', edDev = window.innerWidth < 700 ? 'mob' : 'desk', edMode = 'edit', edKeep = null; X.editPage = function(p){ edPg = p; };
-  /* ---- the visual editor: outline + live page + inspector, with search, undo and a change list ---- */
-  var XE = {secs: null, sel: null, q: '', kind: 'all', tab: 'ins', hist: null, hi: 0, restoring: false, loadedPg: ''};
-  var LIB = [['coach-1','حافلة: الجانب'],['coach-2','حافلة: الخلف'],['coach-3','حافلة: الواجهة'],['coach-door','حافلة: الباب'],['coach-interior','حافلة: المقصورة'],['kbus-fleet','أسطول KPTC'],['kbus-street','حافلة في الشارع'],['kbus-side','حافلة: جانبية'],['kbus-depot','المرآب'],['kbus-ev','حافلة كهربائية'],['hq','المقر الرئيسي'],['kptc-classic','حافلة كلاسيكية'],['tow-1','ونش 1'],['tow-2','ونش 2'],['school-bus','حافلة مدرسية']];
-  var KIND = {text: 'نص', image: 'صورة', field: 'حقل', section: 'قسم', other: 'عنصر'};
-  var CFG0 = {txt: 1, all: 1, ph: 1, req: 1, opt: 1, img: 1, lib: 1, up: 1, hide: 1, libOff: []};
-  function cfg(){ var c = K.site().edCfg || {}, o = {}, k; for (k in CFG0) o[k] = c[k] !== undefined ? c[k] : CFG0[k]; return o; }
-  var XI = {x: '<path d="M6 6l12 12M18 6L6 18"/>', text: '<path d="M5 6h14M12 6v13M9 19h6"/>', image: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/>', section: '<rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/>', field: '<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h5"/>', other: '<rect x="4" y="4" width="16" height="16" rx="2"/>', eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', eyeoff: '<path d="M3 3l18 18M10.6 5.1A10 10 0 0112 5c6 0 10 7 10 7a17 17 0 01-3.2 3.9M6.6 6.7C3.7 8.6 2 12 2 12s4 7 10 7c1.6 0 3-.4 4.3-1M9.9 9.9a3 3 0 004.2 4.2"/>', undo: '<path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/>', redo: '<path d="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3"/>', list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', cursor: '<path d="M5 3l14 7-6 2-2 6z"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>', up: '<path d="M12 19V5M5 12l7-7 7 7"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', reset: '<path d="M3 12a9 9 0 109-9M3 4v5h5"/>'};
-  function xi(n){ return '<svg class="xe-i" viewBox="0 0 24 24" aria-hidden="true">' + XI[n] + '</svg>'; }
-  function xS(){ var S = K.site(); S.options = S.options || {}; S.texts = S.texts || {}; S.hidden = S.hidden || {}; S.required = S.required || {}; S.media = S.media || {}; S.media.imgs = S.media.imgs || {}; S.hiddenLabels = S.hiddenLabels || {}; return S; }
-  function snap(){ var S = K.site(); return JSON.stringify([S.texts || {}, S.hidden || {}, S.required || {}, (S.media || {}).imgs || {}, S.hiddenLabels || {}, S.options || {}]); }
-  function xeHist(){ var sn = snap(); if (!XE.hist){ XE.hist = [sn]; XE.hi = 0; return; } if (XE.restoring || sn === XE.hist[XE.hi]) return; XE.hist = XE.hist.slice(0, XE.hi + 1); XE.hist.push(sn); XE.hi = XE.hist.length - 1; if (XE.hist.length > 80){ XE.hist.shift(); XE.hi--; } }
-  function xeGo(i){ if (i < 0 || i >= XE.hist.length) return; var v = JSON.parse(XE.hist[i]), S = xS(); XE.hi = i; XE.restoring = true; S.texts = v[0]; S.hidden = v[1]; S.required = v[2]; S.media.imgs = v[3]; S.hiddenLabels = v[4]; S.options = v[5] || {}; K.save(); XE.restoring = false; flash(i < XE.hist.length - 1 ? 'تم التراجع.' : 'تمت الإعادة.'); }
-  function nChanges(){ var S = K.site(), c = 0, k; for (k in (S.texts || {})) c += Object.keys(S.texts[k]).length; for (k in (S.hidden || {})) c += S.hidden[k].length; for (k in (S.required || {})) c += Object.keys(S.required[k]).length; for (k in ((S.media || {}).imgs || {})) c += Object.keys(S.media.imgs[k]).length; for (k in (S.options || {})) c += Object.keys(S.options[k]).length; return c; }
-  T.editor = ['المحرر المرئي', 'اضغط أي شيء في الصفحة، أو اختره من القائمة، أو ابحث عنه بالاسم: عدّل النص، بدّل الصورة، أخفِ القسم، أو غيّر إلزامية الحقل. كل تغيير يظهر فوراً ويمكن التراجع عنه.'];
+  var ALL = [['home','الرئيسية'],['routes','الخطوط'],['subs','الاشتراكات'],['umrah','العمرة'],['vip','VIP'],['winch','الونش'],['ads','الإعلانات'],['reclient','العقارات'],['lost','المفقودات'],['assistant','كابتن K'],['account','حسابي'],['media','المركز الإعلامي'],['tenders','المناقصات'],['careers','الوظائف'],['pdi','فحص PDI'],['board','مجلس الإدارة'],['org','الهيكل التنظيمي'],['portal','بوابة الموظفين']];
+  var edPg = 'home', edDev = 'desk', edMode = 'edit', edKeep = null; X.editPage = function(p){ edPg = p; };
+  T.editor = ['المحرر المرئي', 'افتح أي صفحة واضغط على أي نص أو حقل أو عنصر: عدّل النص، غيّر النص الإرشادي للحقل، أو أخفِ العنصر عن الزوار. يعمل على كل الصفحات الحالية وأي صفحة تُضاف لاحقاً.'];
   V.editor = function(){
-    $('hA').innerHTML = '';
-    var okP = K.pagesFor(), LIST = okP ? ALL.filter(function(p){ return okP.indexOf(p[0]) > -1; }) : ALL;
-    if (LIST.length && !LIST.some(function(p){ return p[0] === edPg; })) edPg = LIST[0][0];
-    var seg = function(act, cur, arr){ return '<span class="xe-seg">' + arr.map(function(a){ return '<button type="button" data-act="' + act + '" data-v="' + a[0] + '" aria-pressed="' + (cur === a[0]) + '">' + a[1] + '</button>'; }).join('') + '</span>'; };
-    return '<div class="xe' + (XE.wide ? ' nt' : '') + '"><div class="xe-top"><select id="xePg" aria-label="الصفحة">' + LIST.map(function(p){ return '<option value="' + p[0] + '"' + (p[0] === edPg ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select>' +
-      seg('edmode', edMode, [['edit', 'تحرير'], ['browse', 'معاينة كزائر']]) + seg('eddev', edDev, [['desk', 'حاسوب'], ['mob', 'جوال']]) + '<span class="xe-sp"></span>' +
-      '<button type="button" class="xe-b" data-xe="undo" id="xeU" aria-label="تراجع">' + xi('undo') + '</button><button type="button" class="xe-b" data-xe="redo" id="xeR" aria-label="إعادة">' + xi('redo') + '</button>' +
-      '<button type="button" class="xe-b" data-xe="tab" data-v="chg" id="xeCt">' + xi('list') + ' التغييرات <span class="xe-n" id="xeN">0</span></button>' +
-      '<button type="button" class="xe-b" data-xe="wide" aria-pressed="' + !!XE.wide + '" title="إخفاء القائمة لتكبير الصفحة">' + xi('section') + ' ' + (XE.wide ? 'إظهار القائمة' : 'تكبير الصفحة') + '</button><button type="button" class="xe-b" data-xe="tab" data-v="cfg" aria-label="ما يظهر عند الضغط">' + xi('gear') + '</button></div>' +
-      '<div class="xe-body"><aside class="xe-tree"><div class="xe-srch">' + xi('search') + '<input type="text" id="xeQ" placeholder="ابحث: رقم، عنوان، صورة، حقل…" autocomplete="off" aria-label="بحث في عناصر الصفحة"></div><div class="xe-chips" id="xeK"></div><div class="xe-list" id="xeT"></div></aside>' +
-      '<div class="ed-f xe-cv" id="edB"></div><aside class="xe-ins" id="xeI"></aside></div></div>';
+    var S = K.site(), tx = S.texts || {}, hd = S.hidden || {}, n = function(p){ return Object.keys(tx[p] || {}).length + (hd[p] || []).length; };
+    $('hA').innerHTML = '<span class="st3 edm"><button data-act="edmode" data-v="edit" class="' + (edMode === 'edit' ? 'on' : '') + '">تحرير</button><button data-act="edmode" data-v="browse" class="' + (edMode === 'browse' ? 'on' : '') + '">تصفّح</button></span> ' + '<span class="st3"><button data-act="eddev" data-v="desk" class="' + (edDev === 'desk' ? 'on' : '') + '" style="' + (edDev === 'desk' ? 'background:var(--kp-ink);color:var(--kp-sign)' : '') + '">حاسوب</button><button data-act="eddev" data-v="mob" style="' + (edDev === 'mob' ? 'background:var(--kp-ink);color:var(--kp-sign)' : '') + '">جوال</button></span>';
+    function texts(scope, title){ var m = tx[scope] || {}, ks = Object.keys(m); return '<div class="cl"><h4>' + title + '<span class="num">' + ks.length + '</span></h4>' + (ks.length ? ks.map(function(k){ return '<div class="it"><div><s>' + E(k.replace(/^ph:/, 'حقل: ')) + '</s><b>' + E(m[k]) + '</b></div><button class="btn o" data-act="txdel" data-id="' + scope + '" data-k="' + E(k) + '">استرجاع</button></div>'; }).join('') : '<div class="empty">لا نصوص معدّلة.</div>') + '</div>'; }
+    var hl = hd[edPg] || [];
+    var okP = K.pagesFor(); var LIST = okP ? ALL.filter(function(p){ return okP.indexOf(p[0]) > -1; }) : ALL; if (LIST.length && !LIST.some(function(p){ return p[0] === edPg; })) edPg = LIST[0][0];
+    return '<div class="chips">' + LIST.map(function(p){ return '<button data-act="edpg" data-id="' + p[0] + '" class="' + (p[0] === edPg ? 'on' : '') + '">' + p[1] + (n(p[0]) ? '<em class="num">' + n(p[0]) + '</em>' : '') + '</button>'; }).join('') + '</div>' +
+      '<div class="ed"><div class="ed-f" id="edB"></div><div>' + texts(edPg, 'نصوص هذه الصفحة') + texts('*', 'نصوص مشتركة بين كل الصفحات') +
+      '<div class="cl"><h4>حقول عُدِّلت إلزاميتها<span class="num">' + Object.keys((S.required || {})[edPg] || {}).length + '</span></h4>' + (Object.keys((S.required || {})[edPg] || {}).length ? Object.keys(S.required[edPg]).map(function(k){ return '<div class="it"><div><s>' + E(k.replace(/^[ln]:/, '')) + '</s><b>' + (S.required[edPg][k] ? 'إلزامي' : 'اختياري') + '</b></div><button class="btn o" data-act="rqdel" data-id="' + E(k) + '">استرجاع</button></div>'; }).join('') : '<div class="empty">اضغط أي حقل في المعاينة لتحديد إلزاميته.</div>') + '</div>' +
+            '<div class="cl"><h4>عناصر مخفية في هذه الصفحة<span class="num">' + hl.length + '</span></h4>' + (hl.length ? hl.map(function(s, i){ return '<div class="it"><code>' + E(s.split('>').slice(-3).join(' › ')) + '</code><button class="btn o" data-act="hddel" data-id="' + i + '">إظهار</button></div>'; }).join('') : '<div class="empty">لا عناصر مخفية.</div>') + '</div>' +
+      '<button class="btn o" data-act="edclear">استرجاع الصفحة كما كانت</button></div></div>';
   };
-  /* tree */
-  function xeAll(){ var out = []; (XE.secs || []).forEach(function(s, si){ out.push({s: s, si: si}); }); return out; }
-  var NORM = function(s){ return String(s || '').replace(/[ً-ْـ]/g, '').replace(/[إأآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase(); };
-  function paintTree(){
-    var box = $('xeT'); if (!box) return;
-    var ks = [['all', 'الكل'], ['text', 'نصوص'], ['image', 'صور'], ['section', 'أقسام'], ['field', 'حقول'], ['mod', 'المعدّل']];
-    $('xeK').innerHTML = ks.map(function(k){ return '<button type="button" data-xe="kind" data-v="' + k[0] + '" aria-pressed="' + (XE.kind === k[0]) + '">' + k[1] + '</button>'; }).join('');
-    if (!XE.secs){ box.innerHTML = '<div class="xe-emp">جارٍ قراءة عناصر الصفحة…</div>'; return; }
-    var q = NORM(XE.q).trim().split(/\s+/).filter(Boolean), pick = function(it){ if (XE.kind === 'mod') return !!it.m; if (XE.kind !== 'all' && it.k !== XE.kind) return false; return q.every(function(w){ return NORM(it.l + ' ' + KIND[it.k] + (it.k === 'image' ? ' صوره صور' : '') + (/^[\d+.,\s]+$/.test(it.l) ? ' رقم ارقام' : '')).indexOf(w) > -1; }); };
-    var html = '', total = 0, cur = XE.sel && XE.sel.p;
-    XE.secs.forEach(function(s){
-      var secOn = XE.kind === 'all' || XE.kind === 'section' || (XE.kind === 'mod' && s.h), secHit = !q.length ? secOn : q.every(function(w){ return NORM(s.l + ' قسم').indexOf(w) > -1; }) && (XE.kind === 'all' || XE.kind === 'section');
-      var kids = s.items.filter(pick); if (!secHit && !kids.length) return; total++;
-      html += '<div class="xe-g"><div class="xe-r xe-sec' + (cur === s.p ? ' on' : '') + (s.h ? ' off' : '') + '" data-xe="pick" data-p="' + E(s.p) + '" data-sec="1" tabindex="0" role="button">' + xi('section') + '<span>' + E(s.l || 'قسم') + '</span><button type="button" class="xe-eye" data-xe="eye" data-p="' + E(s.p) + '" data-sec="1" data-l="' + E(s.l) + '" aria-label="' + (s.h ? 'إظهار القسم' : 'إخفاء القسم') + '">' + xi(s.h ? 'eyeoff' : 'eye') + '</button></div>' +
-        kids.map(function(it){ return '<div class="xe-r xe-it' + (cur === it.p ? ' on' : '') + (it.h || s.h ? ' off' : '') + '" data-xe="pick" data-p="' + E(it.p) + '" tabindex="0" role="button">' + xi(it.k) + '<span>' + E(it.l) + '</span>' + (it.m ? '<i class="xe-dot" title="معدّل"></i>' : '') + '<button type="button" class="xe-eye" data-xe="eye" data-p="' + E(it.p) + '" aria-label="' + (it.h ? 'إظهار' : 'إخفاء') + '">' + xi(it.h ? 'eyeoff' : 'eye') + '</button></div>'; }).join('') + '</div>';
-    });
-    box.innerHTML = html || '<div class="xe-emp">لا نتائج' + (XE.q ? ' لـ «' + E(XE.q) + '»' : '') + '.<br>جرّب كلمة أقصر أو غيّر الفلتر.</div>';
-  }
-  /* inspector */
-  function chk(on, key, label){ return '<label class="xe-chk"><input type="checkbox" data-xe-cfg="' + key + '"' + (on ? ' checked' : '') + '> ' + label + '</label>'; }
-  function paintIns(){
-    var box = $('xeI'); if (!box) return; var d = XE.sel, c = cfg(), h = '';
-    var tabs = '<div class="xe-tabs"><button type="button" data-xe="tab" data-v="ins" aria-pressed="' + (XE.tab === 'ins') + '">العنصر</button><button type="button" data-xe="tab" data-v="chg" aria-pressed="' + (XE.tab === 'chg') + '">التغييرات (' + nChanges() + ')</button><button type="button" data-xe="tab" data-v="cfg" aria-pressed="' + (XE.tab === 'cfg') + '">ما يظهر</button></div>';
-    if (XE.tab === 'cfg'){
-      h = '<div class="xe-f"><h4>ما الذي يظهر عند الضغط على عنصر؟</h4><p class="xe-m">أوقف أي خيار لا تحتاجه فيختفي من لوحة العنصر عند كل المحرّرين.</p>' +
-        '<h5>النصوص</h5>' + chk(c.txt, 'txt', 'تعديل النص') + chk(c.all, 'all', 'خيار «طبّق على كل الصفحات»') +
-        '<h5>الحقول</h5>' + chk(c.ph, 'ph', 'تعديل النص الإرشادي') + chk(c.req, 'req', 'تحديد إلزامي / اختياري') + chk(c.opt, 'opt', 'تعديل خيارات القوائم المنسدلة') +
-        '<h5>الصور</h5>' + chk(c.img, 'img', 'تبديل الصورة') + chk(c.lib, 'lib', 'مكتبة صور الموقع') + chk(c.up, 'up', 'رفع صورة من الجهاز') +
-        '<h5>عام</h5>' + chk(c.hide, 'hide', 'إخفاء وإظهار العنصر') +
-        '<h5>صور تظهر في المكتبة</h5><div class="xe-lib">' + LIB.map(function(l){ var off = c.libOff.indexOf(l[0]) > -1; return '<label class="xe-lt' + (off ? ' off' : '') + '" title="' + l[1] + '"><img src="../assets/' + l[0] + '.jpg" alt="' + l[1] + '" loading="lazy"><input type="checkbox" data-xe-lib="' + l[0] + '"' + (off ? '' : ' checked') + ' aria-label="' + l[1] + '"></label>'; }).join('') + '</div></div>';
-    } else if (XE.tab === 'chg'){
-      var S = K.site(), L = [], pg;
-      for (pg in (S.texts || {})) Object.keys(S.texts[pg]).forEach(function(k){ L.push(['txt', pg, k, 'نص: ' + k.replace(/^ph:/, 'حقل: ').slice(0, 40), S.texts[pg][k]]); });
-      for (pg in (S.hidden || {})) S.hidden[pg].forEach(function(p, i){ var lb = ((S.hiddenLabels || {})[pg] || {})[p]; L.push(['hid', pg, String(i), 'مخفي: ' + (lb && lb.l ? lb.l : p.split('>').slice(-2).join(' › ')), pg === '*' ? 'كل الصفحات' : '']); });
-      for (pg in (S.required || {})) Object.keys(S.required[pg]).forEach(function(k){ L.push(['req', pg, k, 'حقل: ' + k.replace(/^[ln]:/, '').slice(0, 40), S.required[pg][k] ? 'إلزامي' : 'اختياري']); });
-      for (pg in ((S.media || {}).imgs || {})) Object.keys(S.media.imgs[pg]).forEach(function(k){ L.push(['img', pg, k, 'صورة مبدّلة', k.split('>').slice(-2).join(' › ')]); });
-      for (pg in (S.options || {})) Object.keys(S.options[pg]).forEach(function(k){ L.push(['opt', pg, k, 'خيارات قائمة: ' + k.replace(/^[ln]:/, '').slice(0, 36), '']); });
-      h = '<div class="xe-f"><h4>كل التغييرات (' + L.length + ')</h4>' + (L.length ? '<div class="xe-chl">' + L.map(function(x){ return '<div class="xe-ch"><div><b>' + E(x[3]) + '</b><small>' + E((ALL.filter(function(p){ return p[0] === x[1]; })[0] || [0, x[1] === '*' ? 'كل الصفحات' : x[1]])[1]) + (x[4] ? ' · ' + E(String(x[4]).slice(0, 44)) : '') + '</small></div><button type="button" class="xe-b sm" data-xe="chrev" data-t="' + x[0] + '" data-g="' + E(x[1]) + '" data-k="' + E(x[2]) + '">استرجاع</button></div>'; }).join('') + '</div><button type="button" class="xe-b" data-act="edclear">استرجاع هذه الصفحة كما كانت</button>' : '<div class="xe-emp">لا تعديلات بعد.<br>اضغط أي عنصر في الصفحة لتبدأ.</div>') + '</div>';
-    } else if (!d){
-      h = '<div class="xe-emp">' + xi('cursor') + '<br><b>اضغط أي شيء في الصفحة</b><br>أو اخترته من القائمة أو ابحث عنه بالاسم، وستظهر هنا خياراته.<div class="xe-tip">مثال: اكتب «رقم» في البحث، أو اضغط صورة الحافلة.</div></div>';
-    } else {
-      var isMod = (d.k === 'text' && d.cur !== d.orig) || (d.ph && d.cur !== d.orig) || d.imgMod || d.hid || (d.rk && d.rOv !== undefined);
-      h = '<div class="xe-f"><h4>' + xi(d.k) + ' ' + E(d.label || KIND[d.k]) + (isMod ? ' <span class="xe-n">معدّل</span>' : '') + '</h4><p class="xe-m">' + E((ALL.filter(function(p){ return p[0] === edPg; })[0] || [0, edPg])[1]) + ' › ' + KIND[d.k] + '</p>';
-      if (d.k === 'text' && c.txt){ h += '<textarea id="xeTx" data-xin="text" rows="3" aria-label="النص">' + E(d.cur) + '</textarea>' + (d.cur !== d.orig ? '<div class="xe-orig">الأصل: ' + E(d.orig.slice(0, 120)) + '</div>' : '') + (c.all ? chk(false, 'x', 'طبّق على كل الصفحات (للرأس والتذييل)').replace('data-xe-cfg="x"', 'id="xeAll"') : '') + (d.cur !== d.orig ? '<button type="button" class="xe-b" data-xe="origtxt">' + xi('reset') + ' استرجاع الأصل</button>' : ''); }
-      if (d.k === 'field'){
-        if (d.ph && c.ph) h += '<label class="xe-m" for="xeTx">النص الإرشادي داخل الحقل</label><input type="text" id="xeTx" data-xin="text" value="' + E(d.cur) + '">' + (d.cur !== d.orig ? '<div class="xe-orig">الأصل: ' + E(d.orig) + '</div>' : '');
-        if (d.rk && c.req) h += '<div class="xe-m">هل الحقل مطلوب من العميل؟</div><span class="xe-seg"><button type="button" data-xe="req" data-v="1" aria-pressed="' + (d.rOv === true) + '">إلزامي</button><button type="button" data-xe="req" data-v="0" aria-pressed="' + (d.rOv === false) + '">اختياري</button><button type="button" data-xe="req" data-v="d" aria-pressed="' + (d.rOv === undefined) + '">كالأصل</button></span><div class="xe-m">الآن: ' + (d.rEff ? 'إلزامي' : 'اختياري') + '</div>';
-      }
-      if (d.k === 'field' && d.opts && c.opt){
-        var OC = (((K.site().options || {})[edPg] || {})[d.ok]) || {}, OR = OC.r || {}, OH = OC.h || [];
-        h += '<h5>خيارات القائمة</h5><div class="xe-opts">' + d.opts.map(function(o, i){ var off = OH.indexOf(o.t) > -1; return '<div class="xe-o' + (off ? ' off' : '') + '"><input type="text" data-xo="' + i + '" value="' + E(o.c) + '" aria-label="نص الخيار"><button type="button" class="xe-eye" data-xe="opteye" data-i="' + i + '" aria-label="' + (off ? 'إظهار الخيار' : 'إخفاء الخيار') + '">' + xi(off ? 'eyeoff' : 'eye') + '</button></div>'; }).join('') +
-          (d.adds || []).map(function(t, i){ return '<div class="xe-o add"><span>' + E(t) + '</span><small>مضاف</small><button type="button" class="xe-eye" data-xe="optdel" data-i="' + i + '" aria-label="حذف الخيار">' + xi('x') + '</button></div>'; }).join('') + '</div>' +
-          '<div class="xe-row"><input type="text" id="xeOA" placeholder="خيار جديد…" aria-label="خيار جديد" style="flex:1"><button type="button" class="xe-b" data-xe="optadd">إضافة</button></div>' + (Object.keys(OC).length ? '<button type="button" class="xe-b" data-xe="optrev">' + xi('reset') + ' استرجاع خيارات القائمة</button>' : '');
-      }
-      if ((d.k === 'image' || (d.k === 'section' && d.src)) && c.img){
-        h += '<div class="xe-pv" style="background-image:url(\'' + E(d.src) + '\')"></div>' + (d.k === 'section' ? '<div class="xe-m">صورة خلفية القسم</div>' : '');
-        if (c.lib) h += '<div class="xe-lib">' + LIB.filter(function(l){ return c.libOff.indexOf(l[0]) < 0; }).map(function(l){ return '<button type="button" data-xe="img" data-f="../assets/' + l[0] + '.jpg" aria-label="' + l[1] + '" title="' + l[1] + '" aria-pressed="' + (d.src.indexOf(l[0] + '.jpg') > -1) + '" style="background-image:url(../assets/' + l[0] + '.jpg)"></button>'; }).join('') + '</div>';
-        if (c.up) h += '<label class="xe-b" style="cursor:pointer">' + xi('image') + ' رفع صورة من جهازك<input type="file" accept="image/*" id="xeUp" hidden></label>';
-        if (d.imgMod) h += '<button type="button" class="xe-b" data-xe="imgrev">' + xi('reset') + ' الصورة الأصلية</button>';
-      }
-      if (d.k === 'section') h += '<div class="xe-m">قسم كامل يحتوي على نصوص وصور وحقول. اختر أي عنصر منه من القائمة.</div>';
-      if (d.k === 'other') h += '<div class="xe-m">عنصر بلا نص. يمكنك إخفاؤه أو اختيار العنصر المحيط به.</div>';
-      h += '<div class="xe-row">' + (c.hide ? '<button type="button" class="xe-b' + (d.hid ? ' on' : '') + '" data-xe="hide">' + xi(d.hid ? 'eye' : 'eyeoff') + ' ' + (d.hid ? 'إظهار للزوار' : 'إخفاء عن الزوار') + '</button>' : '') + (d.up ? '<button type="button" class="xe-b" data-xe="parent">' + xi('up') + ' العنصر المحيط</button>' : '') + '</div></div>';
-    }
-    box.innerHTML = tabs + h;
-  }
-  function paintTop(){ var u = $('xeU'), r = $('xeR'), n = $('xeN'); if (u) u.disabled = !(XE.hist && XE.hi > 0); if (r) r.disabled = !(XE.hist && XE.hi < XE.hist.length - 1); if (n) n.textContent = nChanges(); }
-  function xeFill(){ paintTop(); paintTree(); paintIns(); }
-  X.XE = XE;
-  X.edHold = function(){ var a = document.activeElement; return !!(a && a.id === 'xeTx' && document.getElementById('xeI') && document.getElementById('xeI').contains(a)) || !!(a && a.id === 'xeQ'); };
-  X.edLight = function(){ xeHist(); paintTop(); paintTree(); if (!(document.activeElement && document.activeElement.id === 'xeTx')) paintIns(); };
-  function ask(){ var f = $('edF'); if (f && f.contentWindow) try { f.contentWindow.postMessage({kpAsk: 'outline'}, '*'); } catch(x){} }
-  function tell(m){ var f = $('edF'); if (f && f.contentWindow) try { f.contentWindow.postMessage(m, '*'); } catch(x){} }
-  function mountEd(){
-    var H = window.__kpFH, host = H.host, track = H.track, fit = H.fit, slot = $('edB'), h = host('edHost', '<iframe id="edF" title="تحرير الصفحة"></iframe>'); track(h, slot); if (!slot) return;
-    var f = $('edF'), want = edPg; if (f.getAttribute('data-loaded') !== want){ f.setAttribute('data-loaded', want); XE.secs = null; XE.sel = null; f.src = edPg + '.html#kpedit' + (edMode === 'browse' ? '-browse' : ''); }
-    f.style.cssText = 'position:absolute;top:0;border:0;background:#fff;transform-origin:0 0'; fit(slot, f, edDev === 'mob' ? 390 : (slot.clientWidth >= 900 ? 1280 : 1024));
-    xeHist(); xeFill(); if (!XE.secs) setTimeout(ask, 1200);
-  }
-  /* the page inside the frame reports: where the visitor went, the mode, its outline, and what was selected */
+  function mountEd(){ var H = window.__kpFH, host = H.host, track = H.track, fit = H.fit, slot = $('edB'), h = host('edHost', '<iframe id="edF" title="تحرير الصفحة"></iframe>'); track(h, slot); if (!slot) return; var f = $('edF'), want = edPg; if (f.getAttribute('data-loaded') !== want){ f.setAttribute('data-loaded', want); f.src = edPg + '.html#kpedit' + (edMode === 'browse' ? '-browse' : ''); } f.style.cssText = 'position:absolute;top:0;border:0;background:#fff;transform-origin:0 0'; fit(slot, f, edDev === 'mob' ? 390 : 1280); }
+  /* the page inside the editor frame tells us where the visitor went (links) and which mode it is in */
   window.addEventListener('message', function(e){
     var f = document.getElementById('edF'), d = e.data || {}; if (!f || e.source !== f.contentWindow) return;
     if (d.kptcNav && d.kptcNav !== edPg && ALL.some(function(p){ return p[0] === d.kptcNav; })){ edPg = d.kptcNav; X.render(); }
     else if (d.kpPage && d.kpPage !== edPg){ edPg = d.kpPage; f.setAttribute('data-loaded', edPg); X.render(); }
     if (d.kpMode && d.kpMode !== edMode){ edMode = d.kpMode; X.render(); }
-    if (d.kpOutline && d.kpOutline.page === edPg){ XE.secs = d.kpOutline.secs; paintTree(); }
-    if (d.kpSelect){ XE.sel = d.kpSelect; XE.tab = XE.tab === 'chg' || XE.tab === 'cfg' ? 'ins' : XE.tab; paintTree(); if (!X.edHold()) paintIns(); var on = document.querySelector('#xeT .on'); if (on && on.scrollIntoView) on.scrollIntoView({block: 'nearest'}); }
   });
-  document.addEventListener('input', function(e){
-    var t = e.target; if (t.id === 'xeQ'){ XE.q = t.value; paintTree(); return; }
-    if (t.id === 'xeTx' && XE.sel){ clearTimeout(XE.tm); XE.tm = setTimeout(function(){ XE.tm = 0; xeSaveText(t.value); }, 500); }
-  });
-  document.addEventListener('focusout', function(e){ var t = e.target; if (t && t.id === 'xeTx' && XE.tm){ clearTimeout(XE.tm); XE.tm = 0; xeSaveText(t.value); } });
-  function xeSaveText(v){
-    var d = XE.sel; if (!d) return; var S = xS(), all = $('xeAll') && $('xeAll').checked, scope = all ? '*' : edPg, k = d.key; v = v.trim();
-    var want = v && v !== d.orig ? v : undefined, other = scope === '*' ? edPg : '*'; if ((S.texts[scope] || {})[k] === want && (S.texts[other] || {})[k] === undefined) return;
-    ['*', edPg].forEach(function(sc){ if (S.texts[sc]) delete S.texts[sc][k]; });
-    if (v && v !== d.orig){ (S.texts[scope] = S.texts[scope] || {})[k] = v; K.log('تعديل نص في ' + edPg, edPg); }
-    K.save();
-  }
-  document.addEventListener('change', function(e){
-    var t = e.target;
-    if (t.hasAttribute && t.hasAttribute('data-xo') && XE.sel && XE.sel.opts){ var S3 = xS(), OP3 = S3.options[edPg] = S3.options[edPg] || {}, C3 = OP3[XE.sel.ok] = OP3[XE.sel.ok] || {r: {}, h: [], a: []}, og = XE.sel.opts[+t.getAttribute('data-xo')].t, nv3 = t.value.trim(); C3.r = C3.r || {}; if (!nv3 || nv3 === og) delete C3.r[og]; else C3.r[og] = nv3; if (!(C3.h || []).length && !(C3.a || []).length && !Object.keys(C3.r).length) delete OP3[XE.sel.ok]; K.log('تعديل خيارات قائمة في ' + edPg, edPg); K.save(); return; }
-    if (t.id === 'xePg'){ edPg = t.value; XE.q = ''; X.render(); return; }
-    if (t.hasAttribute && t.hasAttribute('data-xe-cfg')){ var S = xS(); S.edCfg = S.edCfg || {}; S.edCfg[t.getAttribute('data-xe-cfg')] = t.checked ? 1 : 0; K.save(); return; }
-    if (t.hasAttribute && t.hasAttribute('data-xe-lib')){ var S2 = xS(); S2.edCfg = S2.edCfg || {}; var off = (S2.edCfg.libOff || []).filter(function(x){ return x !== t.getAttribute('data-xe-lib'); }); if (!t.checked) off.push(t.getAttribute('data-xe-lib')); S2.edCfg.libOff = off; K.save(); return; }
-    if (t.id === 'xeUp' && t.files && t.files[0] && XE.sel){ K.compressImage(t.files[0], 1200, .8, function(err, url){ if (err) return flash(err); if (JSON.stringify(K.site()).length + url.length > 4500000) return flash('مساحة التخزين المحلية ممتلئة. استبدل صورة بمكتبة الموقع أو استرجع صورة سابقة.'); xeSetImg(XE.sel.ip || XE.sel.p, url); }); t.value = ''; }
-  });
-  function xeSetImg(path, url){ var S = xS(); (S.media.imgs[edPg] = S.media.imgs[edPg] || {})[path] = url; K.log('تبديل صورة في ' + edPg, edPg); K.save(); flash('تم تبديل الصورة.'); }
-  function xeHide(path, sec, label, idx){ var S = xS(), L = S.hidden[edPg] = S.hidden[edPg] || [], i = L.indexOf(path); if (i > -1){ L.splice(i, 1); flash('ظهر للزوار.'); } else { L.push(path); if (sec){ (S.hiddenLabels[edPg] = S.hiddenLabels[edPg] || {})[path] = {l: label || 'قسم', i: idx || 0}; } K.log('إخفاء عنصر في ' + edPg, edPg); flash('أُخفي عن الزوار.'); } K.save(); }
-  document.addEventListener('click', function(e){
-    var b = e.target.closest('[data-xe]'); if (!b || !b.closest('.xe')) return; var a = b.getAttribute('data-xe'), S = xS(), d = XE.sel;
-    if (e.target.closest('.xe-eye') && a === 'pick') return;
-    if (a === 'wide'){ XE.wide = !XE.wide; X.render(); } else if (a === 'undo') xeGo(XE.hi - 1); else if (a === 'redo') xeGo(XE.hi + 1);
-    else if (a === 'tab'){ XE.tab = XE.tab === b.getAttribute('data-v') && b.getAttribute('data-v') !== 'ins' ? 'ins' : b.getAttribute('data-v'); paintIns(); }
-    else if (a === 'kind'){ XE.kind = b.getAttribute('data-v'); paintTree(); }
-    else if (a === 'pick'){ if (edMode === 'browse'){ edMode = 'edit'; tell({kpMode: 'edit'}); X.render(); setTimeout(function(){ tell({kpFocus: b.getAttribute('data-p'), sec: !!b.getAttribute('data-sec')}); }, 150); } else tell({kpFocus: b.getAttribute('data-p'), sec: !!b.getAttribute('data-sec')}); XE.tab = 'ins'; }
-    else if (a === 'eye'){ e.stopPropagation(); var idx = XE.secs ? XE.secs.map(function(s){ return s.p; }).indexOf(b.getAttribute('data-p')) : 0; xeHide(b.getAttribute('data-p'), !!b.getAttribute('data-sec'), b.getAttribute('data-l'), idx); }
-    else if (!d) return;
-    else if (a === 'hide') xeHide(d.p, d.k === 'section', d.label, XE.secs ? XE.secs.map(function(s){ return s.p; }).indexOf(d.p) : 0);
-    else if (a === 'parent') tell({kpFocus: d.up});
-    else if (a === 'origtxt'){ ['*', edPg].forEach(function(sc){ if (S.texts[sc]) delete S.texts[sc][d.key]; }); K.save(); flash('عاد النص الأصلي.'); }
-    else if (a === 'req'){ var v = b.getAttribute('data-v'), R = S.required[edPg] = S.required[edPg] || {}; if (v === 'd') delete R[d.rk]; else R[d.rk] = v === '1'; K.log('تعديل إلزامية حقل في ' + edPg, edPg); K.save(); try { flash('حُفظت الإلزامية.'); } catch(x){} }
-    else if (a === 'opteye' || a === 'optdel' || a === 'optadd' || a === 'optrev'){ var OO = S.options = S.options || {}, OP = OO[edPg] = OO[edPg] || {}, C = OP[d.ok] = OP[d.ok] || {r: {}, h: [], a: []}; C.r = C.r || {}; C.h = C.h || []; C.a = C.a || [];
-      if (a === 'opteye'){ var ot = d.opts[+b.getAttribute('data-i')].t, ix = C.h.indexOf(ot); if (ix > -1) C.h.splice(ix, 1); else C.h.push(ot); }
-      else if (a === 'optdel') C.a.splice(+b.getAttribute('data-i'), 1);
-      else if (a === 'optadd'){ var nv = ($('xeOA').value || '').trim(); if (!nv) return flash('اكتب نص الخيار أولاً.'); if (C.a.indexOf(nv) > -1 || d.opts.some(function(o){ return o.c === nv; })) return flash('الخيار موجود مسبقاً.'); C.a.push(nv); }
-      else delete OP[d.ok];
-      if (OP[d.ok] && !C.h.length && !C.a.length && !Object.keys(C.r).length) delete OP[d.ok]; if (false && !C.h.length && !C.a.length && !Object.keys(C.r).length) delete OP[d.rk]; K.log('تعديل خيارات قائمة في ' + edPg, edPg); K.save(); flash('حُفظت خيارات القائمة.'); }
-    else if (a === 'img') xeSetImg(d.ip || d.p, b.getAttribute('data-f'));
-    else if (a === 'imgrev'){ var M = S.media.imgs[edPg]; if (M){ delete M[d.ip || d.p]; K.save(); flash('عادت الصورة الأصلية.'); } }
-    else if (a === 'chrev'){ var t = b.getAttribute('data-t'), g = b.getAttribute('data-g'), k = b.getAttribute('data-k');
-      if (t === 'txt') delete S.texts[g][k]; else if (t === 'hid') S.hidden[g].splice(+k, 1); else if (t === 'req') delete S.required[g][k]; else if (t === 'img') delete S.media.imgs[g][k]; else if (t === 'opt') delete S.options[g][k]; K.save(); flash('تم الاسترجاع.'); }
-  });
-  document.addEventListener('keydown', function(e){ if (!document.getElementById('xeI')) return; if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !(e.target.id === 'xeTx' || e.target.id === 'xeQ')){ e.preventDefault(); xeGo(e.shiftKey ? XE.hi + 1 : XE.hi - 1); } if (e.key === 'Enter' && e.target.closest && e.target.closest('.xe-r')) e.target.click(); });
   X.mountEd = mountEd; window.addEventListener('resize', mountEd);
-  K.onChange(function(){ if (tab_() === 'editor') xeHist(); });
-  function tab_(){ return X.tab ? X.tab() : ''; }
 
   /* ---- line timetables ---- */
   T.sched = ['مواعيد الخطوط', 'أوقات التشغيل التي تظهر في خانة «الجدول» بصفحة الخطوط. القيم العامة تسري على كل خط لم تُخصَّص له مواعيد.'];
@@ -2947,7 +2753,7 @@ body.gated .gate{display:grid}
     else if (a === 'txdel'){ delete S.texts[id][b.getAttribute('data-k')]; K.save(); flash('عاد النص الأصلي.'); }
     else if (a === 'rqdel'){ delete S.required[edPg][id]; K.save(); flash('عادت إلزامية الحقل للافتراضي.'); }
     else if (a === 'hddel'){ S.hidden[edPg].splice(+id, 1); K.save(); flash('ظهر العنصر من جديد.'); }
-    else if (a === 'edclear'){ if (sure(b, 'تأكيد: استرجاع كل تعديلات الصفحة')){ if (S.texts) delete S.texts[edPg]; if (S.hidden) delete S.hidden[edPg]; if (S.required) delete S.required[edPg]; if (S.media && S.media.imgs) delete S.media.imgs[edPg]; if (S.options) delete S.options[edPg]; K.log('استرجاع صفحة ' + edPg); K.save(); flash('عادت الصفحة كما كانت.'); } }
+    else if (a === 'edclear'){ if (sure(b, 'تأكيد: استرجاع كل تعديلات الصفحة')){ if (S.texts) delete S.texts[edPg]; if (S.hidden) delete S.hidden[edPg]; K.log('استرجاع صفحة ' + edPg); K.save(); flash('عادت الصفحة كما كانت.'); } }
     else if (a === 'scedit') schedForm(id, b.getAttribute('data-k'));
     else if (a === 'scnew') X.dlg('مواعيد لخط محدد', '<label class="f">رقم الخط (مثال: 102A)<input name="n" dir="ltr"></label>', function(f){ var n = K.latin(f.n.value).trim().toUpperCase(); if (!n) return 'اكتب رقم الخط.'; S.sched = S.sched || {}; S.sched[n] = S.sched[n] || JSON.parse(JSON.stringify(DEFS)); K.save(); flash('أضيف الخط. عدّل مواعيده من الجدول.'); });
     else if (a === 'scdel'){ delete S.sched[id]; K.save(); flash('عاد الخط للمواعيد العامة.'); }
@@ -3006,8 +2812,8 @@ body.gated .gate{display:grid}
 <script>
 (function(){
   var X = window.KPStudio, K = X.K, $ = X.$, E = X.E, T = X.TABS, V = X.V, flash = X.flash, tag = X.tag;
-  var PN = {home:'الرئيسية', routes:'الخطوط والمسارات', subs:'الاشتراكات', umrah:'رحلات العمرة', vip:'باصات VIP', winch:'الونش', workshop:'ورشة التصليح', pdi:'فحص PDI', ads:'الإعلان على الحافلات', media:'المركز الإعلامي', tenders:'المناقصات', careers:'الوظائف', portal:'بوابة الموظفين', reclient:'مساحات للإيجار', lost:'المفقودات', assistant:'كابتن K', account:'حسابي والمحفظة'};
-  var FILE = {routes:'KPTC_Routes.html', subs:'KPTC_Subscriptions.html', umrah:'KPTC_Umrah.html', vip:'KPTC_VIP.html', winch:'KPTC_Winch.html', workshop:'KPTC_Workshop.html', pdi:'KPTC_PDI.html', board:'KPTC_Board.html', org:'KPTC_OrgStructure.html', ads:'KPTC_Advertising.html', media:'KPTC_Media.html', tenders:'KPTC_Tenders.html', careers:'KPTC_Careers.html', portal:'KPTC_Portal.html', reclient:'KPTC_RE_Client.html', lost:'KPTC_LostFound.html', assistant:'KPTC_AI_Assistant.html', account:'KPTC_Account.html'};
+  var PN = {home:'الرئيسية', routes:'الخطوط والمسارات', subs:'الاشتراكات', umrah:'رحلات العمرة', vip:'باصات VIP', winch:'الونش والورشة', pdi:'فحص PDI', ads:'الإعلان على الحافلات', media:'المركز الإعلامي', tenders:'المناقصات', careers:'الوظائف', portal:'بوابة الموظفين', reclient:'مساحات للإيجار', lost:'المفقودات', assistant:'كابتن K', account:'حسابي والمحفظة'};
+  var FILE = {routes:'KPTC_Routes.html', subs:'KPTC_Subscriptions.html', umrah:'KPTC_Umrah.html', vip:'KPTC_VIP.html', winch:'KPTC_Winch.html', pdi:'KPTC_PDI.html', board:'KPTC_Board.html', org:'KPTC_OrgStructure.html', ads:'KPTC_Advertising.html', media:'KPTC_Media.html', tenders:'KPTC_Tenders.html', careers:'KPTC_Careers.html', portal:'KPTC_Portal.html', reclient:'KPTC_RE_Client.html', lost:'KPTC_LostFound.html', assistant:'KPTC_AI_Assistant.html', account:'KPTC_Account.html'};
   var STAT = ['قيد المعالجة','مؤكد','مكتمل','ملغى'], PST = ['جديد','مجدول','قيد الفحص','مكتمل','ملغى'], RES = ['','مطابق','مطابق بملاحظات','غير مطابق'];
   var cur = '', sub = 'req';
   function nm(id){ var u = K.db().staff[id]; return u ? u.name : '—'; }
@@ -3126,46 +2932,6 @@ body.gated .gate{display:grid}
     else if (a === 'inedit') form(id);
     else if (a === 'inon'){ var c = d.circulars.filter(function(x){ return x.id === id; })[0]; c.on = !c.on; K.save(); }
     else if (a === 'indel'){ if (b.getAttribute('data-sure')){ d[kind] = d[kind].filter(function(x){ return x.id !== id; }); K.save(); flash('تم الحذف.'); } else { b.setAttribute('data-sure', '1'); b.textContent = 'تأكيد الحذف'; } }
-  });
-})();
-</script>
-
-<script>
-/* ---- VIP photos: every picture on the VIP page, replaced from here without touching code ---- */
-(function(){
-  var X = window.KPStudio, K = X.K, $ = X.$, E = X.E, T = X.TABS, V = X.V, flash = X.flash;
-  var GROUPS = [
-    ['الحافلات', 'تظهر في بطاقات اختيار الحافلة بصفحة الرحلات الداخلية.', [['bus.mini','حافلة كوستر','coach-door'],['bus.mid','حافلة الديوانية','coach-1'],['bus.large','حافلة VIP','coach-2']]],
-    ['وجهات الرحلات الخارجية', 'بطاقات الدول في صفحة الرحلات الخارجية.', [['dest.sa','السعودية — الخفجي','coach-3'],['dest.bh','البحرين','coach-2'],['dest.ae','الإمارات','coach-1'],['dest.jo','الأردن','coach-interior']]],
-    ['باقات الديوانية', 'بطاقات الباقات الثلاث.', [['diw.basic','الباقة الأساسية','coach-door'],['diw.mid','الباقة المميزة','coach-1'],['diw.royal','الباقة الملكية','coach-2']]],
-    ['معرض «شاهد حافلتك قبل أن تحجز»', 'الصور الخمس في القسم الداكن تحت واجهة الصفحة.', [['gal.0','الخلف والجانب','coach-2'],['gal.1','المنظر الجانبي','coach-1'],['gal.2','باب الصعود','coach-door'],['gal.3','المقصورة','coach-interior'],['gal.4','الواجهة الأمامية','coach-3']]]
-  ];
-  var LIMIT = 4500000;
-  function media(){ var S = K.site(); S.media = S.media || {}; S.media.vip = S.media.vip || {}; return S.media.vip; }
-  function used(){ try { return JSON.stringify(K.db()).length; } catch(x){ return 0; } }
-  T.vipimg = ['صور صفحة VIP', 'غيّر صورة أي حافلة أو وجهة أو باقة في صفحة VIP، أو أعدها للصورة الأصلية. تظهر الصورة الجديدة للزوار فور الحفظ.'];
-  V.vipimg = function(){
-    var m = media(), n = Object.keys(m).length;
-    $('hA').innerHTML = n ? '<button class="btn o" data-act="vpall">إرجاع كل الصور للأصلية</button>' : '';
-    return '<div class="cl"><h4>الصور المرفوعة<span class="num">' + n + '</span></h4><div class="empty" style="text-align:start;padding:10px 14px">ارفع صورة بصيغة JPG أو PNG بعرض 1000 بكسل أو أكثر. يصغّرها النظام تلقائياً ويحفظها. الصور الأصلية من أسطول KPTC تبقى كما هي حتى ترفع بديلاً. <b>تنبيه:</b> المساحة المحلية محدودة، فاستعمل صوراً بحجم معقول.</div></div>' +
-      GROUPS.map(function(g){
-        return '<h3 style="margin:22px 0 4px;font-size:15px">' + E(g[0]) + '</h3><p class="note" style="margin:0 0 10px;color:var(--kp-muted);font-size:12.5px">' + E(g[1]) + '</p><div class="cards">' +
-          g[2].map(function(s){ var url = m[s[0]], src = url || ('../assets/' + s[2] + '.jpg');
-            return '<div class="cl" style="padding:0;overflow:hidden"><div style="aspect-ratio:3/2;background:#E6E7F2 center/cover no-repeat url(\'' + src.replace(/'/g, '%27') + '\')"></div><div style="padding:12px 14px;display:grid;gap:8px"><div><b>' + E(s[1]) + '</b><br><small style="color:var(--kp-muted)">' + (url ? 'صورة مرفوعة' : 'الصورة الأصلية') + '</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn y" data-act="vpup" data-id="' + s[0] + '">' + (url ? 'تغيير الصورة' : 'رفع صورة') + '</button>' + (url ? '<button class="btn o" data-act="vprm" data-id="' + s[0] + '">استرجاع الأصلية</button>' : '') + '</div></div></div>'; }).join('') + '</div>'; }).join('');
-  };
-  document.addEventListener('click', function(e){
-    var b = e.target.closest('button[data-act]'); if (!b) return; var a = b.getAttribute('data-act'), id = b.getAttribute('data-id');
-    if (a === 'vpup'){
-      var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.style.display = 'none'; document.body.appendChild(f);
-      f.onchange = function(){ var file = f.files && f.files[0]; f.remove(); if (!file) return; flash('جارٍ تجهيز الصورة...');
-        K.compressImage(file, 1200, .8, function(err, url){
-          if (err) return flash(err);
-          var m = media(), before = m[id] ? m[id].length : 0;
-          if (used() - before + url.length > LIMIT) return flash('مساحة التخزين المحلية شبه ممتلئة. أرجع بعض الصور أو احذف محتوى قديماً.');
-          m[id] = url; K.log('تغيير صورة VIP: ' + id); K.save(); flash('حُفظت الصورة وتظهر الآن للزوار.'); X.render(); }); };
-      f.click();
-    } else if (a === 'vprm'){ delete media()[id]; K.log('استرجاع صورة VIP: ' + id); K.save(); flash('عادت الصورة الأصلية.'); X.render(); }
-    else if (a === 'vpall'){ if (b.getAttribute('data-sure')) { K.site().media.vip = {}; K.log('استرجاع كل صور VIP'); K.save(); flash('عادت كل الصور الأصلية.'); X.render(); } else { b.setAttribute('data-sure', '1'); b.textContent = 'تأكيد: إرجاع الكل'; } }
   });
 })();
 </script>
