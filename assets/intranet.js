@@ -355,6 +355,8 @@
       var ty = st === 'مكتمل' ? 'req' : st === 'مرفوض' ? 'no' : 'doc', ti = st === 'مكتمل' ? 'اكتمل طلبك: ' + title : st === 'مرفوض' ? 'رُفض طلبك: ' + title : 'طلبك قيد الاعتماد: ' + title, b = st === 'مرفوض' ? 'السبب: ' + ((rej && rej.note) || 'لم يُذكر سبب') : st === 'مكتمل' ? 'مرّ الطلب بكل محطات الاعتماد.' : 'ينتظر اعتماد: ' + (wait ? wait.who : '—');
       out.push({id:k, src:'r', ty:ty, cat:'me', days:dAgo(r.d), t:lab(dAgo(r.d)), ti:ti, b:b, ac:'عرض الطلب', go:'myrequests', u:st === 'قيد الاعتماد' || rd ? 0 : 1}); });
     try { K.benefitsFor(u).filter(function(b){ return (u.seen || []).indexOf(b.id) < 0; }).forEach(function(b){ var k = 'b' + b.id, rd = s.r && s.r[k]; out.push({id:k, src:'b', ty:'gift', cat:'co', days:0.5, t:'جديد', ti:'عرض جديد: ' + b.title, b:b.desc || '', ac:'عرض المزايا', go:'benefits', u:rd ? 0 : 1}); }); } catch(x){}
+    d.requests.filter(function(r){ var w = r.steps.filter(function(x){ return x.status === 'بانتظار'; })[0]; return r.status === 'قيد الاعتماد' && w && w.perm === 'sub' && w.sub === u.id; }).forEach(function(r){
+      out.push({id:'s' + r.id, src:'r', ty:'doc', cat:'act', days:dAgo(r.d), t:lab(dAgo(r.d)), ti:'طلب تغطية: ' + (K.db().staff[r.staff] || {}).name + ' يطلب أن تكون بديله', b:'من ' + K.date(r.data.from) + ' إلى ' + K.date(r.data.to) + ' (' + r.data.wdays + ' أيام عمل). وافق أو اعتذر من «بانتظار اعتمادي».', ac:'فتح الطلب', go:'inbox', need:true, req:true, u:1}); });
     out.sort(function(a, b){ return a.days - b.days; }); return out;
   }
   function nfBadges(L){
@@ -388,7 +390,7 @@
     if (a === 'all'){ var s = nfSt(u); s.r = s.r || {}; L.forEach(function(y){ if (y.src !== 'c' && y.u) s.r[y.id] = 1; }); nfSave(u, s); nfPaint(); toast('تم تمييز الإشعارات كمقروءة. التعاميم تُعلَّم بالاطلاع عليها.'); return; }
     if (!x) return;
     if (a === 'act'){ e.stopPropagation(); nfRead(u, x);
-      if (x.need){ if (x.src === 'c'){ var cc = circ()[x.idx]; if (cc){ cc.seenBy = cc.seenBy || {}; cc.seenBy[u.id] = K.today(); K.save(); } } else nfMark(u, x.id, 'd'); toast('تم تسجيل إقرارك'); }
+      if (x.need && !x.req){ if (x.src === 'c'){ var cc = circ()[x.idx]; if (cc){ cc.seenBy = cc.seenBy || {}; cc.seenBy[u.id] = K.today(); K.save(); } } else nfMark(u, x.id, 'd'); toast('تم تسجيل إقرارك'); }
       else if (x.src === 'c'){ vi = x.idx; vOpen = true; vMust = false; viewer(); }
       else if (x.go){ goTo(x.go, null); }
       nfPaint(); paint(); return; }
