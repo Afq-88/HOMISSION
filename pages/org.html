@@ -2017,7 +2017,12 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
   function apply(anim){ wd.classList.toggle('anim', !!anim); wd.style.transform = 'translate(' + st.tx + 'px,' + st.ty + 'px) scale(' + st.s + ')'; }
   function fit(anim, hard){ var W = cv.clientWidth, H = cv.clientHeight, full = Math.min(1, (W - 20) / WW, (H - 20) / WH * 1.4); st.s = hard ? Math.max(.3, full) : Math.max(.62, full);
     if (WW * st.s <= W) st.tx = (W - WW * st.s) / 2; else { var r = pos[rootU().id]; st.tx = W / 2 - (r.x + NW / 2) * st.s; } st.ty = 10; apply(anim); }
-  function zoom(f, cx, cy){ var s2 = Math.max(.3, Math.min(1.8, st.s * f)); cx = cx == null ? cv.clientWidth / 2 : cx; cy = cy == null ? cv.clientHeight / 2 : cy; st.tx = cx - (cx - st.tx) * (s2 / st.s); st.ty = cy - (cy - st.ty) * (s2 / st.s); st.s = s2; apply(false); }
+  function hideSheet(){ if (sheet.classList.contains('on')) sheet.classList.remove('on'); }
+  /* keep the tree anchored while zooming: centred when it is smaller than the frame, never drifting off an edge when larger */
+  function settle(){ var W = cv.clientWidth, H = cv.clientHeight, cw = WW * st.s, ch = WH * st.s;
+    st.tx = cw <= W - 20 ? (W - cw) / 2 : Math.min(40, Math.max(W - cw - 40, st.tx));
+    st.ty = ch <= H - 20 ? 14 : Math.min(40, Math.max(H - ch - 40, st.ty)); }
+  function zoom(f, cx, cy){ var s2 = Math.max(.3, Math.min(1.8, st.s * f)); cx = cx == null ? cv.clientWidth / 2 : cx; cy = cy == null ? cv.clientHeight / 2 : cy; st.tx = cx - (cx - st.tx) * (s2 / st.s); st.ty = cy - (cy - st.ty) * (s2 / st.s); st.s = s2; hideSheet(); settle(); apply(false); }
   function center(id, anim){ var p = pos[id]; if (!p) return; var W = cv.clientWidth - (sheet.classList.contains('on') && innerWidth > 900 ? 370 : 0), H = cv.clientHeight; st.s = Math.max(st.s, .7); st.tx = (innerWidth > 900 && sheet.classList.contains('on') ? 370 : 0) + W / 2 - (p.x + NW / 2) * st.s; st.ty = H / 2 - (p.y + NH / 2) * st.s; apply(anim !== false); }
   var ptr = {}, moved = false, dragging = false, startPt = null, pinch = 0;
   cv.addEventListener('pointerdown', function(e){ if (e.target.closest('.sheet,.zc')) return; ptr[e.pointerId] = {x: e.clientX, y: e.clientY}; startPt = {x: e.clientX, y: e.clientY, tx: st.tx, ty: st.ty}; moved = false; var ks = Object.keys(ptr); if (ks.length === 2) pinch = Math.hypot(ptr[ks[0]].x - ptr[ks[1]].x, ptr[ks[0]].y - ptr[ks[1]].y); });
@@ -2025,7 +2030,7 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
     if (!ptr[e.pointerId]) return; ptr[e.pointerId] = {x: e.clientX, y: e.clientY}; var ks = Object.keys(ptr);
     if (ks.length === 2){ var d = Math.hypot(ptr[ks[0]].x - ptr[ks[1]].x, ptr[ks[0]].y - ptr[ks[1]].y), r = cv.getBoundingClientRect(); if (pinch) zoom(d / pinch, (ptr[ks[0]].x + ptr[ks[1]].x) / 2 - r.left, (ptr[ks[0]].y + ptr[ks[1]].y) / 2 - r.top); pinch = d; moved = true; return; }
     var dx = e.clientX - startPt.x, dy = e.clientY - startPt.y;
-    if (!dragging && Math.abs(dx) + Math.abs(dy) > 6){ dragging = true; moved = true; cv.classList.add('drag'); try { cv.setPointerCapture(e.pointerId); } catch(x){} }
+    if (!dragging && Math.abs(dx) + Math.abs(dy) > 6){ dragging = true; moved = true; hideSheet(); cv.classList.add('drag'); try { cv.setPointerCapture(e.pointerId); } catch(x){} }
     if (dragging){ st.tx = startPt.tx + dx; st.ty = startPt.ty + dy; apply(false); }
   });
   function up(e){ delete ptr[e.pointerId]; pinch = 0; if (!Object.keys(ptr).length){ dragging = false; cv.classList.remove('drag'); } else { var k = Object.keys(ptr)[0]; startPt = {x: ptr[k].x, y: ptr[k].y, tx: st.tx, ty: st.ty}; } }
