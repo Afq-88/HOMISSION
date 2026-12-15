@@ -86,15 +86,40 @@
   document.head.appendChild(css);
 
   /* ---------- 1. sign-in ---------- */
-  var idIn = $('empId'), pwIn = $('empPass'), btn = document.querySelector('.btn-login');
-  if (idIn){ var lab = idIn.parentNode.querySelector('.lc-label'); if (lab) lab.textContent = 'الرقم الوظيفي أو البريد الرسمي أو الجوال'; idIn.placeholder = 'KPTC-0000  ·  name@kptc.com.kw  ·  55501234'; idIn.setAttribute('autocapitalize', 'off'); idIn.setAttribute('autocorrect', 'off'); idIn.setAttribute('spellcheck', 'false'); idIn.setAttribute('inputmode', 'email'); idIn.setAttribute('dir', 'ltr'); }
+  var idIn = $('empId'), pwIn = $('empPass'), card = $('lgCard'), form = $('lgForm');
+  var err1 = $('lcErr1'), err = $('lcErr'), btn = $('lgEnter'), cur = null;
+  function step(n){
+    $('lgS1').hidden = n !== 1; $('lgS2').hidden = n !== 2; card.setAttribute('data-step', n);
+    $('lgD2').classList.toggle('on', n === 2); err1.textContent = ''; err.textContent = ''; err.className = 'lc-err';
+    setTimeout(function(){ (n === 1 ? idIn : pwIn).focus(); }, 30);
+  }
+  function bad(i){ i.classList.add('bad'); setTimeout(function(){ i.classList.remove('bad'); }, 1200); }
+  function next(){
+    var q = idIn.value.trim(); err1.textContent = ''; err1.className = 'lc-err';
+    if (!q){ err1.textContent = 'اكتب رقمك الوظيفي أو بريدك الرسمي أو جوالك.'; bad(idIn); idIn.focus(); return; }
+    var u = K.findStaff(q);
+    if (!u){ err1.textContent = 'لم نجد حساباً بهذا المعرّف. تأكد منه أو راجع الموارد البشرية.'; bad(idIn); return; }
+    cur = u; $('lgAv').textContent = u.name.charAt(0); $('lgNm').textContent = u.name; $('lgDp').textContent = u.dept || u.title || '';
+    pwIn.value = ''; step(2);
+  }
+  function forgot(){
+    var q = idIn.value.trim();
+    if (!q){ step(1); err1.textContent = 'اكتب رقمك الوظيفي أولاً ثم اضغط «نسيت كلمة المرور».'; bad(idIn); return; }
+    var box = $('lgS2').hidden ? err1 : err; box.className = 'lc-err ok';
+    box.textContent = 'إذا كان الحساب مسجلاً فسيصلك رابط الاستعادة على بريدك الرسمي. للمساعدة راجع الموارد البشرية.';
+    try { K.log('طلب استعادة كلمة المرور: ' + (cur ? cur.id : q)); } catch(x){}
+  }
   if (idIn && pwIn && btn){
-    idIn.value = ''; pwIn.value = ''; idIn.setAttribute('autocomplete', 'username'); pwIn.setAttribute('autocomplete', 'current-password');
-    var err = el('div', 'lc-err'); err.id = 'lcErr'; btn.parentNode.insertBefore(err, btn);
-    var keep = el('label', 'lc-keep', '<input type="checkbox" id="lcKeep" checked> أبقني داخلاً على هذا الجهاز'); btn.parentNode.insertBefore(keep, err);
-    var hint = [].filter.call(document.querySelectorAll('.lc-body > div'), function(d){ return /اختر صفحتك/.test(d.textContent) && d.children.length === 0; })[0]; if (hint) hint.textContent = 'دخول تجريبي سريع (يملأ الحساب) — كلمة المرور 12345678';
-    var sr = window.selRole; window.selRole = function(r){ var x = sr.apply(this, arguments); idIn.value = DEMO[r] || ''; pwIn.value = '12345678'; err.textContent = ''; return x; };
-    [idIn, pwIn].forEach(function(i){ i.addEventListener('keydown', function(e){ if (e.key === 'Enter') window.doLogin(); }); });
+    idIn.value = ''; pwIn.value = '';
+    form.addEventListener('submit', function(e){ e.preventDefault(); if ($('lgS2').hidden) next(); else window.doLogin(); });
+    form.addEventListener('click', function(e){
+      var t = e.target.closest('button'); if (!t) return;
+      if (t.dataset.lg === 'forgot') forgot();
+      else if (t.dataset.lg === 'back'){ step(1); idIn.select(); }
+      else if (t.dataset.fill){ idIn.value = DEMO[t.dataset.fill] || ''; next(); if (cur){ pwIn.value = '12345678'; } }
+      else if (t.id === 'lgEye'){ var show = pwIn.type === 'password'; pwIn.type = show ? 'text' : 'password'; t.setAttribute('aria-pressed', show); t.setAttribute('aria-label', show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'); pwIn.focus(); }
+    });
+    setTimeout(function(){ if (!K.staffUser() && !$('loginPage').style.display) idIn.focus(); }, 200);
   }
   function enter(u, quiet){
     try { currentUser = {name:u.name, role:u.title || K.role(u.role).name, id:u.id, avatar:u.name.charAt(0), empRole:u.role}; } catch(e){}
@@ -104,16 +129,17 @@
     if (!quiet) toast('مرحباً ' + u.name.split(' ')[0] + (u.prev ? ' — آخر دخول ' + u.prev.replace('T', ' ').slice(0, 16) : ''));
   }
   window.doLogin = function(){
-    var id = idIn.value.trim(), pass = pwIn.value; err.textContent = '';
-    if (!id || !pass){ err.textContent = 'اكتب الرقم الوظيفي وكلمة المرور.'; return; }
+    var pass = pwIn.value; err.textContent = ''; err.className = 'lc-err';
+    if (!cur){ step(1); return; }
+    if (!pass){ err.textContent = 'اكتب كلمة المرور.'; bad(pwIn); pwIn.focus(); return; }
     var old = btn.innerHTML; btn.innerHTML = '<div class="spinner"></div> جاري التحقق...'; btn.disabled = true;
     setTimeout(function(){
       btn.innerHTML = old; btn.disabled = false;
-      var r = K.staffLogin(id, pass);
-      if (r.error){ err.textContent = r.error; [idIn, pwIn].forEach(function(i){ i.classList.add('bad'); setTimeout(function(){ i.classList.remove('bad'); }, 500); }); return; }
+      var r = K.staffLogin(cur.id, pass);
+      if (r.error){ err.textContent = r.error; bad(pwIn); pwIn.select(); return; }
       try { sessionStorage.setItem('kptc.staff.keep', $('lcKeep').checked ? '1' : '0'); } catch(e){}
-      pwIn.value = ''; enter(r.user);
-    }, 700);
+      pwIn.value = ''; pwIn.type = 'password'; cur = null; idIn.value = ''; step(1); enter(r.user);
+    }, 600);
   };
   var lo = window.doLogout; window.doLogout = function(){ K.staffLogout(); return lo.apply(this, arguments); };
   // idle sign-out after 15 minutes

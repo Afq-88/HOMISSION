@@ -49,3 +49,51 @@
 .widget,.fcard,.kpi-card,.qa-card{border-radius:16px!important;border-color:#E6E3DA!important}
 .widget-head,.fcard-head{font-family:var(--f-display)!important}
 @media(max-width:900px){.page-view{padding:18px 14px 50px!important}.topbar{padding:0 14px!important}.tb-out span{display:none}.tb-out{padding:0 12px}}
+
+/* ── الدخول: خطوتان (رقم ثم كلمة مرور) ── */
+.login-page .lg-card{max-width:440px!important;width:calc(100% - 32px);border:0;border-radius:22px!important;box-shadow:0 30px 80px -20px rgba(0,0,0,.55)!important;padding:30px 30px 22px;background:#fff;overflow:visible;font-family:var(--f-body)}
+.lg-brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.lg-mark{width:42px;height:42px;border-radius:12px;background:#2E2C78;color:#FFC93C;display:grid;place-items:center;font-style:normal;flex:none}.lg-mark svg{width:22px;height:22px}
+.lg-brand b{display:block;font:800 17px/1.1 var(--f-display);letter-spacing:.16em;color:#2E2C78;direction:ltr;text-align:start}.lg-brand small{font-size:12.5px;color:#5E5C86}
+.lg-dots{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:20px}.lg-dots u{height:4px;border-radius:4px;background:#E4E3F1;text-decoration:none}.lg-dots u.on{background:#2E2C78}
+.lg-h{font:800 24px/1.3 var(--f-display);color:#14133A;margin:0 0 4px}.lg-h2{font:800 20px/1.3 var(--f-display);color:#14133A;margin:0 0 12px}
+.lg-p{font-size:14px;color:#5E5C86;margin:0 0 18px;line-height:1.7}
+.lg-l{display:block;font:700 13.5px var(--f-body);color:#14133A;margin-bottom:7px}
+.lg-in{width:100%;box-sizing:border-box;height:50px;border:1.5px solid #CFCDE6;border-radius:12px;padding:0 14px;font:500 16px var(--f-body);color:#14133A;background:#fff;outline:0;transition:border-color .15s,box-shadow .15s}
+.lg-in:focus{border-color:#2E2C78;box-shadow:0 0 0 4px rgba(46,44,120,.12)}
+.lg-in.bad{border-color:#C2352E;box-shadow:0 0 0 4px rgba(194,53,46,.12)}
+.lg-pw{position:relative}.lg-pw .lg-in{padding-inline-end:48px}
+.lg-eye{position:absolute;inset-inline-end:6px;top:50%;translate:0 -50%;width:40px;height:40px;border:0;border-radius:10px;background:none;color:#5E5C86;display:grid;place-items:center;cursor:pointer}.lg-eye:hover{background:#F1F0FA;color:#2E2C78}.lg-eye svg{width:21px;height:21px}
+.lg-card .lc-err{min-height:20px;margin:8px 0 10px;font-size:13px}.lg-card .lc-err.ok{color:#1E7F55}
+.lg-go{width:100%;height:52px;border-radius:12px!important;background:#FFC93C!important;color:#14133A!important;font:800 16px var(--f-body)!important;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.lg-go:hover{background:#FFD45E!important}.lg-go:disabled{opacity:.7;cursor:progress}
+.lg-row{text-align:center;margin-top:14px}
+.lg-lnk{border:0;background:none;color:#2E2C78;font:700 13.5px var(--f-body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}
+.lg-keep{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13.5px;color:#14133A;margin:0 0 14px;cursor:pointer}.lg-keep input{width:18px;height:18px;accent-color:#2E2C78}.lg-keep small{color:#7A78A3;font-size:12px}
+.lg-who{display:flex;align-items:center;gap:12px;background:#F4F3FA;border-radius:14px;padding:10px 12px;margin-bottom:16px}
+.lg-who i{width:42px;height:42px;border-radius:50%;background:#FFC93C;color:#14133A;display:grid;place-items:center;font:800 18px var(--f-display);font-style:normal;flex:none}
+.lg-who div{flex:1;min-width:0}.lg-who b{display:block;font:700 15px/1.4 var(--f-display);color:#14133A}.lg-who small{font-size:12.5px;color:#5E5C86}
+.lg-demo{margin-top:16px;border:1.5px dashed #CFCDE6;border-radius:12px;background:#FAFAF6;padding:0 12px}
+.lg-demo summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;cursor:pointer;font:700 13px var(--f-body);color:#5E5C86}.lg-demo summary::-webkit-details-marker{display:none}
+.lg-demo summary em{font-style:normal;font-size:11px;background:#FFF0D6;color:#9A4B00;border-radius:10px;padding:1px 9px}
+.lg-demo-r{display:flex;gap:8px;padding-bottom:8px}.lg-chip{flex:1;height:38px;border:1.5px solid #CFCDE6;border-radius:10px;background:#fff;color:#2E2C78;font:700 13px var(--f-body);cursor:pointer}.lg-chip:hover{background:#2E2C78;color:#fff;border-color:#2E2C78}
+.lg-demo small{display:block;color:#7A78A3;font-size:12px;padding-bottom:11px;line-height:1.6}
+.lg-sec{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:18px;font-size:12.5px;color:#7A78A3}.lg-sec svg{width:15px;height:15px}
+#lgS1:not([hidden]),#lgS2:not([hidden]){animation:lgIn .28s ease-out}@keyframes lgIn{from{opacity:0;translate:-14px 0}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){#lgS1,#lgS2{animation:none!important}}
+html.kp-app[data-page=portal] .login-page.kp-hero{padding:24px 16px!important;align-items:center}
+html.kp-app[data-page=portal] .login-page.kp-hero .lg-card{padding:24px 20px 18px}
+html.kp-app[data-page=portal] .login-page.kp-hero .lg-card svg{transform:none}
+html.kp-app[data-page=portal] .login-page.kp-hero .lg-mark{color:#FFC93C!important}
+html.kp-app[data-page=portal] .login-page.kp-hero .lg-who i{color:#14133A!important}
+html.kp-app[data-page=portal] .login-page.kp-hero .lc-err.ok{color:#1E7F55!important}
+html.kp-app[data-page=portal] .login-page.kp-hero .lc-err:not(.ok){color:#C2352E!important}
+html.kp-app[data-page=portal] .login-page.kp-hero .lg-lnk,html.kp-app[data-page=portal] .login-page.kp-hero .lg-chip{color:#2E2C78!important}
+.lg-card small,.lg-card u{color:inherit}
+.lg-brand small,.lg-who small{color:#5E5C86!important}.lg-demo small,.lg-keep small{color:#7A78A3!important}
+html.kp-app #loginPage.login-page.kp-hero{min-height:100dvh!important}
+html.kp-app #loginPage .lg-card :is(.lg-brand small,.lg-who small){color:#5E5C86!important;font-size:12.5px!important}
+html.kp-app #loginPage .lg-card .lg-demo small,html.kp-app #loginPage .lg-card .lg-keep small{color:#7A78A3!important;font-size:12px!important}
+html.kp-app #loginPage .lg-card .lg-mark,html.kp-app #loginPage .lg-card .lg-mark svg{color:#FFC93C!important}
+html.kp-app #loginPage .lg-card .lg-demo summary span,html.kp-app #loginPage .lg-card .lg-demo summary em{color:#5E5C86!important}
+html.kp-app #loginPage .lg-card .lg-demo summary em{color:#9A4B00!important}
