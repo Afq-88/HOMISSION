@@ -1179,6 +1179,45 @@ main{background:var(--kp-paper)}
 @media(max-width:560px){.scr,.kio,.rs,.end3{grid-template-columns:1fr}.rs>div{padding:10px 0}}
 @media(prefers-reduced-motion:reduce){.lay,.grab i::after{animation:none!important}}
 
+/* ===== لوحات الطريق: لوحات إعلانية على أعمدة، تقف على الجانب ولا تتحرك. اللمعة تضيء بالمرور عليها ===== */
+.bbs{gap:2.2vw;scroll-snap-type:none;padding:34px 28px 0;margin-bottom:-14px}
+.bd{--g:.3;--lh:.45;flex:0 0 clamp(300px,34vw,440px);direction:ltr;position:relative;cursor:pointer;color:#14133A;outline:0}
+.bd.big{flex-basis:clamp(330px,50vw,640px)}
+.bd:hover,.bd:focus-visible,.bd.on{--g:1;--lh:1}
+.bd:focus-visible .bd-pn{outline:3px solid #FFC93C;outline-offset:2px}
+.bd-w{position:relative}
+.bd-h{display:block;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.bd-pole{display:block;width:10.95%;height:92px;object-fit:cover;object-position:50% 25%;margin:-1px 0 0 46.64%;pointer-events:none}
+.bd.big .bd-pole{height:124px}
+.bd-base{display:block;width:19.4%;height:auto;margin:-2px 0 0 42.47%;pointer-events:none;position:relative;z-index:1}
+.bd::after{content:"";position:absolute;left:34%;width:36%;bottom:-3px;height:9px;border-radius:50%;background:radial-gradient(closest-side,rgba(11,10,34,.42),transparent);filter:blur(2px);pointer-events:none}
+.bd-pn{position:absolute;left:.53%;width:98.9%;top:8.55%;height:74.8%;overflow:hidden;container-type:inline-size;background:#fff;direction:rtl;transition:filter .5s ease;filter:brightness(calc(.97 + .05*var(--g)))}
+.bd-pn>img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.bd-lt{position:absolute;inset:0;pointer-events:none;opacity:var(--g);transition:opacity .6s ease;mix-blend-mode:screen;background:
+ radial-gradient(ellipse 16% 62% at 24% -4%,rgba(255,226,160,.5),transparent 80%),radial-gradient(ellipse 16% 62% at 41% -4%,rgba(255,226,160,.5),transparent 80%),
+ radial-gradient(ellipse 16% 62% at 60.7% -4%,rgba(255,226,160,.5),transparent 80%),radial-gradient(ellipse 16% 62% at 76.7% -4%,rgba(255,226,160,.5),transparent 80%)}
+.bd-lh{position:absolute;top:5.6%;width:3.2%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,236,170,.95),rgba(255,201,60,.35) 45%,transparent 70%);opacity:var(--lh);transition:opacity .6s ease;pointer-events:none}
+.bd-tg{display:inline-block;font:700 max(10.5px,2.5cqw)/1.3 var(--f-display);padding:.35em .8em;border-radius:5px;background:#E4E3F5;color:var(--kp-indigo);white-space:nowrap}
+.bd-dt{font:500 max(10.5px,2.5cqw)/1.3 var(--f-display);color:var(--kp-muted)}
+.bd-t{text-wrap:balance;margin:0;font:700 max(13px,3.7cqw)/1.55 var(--f-display);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:var(--kp-ink)}
+.bd.big .bd-t{font-size:max(16px,3.9cqw)}
+.bd-go{font:700 max(11px,2.6cqw) var(--f-display);display:inline-flex;align-items:center;gap:.5em;color:var(--kp-indigo)}
+.bd-go svg{width:1.2em;height:1.2em}
+.bd-m{display:flex;gap:2cqw;align-items:center;flex-wrap:wrap}
+/* لوحات عادية: صورة ونص جنباً إلى جنب */
+.bd:not(.big) .bd-pn{display:grid;grid-template-columns:1.12fr 1fr}
+.bd:not(.big) .bd-tx{display:flex;flex-direction:column;justify-content:space-between;gap:2.4cqw;padding:4.2cqw 4.4cqw;min-width:0;order:-1}
+.bd:not(.big) .bd-mid{display:grid;gap:1.8cqw;align-content:start}
+.bd:not(.big) .bd-pn>img{border-inline-start:1px solid #E3E2F2}
+/* اللوحة الأولى: ملصق بصورة كاملة */
+.bd.big .bd-pn>img{transform:scale(1.045)}
+.bd.big .bd-tx{position:absolute;inset:auto 0 0 0;padding:9cqw 4.6cqw 4.2cqw;display:grid;gap:1.6cqw;background:linear-gradient(0deg,rgba(11,10,34,.94) 0,rgba(11,10,34,.72) 55%,rgba(11,10,34,0))}
+.bd.big .bd-tg{background:#FFC93C;color:#14133A}
+.bd.big .bd-dt{color:#D9D8EE}.bd.big .bd-t{color:#fff;-webkit-line-clamp:2}
+.bd.big .bd-go{display:none}
+.bbs.drag .bd{pointer-events:none}
+@media(max-width:700px){.bbs{padding-inline:16px;margin-bottom:-26px}.bd{flex-basis:84vw}.bd.big{flex-basis:88vw}.bd-pole{height:64px}.bd.big .bd-pole{height:76px}}
+
 /* ===== «خط الإعلام»: night skyline plate with layered motion (image from marketing) ===== */
 .k-scene{position:absolute;inset:0;z-index:0;container-type:size;overflow:hidden;display:none;background:#05061a}
 .ride-w.k-ok .k-scene{display:block}
@@ -2113,7 +2152,7 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
     var all = K.db().news.filter(function(n){ return n.pub; }), cats = ['الكل'].concat(all.map(function(n){ return n.cat; }).filter(function(v, i, a){ return a.indexOf(v) === i; }));
     $('nCats').innerHTML = cats.map(function(c){ return '<button type="button" class="' + (c === cat ? 'on' : '') + '" data-c="' + E(c) + '">' + E(c) + '</button>'; }).join('');
     shown = all.filter(function(n){ return (cat === 'الكل' || n.cat === cat) && (!q || (n.title + ' ' + n.body).indexOf(q) > -1); });
-    $('nList').innerHTML = shown.length ? shown.map(function(n, i){ return '<article class="bb' + (i ? '' : ' big') + '" data-n="' + E(n.id) + '" tabindex="0"><div class="bb-c"><span class="lamp"><u></u><u></u><u></u></span><img src="' + E(K.newsImg(n)) + '" alt="" loading="lazy"><div><div class="meta"><span class="tag in">' + E(n.cat) + '</span><span class="num">' + K.date(n.d) + '</span><span>' + mins(n.body) + '</span></div><b>' + E(n.title) + '</b>' + (i ? '' : '<p>' + E(n.body) + '</p>') + '</div></div></article>'; }).join('') : '<div class="box empty" style="margin-bottom:70px">لا أخبار تطابق بحثك.</div>';
+    $('nList').innerHTML = shown.length ? shown.map(function(n, i){ var K0 = function(t){ return E(t).replace(/K-eBus/g, '<bdi style="white-space:nowrap">K-eBus</bdi>'); }; return '<article class="bd' + (i ? '' : ' big') + '" data-n="' + E(n.id) + '" tabindex="0" aria-label="' + E(n.title) + '"><div class="bd-w"><img class="bd-h" src="../assets/billboard-head.webp" alt=""><div class="bd-pn"><img src="' + E(K.newsImg(n)) + '" alt="" loading="lazy"><div class="bd-tx"><div class="bd-mid"><div class="bd-m"><span class="bd-tg">' + E(n.cat) + '</span><span class="bd-dt num">' + K.date(n.d) + '</span></div><h3 class="bd-t">' + K0(n.title) + '</h3></div><span class="bd-go">اقرأ الخبر <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></div><i class="bd-lt"></i></div><i class="bd-lh" style="left:24%"></i><i class="bd-lh" style="left:41.1%"></i><i class="bd-lh" style="left:60.7%"></i><i class="bd-lh" style="left:76.7%"></i></div><img class="bd-pole" src="../assets/billboard-pole.webp" alt=""><img class="bd-base" src="../assets/billboard-base.webp" alt=""></article>'; }).join('') : '<div class="box empty" style="margin-bottom:70px">لا أخبار تطابق بحثك.</div>';
   }
   $('nCats').addEventListener('click', function(e){ var b = e.target.closest('[data-c]'); if (b){ cat = b.getAttribute('data-c'); render(); } });
   $('nQ').addEventListener('input', function(){ q = $('nQ').value.trim(); render(); });
@@ -2140,7 +2179,12 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
   function lbGo(d){ lbI = (lbI + d + G.length) % G.length; $('lbImg').src = '../assets/' + G[lbI][0]; $('lbCap').textContent = G[lbI][1] + ' · ' + (lbI + 1) + ' / ' + G.length; }
   $('gal').addEventListener('click', function(e){ var b = e.target.closest('[data-img]'); if (!b) return; lbI = [].indexOf.call($('gal').querySelectorAll('[data-img]'), b); lbGo(0); $('lb').classList.add('on'); });
   $('lb').onclick = function(e){ var a = e.target.closest('[data-lb]'); if (a) return lbGo(+a.getAttribute('data-lb')); $('lb').classList.remove('on'); };
-  function draggable(g){ var down = null; g.addEventListener('pointerdown', function(e){ down = {x:e.clientX, s:g.scrollLeft}; }); g.addEventListener('pointermove', function(e){ if (!down) return; if (Math.abs(e.clientX - down.x) > 6){ g.scrollLeft = down.s - (e.clientX - down.x); g.classList.add('drag'); } }); ['pointerup','pointerleave','pointercancel'].forEach(function(v){ g.addEventListener(v, function(){ setTimeout(function(){ g.classList.remove('drag'); }, 0); down = null; }); }); }
+  function draggable(g){ var down = null, raf = 0, v = 0, lx = 0, lt = 0;
+    function stop(){ if (raf){ cancelAnimationFrame(raf); raf = 0; } }
+    function glide(){ if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; (function f(){ v *= .94; if (Math.abs(v) < .25){ raf = 0; return; } var b = g.scrollLeft; g.scrollLeft += v; if (g.scrollLeft === b){ raf = 0; return; } raf = requestAnimationFrame(f); })(); }
+    g.addEventListener('pointerdown', function(e){ stop(); down = {x:e.clientX, s:g.scrollLeft}; lx = e.clientX; lt = e.timeStamp; v = 0; });
+    g.addEventListener('pointermove', function(e){ if (!down) return; if (Math.abs(e.clientX - down.x) > 6){ g.scrollLeft = down.s - (e.clientX - down.x); g.classList.add('drag'); var dt = Math.max(1, e.timeStamp - lt); v = -(e.clientX - lx) / dt * 16; lx = e.clientX; lt = e.timeStamp; } });
+    ['pointerup','pointerleave','pointercancel'].forEach(function(t){ g.addEventListener(t, function(){ var was = down && g.classList.contains('drag'); setTimeout(function(){ g.classList.remove('drag'); }, 0); down = null; if (was) glide(); }); }); }
   draggable($('galW')); draggable($('nList'));
   document.addEventListener('keydown', function(e){
     if ($('rd').classList.contains('on')){ if (e.key === 'Escape') rdClose(); if (e.key === 'ArrowLeft' && rdI < shown.length - 1) read(shown[rdI + 1].id); if (e.key === 'ArrowRight' && rdI > 0) read(shown[rdI - 1].id); }
