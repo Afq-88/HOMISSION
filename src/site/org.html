@@ -45,8 +45,11 @@
 .n.exe{border-color:var(--kp-indigo);border-width:2px}
 .n.stf{background:var(--kp-paper-2)}
 .n.cmt{background:#EFEEFB;border:2px dashed #9C9AC9;color:var(--kp-indigo);box-shadow:none}
-.tg{position:absolute;z-index:2;min-width:30px;height:26px;padding:0 9px;border-radius:14px;border:2px solid var(--kp-indigo);background:#fff;color:var(--kp-indigo);font:800 12px var(--f-body);cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 14px -8px rgba(31,29,92,.8);transition:.15s}
-.tg:hover{background:var(--kp-indigo);color:#fff}.tg.open{border-color:#B9B7DD;color:var(--kp-muted)}
+.tg{position:absolute;z-index:2;min-width:32px;height:28px;padding:0 10px;border-radius:15px;border:2px solid var(--kp-indigo);background:#fff;color:var(--kp-indigo);font:800 12.5px var(--f-body);cursor:pointer;display:inline-flex;gap:5px;align-items:center;justify-content:center;box-shadow:0 6px 14px -8px rgba(31,29,92,.8);transition:background .15s,color .15s,scale .15s}
+.tg svg{width:12px;height:12px;transition:rotate .25s}.tg:hover{background:var(--kp-indigo);color:#fff;scale:1.08}.tg:focus-visible{outline:3px solid var(--kp-sign);outline-offset:2px}
+.tg.open{border-color:#B9B7DD;color:var(--kp-muted);min-width:28px;padding:0 8px}.tg.open svg{rotate:180deg}.tg.open:hover{border-color:var(--kp-indigo);color:#fff}
+.n.nw{animation:ognw .45s cubic-bezier(.2,.8,.2,1) both}@keyframes ognw{from{opacity:0;translate:0 -14px;scale:.94}to{opacity:1;translate:0 0;scale:1}}
+#wd>svg{transition:opacity .3s}
 .zc{position:absolute;inset-inline-start:14px;bottom:14px;display:grid;gap:6px;z-index:5}
 .zc button{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--kp-line-2);background:#fff;color:var(--kp-indigo);font:700 20px var(--f-body);cursor:pointer;box-shadow:0 8px 16px -10px rgba(31,29,92,.6)}.zc button:hover{background:var(--kp-indigo);color:#fff}
 .zc button svg{width:18px;height:18px}
@@ -55,7 +58,7 @@
 .sheet{position:absolute;z-index:8;inset-block:12px;inset-inline-end:12px;width:340px;background:#fff;border:1px solid var(--kp-line);border-radius:22px;box-shadow:0 30px 50px -26px rgba(31,29,92,.7);padding:20px;display:none;overflow-y:auto;cursor:default;user-select:text;touch-action:pan-y}
 .sheet.on{display:grid;gap:12px;align-content:start;grid-auto-rows:max-content}
 .sheet .x{position:absolute;top:10px;inset-inline-start:10px;width:34px;height:34px;border-radius:50%;border:0;background:var(--kp-paper);font-size:20px;cursor:pointer}
-.sheet .ph{width:92px;height:92px;border-radius:50%;object-fit:cover;object-position:center 12%;border:3px solid var(--kp-sign);justify-self:center}
+.sheet .pic{width:104px;height:104px;border-radius:50%;object-fit:cover;object-position:center 14%;border:3px solid var(--kp-sign);justify-self:center;display:block;padding:0;background:var(--kp-paper);box-shadow:0 10px 20px -12px rgba(31,29,92,.6)}
 .sheet .ib{width:70px;height:70px;border-radius:22px;background:var(--kp-paper);display:grid;place-items:center;color:var(--kp-indigo);justify-self:center}.sheet .ib svg{width:30px;height:30px}
 .sheet .lv{justify-self:center;font:700 12px var(--f-body);color:var(--kp-indigo);background:#EFEEFB;border-radius:10px;padding:2px 12px}
 .sheet h3{font:800 19px/1.55 var(--f-display);color:var(--kp-indigo);text-align:center}
@@ -70,8 +73,8 @@
 /* list view */
 .lt{display:none;background:#fff;border:1px solid var(--kp-line);border-radius:22px;padding:14px}
 .lt ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.lt ul ul{margin:6px 14px 4px 0;margin-inline-start:14px;margin-inline-end:0;padding-inline-start:14px;border-inline-start:3px solid #E3E1F5}
-.lr{display:grid;grid-template-columns:30px 1fr;gap:6px;align-items:center}
-.lr .cr{width:30px;height:30px;border-radius:9px;border:1.5px solid var(--kp-line-2);background:#fff;color:var(--kp-indigo);cursor:pointer;display:grid;place-items:center;transition:rotate .2s;padding:0}.lr .cr svg{width:14px;height:14px}.lr .cr.open{rotate:180deg}.lr .cr.e{visibility:hidden}
+.lr{display:grid;grid-template-columns:36px 1fr;gap:6px;align-items:center}
+.lr .cr{width:36px;height:36px;border-radius:11px;border:1.5px solid var(--kp-line-2);background:#fff;color:var(--kp-indigo);cursor:pointer;display:grid;place-items:center;transition:rotate .2s;padding:0}.lr .cr svg{width:14px;height:14px}.lr .cr.open{rotate:180deg}.lr .cr.e{visibility:hidden}
 .lr .n{position:relative;width:100%;height:auto;min-height:56px;box-shadow:none;border-radius:14px}
 .on-list .cv{display:none}.on-list .lt{display:block}
 .lgd{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;color:var(--kp-muted)}.lgd span{display:inline-flex;align-items:center;gap:6px}.lgd i{width:13px;height:13px;border-radius:4px;display:block}
@@ -79,7 +82,7 @@
 .lbx img{max-width:min(1100px,100%);border-radius:14px;background:#fff;cursor:zoom-in}.lbx img.z{max-width:none;width:1800px;cursor:zoom-out}.lbx-x{position:fixed;top:14px;inset-inline-start:14px;width:42px;height:42px;border-radius:50%;border:0;background:#fff;font-size:24px;cursor:pointer;z-index:2}
 .on-list .sheet{position:fixed;inset-block:auto 0;inset-inline:0;width:auto;max-height:68vh;border-radius:24px 24px 0 0;z-index:2500}
 @media(max-width:900px){.sheet{position:fixed;inset-block:auto 0;inset-inline:0;width:auto;max-height:68vh;border-radius:24px 24px 0 0;z-index:2500}.cv{height:68vh}.hint{display:none}}
-@media(prefers-reduced-motion:reduce){#wd.anim{transition:none}}
+@media(prefers-reduced-motion:reduce){#wd.anim{transition:none}.n.nw{animation:none}}
 </style>
 
 <div class="kp-hero"><div class="w ph">
@@ -114,7 +117,7 @@
   var LV = {board: 'مجلس الإدارة', ceo: 'الرئيس التنفيذي', dep: 'نائب الرئيس التنفيذي', exe: 'مدير تنفيذي', unit: 'إدارة / مكتب', cmt: 'لجنة / مكتب على مستوى المجلس', stf: 'مكتب أو إدارة ملحقة'};
   var NW = 216, NH = 86, GX = 22, GY = 70, DEF = 2;
   var cv = document.getElementById('cv'), wd = document.getElementById('wd'), sheet = document.getElementById('sheet'), lt = document.getElementById('lt'), rootEl = document.getElementById('ogRoot');
-  var st = {s: 1, tx: 0, ty: 0}, closed = {}, sel = '', focus = '', view = innerWidth < 900 ? 'list' : 'chart', pos = {}, WW = 0, WH = 0, q = '';
+  var st = {s: 1, tx: 0, ty: 0}, seen = {}, started = false, closed = {}, sel = '', focus = '', view = innerWidth < 900 ? 'list' : 'chart', pos = {}, WW = 0, WH = 0, q = '';
   var side = function(u){ return u.lv === 'cmt' || u.lv === 'stf'; };
   function kidsOf(u){ var k = K.kids(u.id); return k.filter(function(x){ return !side(x); }).concat(k.filter(side)); }
   function rootU(){ var us = K.org().units; return (focus && K.unit(focus)) || us.filter(function(u){ return !u.p; })[0]; }
@@ -157,15 +160,15 @@
       if (hasG){ var g = n.grp, last = g.m[g.m.length - 1]; html += 'M' + g.sx + ' ' + my + 'V' + (last.y + NH / 2); g.m.forEach(function(m){ html += 'M' + g.sx + ' ' + (m.y + NH / 2) + 'H' + (m.x + NW); if (onp[m.u.id]) hl += 'M' + pcx + ' ' + py + 'V' + my + 'H' + g.sx + 'V' + (m.y + NH / 2) + 'H' + (m.x + NW); }); }
     });
     html += '"/>' + (hl ? '<path class="on" d="' + hl + '"/>' : '') + '</svg>';
-    nodes.forEach(function(n){ html += node(n.u, 'left:' + n.x + 'px;top:' + n.y + 'px');
-      if (n.total){ var open = n.k.length > 0 || !!n.grp; html += '<button type="button" class="tg' + (open ? ' open' : '') + '" data-tg="' + n.u.id + '" style="left:' + (n.g ? n.x - 15 : n.x + NW / 2 - 15) + 'px;top:' + (n.g ? n.y + NH / 2 - 13 : n.y + NH - 13) + 'px" aria-label="' + (open ? 'طيّ' : 'فتح') + ' الفروع">' + (open ? '−' : '+' + K.descendants(n.u.id).length) + '</button>'; } });
-    wd.style.width = WW + 'px'; wd.style.height = WH + 'px'; wd.innerHTML = html;
+    nodes.forEach(function(n){ html += node(n.u, 'left:' + n.x + 'px;top:' + n.y + 'px', !seen[n.u.id] && started);
+      if (n.total){ var open = n.k.length > 0 || !!n.grp; html += '<button type="button" class="tg' + (open ? ' open' : '') + '" data-tg="' + n.u.id + '" aria-expanded="' + open + '" style="left:' + (n.g ? n.x - 16 : n.x + NW / 2 - 16) + 'px;top:' + (n.g ? n.y + NH / 2 - 14 : n.y + NH - 14) + 'px" aria-label="' + (open ? 'طيّ' : 'فتح') + ' الفروع التابعة لـ ' + E(n.u.n) + '">' + (open ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>' + K.descendants(n.u.id).length) + '</button>'; } });
+    wd.style.width = WW + 'px'; wd.style.height = WH + 'px'; wd.innerHTML = html; nodes.forEach(function(n){ seen[n.u.id] = 1; }); started = true;
     if (before){ st.tx = before.x - pos[keep].x * st.s; st.ty = before.y - pos[keep].y * st.s; apply(false); }
     paintList(); mark(); filter(); crumb();
   }
-  function node(u, style){
+  function node(u, style, isNew){
     var p = K.orgPerson(u), im = K.orgImg(p);
-    return '<button type="button" class="n ' + (LV[u.lv] ? u.lv : 'unit') + (u.id === sel ? ' sel' : '') + '" data-id="' + u.id + '"' + (style ? ' style="' + style + '"' : '') + '>' + (im ? '<img class="av" src="' + E(im) + '" alt="">' : '<span class="ic">' + USER + '</span>') + '<span class="t"><b>' + E(u.n) + '</b>' + (u.vacant ? '<span class="vc">المنصب شاغر</span>' : (p && p.n ? '<small>' + E(p.n) + '</small>' : '')) + '</span></button>';
+    return '<button type="button" class="n ' + (LV[u.lv] ? u.lv : 'unit') + (u.id === sel ? ' sel' : '') + (isNew ? ' nw' : '') + '" data-id="' + u.id + '"' + (style ? ' style="' + style + '"' : '') + '>' + (im ? '<img class="av" src="' + E(im) + '" alt="">' : '<span class="ic">' + USER + '</span>') + '<span class="t"><b>' + E(u.n) + '</b>' + (u.vacant ? '<span class="vc">المنصب شاغر</span>' : (p && p.n ? '<small>' + E(p.n) + '</small>' : '')) + '</span></button>';
   }
   function ancestors(id){ var o = {}, u = K.unit(id); while (u){ o[u.id] = 1; u = K.unit(u.p); } return o; }
   /* ---- pan and zoom ---- */
@@ -188,12 +191,18 @@
   cv.addEventListener('wheel', function(e){ if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); var r = cv.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top); }, {passive: false});
   document.getElementById('zIn').onclick = function(){ zoom(1.2); }; document.getElementById('zOut').onclick = function(){ zoom(1 / 1.2); }; document.getElementById('zFit').onclick = function(){ fit(true, true); };
   window.addEventListener('resize', function(){ if (view === 'chart') fit(false); });
+  /* after opening a branch, glide the view so its children are fully visible */
+  function reveal2(id){ var p = pos[id]; if (!p || view !== 'chart') return; var kids = K.kids(id).map(function(k){ return pos[k.id]; }).filter(Boolean); if (!kids.length) return;
+    var x0 = Math.min.apply(null, kids.map(function(k){ return k.x; })), x1 = Math.max.apply(null, kids.map(function(k){ return k.x + NW; })), y1 = Math.max.apply(null, kids.map(function(k){ return k.y + NH; })), W = cv.clientWidth, H = cv.clientHeight, m = 24;
+    var L = x0 * st.s + st.tx, R = x1 * st.s + st.tx, B = y1 * st.s + st.ty, T = p.y * st.s + st.ty, dx = 0, dy = 0;
+    if (L < m) dx = m - L; else if (R > W - m) dx = W - m - R; if (R - L > W - 2 * m) dx = (W - (R - L)) / 2 - L;
+    if (B > H - m) dy = H - m - B; if (T + dy < m) dy = m - T; if (dx || dy){ st.tx += dx; st.ty += dy; apply(true); } }
   /* ---- selection, details, focus ---- */
   function mark(){ [].forEach.call(document.querySelectorAll('.n.sel'), function(b){ b.classList.remove('sel'); }); [].forEach.call(document.querySelectorAll('.n[data-id="' + sel + '"]'), function(b){ b.classList.add('sel'); }); }
   function show(u){
     sel = u.id; var path = [], p = K.unit(u.p); while (p){ path.unshift(p); p = K.unit(p.p); }
     var w = K.orgPerson(u), im = K.orgImg(w), ks = K.kids(u.id), all = K.descendants(u.id).length, cnt = K.unitStaff(u).length;
-    sheet.innerHTML = '<button type="button" class="x" data-close aria-label="إغلاق">×</button>' + (im ? '<img class="ph" src="' + E(im) + '" alt="' + E(w.n) + '">' : '<div class="ib">' + USER + '</div>') +
+    sheet.innerHTML = '<button type="button" class="x" data-close aria-label="إغلاق">×</button>' + (im ? '<img class="pic" src="' + E(im) + '" alt="' + E(w.n) + '">' : '<div class="ib">' + USER + '</div>') +
       '<span class="lv">' + (LV[u.lv] || LV.unit) + '</span><h3>' + E(u.n) + '</h3>' +
       (u.vacant ? '<p class="who"><b style="color:#B54708">المنصب شاغر حالياً</b></p>' : (w && w.n ? '<p class="who"><b>' + E(w.n) + '</b>' + (w.t && w.t !== u.n ? '<span>' + E(w.t) + '</span>' : '') + (w.since ? '<span>منذ ' + E(K.date(w.since)) + '</span>' : '') + '</p>' : '')) +
       (u.d ? '<p class="d">' + E(u.d) + '</p>' : '') +
@@ -216,7 +225,7 @@
   var lopen = {};
   function listOpen(id){ var p = K.unit(K.unit(id) && K.unit(id).p); while (p){ lopen[p.id] = 1; p = K.unit(p.p); } }
   function lrow(u, d){ var ks = kidsOf(u), op = lopen[u.id] !== undefined ? lopen[u.id] : d < 1;
-    return '<li><div class="lr"><button type="button" class="cr' + (op ? ' open' : '') + (ks.length ? '' : ' e') + '" data-lo="' + u.id + '" aria-label="فتح/طيّ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>' + node(u) + '</div>' + (ks.length && op ? '<ul>' + ks.map(function(k){ return lrow(k, d + 1); }).join('') + '</ul>' : '') + '</li>'; }
+    return '<li><div class="lr"><button type="button" class="cr' + (op ? ' open' : '') + (ks.length ? '' : ' e') + '" data-lo="' + u.id + '" aria-expanded="' + op + '" aria-label="' + (op ? 'طيّ' : 'فتح') + ' ' + E(u.n) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>' + node(u) + '</div>' + (ks.length && op ? '<ul>' + ks.map(function(k){ return lrow(k, d + 1); }).join('') + '</ul>' : '') + '</li>'; }
   function paintList(){ if (view !== 'list') return; var r = rootU(); lt.innerHTML = r ? '<ul>' + lrow(r, 0) + '</ul>' : ''; }
   /* ---- search ---- */
   var norm = function(s){ return String(s || '').replace(/[ً-ٟـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').toLowerCase(); };
@@ -240,7 +249,7 @@
     var g = t.closest('[data-go]'); if (g){ res.classList.remove('on'); reveal(g.getAttribute('data-go')); return; }
     var f = t.closest('[data-focus]'); if (f){ focus = f.getAttribute('data-focus'); closed = {}; sel = focus; show(K.unit(focus)); fit(false); return; }
     if (t.closest('[data-close]')){ closeSheet(); return; }
-    var tg = t.closest('[data-tg]'); if (tg){ var id = tg.getAttribute('data-tg'), u = K.unit(id); closed[id] = tg.classList.contains('open'); draw(id); return; }
+    var tg = t.closest('[data-tg]'); if (tg){ var id = tg.getAttribute('data-tg'), wasOpen = tg.classList.contains('open'); closed[id] = wasOpen; if (wasOpen) K.descendants(id).forEach(function(x){ closed[x.id] = true; delete seen[x.id]; }); draw(id); if (!wasOpen) reveal2(id); return; }
     var lo = t.closest('[data-lo]'); if (lo){ var i2 = lo.getAttribute('data-lo'); lopen[i2] = !lo.classList.contains('open'); paintList(); return; }
     var n = t.closest('.n'); if (n && !moved){ var u2 = K.unit(n.getAttribute('data-id')); if (u2){ show(u2); if (view === 'chart' && innerWidth > 900) center(u2.id, true); } }
   });
