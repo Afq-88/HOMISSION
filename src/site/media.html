@@ -105,11 +105,30 @@ main{background:var(--kp-paper)}
 @container (max-width:620px){.tv-g{grid-template-columns:minmax(0,1fr)}.tv-tp{font-size:11px}.tv-bt h3{font-size:17px}.tv-bt p{font-size:12px}.tv-c b{font-size:14px}.tv-c small{font-size:11.5px}.tv-cat{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.tv *{animation:none!important}}
 /* 4 — the kiosk */
-.kio{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;perspective:900px}
-.bk{position:relative;background:#fff;border:3px solid var(--kp-ink);border-radius:4px 10px 10px 4px;padding:22px 18px 18px 18px;min-height:230px;display:grid;align-content:space-between;gap:14px;box-shadow:-8px 0 0 var(--kp-indigo),-10px 6px 0 rgba(20,19,58,.15);transform-origin:right center;transition:transform .45s var(--kp-ease)}
-.bk:nth-child(2){box-shadow:-8px 0 0 var(--kp-sign),-10px 6px 0 rgba(20,19,58,.15)}.bk:nth-child(3){box-shadow:-8px 0 0 #C2352E,-10px 6px 0 rgba(20,19,58,.15)}.bk:nth-child(4){box-shadow:-8px 0 0 #1E7F55,-10px 6px 0 rgba(20,19,58,.15)}
-.bk:hover{transform:rotateY(-14deg) translateY(-6px)}
-.bk em{font:700 12px var(--f-display);font-style:normal;color:var(--kp-muted)}.bk b{display:block;font:700 18px/1.6 var(--f-display)}.bk small{color:var(--kp-muted);font-size:13px}
+.shf{position:relative;padding:clamp(14px,3vw,34px) clamp(8px,2vw,28px) 0;background:linear-gradient(180deg,#f6f1e6 0,#e9dfc8 100%);border-radius:18px 18px 8px 8px;overflow:hidden;container-type:inline-size;box-shadow:inset 0 0 0 1px rgba(80,55,20,.12),inset 0 20px 40px -26px rgba(80,55,20,.35)}
+.shf-row{position:relative;z-index:1;display:flex;gap:clamp(4px,.9cqw,10px);align-items:flex-end;justify-content:center;height:clamp(250px,34cqw,390px);direction:ltr}
+.shf-wood{position:relative;z-index:2;height:22px;margin:0 clamp(-28px,-2vw,-8px);background:repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 7px,rgba(255,255,255,.05) 7px 8px),linear-gradient(180deg,#a8743a 0,#8a5a2b 38%,#5e3c1c 100%);box-shadow:0 14px 22px -8px rgba(60,35,10,.55),inset 0 2px 0 rgba(255,255,255,.22)}
+.bkx{position:relative;flex:none;width:clamp(46px,8.6cqw,98px);height:var(--h);display:block;direction:rtl;transition:width .55s cubic-bezier(.3,.8,.3,1);transform-origin:bottom center;filter:drop-shadow(0 6px 5px rgba(60,35,10,.32))}
+.bkx.k1{--h:88%;--c:#2E2C78;--c2:#1c1a52}.bkx.k2{--h:77%;--c:#9a7410;--c2:#664c07;width:clamp(54px,10cqw,112px)}.bkx.k3{--h:94%;--c:#a8302a;--c2:#701d19;width:clamp(42px,7.6cqw,88px)}.bkx.k4{--h:81%;--c:#1E7F55;--c2:#115238}
+.bkx:not(.on):hover{translate:0 -12px}
+.sp{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;inset:0;border-radius:4px 4px 1px 1px;background:linear-gradient(90deg,rgba(0,0,0,.42) 0,rgba(255,255,255,.14) 14%,rgba(255,255,255,.04) 45%,rgba(0,0,0,.18) 82%,rgba(0,0,0,.5) 100%),repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),linear-gradient(180deg,var(--c),var(--c2));display:grid;place-items:center;overflow:hidden;box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -3px 0 rgba(0,0,0,.35)}
+.sp:focus-visible{outline:3px solid var(--kp-sign);outline-offset:3px}
+.sp::before{content:"";position:absolute;inset:7% 0 auto;height:9%;border-block:2px solid rgba(255,214,102,.85);box-shadow:0 5px 0 -3px rgba(255,214,102,.0),0 0 0 0 transparent}
+.sp::after{content:"";position:absolute;inset:auto 0 7%;height:9%;border-block:2px solid rgba(255,214,102,.85)}
+.sp-t{writing-mode:vertical-rl;font:700 clamp(11.5px,1.3cqw,15px)/1.2 var(--f-display);color:#ffe49a;white-space:nowrap;margin-top:-10%}
+.sp i{position:absolute;inset:auto 0 17.5% 0;margin-inline:auto;width:11px;height:11px;border-radius:50%;background:#FFC93C;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.op{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s;border-radius:2px 5px 5px 2px;overflow:hidden;background:linear-gradient(180deg,rgba(10,10,40,.1),rgba(10,10,40,.82)),var(--img) center/cover,var(--c);color:#fff;box-shadow:inset -9px 0 12px -6px rgba(0,0,0,.55)}
+.op::before{content:"";position:absolute;inset:0 auto 0 0;width:9px;background:repeating-linear-gradient(180deg,#f3ecd8 0 2px,#d8cfb6 2px 3px);box-shadow:inset -3px 0 4px rgba(0,0,0,.25)}
+.op::after{content:"";position:absolute;inset:0 0 0 auto;width:14px;background:linear-gradient(90deg,rgba(0,0,0,.0),rgba(0,0,0,.5) 40%,rgba(255,255,255,.18) 55%,rgba(0,0,0,.35));pointer-events:none}
+.op-c{position:absolute;inset:0;padding:clamp(14px,3.4cqw,30px) clamp(26px,4cqw,40px) clamp(14px,3cqw,28px) clamp(22px,3.4cqw,34px);display:grid;align-content:space-between;justify-items:start}
+.op em{font:700 11.5px var(--f-display);font-style:normal;background:var(--kp-sign);color:#14133A;padding:2px 10px;border-radius:3px}
+.op h3{margin:0 0 6px;color:#fff;font-size:clamp(17px,2.3cqw,26px);line-height:1.35}.op p{margin:0 0 14px;font-size:13.5px;line-height:1.65;color:#e6e5f6;max-width:34ch}
+.op-c>div,.op-c>*:not(em){position:relative}
+.go{font:700 13px var(--f-display);display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:10px;background:var(--kp-sign);color:#14133A;text-decoration:none;border:0;cursor:pointer}
+.go.o{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.65)}.go:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.bkx.on{width:clamp(230px,36cqw,420px)}.bkx.on .sp{opacity:0;pointer-events:none}.bkx.on .op{opacity:1;visibility:visible;transition:opacity .35s .25s,visibility 0s}
+@container (max-width:560px){.shf-row{height:300px}.bkx{width:40px!important}.bkx.on{width:min(230px,56cqw)!important}.sp-t{font-size:12.5px}.op h3{font-size:16px}.op p{font-size:12px}.op-c{padding:14px 22px 14px 18px}}
+@media(prefers-reduced-motion:reduce){.bkx,.op{transition:none}}
 /* 5 — the odometer of years */
 .odo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:34px;align-items:center}
 .odo-n{display:flex;gap:8px;direction:ltr;justify-content:flex-end}
@@ -158,8 +177,8 @@ main{background:var(--kp-paper)}
 .lb p{color:#fff;text-align:center;margin-top:10px;font-weight:600}
 .lb-n{width:46px;height:46px;border-radius:50%;border:2px solid #fff;background:transparent;color:#fff;font-size:20px;cursor:pointer}.lb-n:hover{background:var(--kp-sign);color:var(--kp-ink);border-color:var(--kp-sign)}
 .auto{position:fixed;bottom:86px;left:18px;z-index:60;background:var(--kp-ink);color:var(--kp-sign);border:2px solid var(--kp-sign);border-radius:22px;padding:8px 16px;font:700 12.5px var(--f-display);cursor:pointer;display:none}.auto.on{display:block}
-@media(max-width:920px){.line a{font-size:0;padding-top:22px}.line a.on{font-size:11.5px}.kio,.rs,.end3{grid-template-columns:1fr 1fr}.odo,.win,.rd-g{grid-template-columns:1fr}.rd-g img{min-height:200px;max-height:240px}.lb{grid-template-columns:1fr}.lb-n{display:none}.led{margin:0 14px;font-size:11.5px}.ride-w{border-radius:30px 30px 14px 14px}.sign i{width:52px;height:52px;font-size:20px}}
-@media(max-width:560px){.kio,.rs,.end3{grid-template-columns:1fr}.rs>div{padding:10px 0}}
+@media(max-width:920px){.line a{font-size:0;padding-top:22px}.line a.on{font-size:11.5px}.rs,.end3{grid-template-columns:1fr 1fr}.odo,.win,.rd-g{grid-template-columns:1fr}.rd-g img{min-height:200px;max-height:240px}.lb{grid-template-columns:1fr}.lb-n{display:none}.led{margin:0 14px;font-size:11.5px}.ride-w{border-radius:30px 30px 14px 14px}.sign i{width:52px;height:52px;font-size:20px}}
+@media(max-width:560px){.rs,.end3{grid-template-columns:1fr}.rs>div{padding:10px 0}}
 @media(prefers-reduced-motion:reduce){.lay,.grab i::after{animation:none!important}}
 
 /* ===== لوحات الطريق: لوحات إعلانية على أعمدة، تقف على الجانب ولا تتحرك. اللمعة تضيء بالمرور عليها ===== */
@@ -323,12 +342,16 @@ html.kp-app[data-page=media] .k-scene{display:none!important}
   </section>
   <section class="stn" id="pubs">
     <div class="sign"><i>4</i><div><h2>كشك المطبوعات</h2><p>كتيّبات ولوائح. تُرفع الملفات الفعلية عند ربط الموقع بالتخزين.</p></div></div>
-    <div class="kio">
-      <div class="bk"><div><em>خريطة · PDF</em><b>خريطة شبكة خطوط K-Bus</b><small>المسارات والمحطات</small></div><a class="btn o sm" href="KPTC_Routes.html">افتح الخريطة التفاعلية</a></div>
-      <div class="bk"><div><em>لائحة أسعار</em><b>تأجير الحافلات</b><small>الحافلات السياحية 45 راكباً، مناطق سكنية وحدودية</small></div><a class="btn o sm" href="KPTC_VIP.html">صفحة التأجير</a></div>
-      <div class="bk"><div><em>لائحة أسعار</em><b>الأوناش والإصلاح للغير</b><small>نقل المركبات داخل المحافظات الست</small></div><a class="btn o sm" href="KPTC_Winch.html">صفحة الونش</a></div>
-      <div class="bk"><div><em>للإعلاميين</em><b>دليل الهوية البصرية</b><small>الشعار والألوان الرسمية</small></div><button class="btn o sm" type="button" data-soon>اطلب الملف</button></div>
-    </div>
+    <div class="shf" id="shf"><div class="shf-row">
+      <div class="bkx k1" data-open="true"><button class="sp" type="button" aria-expanded="true" aria-label="خريطة شبكة خطوط K-Bus"><span class="sp-t">خريطة شبكة خطوط K-Bus</span><i></i></button>
+        <div class="op" style="--img:url(../assets/pub-map.jpg)"><div class="op-c"><em>خريطة · PDF</em><h3>خريطة شبكة خطوط K-Bus</h3><p>المسارات والمحطات.</p><a class="go" href="KPTC_Routes.html">افتح الخريطة التفاعلية</a></div></div></div>
+      <div class="bkx k2" data-open="false"><button class="sp" type="button" aria-expanded="false" aria-label="تأجير الحافلات"><span class="sp-t">تأجير الحافلات</span><i></i></button>
+        <div class="op" style="--img:url(../assets/coach-1.jpg)"><div class="op-c"><em>لائحة أسعار</em><h3>تأجير الحافلات</h3><p>الحافلات السياحية 45 راكباً، مناطق سكنية وحدودية.</p><a class="go" href="KPTC_VIP.html">صفحة التأجير</a></div></div></div>
+      <div class="bkx k3" data-open="false"><button class="sp" type="button" aria-expanded="false" aria-label="الأوناش والإصلاح للغير"><span class="sp-t">الأوناش والإصلاح للغير</span><i></i></button>
+        <div class="op" style="--img:url(../assets/tow-1.jpg)"><div class="op-c"><em>لائحة أسعار</em><h3>الأوناش والإصلاح للغير</h3><p>نقل المركبات داخل المحافظات الست.</p><a class="go" href="KPTC_Winch.html">صفحة الونش</a></div></div></div>
+      <div class="bkx k4" data-open="false"><button class="sp" type="button" aria-expanded="false" aria-label="دليل الهوية البصرية"><span class="sp-t">دليل الهوية البصرية</span><i></i></button>
+        <div class="op" style="--img:url(../assets/kbus-street.jpg)"><div class="op-c"><em>للإعلاميين</em><h3>دليل الهوية البصرية</h3><p>الشعار والألوان الرسمية.</p><button class="go o" type="button" data-soon>اطلب الملف</button></div></div></div>
+    </div><div class="shf-wood" aria-hidden="true"></div></div>
   </section>
   <section class="stn" id="about">
     <div class="sign"><i>5</i><div><h2>عدّاد السنين</h2><p>محطات في تاريخ شركة النقل العام الكويتية. اختر سنة ليدور العدّاد.</p></div></div>
@@ -474,6 +497,13 @@ html.kp-app[data-page=media] .k-scene{display:none!important}
   $('autoStop').onclick = stopAuto; ['wheel','touchstart','keydown'].forEach(function(v){ window.addEventListener(v, stopAuto, {passive:true}); });
   setInterval(function(){ $('ledTime').textContent = new Date().toLocaleTimeString('ar-KW', {hour:'2-digit', minute:'2-digit'}); }, 1000);
   K.onChange(render); render(); onScroll();
+  /* كشك المطبوعات: رف الكتب */
+  (function(){
+    var sh = $('shf'); if (!sh) return;
+    sh.addEventListener('click', function(e){ var sp = e.target.closest('.sp'); if (!sp) return; var bk = sp.parentNode;
+      [].forEach.call(sh.querySelectorAll('.bkx'), function(b){ var on = b === bk; b.classList.toggle('on', on); b.querySelector('.sp').setAttribute('aria-expanded', on); }); });
+    var f = sh.querySelector('.bkx'); f.classList.add('on');
+  })();
   /* شاشات الحافلة: شاشة المقعد مع إضاءة محيطة */
   (function(){
     var V = [['توعوي','معاً.. نعود بنقل آمن','فيلم توعوي عن إجراءات السلامة داخل الحافلات.','kbus-street.jpg'],['تعريفي','حافلات K-Bus الجديدة','جولة داخل الحافلة: المقاعد، الشاشات، ومنافذ الدفع.','kbus-cover.jpg'],['خدمات','مركز الأوناش على مدار الساعة','كيف يُستقبل البلاغ وتتحرك أقرب شاحنة.','tow-1.jpg']], cur = 0;
