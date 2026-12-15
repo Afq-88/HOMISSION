@@ -2638,7 +2638,7 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
   }
 
   /* ---- winch: tab bar + guided workshop booking (assets/winch.js) ---- */
-  function adSceneKit(){ if (OWN !== 'ads') return; var n = document.createElement('script'); n.src = '../assets/adscene.js'; document.head.appendChild(n); }
+  function adSceneKit(){ if (OWN !== 'ads') return; ['adscene', 'adreq'].forEach(function(f){ var n = document.createElement('script'); n.src = '../assets/' + f + '.js'; document.head.appendChild(n); }); }
   function winchKit(){ if (OWN !== 'workshop') return; var n = document.createElement('script'); n.src = '../assets/winch.js'; document.head.appendChild(n); }
 
   /* ---- studio edits: any text, placeholder or element on any page (existing or future) ---- */

@@ -21,7 +21,7 @@
     var any = f.right || f.left || f.rear || f.front, demo = !any;
     if (demo) f[SC.face] = true;
     var col = '#2E2C78'; try { col = adColor; } catch (x) {}
-    return {faces: f, demo: demo, wrap: wrap, mode: wrap ? 'wrap' : has('side-half') && !has('side-full') ? 'half' : 'full', color: col,
+    return {faces: f, demo: demo, wrap: wrap, mode: wrap ? 'wrap' : has('side-full') ? 'full' : has('side-half') ? 'half' : (IMG.right || IMG.left) ? 'full' : 'half', color: col,
             brand: val('brandName') || 'علامتك التجارية', message: val('adMessage') || 'رسالتك الإعلانية هنا', contact: val('adContact'), img: IMG};
   }
   /* real sizes, in cm, from the 3D model */
