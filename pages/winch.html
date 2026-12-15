@@ -3188,6 +3188,7 @@ updateWinchOrder();
   }
 
   /* ---- winch: tab bar + guided workshop booking (assets/winch.js) ---- */
+  function adSceneKit(){ if (OWN !== 'ads') return; var n = document.createElement('script'); n.src = '../assets/adscene.js'; document.head.appendChild(n); }
   function winchKit(){ if (OWN !== 'workshop') return; var n = document.createElement('script'); n.src = '../assets/winch.js'; document.head.appendChild(n); }
 
   /* ---- studio edits: any text, placeholder or element on any page (existing or future) ---- */
@@ -3705,7 +3706,7 @@ updateWinchOrder();
   }
 
   function init(){
-    chrome(); assistantEntry(); capture(); routesMap(); adsStage(); vipGallery(); bookingKit(); winchKit(); portalKit(); polish(); ticketQR(); lostKit(); reqEngine(); siteEdits(); spotlight(); studioLink(); i18n();
+    chrome(); assistantEntry(); capture(); routesMap(); adsStage(); vipGallery(); bookingKit(); winchKit(); adSceneKit(); portalKit(); polish(); ticketQR(); lostKit(); reqEngine(); siteEdits(); spotlight(); studioLink(); i18n();
     walk(document.body);
     stages();
     if (window.KPTC) KPTC.onChange(function(){ visibility(); });
