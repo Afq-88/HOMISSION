@@ -183,6 +183,34 @@ main{background:var(--kp-paper)}
 .bbs.drag .bd{pointer-events:none}
 @media(max-width:700px){.bbs{padding-inline:16px;margin-bottom:-26px}.bd{flex-basis:84vw}.bd.big{flex-basis:88vw}.bd-pole{height:64px}.bd.big .bd-pole{height:76px}}
 
+/* ===== نوافذ الحافلة: حافلة واقعية (من النموذج ثلاثي الأبعاد) وشريط زجاجي تمر فيه الصور كمربعات ===== */
+.gb{container-type:inline-size;position:relative;border-radius:18px;overflow:hidden;direction:rtl;background:linear-gradient(180deg,#F2F1EA 0,#EAE8DC 100%);border:3px solid var(--kp-ink)}
+.gb-sc{overflow-x:auto;scrollbar-width:none;padding:clamp(18px,4cqw,44px) 3cqw 0}.gb-sc::-webkit-scrollbar{display:none}
+.gb-bus{position:relative;direction:ltr;aspect-ratio:2454/692;width:100%;animation:gbbob 1.2s ease-in-out infinite alternate}
+@keyframes gbbob{from{translate:0 0}to{translate:0 .12%}}
+.gb-bus>img.gb-bd{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.gb-wh{position:absolute;top:73.1%;width:6.03%;aspect-ratio:1;z-index:4;pointer-events:none;animation:gbspin .55s linear infinite}
+.gb-wh.a{left:15.9%}.gb-wh.b{left:77.1%}
+@keyframes gbspin{to{rotate:-360deg}}
+.gb-band{position:absolute;left:1.34%;top:18.5%;width:94.7%;height:37.4%;z-index:2;overflow:hidden;border-radius:.5cqw;background:linear-gradient(180deg,#1c2a44 0,#121c31 100%);box-shadow:inset 0 3px 8px rgba(0,0,0,.45),inset 0 -2px 0 rgba(255,255,255,.06)}
+.gb-band::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.1) 0,transparent 32%,transparent 62%,rgba(255,255,255,.05) 82%,transparent)}
+.gb-view{position:absolute;inset:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.gb-strip{position:absolute;top:0;bottom:0;left:0;display:flex;align-items:center;gap:1.5cqw;will-change:transform;cursor:grab;touch-action:pan-y}
+.gb-strip.dn{cursor:grabbing}
+.gb-it{flex:none;position:relative;height:84%;aspect-ratio:1;border-radius:11%;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.gb-it img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.gb-it.hot{box-shadow:0 0 0 2px rgba(255,201,60,.9),0 0 26px rgba(255,201,60,.35)}
+.gb-road{position:relative;height:clamp(26px,5cqw,52px);background:#1d1c3f;margin-top:-.6cqw}
+.gb-road::after{content:"";position:absolute;left:0;right:0;top:50%;height:4px;background:repeating-linear-gradient(90deg,#FFC93C 0 46px,transparent 46px 96px);background-size:96px 4px;animation:gbrd 1.1s linear infinite}
+@keyframes gbrd{to{background-position-x:96px}}
+.gb-cap{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px clamp(16px,4cqw,44px) 18px;background:#1d1c3f;color:#fff}
+.gb-cap .tx{display:grid;gap:2px;min-width:0}.gb-cap small{font:700 12px var(--f-display);color:#FFC93C}.gb-cap b{font:700 17px var(--f-display)}
+.gb-cap .acts{display:flex;gap:8px}
+.gb-cap button{all:unset;cursor:pointer;height:36px;padding:0 14px;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);font:700 13px var(--f-display);display:inline-flex;align-items:center;gap:6px;color:#fff}
+.gb-cap button.y{background:#FFC93C;color:#14133A;border-color:#FFC93C}.gb-cap button:focus-visible{outline:3px solid #FFC93C;outline-offset:2px}.gb-cap svg{width:15px;height:15px}
+@media(max-width:700px){.gb-bus{width:760px}}
+@media(prefers-reduced-motion:reduce){.gb *{animation:none!important}}
+
 /* ===== «خط الإعلام»: night skyline plate with layered motion (image from marketing) ===== */
 .k-scene{position:absolute;inset:0;z-index:0;container-type:size;overflow:hidden;display:none;background:#05061a}
 .ride-w.k-ok .k-scene{display:block}
@@ -248,8 +276,15 @@ html.kp-app[data-page=media] .k-scene{display:none!important}
     <div class="road"><div class="bbs" id="nList"></div></div>
   </section>
   <section class="stn" id="gallery">
-    <div class="sign"><i>2</i><div><h2>نوافذ الحافلة</h2><p>صور رسمية من الأسطول والمرافق، كل صورة في نافذة. اسحب الحافلة واضغط نافذة لتكبيرها.</p></div></div>
-    <div class="busw" id="galW"><div class="busb" id="gal"></div></div>
+    <div class="sign"><i>2</i><div><h2>نوافذ الحافلة</h2><p>صور رسمية من الأسطول والمرافق، كل صورة في نافذة. اسحب الصور واضغط أي صورة لتكبيرها.</p></div></div>
+    <div class="gb" id="galW"><div class="gb-sc" id="gbSc"><div class="gb-bus">
+      <img class="gb-bd" src="../assets/kbus-render.webp" alt="حافلة KPTC من الجانب">
+      <div class="gb-band" id="gbBand"><div class="gb-view"><div class="gb-strip" id="gal"></div></div></div>
+      <img class="gb-wh a" src="../assets/kbus-wheel-a.webp" alt=""><img class="gb-wh b" src="../assets/kbus-wheel-b.webp" alt="">
+    </div></div>
+    <div class="gb-road"></div>
+    <div class="gb-cap"><div class="tx"><small id="gbN"></small><b id="gbT"></b></div>
+      <div class="acts"><button id="gbP" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 5v14M16 5v14"/></svg><span>إيقاف</span></button><button class="y" id="gbZ" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>تكبير الصورة</button></div></div></div>
   </section>
   <section class="stn" id="video">
     <div class="sign"><i>3</i><div><h2>شاشات الحافلة</h2><p>مواد مرئية من قنوات الشركة.</p></div></div>
@@ -340,9 +375,32 @@ html.kp-app[data-page=media] .k-scene{display:none!important}
 
   /* 2 — photos in the windows */
   var G = [['kbus-fleet.jpg','أسطول حافلات K-Bus'],['kbus-ev.jpg','الحافلة الكهربائية K-eBus'],['kbus-street.jpg','K-Bus في شوارع الكويت'],['kbus-depot.jpg','الحافلات في المحطة'],['coach-1.jpg','حافلة سياحية للتأجير'],['coach-interior.jpg','مقصورة الحافلة السياحية'],['school-bus.jpg','حافلات نقل الطلبة'],['tow-1.jpg','مركز الأوناش'],['workshop-1.jpg','الورشة المركزية'],['hq.jpg','المبنى الرئيسي'],['kptc-classic.jpg','من أرشيف الشركة']];
-  $('gal').innerHTML = G.map(function(g){ return '<button type="button" data-img="' + g[0] + '" data-cap="' + g[1] + '"><img src="../assets/' + g[0] + '" alt="' + g[1] + '" loading="lazy"><span>' + g[1] + '</span></button>'; }).join('') + '<i class="whl a"></i><i class="whl b"></i>';
+  var gH = ''; for (var gr = 0; gr < 3; gr++) G.forEach(function(g, i){ gH += '<div class="gb-it" data-i="' + i + '"><img src="../assets/' + g[0] + '" alt="' + g[1] + '" loading="lazy" draggable="false"></div>'; });
+  $('gal').innerHTML = gH;
   function lbGo(d){ lbI = (lbI + d + G.length) % G.length; $('lbImg').src = '../assets/' + G[lbI][0]; $('lbCap').textContent = G[lbI][1] + ' · ' + (lbI + 1) + ' / ' + G.length; }
-  $('gal').addEventListener('click', function(e){ var b = e.target.closest('[data-img]'); if (!b) return; lbI = [].indexOf.call($('gal').querySelectorAll('[data-img]'), b); lbGo(0); $('lb').classList.add('on'); });
+  (function(){
+    var strip = $('gal'), band = $('gbBand'), its = [].slice.call(strip.children), N = G.length, off = 0, paused = false, drag = null, L = 0, stride = 0, last = 0, moved = 0, cur = 0, vis = true, reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    function mod(a, n){ return ((a % n) + n) % n; }
+    function pad(n){ return (n < 10 ? '0' : '') + n; }
+    function measure(){ if (its.length < 2) return; var a = its[0].getBoundingClientRect(), b = its[1].getBoundingClientRect(); stride = Math.abs(b.left - a.left); L = stride * N; }
+    function cap(){ $('gbN').textContent = 'الصورة ' + pad(cur + 1) + ' من ' + N; $('gbT').textContent = G[cur][1]; }
+    function tick(t){ requestAnimationFrame(tick); if (!vis) { last = 0; return; } if (!last) last = t; var dt = Math.min(50, t - last) / 1000; last = t;
+      if (!paused && !drag && !reduce) off += 30 * dt * (band.clientWidth / 1100);
+      if (!L) return; off = mod(off, L); var x = off - L; strip.style.transform = 'translateX(' + x + 'px)';
+      var mid = band.clientWidth / 2, ci = mod(Math.floor((mid - x) / stride), N); if (ci !== cur){ cur = ci; cap(); }
+      var w = its[0].offsetWidth; its.forEach(function(el, k){ var cx = k * stride + w / 2 + x, d = Math.min(1, Math.abs(cx - mid) / (band.clientWidth * .42)); el.style.transform = 'scale(' + (1.14 - .34 * d).toFixed(3) + ')'; el.style.opacity = (1 - .55 * d).toFixed(2); el.classList.toggle('hot', d < .08); }); }
+    strip.addEventListener('pointerdown', function(e){ drag = {x:e.clientX, o:off}; moved = 0; strip.classList.add('dn'); strip.setPointerCapture(e.pointerId); });
+    strip.addEventListener('pointermove', function(e){ if (!drag) return; var d = e.clientX - drag.x; moved = Math.max(moved, Math.abs(d)); off = drag.o + d; });
+    strip.addEventListener('pointerup', function(e){ if (!drag) return; strip.classList.remove('dn'); if (moved < 6){ var r = strip.getBoundingClientRect(); lbI = mod(Math.floor((e.clientX - r.left) / stride), N); lbGo(0); $('lb').classList.add('on'); } drag = null; });
+    strip.addEventListener('pointercancel', function(){ drag = null; strip.classList.remove('dn'); });
+    band.addEventListener('mouseenter', function(){ paused = true; }); band.addEventListener('mouseleave', function(){ paused = false; });
+    $('gbP').onclick = function(){ paused = !paused; this.querySelector('span').textContent = paused ? 'تشغيل' : 'إيقاف'; };
+    $('gbZ').onclick = function(){ lbI = cur; lbGo(0); $('lb').classList.add('on'); };
+    if ('IntersectionObserver' in window) new IntersectionObserver(function(e){ vis = e[0].isIntersecting; }).observe($('galW'));
+    window.addEventListener('resize', measure); var left = its.length; its.forEach(function(el){ var im = el.firstChild; if (im.complete) left--; else im.onload = im.onerror = function(){ if (--left <= 0) measure(); }; });
+    var sc = $('gbSc'); if (sc.scrollWidth > sc.clientWidth) sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2;
+    measure(); setTimeout(measure, 400); cap(); requestAnimationFrame(tick);
+  })();
   $('lb').onclick = function(e){ var a = e.target.closest('[data-lb]'); if (a) return lbGo(+a.getAttribute('data-lb')); $('lb').classList.remove('on'); };
   function draggable(g){ var down = null, raf = 0, v = 0, lx = 0, lt = 0;
     function stop(){ if (raf){ cancelAnimationFrame(raf); raf = 0; } }
@@ -350,7 +408,7 @@ html.kp-app[data-page=media] .k-scene{display:none!important}
     g.addEventListener('pointerdown', function(e){ stop(); down = {x:e.clientX, s:g.scrollLeft}; lx = e.clientX; lt = e.timeStamp; v = 0; });
     g.addEventListener('pointermove', function(e){ if (!down) return; if (Math.abs(e.clientX - down.x) > 6){ g.scrollLeft = down.s - (e.clientX - down.x); g.classList.add('drag'); var dt = Math.max(1, e.timeStamp - lt); v = -(e.clientX - lx) / dt * 16; lx = e.clientX; lt = e.timeStamp; } });
     ['pointerup','pointerleave','pointercancel'].forEach(function(t){ g.addEventListener(t, function(){ var was = down && g.classList.contains('drag'); setTimeout(function(){ g.classList.remove('drag'); }, 0); down = null; if (was) glide(); }); }); }
-  draggable($('galW')); draggable($('nList'));
+  draggable($('nList'));
   document.addEventListener('keydown', function(e){
     if ($('rd').classList.contains('on')){ if (e.key === 'Escape') rdClose(); if (e.key === 'ArrowLeft' && rdI < shown.length - 1) read(shown[rdI + 1].id); if (e.key === 'ArrowRight' && rdI > 0) read(shown[rdI - 1].id); }
     if ($('lb').classList.contains('on')){ if (e.key === 'Escape') $('lb').classList.remove('on'); if (e.key === 'ArrowLeft') lbGo(1); if (e.key === 'ArrowRight') lbGo(-1); } });
