@@ -132,6 +132,18 @@
   '  #inTabs button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:600 11.5px var(--f-body);color:#5E5C86;position:relative;padding:4px 0}#inTabs button.on{color:#2E2C78;font-weight:800}#inTabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}',
   '  #inTabs em{position:absolute;top:-2px;inset-inline-start:calc(50% + 6px);background:#C2352E;color:#fff;border-radius:8px;font:700 10px var(--f-body);font-style:normal;padding:0 5px}',
   '  #inBd{position:fixed;inset:0;background:rgba(20,19,58,.5);z-index:190;display:none}#inBd.on{display:block}.sidebar{z-index:250!important}}',
+  /* v82: notifications that work */
+  '.nf-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.nf-h h3{font:800 21px var(--f-display);color:#14133A;margin:0}.nf-h h3 small{font:600 14px var(--f-body);color:#5E5C86}',
+  '.nf-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.nf-tabs button{border:1.5px solid #E1DFEC;background:#fff;border-radius:20px;padding:6px 15px;font:600 13px var(--f-body);color:#14133A;cursor:pointer}.nf-tabs button.on{background:#2E2C78;border-color:#2E2C78;color:#fff}.nf-tabs button em{font-style:normal;margin-inline-start:6px;background:#C2352E;color:#fff;border-radius:8px;padding:0 6px;font-size:11px}',
+  '.nf-g{font:700 12.5px var(--f-display);color:#5E5C86;margin:16px 0 6px}',
+  '.nf-i{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid #E1DFEC;border-radius:14px;padding:12px 14px;margin-bottom:8px;cursor:pointer;transition:border-color .15s}.nf-i:hover{border-color:#2E2C78}.nf-i.u{border-color:#CFCDE6;box-shadow:inset -4px 0 0 #FFC93C}.nf-i:not(.u) .nf-b p{opacity:.8}.nf-i:not(.u){opacity:.82}',
+  '.nf-i>i{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}.nf-i>i svg{width:20px;height:20px}',
+  '.nf-b{flex:1;min-width:0}.nf-b b{display:block;font:700 14.5px/1.5 var(--f-body);color:#14133A}.nf-b p{margin:2px 0 0;color:#5E5C86;font-size:13px;line-height:1.7}.nf-b small{color:#7A78A3;font-size:12px}',
+  '.nf-a{display:flex;gap:10px;margin-top:8px;align-items:center;flex-wrap:wrap}',
+  '.nf-btn{border:1.5px solid #2E2C78;background:#fff;color:#2E2C78;border-radius:10px;padding:5px 14px;font:700 12.5px var(--f-body);cursor:pointer}.nf-btn:hover{background:#2E2C78;color:#fff}.nf-btn.y{background:#FFC93C;border-color:#FFC93C;color:#14133A}.nf-btn.y:hover{background:#FFD45E;color:#14133A}.nf-ok{font:700 12.5px var(--f-body);color:#1E7F55}',
+  '.nf-pin{background:linear-gradient(150deg,#2E2C78,#14133A);color:#fff;border-radius:18px;padding:16px 20px;margin-bottom:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}.nf-pin h4{font:700 16.5px var(--f-display);margin:0}.nf-pin p{margin:2px 0 0;color:#C9C7EE;font-size:13.5px}.nf-pin .nf-btn{margin-inline-start:auto;padding:9px 22px;font-size:14px}.nf-pin.z{background:#E3F3EB;color:#14133A}.nf-pin.z p{color:#1E7F55}',
+  '.nf-e{text-align:center;color:#5E5C86;padding:36px 10px;background:#fff;border:1px dashed #CFCDE6;border-radius:14px}',
+  '@media(max-width:700px){.nf-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.nf-tabs button{flex:none}.nf-pin .nf-btn{width:100%;margin:0}.nf-btn{padding:8px 16px}}',
   '@media(max-width:640px){.in-dk-g{grid-template-columns:1fr}.in-cg button{width:32px;height:32px}}',
   '.in-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}.in-form label{display:grid;gap:4px;font-size:.78rem;font-weight:700;color:var(--kp-ink)}.in-form .full{grid-column:1/-1}',
   '.in-form input,.in-form select,.in-form textarea{border:1.5px solid var(--kp-line-2,#cfcde6);border-radius:6px;padding:9px 10px;font:500 14px var(--f-body);background:#fff}',
@@ -318,6 +330,72 @@
   document.addEventListener('change', function(e){ if (e.target.id === 'inDc'){ dc = e.target.value; dp = 0; paint(); } });
   setInterval(function(){ var c = $('inClk'), n = new Date(); if (c) c.textContent = P2(n.getHours()) + ':' + P2(n.getMinutes()) + ':' + P2(n.getSeconds()); if (n.getSeconds() === 0 && K.staffUser() && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) hero.innerHTML = heroHTML(); }, 1000);
   document.addEventListener('keydown', function(e){ if (!vOpen) return; if (e.key === 'Escape'){ vOpen = false; viewer(); } if (e.key === 'ArrowLeft' && vi < circ().length - 1){ vi++; viewer(); } if (e.key === 'ArrowRight' && vi > 0){ vi--; viewer(); } });
+
+  /* ---- notifications: real events + the old demo items, one counter everywhere ---- */
+  var nfTab = 'all', NFD = [
+    {id:'d1', ty:'req', cat:'me', days:0.04, t:'منذ ساعة', ti:'تمت الموافقة على إجازتك', b:'اعتمد مديرك المباشر طلب الإجازة السنوية من 20 إلى 23 أبريل 2026.', ac:'عرض الطلب', go:'myrequests', u:1},
+    {id:'d2', ty:'urg', cat:'act', days:1, t:'منذ يوم', ti:'تحديث عاجل: سياسة الحضور', b:'يرجى الاطلاع على التحديثات الجديدة لسياسة الحضور والانصراف لعام 2026. آخر موعد للإقرار 15 أبريل.', ac:'أقرّ بالاطلاع', need:1, u:1},
+    {id:'d3', ty:'inv', cat:'co', days:3, t:'منذ 3 أيام', ti:'دعوة: مؤتمر UITP الدولي', b:'تشرفنا بدعوتك للمشاركة في المؤتمر الذي تستضيفه الشركة. التفاصيل في المرفق.', ac:'أخبار الشركة', go:'news', u:1},
+    {id:'d4', ty:'box', cat:'me', days:5, t:'منذ 5 أيام', ti:'طلب المستلزمات جاهز للاستلام', b:'طلب المستلزمات رقم SUP-2026-018 جاهز للاستلام من مستودع المقر الرئيسي.', ac:'عرض طلباتي', go:'myrequests', u:0},
+    {id:'d5', ty:'pay', cat:'me', days:10, t:'منذ 10 أيام', ti:'تم صرف راتب أبريل', b:'حُوّل راتبك الشهري إلى حسابك البنكي في الأول من أبريل 2026.', ac:'كشف الراتب', go:'payslip', u:1},
+    {id:'d6', ty:'awd', cat:'co', days:7, t:'منذ أسبوع', ti:'تكريم: موظف الشهر', b:'يسعدنا إبلاغك بترشحك لجائزة موظف الشهر لمارس 2026 من قبل مديرك المباشر.', ac:'', u:0}];
+  var NFI = {req:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', pay:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>', urg:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>', inv:'<path d="M4 20v-9l8-6 8 6v9z"/><path d="M9 20v-6h6v6"/>', box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>', awd:'<circle cx="12" cy="9" r="5"/><path d="M8.5 13.5L7 21l5-3 5 3-1.5-7.5"/>', no:'<path d="M6 6l12 12M18 6L6 18"/>', doc:'<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/>', gift:'<rect x="4" y="9" width="16" height="11" rx="1"/><path d="M12 9v11M4 13h16M12 9c-2-4-6-3-5 0 .5 1.5 3 1 5 0zM12 9c2-4 6-3 5 0-.5 1.500-3 1-5 0z"/>'};
+  var NFC = {req:['#E3F3EB','#1E7F55'], pay:['#FFF1C7','#8A5A00'], urg:['#FBE3E1','#C2352E'], inv:['#E4E3F6','#2E2C78'], box:['#E4E3F6','#2E2C78'], awd:['#DDF1E7','#1E7F55'], no:['#FBE3E1','#C2352E'], doc:['#E4E3F6','#2E2C78'], gift:['#FFF1C7','#8A5A00']};
+  function nfKey(u){ return 'kp.nt.' + u.id; }
+  function nfSt(u){ try { return JSON.parse(localStorage.getItem(nfKey(u)) || '{}'); } catch(x){ return {}; } }
+  function nfSave(u, s){ try { localStorage.setItem(nfKey(u), JSON.stringify(s)); } catch(x){} }
+  function dAgo(iso){ var a = new Date((iso || K.today()) + 'T00:00:00'), b = new Date(K.today() + 'T00:00:00'); return Math.max(0, Math.round((b - a) / 864e5)); }
+  function lab(d){ return d < 1 ? 'اليوم' : d === 1 ? 'منذ يوم' : d < 11 ? 'منذ ' + d + ' أيام' : K.date(new Date(Date.now() - d * 864e5).toISOString().slice(0, 10)); }
+  function nfList(u){
+    var s = nfSt(u), out = [], d = K.db(), fx = window.KPFormTitle || function(i){ return i; };
+    NFD.forEach(function(x){ var r = s.r && s.r[x.id], dn = s.d && s.d[x.id]; out.push(Object.assign({}, x, {u: x.u && !r && !dn ? 1 : 0, done: !!dn, src:'d'})); });
+    circ().forEach(function(c, i){ var sn = seen(c, u), r = s.r && s.r['c' + c.id]; out.push({id:'c' + c.id, src:'c', idx:i, ty:c.must ? 'urg' : 'doc', cat:c.must && !sn ? 'act' : 'co', days:dAgo(c.d), t:lab(dAgo(c.d)), ti:/^تعميم/.test(c.title) ? c.title : 'تعميم: ' + c.title, b:c.body || '', ac:c.must && !sn ? 'أقرّ بالاطلاع' : 'فتح التعميم', need:!!(c.must && !sn), done:!!(c.must && sn), u:sn ? 0 : 1}); });
+    d.requests.filter(function(r){ return r.staff === u.id; }).forEach(function(r){
+      var st = r.status, title = fx(r.form), rej = r.steps.filter(function(x){ return x.status === 'مرفوض'; })[0], wait = r.steps.filter(function(x){ return x.status === 'بانتظار'; })[0], k = 'r' + r.id + st, rd = s.r && s.r[k];
+      var ty = st === 'مكتمل' ? 'req' : st === 'مرفوض' ? 'no' : 'doc', ti = st === 'مكتمل' ? 'اكتمل طلبك: ' + title : st === 'مرفوض' ? 'رُفض طلبك: ' + title : 'طلبك قيد الاعتماد: ' + title, b = st === 'مرفوض' ? 'السبب: ' + ((rej && rej.note) || 'لم يُذكر سبب') : st === 'مكتمل' ? 'مرّ الطلب بكل محطات الاعتماد.' : 'ينتظر اعتماد: ' + (wait ? wait.who : '—');
+      out.push({id:k, src:'r', ty:ty, cat:'me', days:dAgo(r.d), t:lab(dAgo(r.d)), ti:ti, b:b, ac:'عرض الطلب', go:'myrequests', u:st === 'قيد الاعتماد' || rd ? 0 : 1}); });
+    try { K.benefitsFor(u).filter(function(b){ return (u.seen || []).indexOf(b.id) < 0; }).forEach(function(b){ var k = 'b' + b.id, rd = s.r && s.r[k]; out.push({id:k, src:'b', ty:'gift', cat:'co', days:0.5, t:'جديد', ti:'عرض جديد: ' + b.title, b:b.desc || '', ac:'عرض المزايا', go:'benefits', u:rd ? 0 : 1}); }); } catch(x){}
+    out.sort(function(a, b){ return a.days - b.days; }); return out;
+  }
+  function nfBadges(L){
+    var n = L.filter(function(x){ return x.u; }).length, nd = L.filter(function(x){ return x.need && !x.done; }).length;
+    var it = [].filter.call(document.querySelectorAll('.sb-item'), function(i){ return /goTo\('notifications'/.test(i.getAttribute('onclick') || ''); })[0], bg = it && it.querySelector('.sb-badge'); if (bg){ bg.textContent = n; bg.style.display = n ? '' : 'none'; }
+    var dot = document.querySelector('.notif-dot'); if (dot) dot.style.display = n ? '' : 'none';
+    var kc = [].filter.call(document.querySelectorAll('#view-dashboard .kpi-card'), function(c){ return /goTo\('notifications'/.test(c.getAttribute('onclick') || ''); })[0];
+    if (kc){ var v = kc.querySelector('.kpi-val'), ch = kc.querySelector('.kpi-change'); if (v) v.textContent = n; if (ch) ch.textContent = nd ? 'منها ' + nd + ' تحتاج إجراءً' : 'لا شيء يحتاج إجراءً'; }
+    return n;
+  }
+  function nfPaint(){
+    var u = K.staffUser(), v = $('view-notifications'); if (!u || !v) return; var L = nfList(u), n = nfBadges(L);
+    if (v.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+    var T = [['all','الكل'], ['unread','غير المقروءة'], ['act','يحتاج إجراء'], ['me','طلباتي'], ['co','الشركة']];
+    var F = L.filter(function(x){ return nfTab === 'all' || (nfTab === 'unread' ? x.u : nfTab === 'act' ? x.need && !x.done : x.cat === nfTab); });
+    var need = L.filter(function(x){ return x.need && !x.done; })[0];
+    var pin = need ? '<div class="nf-pin"><div><h4>يحتاج إجراءً منك</h4><p>' + E(need.ti) + '</p></div><button type="button" class="nf-btn y" data-nf="act" data-id="' + E(need.id) + '">' + E(need.ac) + '</button></div>' : '<div class="nf-pin z"><div><h4>لا شيء يحتاج إجراءً منك</h4><p>أُنجز كل المطلوب.</p></div></div>';
+    var h = '<div class="nf-h"><h3>الإشعارات' + (n ? ' <small>(' + n + ' جديد)</small>' : '') + '</h3><button type="button" class="ds-l" data-nf="all">' + (n ? 'تمييز الكل كمقروء' : 'كل شيء مقروء') + '</button></div>' + pin +
+      '<div class="nf-tabs">' + T.map(function(t){ var c = t[0] === 'unread' ? n : t[0] === 'act' ? L.filter(function(x){ return x.need && !x.done; }).length : 0; return '<button type="button" data-nf="tab" data-id="' + t[0] + '" class="' + (nfTab === t[0] ? 'on' : '') + '">' + t[1] + (c ? '<em>' + c + '</em>' : '') + '</button>'; }).join('') + '</div>';
+    var G = [['اليوم', function(d){ return d < 1; }], ['هذا الأسبوع', function(d){ return d >= 1 && d <= 6; }], ['أقدم', function(d){ return d > 6; }]], any = false;
+    G.forEach(function(g){ var r = F.filter(function(x){ return g[1](x.days); }); if (!r.length) return; any = true; h += '<div class="nf-g">' + g[0] + '</div>' + r.map(function(x){ var c = NFC[x.ty] || NFC.doc;
+      return '<div class="nf-i' + (x.u ? ' u' : '') + '" data-nf="open" data-id="' + E(x.id) + '" role="button" tabindex="0"><i style="background:' + c[0] + ';color:' + c[1] + '">' + svgi(NFI[x.ty] || NFI.doc) + '</i><div class="nf-b"><b>' + E(x.ti) + '</b>' + (x.b ? '<p>' + E(x.b) + '</p>' : '') + '<div class="nf-a">' + (x.done ? '<span class="nf-ok">تم الإقرار</span>' : x.ac ? '<button type="button" class="nf-btn' + (x.need ? ' y' : '') + '" data-nf="act" data-id="' + E(x.id) + '">' + E(x.ac) + '</button>' : '') + '<small>' + E(x.t) + '</small></div></div></div>'; }).join(''); });
+    if (!any) h += '<div class="nf-e">لا إشعارات هنا.</div>';
+    if (v.getAttribute('data-sig') !== h){ v.setAttribute('data-sig', h); v.innerHTML = h; }
+  }
+  function nfMark(u, id, key){ var s = nfSt(u); s[key] = s[key] || {}; s[key][id] = 1; nfSave(u, s); }
+  function nfRead(u, x){ if (x.src === 'c') return; nfMark(u, x.id, 'r'); }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('[data-nf]'); if (!b) return; var u = K.staffUser(); if (!u) return; var a = b.getAttribute('data-nf'), id = b.getAttribute('data-id'), L = nfList(u), x = L.filter(function(y){ return String(y.id) === id; })[0];
+    if (a === 'tab'){ nfTab = id; nfPaint(); return; }
+    if (a === 'all'){ var s = nfSt(u); s.r = s.r || {}; L.forEach(function(y){ if (y.src !== 'c' && y.u) s.r[y.id] = 1; }); nfSave(u, s); nfPaint(); toast('تم تمييز الإشعارات كمقروءة. التعاميم تُعلَّم بالاطلاع عليها.'); return; }
+    if (!x) return;
+    if (a === 'act'){ e.stopPropagation(); nfRead(u, x);
+      if (x.need){ if (x.src === 'c'){ var cc = circ()[x.idx]; if (cc){ cc.seenBy = cc.seenBy || {}; cc.seenBy[u.id] = K.today(); K.save(); } } else nfMark(u, x.id, 'd'); toast('تم تسجيل إقرارك'); }
+      else if (x.src === 'c'){ vi = x.idx; vOpen = true; vMust = false; viewer(); }
+      else if (x.go){ goTo(x.go, null); }
+      nfPaint(); paint(); return; }
+    if (a === 'open'){ nfRead(u, x); if (x.src === 'c'){ vi = x.idx; vOpen = true; vMust = false; viewer(); } nfPaint(); }
+  });
+  document.addEventListener('keydown', function(e){ if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.nf-i')){ e.preventDefault(); e.target.click(); } });
+  var _paint0 = paint; paint = function(){ _paint0(); nfPaint(); };
   K.onChange(paint);
 
   /* ---- sidebar: eight main items, the rest under "المزيد"; phone gets a bottom bar and a drawer ---- */
