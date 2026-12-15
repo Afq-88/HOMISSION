@@ -1089,21 +1089,30 @@ table.t tr:hover td{background:var(--kp-paper-2)}
 .zc button svg{width:18px;height:18px}
 .hint{position:absolute;inset-inline-start:66px;bottom:20px;font-size:12px;color:var(--kp-muted);background:rgba(255,255,255,.85);border-radius:10px;padding:4px 10px;z-index:4;pointer-events:none}
 /* the details sheet */
-.sheet{position:absolute;z-index:8;inset-block:12px;inset-inline-end:12px;width:340px;background:#fff;border:1px solid var(--kp-line);border-radius:22px;box-shadow:0 30px 50px -26px rgba(31,29,92,.7);padding:20px;display:none;overflow-y:auto;cursor:default;user-select:text;touch-action:pan-y}
-.sheet.on{display:grid;gap:12px;align-content:start;grid-auto-rows:max-content}
-.sheet .x{position:absolute;top:10px;inset-inline-start:10px;width:34px;height:34px;border-radius:50%;border:0;background:var(--kp-paper);font-size:20px;cursor:pointer}
-.sheet .pic{width:104px;height:104px;border-radius:50%;object-fit:cover;object-position:center 14%;border:3px solid var(--kp-sign);justify-self:center;display:block;padding:0;background:var(--kp-paper);box-shadow:0 10px 20px -12px rgba(31,29,92,.6)}
-.sheet .ib{width:70px;height:70px;border-radius:22px;background:var(--kp-paper);display:grid;place-items:center;color:var(--kp-indigo);justify-self:center}.sheet .ib svg{width:30px;height:30px}
-.sheet .lv{justify-self:center;font:700 12px var(--f-body);color:var(--kp-indigo);background:#EFEEFB;border-radius:10px;padding:2px 12px}
-.sheet h3{font:800 19px/1.55 var(--f-display);color:var(--kp-indigo);text-align:center}
-.sheet .who{text-align:center;font-size:14px}.sheet .who span{display:block;color:var(--kp-muted);font-size:13px}
-.sheet p.d{font-size:13.5px;line-height:1.75;color:var(--kp-ink)}
-.sheet .pt{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px;color:var(--kp-muted)}
-.sheet .pt button{border:0;background:var(--kp-paper);border-radius:10px;padding:2px 10px;font:600 12px var(--f-body);cursor:pointer;color:var(--kp-indigo)}.sheet .pt button:hover{background:#EFEEFB}
-.sheet .kk{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.sheet .kk div{background:var(--kp-paper);border-radius:14px;padding:9px 4px;text-align:center}.sheet .kk b{display:block;font:800 20px var(--f-display);color:var(--kp-indigo)}.sheet .kk span{font-size:11px;color:var(--kp-muted)}
-.sheet h4{font:800 12.5px var(--f-body);color:var(--kp-muted);margin-top:2px}
-.sheet .sl{display:grid;gap:5px}.sheet .sl button{text-align:start;border:1px solid var(--kp-line);background:#fff;border-radius:12px;padding:7px 12px;font:600 13px var(--f-body);cursor:pointer;color:var(--kp-ink)}.sheet .sl button:hover{border-color:var(--kp-indigo);background:#EFEEFB}
-.sheet .go{border:0;background:var(--kp-indigo);color:#fff;border-radius:12px;padding:10px;font:700 13.5px var(--f-body);cursor:pointer}.sheet .go:hover{background:var(--kp-ink)}
+.sheet{position:absolute;z-index:8;inset-block:12px;inset-inline-end:12px;width:340px;background:#fff;border:1px solid var(--kp-line);border-radius:22px;box-shadow:0 30px 50px -26px rgba(31,29,92,.7);padding:0;display:none;overflow-y:auto;overflow-x:hidden;cursor:default;user-select:text;touch-action:pan-y}
+.sheet.on{display:block}
+.sheet .hd{height:96px;background:linear-gradient(135deg,#2E2C78,#1b1a58);position:relative;overflow:hidden;flex:none}
+.sheet .hd::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 2px,transparent 2px 14px)}
+.sheet .hd::after{content:"";position:absolute;inset:auto 0 0;height:5px;background:var(--kp-sign)}
+.sheet .em{position:absolute;top:14px;inset-inline-end:16px;display:flex;gap:8px;align-items:center;color:#fff;font:600 11px/1.3 var(--f-body)}
+.sheet .em i{width:28px;height:28px;border-radius:8px;background:#fff;display:grid;place-items:center;color:var(--kp-indigo)}.sheet .em svg{width:16px;height:16px}
+.sheet .x{position:absolute;top:12px;inset-inline-start:12px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:20px;cursor:pointer;z-index:2;transition:background .2s}.sheet .x:hover{background:rgba(255,255,255,.3)}
+.sheet .bdy{padding:0 20px 20px;display:grid;gap:12px;align-content:start;grid-auto-rows:max-content;text-align:center}
+.sheet .pic,.sheet .ib{width:112px;height:112px;border-radius:50%;margin:-56px auto 0;border:4px solid #fff;box-shadow:0 0 0 3px var(--kp-sign),0 14px 24px -12px rgba(31,29,92,.6);background:#EFEEFB;position:relative;display:grid;place-items:center;color:var(--kp-indigo);padding:0}
+.sheet .pic{object-fit:cover;object-position:center 14%;display:block}
+.sheet .ib svg{width:46px;height:46px}
+.sheet .lv{justify-self:center;font:700 12px var(--f-body);color:var(--kp-indigo);background:#EFEEFB;border-radius:99px;padding:3px 14px}
+.sheet h3{font:800 19px/1.55 var(--f-display);color:var(--kp-indigo);margin:0}
+.sheet .who{margin:0;font-size:14px}.sheet .who span{display:block;color:var(--kp-muted);font-size:12.5px}
+.sheet p.d{margin:0;font-size:13.5px;line-height:1.75;color:#4b4a6e}
+.sheet .pt{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;font-size:12px;color:var(--kp-muted)}
+.sheet .pt button{border:0;background:var(--kp-paper);border-radius:9px;padding:2px 10px;font:600 12px var(--f-body);cursor:pointer;color:var(--kp-indigo)}.sheet .pt button:hover{background:#EFEEFB}
+.sheet .kk{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}.sheet .kk div{background:#F6F5FB;border-radius:14px;padding:10px 4px}.sheet .kk b{display:block;font:800 22px/1.2 var(--f-display);color:var(--kp-indigo)}.sheet .kk span{font-size:11.5px;color:var(--kp-muted)}
+.sheet h4{font:800 12px var(--f-body);color:var(--kp-muted);text-align:start;margin:2px 0 -4px}
+.sheet .sl{display:grid;gap:6px}.sheet .sl button{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:start;border:1px solid #E3E1F5;background:#fff;border-radius:12px;padding:8px 12px;font:600 13px/1.5 var(--f-body);cursor:pointer;color:var(--kp-ink);transition:border-color .2s,background .2s}.sheet .sl button:hover{border-color:var(--kp-indigo);background:#F3F2FA}
+.sheet .sl button svg{width:14px;height:14px;flex:none;color:#7A78A8;rotate:90deg}
+.sheet .go{border:0;background:var(--kp-indigo);color:#fff;border-radius:12px;padding:11px;font:700 13.5px var(--f-body);cursor:pointer}.sheet .go:hover{background:var(--kp-ink)}
+.sheet .vcn{justify-self:center;background:#FFF1DB;color:#B54708;font:700 13px var(--f-body);border-radius:10px;padding:5px 12px}
 /* list view */
 .lt{display:none;background:#fff;border:1px solid var(--kp-line);border-radius:22px;padding:14px}
 .lt ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.lt ul ul{margin:6px 14px 4px 0;margin-inline-start:14px;margin-inline-end:0;padding-inline-start:14px;border-inline-start:3px solid #E3E1F5}
@@ -2035,14 +2044,16 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
   function show(u){
     sel = u.id; var path = [], p = K.unit(u.p); while (p){ path.unshift(p); p = K.unit(p.p); }
     var w = K.orgPerson(u), im = K.orgImg(w), ks = K.kids(u.id), all = K.descendants(u.id).length, cnt = K.unitStaff(u).length;
-    sheet.innerHTML = '<button type="button" class="x" data-close aria-label="إغلاق">×</button>' + (im ? '<img class="pic" src="' + E(im) + '" alt="' + E(w.n) + '">' : '<div class="ib">' + USER + '</div>') +
+    var CHV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>', LOGO = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.500a2.500 2.500 0 1 1 0-5 2.500 2.500 0 0 1 0 5z"/></svg>';
+    var stats = [[ks.length, 'وحدات مباشرة'], [all, 'إجمالي التابعة']]; if (cnt > 0) stats.push([cnt, 'موظفون']);
+    sheet.innerHTML = '<div class="hd"><button type="button" class="x" data-close aria-label="إغلاق">×</button><div class="em"><i>' + LOGO + '</i><span>شركة النقل العام<br>الكويتية</span></div></div><div class="bdy">' + (im ? '<img class="pic" src="' + E(im) + '" alt="' + E(w.n) + '">' : '<div class="ib">' + USER + '</div>') +
       '<span class="lv">' + (LV[u.lv] || LV.unit) + '</span><h3>' + E(u.n) + '</h3>' +
-      (u.vacant ? '<p class="who"><b style="color:#B54708">المنصب شاغر حالياً</b></p>' : (w && w.n ? '<p class="who"><b>' + E(w.n) + '</b>' + (w.t && w.t !== u.n ? '<span>' + E(w.t) + '</span>' : '') + (w.since ? '<span>منذ ' + E(K.date(w.since)) + '</span>' : '') + '</p>' : '')) +
+      (u.vacant ? '<span class="vcn">المنصب شاغر حالياً</span>' : (w && w.n ? '<p class="who"><b>' + E(w.n) + '</b>' + (w.t && w.t !== u.n ? '<span>' + E(w.t) + '</span>' : '') + (w.since ? '<span>منذ ' + E(K.date(w.since)) + '</span>' : '') + '</p>' : '')) +
       (u.d ? '<p class="d">' + E(u.d) + '</p>' : '') +
       (path.length ? '<div class="pt"><b>يتبع:</b>' + path.map(function(x){ return '<button type="button" data-go="' + x.id + '">' + E(x.n) + '</button>'; }).join('›') + '</div>' : '<p class="d" style="color:var(--kp-muted)">أعلى مستوى في الهيكل.</p>') +
-      '<div class="kk"><div><b class="num">' + ks.length + '</b><span>وحدات مباشرة</span></div><div><b class="num">' + all + '</b><span>إجمالي التابعة</span></div><div><b class="num">' + cnt + '</b><span>موظفون</span></div></div>' +
-      (ks.length ? '<h4>الوحدات التابعة</h4><div class="sl">' + ks.map(function(k){ return '<button type="button" data-go="' + k.id + '">' + E(k.n) + '</button>'; }).join('') + '</div>' : '') +
-      (ks.length && u.id !== focus ? '<button type="button" class="go" data-focus="' + u.id + '">تركيز المخطط على هذا الفرع</button>' : '');
+      '<div class="kk" style="--n:' + stats.length + '">' + stats.map(function(x){ return '<div><b class="num">' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div>' +
+      (ks.length ? '<h4>الوحدات التابعة</h4><div class="sl">' + ks.map(function(k){ return '<button type="button" data-go="' + k.id + '">' + E(k.n) + CHV + '</button>'; }).join('') + '</div>' : '') +
+      (ks.length && u.id !== focus ? '<button type="button" class="go" data-focus="' + u.id + '">تركيز المخطط على هذا الفرع</button>' : '') + '</div>';
     sheet.classList.add('on'); mark(); draw(); sheet.scrollTop = 0;
   }
   function closeSheet(){ sheet.classList.remove('on'); sel = ''; mark(); draw(); }
