@@ -1165,16 +1165,24 @@ main{background:var(--kp-paper)}
 @container (max-width:560px){.shf-row{height:300px}.bkx{width:40px!important}.bkx.on{width:min(230px,56cqw)!important}.sp-t{font-size:12.5px}.op h3{font-size:16px}.op p{font-size:12px}.op-c{padding:14px 22px 14px 18px}}
 @media(prefers-reduced-motion:reduce){.bkx,.op{transition:none}}
 /* 5 — the odometer of years */
-.odo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:34px;align-items:center}
-.odo-n{display:flex;gap:8px;direction:ltr;justify-content:flex-end}
-.odo-n span{width:clamp(54px,8vw,96px);height:clamp(84px,12vw,140px);background:#0b0a22;border-radius:10px;overflow:hidden;position:relative;box-shadow:inset 0 0 0 3px #2a2950}
-.odo-n span::after{content:"";position:absolute;inset:50% 0 auto 0;height:2px;background:rgba(0,0,0,.6)}
-.odo-n b{display:block;transition:transform 1s cubic-bezier(.3,1.2,.4,1)}
-.odo-n b i{display:grid;place-items:center;height:clamp(84px,12vw,140px);font:700 clamp(48px,8vw,92px) ui-monospace,Menlo,monospace;font-style:normal;color:var(--kp-sign)}
-.odo-y{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 12px}
-.odo-y button{border:2px solid var(--kp-ink);background:#fff;border-radius:22px;padding:6px 18px;font:700 14px var(--f-display);cursor:pointer;color:var(--kp-ink)}.odo-y button.on{background:var(--kp-ink);color:var(--kp-sign)}
-.odo-t{font-size:18px;line-height:2;min-height:110px;animation:kp-in .5s both}
-.odo img{width:100%;border:5px solid var(--kp-ink);border-radius:40px 40px 14px 14px;display:block;max-height:380px;object-fit:cover;box-shadow:10px 10px 0 var(--kp-sign)}
+.odo{container-type:inline-size;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(16px,3cqw,40px);align-items:center;background:#0b0a22;color:#fff;border-radius:22px;padding:clamp(18px,3.4cqw,40px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.odo-n{display:flex;gap:6px;direction:ltr;justify-content:flex-end;margin-bottom:18px}
+.odo-n span{width:clamp(44px,7.4cqw,92px);height:clamp(66px,11cqw,134px);position:relative;perspective:420px;background:#05060f;border-radius:8px;overflow:hidden}
+.odo-n span::after{content:"";position:absolute;inset:calc(50% - 1px) 0 auto;height:2px;background:#000;z-index:3}
+.odo-n i{position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center;font:700 clamp(44px,7cqw,86px) ui-monospace,Menlo,monospace;font-style:normal;line-height:1;color:var(--kp-sign);background:linear-gradient(180deg,#1d1c4c 50%,#16153f 50%)}
+.odo-n i.go{animation:odofl .55s ease-in both}
+@keyframes odofl{0%{transform:rotateX(0)}45%{transform:rotateX(-80deg);filter:brightness(.6)}55%{transform:rotateX(80deg);filter:brightness(.6)}100%{transform:rotateX(0)}}
+.odo-y{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.odo-y button{border:1.5px solid rgba(255,255,255,.32);background:transparent;border-radius:99px;padding:6px 18px;font:700 14px var(--f-display);cursor:pointer;color:#fff;transition:background .25s}.odo-y button:hover{background:rgba(255,255,255,.1)}.odo-y button.on{background:var(--kp-sign);color:#14133A;border-color:var(--kp-sign)}
+.odo-y button:focus-visible{outline:3px solid var(--kp-sign);outline-offset:2px}
+.odo-t{font-size:clamp(15px,1.6cqw,18px);line-height:1.95;min-height:110px;margin:0;color:#E4E3F6;animation:kp-in .5s both}
+.pol{margin:0;background:#f8f5ec;color:#14133A;padding:12px 12px 14px;border-radius:4px;box-shadow:0 22px 40px -16px #000;rotate:-3deg;width:min(100%,380px);justify-self:center;position:relative}
+.pol::before{content:"";position:absolute;top:-12px;left:50%;translate:-50% 0;width:90px;height:24px;background:rgba(255,201,60,.65);rotate:2deg}
+.pol-i{aspect-ratio:4/3;overflow:hidden;filter:sepia(.25) saturate(.9)}.pol-i img{display:block;width:100%;height:100%;object-fit:cover;border:0;border-radius:0;box-shadow:none;max-height:none}
+.pol figcaption{margin:10px 2px 0;font:700 14px/1.5 var(--f-display);text-align:center}
+.pol.sw{animation:odopw .7s}@keyframes odopw{0%{rotate:6deg;translate:0 -14px}100%{rotate:-3deg;translate:0 0}}
+@container (max-width:640px){.odo{grid-template-columns:minmax(0,1fr)}.odo-n span{width:52px;height:78px}.odo-n i{font-size:44px}.pol{width:min(100%,320px)}}
+@media(prefers-reduced-motion:reduce){.odo-n i.go,.pol.sw{animation:none}}
 /* 6 — road signs */
 .rs{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .rs>div{text-align:center;padding:0 10px}
@@ -2190,8 +2198,8 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
   </section>
   <section class="stn" id="about">
     <div class="sign"><i>5</i><div><h2>عدّاد السنين</h2><p>محطات في تاريخ شركة النقل العام الكويتية. اختر سنة ليدور العدّاد.</p></div></div>
-    <div class="odo"><div><div class="odo-n" id="odoN" aria-live="polite"></div><div class="odo-y" id="odoY"></div><p class="odo-t" id="odoT"></p></div>
-      <img src="../assets/hq.jpg" alt="المبنى الرئيسي لشركة النقل العام الكويتية" loading="lazy"></div>
+    <div class="odo"><div class="odo-b"><div class="odo-n" id="odoN" aria-live="polite" aria-label="السنة"></div><div class="odo-y" id="odoY"></div><p class="odo-t" id="odoT"></p></div>
+      <figure class="pol" id="odoP"><div class="pol-i"><img id="odoI" src="../assets/kptc-classic.jpg" alt="صورة من أرشيف الشركة" loading="lazy"></div><figcaption id="odoC">من أرشيف الشركة</figcaption></figure></div>
   </section>
   <section class="stn" id="csr">
     <div class="sign"><i>6</i><div><h2>إشارات الطريق</h2><p>مبادرات الشركة تجاه المجتمع والبيئة.</p></div></div>
@@ -2299,9 +2307,11 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
 
   /* 5 — the odometer */
   var Y = [['1962','تأسست بموجب المرسوم الأميري رقم (60) باسم «شركة المواصلات الكويتية»، وكانت أسهمها موزعة بين الحكومة والأفراد.'],['1980','أصبحت جميع أسهم الشركة مملوكة بالكامل للدولة بموجب المرسوم بالقانون رقم (34).'],['1985','تغيّر الاسم إلى «شركة النقل العام الكويتية».'],[String(new Date().getFullYear()),'اليوم: أكثر من 400 حافلة و1,050 سائقاً، تأجير داخلي وإقليمي، رحلات عمرة، أوناش وإصلاح للغير.']];
-  $('odoN').innerHTML = [0, 1, 2, 3].map(function(){ return '<span><b>' + '0123456789'.split('').map(function(d){ return '<i>' + d + '</i>'; }).join('') + '</b></span>'; }).join('');
+  var prevD = ['', '', '', ''], pic = ['kptc-classic.jpg', 'kptc-classic.jpg', 'kptc-classic.jpg', 'hq.jpg'];
+  $('odoN').innerHTML = [0, 1, 2, 3].map(function(){ return '<span><i>0</i></span>'; }).join('');
   $('odoY').innerHTML = Y.map(function(y, i){ return '<button type="button" data-y="' + i + '">' + (i === 3 ? 'اليوم' : y[0]) + '</button>'; }).join('');
-  function year(i){ var s = Y[i][0]; [].forEach.call($('odoN').querySelectorAll('b'), function(b, k){ b.style.transform = 'translateY(-' + (+s.charAt(k)) * 10 + '%)'; }); $('odoY').querySelectorAll('button').forEach(function(b, k){ b.classList.toggle('on', k === i); }); var t = $('odoT'); t.textContent = Y[i][1]; t.style.animation = 'none'; void t.offsetWidth; t.style.animation = ''; }
+  function year(i){ var s = Y[i][0]; [].forEach.call($('odoN').querySelectorAll('i'), function(f, k){ var d = s.charAt(k); f.textContent = d; if (prevD[k] !== d){ f.classList.remove('go'); void f.offsetWidth; f.style.animationDelay = (k * 90) + 'ms'; f.classList.add('go'); } prevD[k] = d; }); $('odoY').querySelectorAll('button').forEach(function(b, k){ b.classList.toggle('on', k === i); }); var t = $('odoT'); t.textContent = Y[i][1]; t.style.animation = 'none'; void t.offsetWidth; t.style.animation = '';
+    $('odoI').src = '../assets/' + pic[i]; $('odoI').alt = i === 3 ? 'المبنى الرئيسي لشركة النقل العام الكويتية' : 'صورة من أرشيف الشركة'; $('odoC').textContent = i === 3 ? 'اليوم' : 'من أرشيف الشركة'; var p = $('odoP'); p.classList.remove('sw'); void p.offsetWidth; p.classList.add('sw'); }
   $('odoY').addEventListener('click', function(e){ var b = e.target.closest('[data-y]'); if (b) year(+b.getAttribute('data-y')); });
   var odoDone = false;
 
