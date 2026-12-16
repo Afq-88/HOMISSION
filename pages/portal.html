@@ -2211,7 +2211,7 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
       <div class="sb-section">الشركة</div>
       <div class="sb-item" onclick="goTo('news',this)"><span class="si-icon">📢</span> أخبار الشركة</div>
       <div class="sb-item" onclick="goTo('directory',this)"><span class="si-icon">👥</span> دليل الموظفين</div>
-      <div class="sb-item" onclick="goTo('policies',this)"><span class="si-icon">📖</span> سياسات HR</div>
+      <div class="sb-item" onclick="goTo('policies',this)"><span class="si-icon">📖</span> السياسات</div>
       <div class="sb-section">حسابي</div>
       <div class="sb-item" onclick="goTo('profile',this)"><span class="si-icon">👤</span> ملفي الشخصي</div>
       <div class="sb-item" onclick="goTo('settings',this)"><span class="si-icon">⚙️</span> الإعدادات</div>
@@ -2667,7 +2667,7 @@ function doLogout(){
 }
 
 // ── NAVIGATION ──
-const pageNames={'dashboard':'لوحة التحكم','leave':'طلب إجازة','supplies':'طلب مستلزمات','invoice':'صرف فاتورة','myrequests':'طلباتي','payslip':'كشف الراتب','notifications':'الإشعارات','benefits':'المزايا والعروض','news':'أخبار الشركة','directory':'دليل الموظفين','policies':'سياسات HR','profile':'ملفي الشخصي','settings':'الإعدادات'};
+const pageNames={'dashboard':'لوحة التحكم','leave':'طلب إجازة','supplies':'طلب مستلزمات','invoice':'صرف فاتورة','myrequests':'طلباتي','payslip':'كشف الراتب','notifications':'الإشعارات','benefits':'المزايا والعروض','news':'أخبار الشركة','directory':'دليل الموظفين','policies':'السياسات','profile':'ملفي الشخصي','settings':'الإعدادات'};
 
 function goTo(page,menuEl){
   document.querySelectorAll('.page-view').forEach(v=>v.classList.remove('active'));
