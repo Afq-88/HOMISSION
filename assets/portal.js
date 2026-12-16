@@ -294,7 +294,7 @@
   function mark(txt, toks){ var h = E(txt || ''); toks.forEach(function(t){ if (t.length < 2) return; try { h = h.replace(new RegExp('(' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>'); } catch(x){} }); return h; }
   var DI = {mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>', ph: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>', ext: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 15h2"/>', pin: '<path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>'};
   function di(k){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + DI[k] + '</svg>'; }
-  function people(){ var d = K.db(); return Object.keys(d.staff).map(function(k){ return d.staff[k]; }).filter(function(u){ return u.status === 'active'; }).sort(function(a, b){ return a.name.localeCompare(b.name, 'ar'); }); }
+  function people(){ var d = K.db(); var me0 = K.staffUser(); return Object.keys(d.staff).map(function(k){ var u = d.staff[k]; if ((u.hidePhone || u.hideExt) && !(me0 && me0.id === u.id)){ u = Object.assign({}, u); if (u.hidePhone) u.phone = ''; if (u.hideExt) u.ext = ''; } return u; }).filter(function(u){ return u.status === 'active'; }).sort(function(a, b){ return a.name.localeCompare(b.name, 'ar'); }); }
   function hay(u){ return nz([u.name, u.title, u.dept, u.id, u.email, u.phone, u.ext, u.loc, K.role(u.role).name].join(' ')); }
   var FV = {};
   function favGet(){ var me = K.staffUser(); if (!me) return []; var k = 'kp.dr.fav.' + me.id, v = null; try { v = JSON.parse(localStorage.getItem(k)); } catch(x){}
@@ -405,6 +405,91 @@
     var k = e.target.closest('[data-plack]'); if (k){ var id = k.getAttribute('data-plack'); u.polAck = u.polAck || {}; u.polAck[id] = K.today(); K.log('إقرار بالاطلاع على سياسة ' + id); K.save(); toast('سُجّل إقرارك بالاطلاع'); policies(u); return; }
     var r = e.target.closest('[data-pl]'); if (r){ PL.open = PL.open === r.getAttribute('data-pl') ? '' : r.getAttribute('data-pl'); policies(u); } });
   document.addEventListener('keydown', function(e){ if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.pl-rw')){ e.preventDefault(); e.target.click(); } });
+  /* ---- الإعدادات: مظهر، إشعارات، خصوصية الدليل، حساب ---- */
+  var STD = {theme: 'light', fs: 'n', motion: true, n: {appr: true, mine: true, circ: true, offers: true, pay: true}};
+  var STN = [['appr', 'طلبات تنتظر اعتمادي', 'تصلك عندما يحتاج طلب موافقتك'], ['mine', 'حالة طلباتي', 'اعتماد أو رفض أو ملاحظة على طلباتك'], ['circ', 'التعاميم والقرارات', 'التعاميم الجديدة من الإدارة'], ['offers', 'العروض والدعوات والتكريم', 'عرض جديد في المزايا أو دعوة أو تكريم'], ['pay', 'الراتب والمستلزمات', 'صرف الراتب وجاهزية طلب المستلزمات']];
+  function stGet(u){ var v = {}; try { v = JSON.parse(localStorage.getItem('kp.st.' + u.id)) || {}; } catch(x){} return {theme: v.theme || STD.theme, fs: v.fs || 'n', motion: v.motion !== false, n: Object.assign({}, STD.n, v.n || {})}; }
+  function stPut(u, s){ try { localStorage.setItem('kp.st.' + u.id, JSON.stringify(s)); } catch(x){} }
+  function stApply(u){
+    var s = u ? stGet(u) : STD, d = document.documentElement, dk = s.theme === 'dark' || (s.theme === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    d.classList.toggle('kp-dk', dk); d.classList.toggle('kp-fl', s.fs === 'l'); d.classList.toggle('kp-rm', !s.motion);
+  }
+  K.onChange(function(){ if (!K.staffUser()) stApply(null); });
+  try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(){ var u = K.staffUser(); if (u) stApply(u); }); } catch(x){}
+  var stCss = document.createElement('style');
+  stCss.textContent = [
+    'html.kp-dk{filter:invert(1) hue-rotate(180deg);background:#fff}',
+    'html.kp-dk img,html.kp-dk video,html.kp-dk canvas,html.kp-dk .sidebar,html.kp-dk .toast,html.kp-dk .modal-head,html.kp-dk .tb-avatar,html.kp-dk [style*="background-image"]{filter:invert(1) hue-rotate(180deg)}',
+    'html.kp-dk .sidebar img{filter:none}',
+    'html.kp-fl{font-size:112.5%}',
+    'html.kp-rm *,html.kp-rm *::before,html.kp-rm *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}',
+    '#view-settings{min-width:0}',
+    '#modalBody{min-width:0;overflow-x:hidden}#modalBody *{max-width:100%}#modalBody input,#modalBody select{width:100%;min-width:0}',
+    '.st-w{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:6px;min-width:0}',
+    '.st-h{font-size:1.15rem;font-weight:800;color:var(--navy);margin:0 0 2px}.st-l{font-size:.84rem;color:var(--gray);margin:0 0 8px}',
+    '.st-s{font-size:.8rem;font-weight:700;color:var(--gray);margin:12px 4px 2px}',
+    '.st-g{background:#fff;border:1.5px solid #E6E3DA;border-radius:16px;padding:2px 14px;min-width:0}',
+    '.st-r{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #EEEBE2;min-width:0}.st-r:last-child{border:0}',
+    '.st-t{flex:1;min-width:0}.st-t b{display:block;font-size:.92rem;color:var(--dark)}.st-t small{display:block;font-size:.78rem;color:var(--gray);margin-top:1px}',
+    '.st-sw{flex:none;width:46px;height:27px;border-radius:99px;border:0;background:#CFCDE0;position:relative;padding:0;cursor:pointer;transition:background .15s}',
+    '.st-sw::after{content:"";position:absolute;top:3px;inset-inline-end:3px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(20,19,58,.3);transition:inset .15s}',
+    '.st-sw[aria-checked=true]{background:#1E7F55}.st-sw[aria-checked=true]::after{inset-inline-end:22px}',
+    '.st-sw:focus-visible,.st-sg button:focus-visible,.st-bt:focus-visible{outline:2px solid var(--navy);outline-offset:2px}',
+    '.st-sg{display:inline-flex;border:1.5px solid #D9D6E8;border-radius:11px;overflow:hidden;flex:none}',
+    '.st-sg button{border:0;background:none;padding:6px 13px;font:inherit;font-size:.84rem;color:var(--dark);cursor:pointer}',
+    '.st-sg button[aria-pressed=true]{background:var(--navy);color:#fff;font-weight:700}',
+    '.st-bt{border:1.5px solid #D9D6E8;background:none;border-radius:10px;padding:6px 14px;font:inherit;font-size:.84rem;color:var(--navy);font-weight:700;cursor:pointer;flex:none}',
+    '.st-bt.d{border-color:#C2352E;color:#C2352E}.st-bt.d.c{background:#C2352E;color:#fff}',
+    '.st-nt{font-size:.76rem;color:var(--gray);margin:8px 4px 0;line-height:1.7}',
+    '@media(max-width:700px){.st-t small{font-size:.76rem}.st-sg button{padding:6px 10px}}',
+    'html.kp-app .st-sw{min-width:0!important;min-height:0!important;width:46px!important;height:27px!important;border-radius:99px!important;padding:0!important}',
+    'html.kp-app .st-sg button,html.kp-app .st-bt{min-width:0!important;min-height:0!important}',
+    'html.kp-app .st-sg button{border-radius:0!important}html.kp-app .st-bt{border-radius:10px!important}'
+  ].join('\n');
+  document.head.appendChild(stCss);
+  function stSw(k, v){ return '<button type="button" class="st-sw" role="switch" data-sw="' + k + '" aria-checked="' + v + '" aria-label="تبديل"></button>'; }
+  function stSg(k, opts, v){ return '<span class="st-sg" role="group">' + opts.map(function(o){ return '<button type="button" data-sg="' + k + '" data-v="' + o[0] + '" aria-pressed="' + (v === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</span>'; }
+  function stRow(t, s, c){ return '<div class="st-r"><span class="st-t"><b>' + t + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</span>' + c + '</div>'; }
+  var stClr = 0;
+  function settings(u){
+    var host = $('ptSet'); if (!host) return;
+    var s = stGet(u), h = '<div class="st-w"><h2 class="st-h">الإعدادات</h2><p class="st-l">تُحفظ تلقائياً على هذا الجهاز، ولا تحتاج زر حفظ.</p>' +
+      '<div class="st-s">المظهر</div><div class="st-g">' +
+      stRow('المظهر', 'فاتح أو داكن أو حسب جهازك', stSg('theme', [['light', 'فاتح'], ['dark', 'داكن'], ['auto', 'تلقائي']], s.theme)) +
+      stRow('حجم الخط', 'يكبّر النصوص في البوابة', stSg('fs', [['n', 'عادي'], ['l', 'كبير']], s.fs)) +
+      stRow('تقليل الحركة', 'يوقف الحركات والانتقالات', stSw('motion', !s.motion)) + '</div>' +
+      '<div class="st-s">الإشعارات</div><div class="st-g">' + STN.map(function(x){ return stRow(x[1], x[2], stSw('n.' + x[0], s.n[x[0]])); }).join('') + '</div>' +
+      '<p class="st-nt">التنبيهات العاجلة والتحديثات المهمة تظهر دائماً ولا تتأثر بهذه المفاتيح.</p>' +
+      '<div class="st-s">الخصوصية في الدليل</div><div class="st-g">' +
+      stRow('إظهار هاتفي في الدليل', 'يراه زملاؤك عند البحث', stSw('p.phone', !u.hidePhone)) +
+      stRow('إظهار رقمي الداخلي', 'يظهر مع بياناتك في الدليل', stSw('p.ext', !u.hideExt)) + '</div>' +
+      '<div class="st-s">الحساب</div><div class="st-g">' +
+      stRow('كلمة المرور', u.pwChanged ? 'غُيّرت من قبل' : 'لم تُغيَّر منذ أول دخول', '<button type="button" class="st-bt" data-st="pw">تغيير</button>') +
+      stRow('بيانات هذا الجهاز', 'المفضلة في الدليل وعلامات «مقروء» للأخبار', '<button type="button" class="st-bt d' + (stClr ? ' c' : '') + '" data-st="clr">' + (stClr ? 'تأكيد المسح' : 'مسح') + '</button>') + '</div></div>';
+    if (host.getAttribute('data-h') !== h){ host.setAttribute('data-h', h); host.innerHTML = h; }
+    if (!host.getAttribute('data-b')){
+      host.setAttribute('data-b', '1');
+      host.addEventListener('click', function(e){
+        var me = K.staffUser(); if (!me) return;
+        var sw = e.target.closest('[data-sw]'), sg = e.target.closest('[data-sg]'), ac = e.target.closest('[data-st]'), v = stGet(me);
+        if (sw){
+          var k = sw.getAttribute('data-sw');
+          if (k === 'motion') v.motion = !v.motion;
+          else if (k.indexOf('n.') === 0){ var id = k.slice(2); v.n[id] = !v.n[id]; }
+          else if (k === 'p.phone'){ me.hidePhone = !me.hidePhone; K.log('تغيير خصوصية الهاتف في الدليل ' + me.name); }
+          else if (k === 'p.ext'){ me.hideExt = !me.hideExt; K.log('تغيير خصوصية الداخلي في الدليل ' + me.name); }
+          stPut(me, v); stApply(me); K.save(); settings(me); toast('تم الحفظ'); return;
+        }
+        if (sg){ v[sg.getAttribute('data-sg')] = sg.getAttribute('data-v'); stPut(me, v); stApply(me); settings(me); toast('تم الحفظ'); return; }
+        if (ac){
+          if (ac.getAttribute('data-st') === 'pw'){ showModal('حسابي وكلمة المرور', pfBody('pw', me)); return; }
+          if (!stClr){ stClr = 1; settings(me); setTimeout(function(){ if (stClr){ stClr = 0; var m = K.staffUser(); if (m) settings(m); } }, 4000); return; }
+          stClr = 0; try { localStorage.removeItem('kp.dr.fav.' + me.id); localStorage.removeItem('kp.news.read.' + me.id); } catch(x){}
+          K.save(); settings(me); toast('مُسحت بيانات هذا الجهاز');
+        }
+      });
+    }
+  }
   var BF = {open: ''};
   var BFX = [['h', 'التأمين الصحي', 'تغطية شاملة للموظف والعائلة', 'أبرز هويتك الرقمية عند مقدّم الخدمة الصحية. وإن احتجت إضافة أحد أفراد عائلتك فقدّم طلباً عبر مكتب الخدمات.', 'id', 'اعرض هويتي'],
     ['h', 'تأمين الأسنان', 'خصم حصري للموظفين في مركز الأسنان المعتمد', 'أبرز هويتك الرقمية في مركز الأسنان المعتمد لتحصل على الخصم.', 'id', 'اعرض هويتي'],
@@ -481,7 +566,7 @@
       $('ptOc').onsubmit = function(ev){ ev.preventDefault(); var f = ev.target; if (!f.name.value.trim() || !f.text.value.trim()) return toast('اكتب صاحب المناسبة والنص'); d.occasions.unshift({id:K.id('O'), kind:f.kind.value, name:f.name.value.trim(), dept:f.dept.value, text:f.text.value.trim(), date:f.date.value, time:'', place:f.place.value.trim(), status:direct ? 'منشور' : 'بانتظار المراجعة', by:u.id, marks:{}, book:[]}); K.log('مناسبة مقترحة من ' + u.name); K.save(); closeModal(); toast(direct ? 'نُشرت المناسبة' : 'وصلت للموارد البشرية للمراجعة'); }; }
   });
 
-  function paintAll(){ var u = K.staffUser(); if (!u) return; try { gate(u); avatars(u); profile(u); directory(u); offers(u); news(u); policies(u); occasions(u); strip(u); } catch(e){ console.error(e); } }
+  function paintAll(){ var u = K.staffUser(); if (!u) return; try { gate(u); avatars(u); profile(u); directory(u); offers(u); news(u); policies(u); settings(u); stApply(u); occasions(u); strip(u); } catch(e){ console.error(e); } }
   K.onChange(function(){ var u = K.staffUser(); if (!u && $('portal').classList.contains('show')){ $('portal').classList.remove('show'); $('loginPage').style.display = 'flex'; return; } if (document.activeElement && /TEXTAREA|INPUT/.test(document.activeElement.tagName) && document.activeElement.closest('#view-occasions,#modalBody,#ptPw')) return; paintAll(); });
   var me = K.staffUser(); if (me) enter(me, true);
 })();

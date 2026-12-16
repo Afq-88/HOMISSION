@@ -357,6 +357,9 @@
     try { K.benefitsFor(u).filter(function(b){ return (u.seen || []).indexOf(b.id) < 0; }).forEach(function(b){ var k = 'b' + b.id, rd = s.r && s.r[k]; out.push({id:k, src:'b', ty:'gift', cat:'co', days:0.5, t:'جديد', ti:'عرض جديد: ' + b.title, b:b.desc || '', ac:'عرض المزايا', go:'benefits', u:rd ? 0 : 1}); }); } catch(x){}
     d.requests.filter(function(r){ var w = r.steps.filter(function(x){ return x.status === 'بانتظار'; })[0]; return r.status === 'قيد الاعتماد' && w && (w.perm === 'sub' || w.perm === 'pick') && w.sub === u.id; }).forEach(function(r){
       out.push({id:'s' + r.id, src:'r', ty:'doc', cat:'act', days:dAgo(r.d), t:lab(dAgo(r.d)), ti:(r.steps.filter(function(x){ return x.status === 'بانتظار'; })[0].perm === 'pick' ? 'طلب اعتماد: ' + (K.db().staff[r.staff] || {}).name + ' اختارك لتوافق على طلبه' : 'طلب تغطية: ' + (K.db().staff[r.staff] || {}).name + ' يطلب أن تكون بديله'), b:(r.data.from && r.data.to ? 'من ' + K.date(r.data.from) + ' إلى ' + K.date(r.data.to) + ' (' + r.data.wdays + ' أيام عمل). ' : fx(r.form) + '. ') + 'افتح «بانتظار اعتمادي» للموافقة أو الاعتذار.', ac:'فتح الطلب', go:'inbox', need:true, req:true, u:1}); });
+    var pf = {n: {}}; try { pf = JSON.parse(localStorage.getItem('kp.st.' + u.id)) || pf; } catch(x){}
+    function off(x){ var f = pf.n || {}, g = x.req ? 'appr' : x.src === 'r' ? 'mine' : x.src === 'c' ? 'circ' : (x.src === 'b' || x.ty === 'inv' || x.ty === 'awd') ? 'offers' : (x.ty === 'pay' || x.ty === 'box') ? 'pay' : ''; return g && f[g] === false; }
+    out = out.filter(function(x){ return !off(x); });
     out.sort(function(a, b){ return a.days - b.days; }); return out;
   }
   function nfBadges(L){
