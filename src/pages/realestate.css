@@ -7,3 +7,20 @@
 .sb-ic{border-radius:3px!important}
 .sb-link.on,.sb-link.active{background:rgba(255,201,60,.1)!important;color:#fff!important;border-right:4px solid var(--kp-sign)!important}
 .sb-link.on .sb-ic,.sb-link.active .sb-ic{background:var(--kp-sign)!important;color:var(--kp-ink)!important}
+
+.re-demo{background:#FFF3C4;color:#5C4300;border:1px solid #E8C65A;border-radius:10px;padding:7px 12px;font-size:.78rem;margin:0 0 12px;line-height:1.7}
+.re-bn,.re-sh{display:none}
+@media(max-width:700px){
+.layout{grid-template-columns:minmax(0,1fr)!important}.main{min-width:0}
+.fb{overflow-x:auto;flex-wrap:nowrap!important;scrollbar-width:none}.fb::-webkit-scrollbar{display:none}.fb .fp{flex:none!important}
+.sidebar{display:none!important}
+body{padding-bottom:calc(72px + var(--sab,0px))!important}
+.re-bn{display:flex;position:fixed;inset-inline:0;bottom:0;z-index:900;background:#fff;border-top:1px solid var(--kp-line);padding-bottom:var(--sab,0px);box-shadow:0 -6px 18px rgba(20,19,58,.12)}
+.re-bn button{flex:1;min-width:0;border:0;background:none;padding:8px 2px 7px;font:600 11.5px var(--f-body,inherit);color:var(--kp-muted,#6A6990);display:grid;gap:3px;justify-items:center;cursor:pointer;border-radius:0!important;min-height:0!important}
+.re-bn button i{width:26px;height:26px;border-radius:8px;background:var(--kp-paper-2,#ECEBF6);display:block}
+.re-bn button.on{color:var(--kp-indigo,#2E2C78);font-weight:800}.re-bn button.on i{background:var(--kp-sign,#FFC93C)}
+.re-sh{position:fixed;inset-inline:10px;bottom:calc(66px + var(--sab,0px));z-index:901;background:#fff;border:1px solid var(--kp-line);border-radius:16px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;box-shadow:0 -10px 30px rgba(20,19,58,.25)}
+.re-sh[hidden]{display:none}
+.re-sh button{border:1px solid var(--kp-line);background:none;border-radius:12px!important;padding:12px 8px;font:600 13.5px var(--f-body,inherit);color:var(--kp-ink);cursor:pointer;min-height:0!important}
+.re-sh button.on{background:var(--kp-sign);border-color:var(--kp-sign)}
+}

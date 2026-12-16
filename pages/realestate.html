@@ -1136,6 +1136,23 @@ table.dt tr:hover td{background:#F8F8FC}
 .sb-ic{border-radius:3px!important}
 .sb-link.on,.sb-link.active{background:rgba(255,201,60,.1)!important;color:#fff!important;border-right:4px solid var(--kp-sign)!important}
 .sb-link.on .sb-ic,.sb-link.active .sb-ic{background:var(--kp-sign)!important;color:var(--kp-ink)!important}
+
+.re-demo{background:#FFF3C4;color:#5C4300;border:1px solid #E8C65A;border-radius:10px;padding:7px 12px;font-size:.78rem;margin:0 0 12px;line-height:1.7}
+.re-bn,.re-sh{display:none}
+@media(max-width:700px){
+.layout{grid-template-columns:minmax(0,1fr)!important}.main{min-width:0}
+.fb{overflow-x:auto;flex-wrap:nowrap!important;scrollbar-width:none}.fb::-webkit-scrollbar{display:none}.fb .fp{flex:none!important}
+.sidebar{display:none!important}
+body{padding-bottom:calc(72px + var(--sab,0px))!important}
+.re-bn{display:flex;position:fixed;inset-inline:0;bottom:0;z-index:900;background:#fff;border-top:1px solid var(--kp-line);padding-bottom:var(--sab,0px);box-shadow:0 -6px 18px rgba(20,19,58,.12)}
+.re-bn button{flex:1;min-width:0;border:0;background:none;padding:8px 2px 7px;font:600 11.5px var(--f-body,inherit);color:var(--kp-muted,#6A6990);display:grid;gap:3px;justify-items:center;cursor:pointer;border-radius:0!important;min-height:0!important}
+.re-bn button i{width:26px;height:26px;border-radius:8px;background:var(--kp-paper-2,#ECEBF6);display:block}
+.re-bn button.on{color:var(--kp-indigo,#2E2C78);font-weight:800}.re-bn button.on i{background:var(--kp-sign,#FFC93C)}
+.re-sh{position:fixed;inset-inline:10px;bottom:calc(66px + var(--sab,0px));z-index:901;background:#fff;border:1px solid var(--kp-line);border-radius:16px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;box-shadow:0 -10px 30px rgba(20,19,58,.25)}
+.re-sh[hidden]{display:none}
+.re-sh button{border:1px solid var(--kp-line);background:none;border-radius:12px!important;padding:12px 8px;font:600 13.5px var(--f-body,inherit);color:var(--kp-ink);cursor:pointer;min-height:0!important}
+.re-sh button.on{background:var(--kp-sign);border-color:var(--kp-sign)}
+}
 </style><!--/kptc:page-css-->
 <!--kptc:app-css--><style id="kptc-app">
 /* ══ PHONE APP MODE ═══════════════════════════════════════════════════════════════════════════════
@@ -1953,6 +1970,7 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
   <div class="sb-link" id="nav-settings" onclick="go('settings',this)"><div class="sb-ic">⚙️</div>الإعدادات</div>
 </aside>
 <main class="main">
+<div class="re-demo" role="note">بيانات توضيحية إلى أن يُربط النظام بسجلات الأصول الفعلية. أسماء المستأجرين والأرقام للعرض فقط.</div>
 
 <!-- OVERVIEW -->
 <div class="page on" id="pg-overview">
@@ -1994,7 +2012,7 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
           </div>
         </div>
       </div>
-      <div class="wg">
+      <div class="wg" id="reAlerts">
         <div class="wg-h"><div class="wg-t">⚠️ تنبيهات عاجلة</div></div>
         <div class="wg-b" style="padding:9px 13px">
           <div onclick="go('contracts',document.getElementById('nav-contracts'))" style="display:flex;align-items:flex-start;gap:7px;padding:8px 9px;border-radius:8px;background:rgba(194,53,46,.06);border:1px solid rgba(194,53,46,.15);margin-bottom:6px;cursor:pointer">
@@ -2437,7 +2455,36 @@ function T(msg,type){var el=document.getElementById('toastEl');el.textContent=ms
 
 rOverview();
 </script>
-<script>(function(){var M={"KPTC_Executive_Landing.html": "exec", "KPTC_Home.html": "home", "KPTC_Routes.html": "routes", "KPTC_Subscriptions.html": "subs", "KPTC_Umrah.html": "umrah", "KPTC_VIP.html": "vip", "KPTC_Winch.html": "winch", "KPTC_LostFound.html": "lost", "KPTC_Advertising.html": "ads", "KPTC_AI_Assistant.html": "assistant", "KPTC_Admin_Dashboard_v3.html": "dashboard", "KPTC_Admin_AI.html": "adminai", "KPTC_Portal.html": "portal", "KPTC_RealEstate.html": "realestate", "KPTC_RE_AI.html": "reai", "KPTC_RE_Client.html": "reclient", "KPTC_Client_Portal.html": "tenant", "KPTC_Website_Prototype.html": "home", "KPTC_Subscriptions_v2.html": "subs"};document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var raw=a.getAttribute('href');var h=raw.split('#')[0].split('/').pop();if(M[h]&&window.parent!==window){e.preventDefault();try{parent.postMessage({kptcNav:M[h]},'*')}catch(x){}}},true);})();</script><!--kptc:core-js--><script id="kptc-core-js">
+<script>(function(){var M={"KPTC_Executive_Landing.html": "exec", "KPTC_Home.html": "home", "KPTC_Routes.html": "routes", "KPTC_Subscriptions.html": "subs", "KPTC_Umrah.html": "umrah", "KPTC_VIP.html": "vip", "KPTC_Winch.html": "winch", "KPTC_LostFound.html": "lost", "KPTC_Advertising.html": "ads", "KPTC_AI_Assistant.html": "assistant", "KPTC_Admin_Dashboard_v3.html": "dashboard", "KPTC_Admin_AI.html": "adminai", "KPTC_Portal.html": "portal", "KPTC_RealEstate.html": "realestate", "KPTC_RE_AI.html": "reai", "KPTC_RE_Client.html": "reclient", "KPTC_Client_Portal.html": "tenant", "KPTC_Website_Prototype.html": "home", "KPTC_Subscriptions_v2.html": "subs"};document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var raw=a.getAttribute('href');var h=raw.split('#')[0].split('/').pop();if(M[h]&&window.parent!==window){e.preventDefault();try{parent.postMessage({kptcNav:M[h]},'*')}catch(x){}}},true);})();</script><nav class="re-bn" id="reBn" aria-label="أقسام الأصول العقارية">
+  <button type="button" data-rp="overview"><i></i>نظرة عامة</button>
+  <button type="button" data-rp="units"><i></i>الوحدات</button>
+  <button type="button" data-rp="contracts"><i></i>العقود</button>
+  <button type="button" data-rp="finance"><i></i>المالية</button>
+  <button type="button" id="reMore"><i></i>المزيد</button>
+</nav>
+<div class="re-sh" id="reSh" hidden>
+  <button type="button" data-rp="properties">المواقع والمحطات</button>
+  <button type="button" data-rp="tenants">المستأجرون</button>
+  <button type="button" data-rp="calendar">التقويم</button>
+  <button type="button" data-rp="maintenance">الصيانة</button>
+  <button type="button" data-rp="reports">التقارير</button>
+  <button type="button" data-rp="settings">الإعدادات</button>
+</div>
+<script>
+(function(){
+  var MAIN=['overview','units','contracts','finance'],bn=document.getElementById('reBn'),sh=document.getElementById('reSh'),cur='overview';
+  function mark(p){cur=p;[].forEach.call(bn.querySelectorAll('[data-rp]'),function(b){b.classList.toggle('on',b.getAttribute('data-rp')===p)});document.getElementById('reMore').classList.toggle('on',MAIN.indexOf(p)<0);[].forEach.call(sh.querySelectorAll('button'),function(b){b.classList.toggle('on',b.getAttribute('data-rp')===p)})}
+  var g=window.go;window.go=function(page,el){sh.hidden=true;g(page,el||document.getElementById('nav-'+page));mark(page)};
+  document.addEventListener('click',function(e){var b=e.target.closest('[data-rp]');if(b){window.go(b.getAttribute('data-rp'));return}
+    if(e.target.closest('#reMore')){sh.hidden=!sh.hidden;return}
+    if(!e.target.closest('#reSh'))sh.hidden=true});
+  /* phone: the urgent alerts come first, right under the KPIs */
+  function place(){var al=document.getElementById('reAlerts'),k=document.querySelector('#pg-overview .krow');if(!al||!k)return;
+    if(window.innerWidth<=700){if(k.nextElementSibling!==al)k.parentNode.insertBefore(al,k.nextSibling)}}
+  place();window.addEventListener('resize',place);mark('overview');
+})();
+</script>
+<!--kptc:core-js--><script id="kptc-core-js">
 /* KPTC design-system runtime.
    1) Replaces emoji pictographs with one consistent line-icon set (presentation only:
       no ids, handlers or data are touched; form values/options are left as data).
