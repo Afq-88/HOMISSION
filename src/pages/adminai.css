@@ -5,3 +5,9 @@
 .tb-brand{letter-spacing:.14em!important;direction:ltr}
 .tb-chip,.ai-chip,.kpi-tag,.ai-ver,.ai-vr{border-radius:2px!important}
 .sb-ic{border-radius:3px!important}
+
+.ai-src{display:inline-block;font-size:.62rem;font-weight:700;border-radius:99px;padding:1px 9px;background:#DDF3E8;color:#14633A;margin-bottom:6px}
+.ai-src.no{background:#F6DAD8;color:#8F211B}
+.ai-sec-h{color:rgba(255,255,255,.55);font-size:.7rem;font-weight:700;margin:4px 0 10px}
+.ai-note{margin-top:12px;font-size:.68rem;line-height:1.8;color:rgba(255,255,255,.55);border:1px dashed rgba(255,255,255,.2);border-radius:9px;padding:8px 10px}
+.amsg-bubble ul{margin:6px 0;padding-inline-start:18px}

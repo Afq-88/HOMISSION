@@ -1141,6 +1141,12 @@ body{font-family:var(--f-body);background:var(--nx);color:var(--dark);min-height
 .tb-brand{letter-spacing:.14em!important;direction:ltr}
 .tb-chip,.ai-chip,.kpi-tag,.ai-ver,.ai-vr{border-radius:2px!important}
 .sb-ic{border-radius:3px!important}
+
+.ai-src{display:inline-block;font-size:.62rem;font-weight:700;border-radius:99px;padding:1px 9px;background:#DDF3E8;color:#14633A;margin-bottom:6px}
+.ai-src.no{background:#F6DAD8;color:#8F211B}
+.ai-sec-h{color:rgba(255,255,255,.55);font-size:.7rem;font-weight:700;margin:4px 0 10px}
+.ai-note{margin-top:12px;font-size:.68rem;line-height:1.8;color:rgba(255,255,255,.55);border:1px dashed rgba(255,255,255,.2);border-radius:9px;padding:8px 10px}
+.amsg-bubble ul{margin:6px 0;padding-inline-start:18px}
 </style><!--/kptc:page-css-->
 <!--kptc:app-css--><style id="kptc-app">
 /* ══ PHONE APP MODE ═══════════════════════════════════════════════════════════════════════════════
@@ -1950,12 +1956,12 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
   <div class="dash-hint">
     <div class="dh-icon">🤖</div>
     <div class="dh-title">المساعد الإداري الذكي — KPTC Admin AI</div>
-    <div class="dh-text">هذا هو الـ widget الجاهز للدمج في Dashboard الإداري.<br>اضغط على الزر الذهبي في الزاوية السفلية لتجربته.</div>
+    <div class="dh-text">يجيب من بيانات الموقع الفعلية: الحجوزات والطلبات والمحافظ والحسابات والمناقصات والوظائف.<br>اضغط على الزر الذهبي في الزاوية السفلية لتجربته.</div>
     <div style="font-size:.78rem;color:var(--gray);line-height:2">
-      جرّب أوامر مثل:<br>
-      <strong>"ما ملخص اليوم؟"</strong> • <strong>"كم عدد الشكاوى المعلقة؟"</strong><br>
-      <strong>"أرسل تقرير"</strong> • <strong>"ما أداء خط 77؟"</strong><br>
-      <strong>"اقتراحات لتحسين الخدمة"</strong>
+      جرّب أسئلة مثل:<br>
+      <strong>"ملخص اليوم"</strong> • <strong>"الحجوزات والطلبات"</strong><br>
+      <strong>"المحافظ"</strong> • <strong>"المناقصات والوظائف"</strong><br>
+      <strong>"الحسابات"</strong> • <strong>"أداء الخطوط"</strong> (غير مربوط)
     </div>
     <div class="dh-grid">
       <div class="dh-stat"><div class="dhs-val" id="dm1">128K</div><div class="dhs-lbl">راكب اليوم</div></div>
@@ -1973,7 +1979,7 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
 <button class="ai-fab kp-fab" id="aiFab" onclick="openAI()" aria-label="كابتن K">
   <span>🧠</span>
   <span class="ai-fab-label">AI مساعد</span>
-  <div class="ai-badge" id="aiBadge">3</div>
+  <div class="ai-badge" id="aiBadge"></div>
 </button>
 
 <!-- AI WINDOW -->
@@ -1983,7 +1989,7 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
     <div class="ai-avatar">🧠</div>
     <div style="flex:1">
       <div class="ai-name">مساعد KPTC الإداري <span class="ai-ver">ADMIN AI</span></div>
-      <div class="ai-status">متصل • يحلل بياناتك في الوقت الفعلي</div>
+      <div class="ai-status">نسخة تجريبية • يجيب من بيانات الموقع</div>
     </div>
     <div class="ai-hbtns">
       <button class="ai-hbtn" onclick="clearChat()" title="محادثة جديدة">🔄</button>
@@ -2006,35 +2012,15 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
       <input class="ai-input" id="aiInput" placeholder="اكتب أمرك أو سؤالك..." onkeypress="if(event.key==='Enter')sendAI()" maxlength="250">
       <button class="ai-send" id="aiSend" onclick="sendAI()" aria-label="إرسال">➤</button>
     </div>
-    <div class="ai-foot"><strong>KPTC Admin AI</strong> • بيانات حقيقية من النظام</div>
+    <div class="ai-foot"><strong>KPTC Admin AI</strong> • من بيانات الموقع فقط · بيانات التشغيل غير مربوطة</div>
   </div>
 
   <!-- REPORT TAB -->
-  <div id="panel-report" style="display:none;flex:1;overflow-y:auto;padding:12px;background:rgba(0,0,0,.15)">
-    <div style="color:rgba(255,255,255,.5);font-size:.68rem;font-weight:700;letter-spacing:1px;margin-bottom:12px">📊 تقرير اليوم — مباشر</div>
-    <div class="rp-stat-grid">
-      <div class="rp-stat"><div class="rs-val" id="rp1">128K</div><div class="rs-lbl">راكب اليوم</div><div class="rs-chg rc-up">↑ +8.3%</div></div>
-      <div class="rp-stat"><div class="rs-val">84.2K</div><div class="rs-lbl">إيراد (د.ك)</div><div class="rs-chg rc-up">↑ +12.1%</div></div>
-      <div class="rp-stat"><div class="rs-val" style="color:var(--red)">23</div><div class="rs-lbl">شكاوى معلقة</div><div class="rs-chg rc-dn">↑ من 19 أمس</div></div>
-      <div class="rp-stat"><div class="rs-val">4,821</div><div class="rs-lbl">اشتراكات نشطة</div><div class="rs-chg rc-up">↑ +124 الشهر</div></div>
-      <div class="rp-stat"><div class="rs-val">98.2%</div><div class="rs-lbl">انتظام الخطوط</div><div class="rs-chg rc-up">↑ ممتاز</div></div>
-      <div class="rp-stat"><div class="rs-val" style="color:var(--orange)">12</div><div class="rs-lbl">خط متأخر</div><div class="rs-chg rc-dn">↑ من 8 أمس</div></div>
-    </div>
-    <div style="color:rgba(255,255,255,.5);font-size:.66rem;font-weight:700;letter-spacing:1px;margin-bottom:9px">آخر الشكاوى</div>
-    <div class="rp-list">
-      <div class="rp-item"><div class="ri-top"><span class="ri-name">COMP-001 — خط 77</span><span class="ri-status ri-s-r">عاجل</span></div><div class="ri-desc">سائق — تصرف غير لائق مع الراكب</div></div>
-      <div class="rp-item"><div class="ri-top"><span class="ri-name">COMP-004 — خط 30</span><span class="ri-status ri-s-o">معلق</span></div><div class="ri-desc">إغلاق المكيف في الجو الحار</div></div>
-      <div class="rp-item"><div class="ri-top"><span class="ri-name">COMP-008 — خط 102</span><span class="ri-status ri-s-o">معلق</span></div><div class="ri-desc">السائق لم يقف للموظفين</div></div>
-    </div>
-    <div style="margin-top:12px;display:flex;gap:7px">
-      <button onclick="T('📥 جاري تصدير التقرير...',1700)" style="flex:1;background:var(--yellow);color:var(--navy);border:none;border-radius:9px;padding:9px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit">📥 تصدير PDF</button>
-      <button onclick="T('📧 تم إرسال التقرير على البريد',1500)" style="flex:1;background:rgba(255,255,255,.07);color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:9px;font-size:.73rem;font-weight:600;cursor:pointer;font-family:inherit">📧 إرسال بريد</button>
-    </div>
-  </div>
+  <div id="panel-report" style="display:none;flex:1;overflow-y:auto;padding:12px;background:rgba(0,0,0,.15)"></div>
 
   <!-- ALERTS TAB -->
   <div id="panel-alerts" style="display:none;flex:1;overflow-y:auto;padding:12px;background:rgba(0,0,0,.15)">
-    <div style="color:rgba(255,255,255,.5);font-size:.68rem;font-weight:700;letter-spacing:1px;margin-bottom:12px">🔔 تنبيهات تحتاج تدخل</div>
+    <div class="ai-sec-h">تنبيهات تحتاج تدخلاً</div>
     <div id="alertsList"></div>
   </div>
 
@@ -2053,507 +2039,126 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
 
 <script>
 //━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// ADMIN AI — Live Data Snapshot
+// ADMIN AI: يجيب من بيانات الموقع الفعلية فقط (KPTC store)
 //━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-var LIVE = {
-  riders_today: 128,
-  revenue_today: 84.2,
-  active_subs: 4821,
-  buses: 400,
-  complaints_pending: 23,
-  complaints_processing: 47,
-  complaints_resolved: 312,
-  late_routes: 12,
-  route_punctuality: 98.2,
-  lost_items: 8,
-  winch_active: 5,
-  employees: 5247,
-  portal_requests: 122,
-  umrah_bookings: 487,
-  vip_active: 18,
-  ads_active: 24,
-  website_visits: 4821,
-  response_avg: '4 ساعات',
-  top_complaint_route: '77',
-  worst_route: 'خط 77 — متأخر 22 دقيقة'
-};
+function K_(){return window.KPTC}
+function esc_(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function N_(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function snap(){
+  var K=K_(),d=K.db(),td=K.today(),o={};
+  var bk=d.bookings||[];
+  o.bkAll=bk.length;o.bkToday=bk.filter(function(b){return b.d===td}).length;
+  o.bkPend=bk.filter(function(b){return b.status==='قيد المعالجة'||b.status==='بانتظار الاعتماد'}).length;
+  o.bkType={};bk.forEach(function(b){o.bkType[b.type]=(o.bkType[b.type]||0)+1});
+  var w=d.wallets||{},ks=Object.keys(w);
+  o.wN=ks.length;o.wSum=ks.reduce(function(a,k){return a+(w[k].balance||0)},0);o.wFrz=ks.filter(function(k){return w[k].frozen}).length;
+  o.uN=Object.keys(d.users||{}).length;o.uOff=Object.keys(d.users||{}).filter(function(k){return d.users[k].suspended}).length;
+  var st=d.staff||{},sk=Object.keys(st);
+  o.sN=sk.length;o.sDef=sk.filter(function(k){return st[k].pass==='12345678'}).length;o.sOff=sk.filter(function(k){return st[k].status!=='active'}).length;
+  o.tOpen=(d.tenders||[]).filter(function(t){return t.status==='مفتوحة'});
+  o.bids=(d.bids||[]).length;
+  o.jobs=(d.jobs||[]).filter(function(j){return j.open}).length;
+  o.apps=(d.applications||[]).filter(function(a){return a.status==='قيد المراجعة'}).length;
+  o.found=(d.found||[]).length;
+  o.it=(d.ittickets||[]).filter(function(t){return t.status!=='مُغلق'}).length;
+  o.log=(d.log||[]).slice(0,3);
+  o.news=(d.news||[]).length;
+  return o;
+}
+var SRC='<span class="ai-src">من بيانات الموقع</span> ';
+var NOLINK='<span class="ai-src no">غير مربوط</span> ';
+function go_(p,l){return '<div class="action-row"><button class="act-btn" onclick="goPage(\''+p+'\')">افتح '+l+'</button></div>'}
+function goPage(p){try{parent.postMessage({kptcNav:p},'*')}catch(e){T('الانتقال متاح من داخل بوابة الموقع.')}}
 
-// Keep updating live numbers
-setInterval(function(){
-  LIVE.riders_today += Math.floor(Math.random()*3);
-  LIVE.revenue_today = parseFloat((LIVE.revenue_today + Math.random()*.08).toFixed(1));
-  var m1=document.getElementById('dm1');if(m1)m1.textContent=LIVE.riders_today+'K';
-  var m2=document.getElementById('dm2');if(m2)m2.textContent=LIVE.revenue_today+'K';
-  var r1=document.getElementById('rp1');if(r1)r1.textContent=LIVE.riders_today+'K';
-}, 5000);
-
-//━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// INTENTS ENGINE
-//━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-var INTENTS = [
-  {kw:['مرحب','اهل','هلا','صباح','مساء','السلام','hi','hello'],fn:respondGreeting},
-  {kw:['ملخص','تقرير اليوم','summary','كيف اليوم','الوضع','overview','احصائيات'],fn:respondDailySummary},
-  {kw:['شكو','complaint','بلاغ','معلق','استفسار'],fn:respondComplaints},
-  {kw:['راكب','ركاب','passenger','riders','عدد'],fn:respondRiders},
-  {kw:['إيراد','ايراد','revenue','دخل','مبيعات','كم حصلنا'],fn:respondRevenue},
-  {kw:['اشتراك','subscribe','باقة','growth','starter','school'],fn:respondSubs},
-  {kw:['خط','مسار','route','باص','متأخر','تأخر'],fn:respondRoutes},
-  {kw:['مفقود','lost','ضايع'],fn:respondLost},
-  {kw:['ونش','winch','طوارئ'],fn:respondWinch},
-  {kw:['موظف','employee','بوابة','portal','إجازة','طلب'],fn:respondEmployee},
-  {kw:['إعلان','ad','حملة'],fn:respondAds},
-  {kw:['موقع','website','زيارة','زوار'],fn:respondWebsite},
-  {kw:['تقرير أسبوعي','weekly','أسبوع'],fn:respondWeekly},
-  {kw:['اقتراح','تحسين','نصيحة','ماذا أفعل','توصية','analyze'],fn:respondSuggestions},
-  {kw:['أرسل تقرير','send report','ارسل','ايميل تقرير'],fn:respondSendReport},
-  {kw:['أداء','performance','أفضل خط','أسوأ'],fn:respondPerformance},
-  {kw:['عمرة','umrah','رحلة'],fn:respondUmrah},
-  {kw:['vip','في اي بي','ديوانية'],fn:respondVip},
-  {kw:['شكر','thank','ممتاز','برافو'],fn:respondThanks},
-  {kw:['مساعدة','help','ماذا تستطيع','قدرات','أوامر'],fn:respondHelp},
+var INTENTS=[
+ {kw:['مرحب','اهل','هلا','صباح','مساء','السلام','hi','hello'],fn:rHello},
+ {kw:['ملخص','اليوم','summary','الوضع','overview','احصائيات'],fn:rSummary},
+ {kw:['حجز','حجوزات','طلب','طلبات','عمرة','اشتراك','ونش'],fn:rBookings},
+ {kw:['محفظ','رصيد','ارصدة','أرصدة','مبالغ'],fn:rWallets},
+ {kw:['مناقص','مزايد','وظيف','توظيف','متقدم'],fn:rTenders},
+ {kw:['حساب','كلمة','موقوف','صلاحي','موظفين'],fn:rAccounts},
+ {kw:['مفقود','ضايع','lost'],fn:rLost},
+ {kw:['دعم','تذكر','ticket','صيانة النظام'],fn:rIT},
+ {kw:['خط','خطوط','تأخر','متأخر','راكب','ركاب','إيراد','ايراد','شكو','أداء','انتظام'],fn:rOps},
+ {kw:['تقرير','أرسل','ارسل','تصدير'],fn:rReport},
+ {kw:['مساعدة','help','ماذا تستطيع','قدرات','أوامر'],fn:rHelp}
 ];
-
-var DEFAULT_CMDS = [
-  {icon:'📊',label:'ملخص اليوم'},
-  {icon:'📝',label:'الشكاوى المعلقة'},
-  {icon:'💰',label:'إيراد اليوم'},
-  {icon:'🚌',label:'أداء الخطوط'},
-  {icon:'💡',label:'اقتراحات تحسين'},
-];
-
-//━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// UI FUNCTIONS
-//━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-var aiOpened = false;
-
+var DEFAULT_CMDS=[{label:'ملخص اليوم'},{label:'الحجوزات والطلبات'},{label:'المحافظ'},{label:'المناقصات والوظائف'},{label:'الحسابات'},{label:'أداء الخطوط'}];
+var aiOpened=false;
 function openAI(){
   document.getElementById('aiWindow').classList.add('open');
   document.getElementById('aiFab').classList.add('hidden');
   document.getElementById('aiBadge').style.display='none';
-  if(!aiOpened){
-    aiOpened=true;
-    loadAlerts();
-    setTimeout(function(){
-      addBot('مرحباً أحمد 👋 أنا <strong>المساعد الإداري الذكي</strong> لـ KPTC.<br><br>لدي وصول مباشر لجميع بياناتك الحية. اسألني أي شيء أو استخدم الأوامر السريعة.<br><br>📌 <strong>مثال سريع:</strong> اكتب <em>"ملخص اليوم"</em> لرؤية تقرير كامل.',DEFAULT_CMDS.map(function(c){return c.icon+' '+c.label}));
-    },500);
-  }
+  if(!aiOpened){aiOpened=true;loadAlerts();paintReport();
+    setTimeout(function(){addBot('أهلاً بك. أنا المساعد الإداري. أجيب من <strong>بيانات الموقع الفعلية</strong>: الحجوزات والطلبات والمحافظ والحسابات والمناقصات والوظائف.<br><br>بيانات تشغيل الحافلات (التأخر والركاب والإيراد) <strong>غير مربوطة بعد</strong>، ولن أخمّنها.',DEFAULT_CMDS.map(function(c){return c.label}))},400)}
   setTimeout(function(){document.getElementById('aiInput').focus()},350);
 }
-
-function closeAI(){
-  document.getElementById('aiWindow').classList.remove('open');
-  setTimeout(function(){document.getElementById('aiFab').classList.remove('hidden')},200);
-}
-
+function closeAI(){document.getElementById('aiWindow').classList.remove('open');setTimeout(function(){document.getElementById('aiFab').classList.remove('hidden')},200)}
 function switchTab(tab){
-  ['chat','report','alerts'].forEach(function(t){
-    document.getElementById('tab-'+t).classList.remove('on');
-    document.getElementById('panel-'+t).style.display='none';
-  });
-  document.getElementById('tab-'+tab).classList.add('on');
-  document.getElementById('panel-'+tab).style.display='flex';
-  if(tab!=='chat') document.getElementById('panel-'+tab).style.flexDirection='column';
+  ['chat','report','alerts'].forEach(function(t){document.getElementById('tab-'+t).classList.remove('on');document.getElementById('panel-'+t).style.display='none'});
+  document.getElementById('tab-'+tab).classList.add('on');document.getElementById('panel-'+tab).style.display='flex';
+  if(tab!=='chat')document.getElementById('panel-'+tab).style.flexDirection='column';
+  if(tab==='report')paintReport();if(tab==='alerts')loadAlerts();
 }
-
 function sendAI(){
-  var inp=document.getElementById('aiInput');
-  var txt=inp.value.trim();if(!txt)return;
-  addUser(txt);inp.value='';
-  document.getElementById('aiCmds').innerHTML='';
-  showTyping();
-  setTimeout(function(){
-    hideTyping();
-    var resp=processAdmin(txt);
-    addBot(resp.text,resp.cmds||[]);
-  }, 700+Math.random()*600);
+  var inp=document.getElementById('aiInput'),txt=inp.value.trim();if(!txt)return;
+  addUser(txt);inp.value='';document.getElementById('aiCmds').innerHTML='';
+  var r=processAdmin(txt);addBot(r.text,r.cmds||[]);
 }
-
-function addUser(txt){
-  var now=new Date(),t=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
-  var b=document.getElementById('aiBody');
-  b.innerHTML+='<div class="amsg user"><div class="amsg-av">أ</div><div class="amsg-wrap"><div class="amsg-bubble">'+escH(txt)+'</div><div class="amsg-time">'+t+'</div></div></div>';
-  b.scrollTop=b.scrollHeight;
-}
-
+function tm_(){var n=new Date();return n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0')}
+function addUser(txt){var b=document.getElementById('aiBody');b.innerHTML+='<div class="amsg user"><div class="amsg-av">أ</div><div class="amsg-wrap"><div class="amsg-bubble">'+esc_(txt)+'</div><div class="amsg-time">'+tm_()+'</div></div></div>';b.scrollTop=b.scrollHeight}
 function addBot(html,cmds){
-  var now=new Date(),t=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
   var b=document.getElementById('aiBody');
-  b.innerHTML+='<div class="amsg bot"><div class="amsg-av">🧠</div><div class="amsg-wrap"><div class="amsg-bubble">'+html+'</div><div class="amsg-time">'+t+'</div></div></div>';
+  b.innerHTML+='<div class="amsg bot"><div class="amsg-av">K</div><div class="amsg-wrap"><div class="amsg-bubble">'+html+'</div><div class="amsg-time">'+tm_()+'</div></div></div>';
   b.scrollTop=b.scrollHeight;
-  if(cmds&&cmds.length){
-    var box=document.getElementById('aiCmds');
-    box.innerHTML=cmds.map(function(c){return'<button class="cmd-chip" onclick="quickCmd(\''+c.replace(/'/g,'\\\'')+'\')">'+(c.length>2&&!c.startsWith('📊')&&!c.startsWith('💰')&&!c.startsWith('📝')&&!c.startsWith('🚌')&&!c.startsWith('💡')&&!c.startsWith('🔍')&&!c.startsWith('👤')&&!c.startsWith('📋')&&!c.startsWith('📅')&&!c.startsWith('⚠️')?'→ ':'')+c+'</button>'}).join('');
-  }
+  if(cmds&&cmds.length){document.getElementById('aiCmds').innerHTML=cmds.map(function(c){return '<button class="cmd-chip" onclick="quickCmd(\''+c.replace(/'/g,"\\'")+'\')">'+c+'</button>'}).join('')}
 }
-
-function showTyping(){
-  var b=document.getElementById('aiBody');
-  b.innerHTML+='<div class="typing-row" id="aiTyping"><div class="amsg-av" style="width:28px;height:28px;border-radius:8px;background:var(--yellow);display:flex;align-items:center;justify-content:center;font-size:.75rem">🧠</div><div class="typing-bubble"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div></div>';
-  b.scrollTop=b.scrollHeight;
-}
-
-function hideTyping(){var t=document.getElementById('aiTyping');if(t)t.remove()}
-
 function quickCmd(txt){document.getElementById('aiInput').value=txt;sendAI()}
-
-function clearChat(){
-  if(!confirm('بدء محادثة جديدة؟'))return;
-  document.getElementById('aiBody').innerHTML='';
-  document.getElementById('aiCmds').innerHTML='';
-  aiOpened=false;
-  setTimeout(openAI,100);
-}
-
-function escH(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-
-function openReportPanel(title,html){
-  document.getElementById('rpTitle').textContent=title;
-  document.getElementById('rpBody').innerHTML=html;
-  document.getElementById('reportPanel').classList.add('open');
-}
+function clearChat(){if(!confirm('بدء محادثة جديدة؟'))return;document.getElementById('aiBody').innerHTML='';document.getElementById('aiCmds').innerHTML='';aiOpened=false;setTimeout(openAI,100)}
 function closeReportPanel(){document.getElementById('reportPanel').classList.remove('open')}
-
-//━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// INTELLIGENCE CORE
-//━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 function processAdmin(msg){
   var low=msg.toLowerCase();
-  for(var i=0;i<INTENTS.length;i++){
-    var intent=INTENTS[i];
-    for(var j=0;j<intent.kw.length;j++){
-      if(low.indexOf(intent.kw[j])!==-1) return intent.fn(low);
-    }
-  }
-  return respondDefault(msg);
+  for(var i=0;i<INTENTS.length;i++)for(var j=0;j<INTENTS[i].kw.length;j++)if(low.indexOf(INTENTS[i].kw[j])!==-1)return INTENTS[i].fn(low);
+  return {text:'لم أفهم السؤال. أجيب عن: الحجوزات والطلبات، المحافظ، الحسابات، المناقصات والوظائف، المفقودات، الدعم الفني.',cmds:DEFAULT_CMDS.map(function(c){return c.label})};
 }
-
-//━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// RESPONSE HANDLERS
-//━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-function respondGreeting(){
-  return {text:'مرحباً أحمد! 👋 كيف أقدر أساعدك الآن؟<br><br>الوضع العام اليوم: <span class="kpi-inline">✅ جيد</span> — الإيراد مرتفع والانتظام ممتاز، لكن الشكاوى المعلقة تحتاج متابعة.',
-  cmds:['ملخص اليوم','الشكاوى المعلقة','اقتراحات تحسين']};
+var MORE=['ملخص اليوم','الحجوزات والطلبات','المحافظ','المناقصات والوظائف','الحسابات','أداء الخطوط'];
+function rHello(){return {text:'أهلاً بك. اختر موضوعاً من الأسفل.',cmds:MORE}}
+function rSummary(){var s=snap();return {text:SRC+'<strong>ملخص اليوم</strong><ul><li>طلبات وحجوزات اليوم: '+s.bkToday+' (الإجمالي '+s.bkAll+')</li><li>بانتظار المعالجة: '+s.bkPend+'</li><li>أرصدة العملاء: '+K_().money(s.wSum)+' في '+s.wN+' محفظة</li><li>حسابات تحتاج انتباه: '+(s.sDef+s.uOff+s.sOff)+'</li><li>مناقصات مفتوحة: '+s.tOpen.length+' · وظائف مفتوحة: '+s.jobs+'</li></ul>'+NOLINK+'بيانات تشغيل الخطوط غير مربوطة بعد.',cmds:['الحجوزات والطلبات','الحسابات','أداء الخطوط']}}
+function rBookings(){var s=snap(),t=Object.keys(s.bkType).map(function(k){return '<li>'+esc_(k)+': '+s.bkType[k]+'</li>'}).join('');return {text:SRC+'<strong>الحجوزات والطلبات</strong><ul><li>الإجمالي: '+s.bkAll+' · اليوم: '+s.bkToday+' · بانتظار المعالجة: '+s.bkPend+'</li>'+t+'</ul>'+go_('siteadmin','مركز التحكم'),cmds:['المحافظ','ملخص اليوم']}}
+function rWallets(){var s=snap();return {text:SRC+'<strong>المحافظ</strong><ul><li>عدد المحافظ: '+s.wN+'</li><li>مجموع الأرصدة: '+K_().money(s.wSum)+'</li><li>محافظ موقوفة: '+s.wFrz+'</li></ul>'+go_('siteadmin','مركز التحكم'),cmds:['الحجوزات والطلبات','الحسابات']}}
+function rTenders(){var s=snap(),L=s.tOpen.slice(0,3).map(function(t){return '<li>'+esc_(t.no)+' · '+esc_(t.title)+' · يغلق '+K_().date(t.close)+'</li>'}).join('');return {text:SRC+'<strong>المناقصات والوظائف</strong><ul><li>مناقصات مفتوحة: '+s.tOpen.length+' · عروض مقدّمة: '+s.bids+'</li>'+L+'<li>وظائف مفتوحة: '+s.jobs+' · طلبات توظيف قيد المراجعة: '+s.apps+'</li></ul>'+go_('siteadmin','مركز التحكم'),cmds:['الحسابات','ملخص اليوم']}}
+function rAccounts(){var s=snap();return {text:SRC+'<strong>الحسابات</strong><ul><li>موظفون: '+s.sN+' · بكلمة مرور افتراضية: '+s.sDef+' · موقوفون: '+s.sOff+'</li><li>عملاء: '+s.uN+' · موقوفون: '+s.uOff+'</li></ul>'+(s.sDef?'يُنصح بتغيير كلمات المرور الافتراضية.':'')+go_('siteadmin','الحسابات'),cmds:['المحافظ','ملخص اليوم']}}
+function rLost(){var s=snap();return {text:SRC+'<strong>المفقودات</strong><br>أغراض مسجّلة في المرقاب: '+s.found+'.'+go_('lost','صفحة المفقودات'),cmds:['ملخص اليوم']}}
+function rIT(){var s=snap();return {text:SRC+'<strong>الدعم الفني</strong><br>تذاكر مفتوحة: '+s.it+'.'+go_('portal','بوابة الموظفين'),cmds:['ملخص اليوم']}}
+function rOps(){return {text:NOLINK+'<strong>بيانات التشغيل</strong><br>تأخر الخطوط وعدد الركاب والإيراد اليومي والشكاوى التشغيلية تأتي من أنظمة التشغيل، وهي <strong>غير مربوطة بالموقع بعد</strong>. لن أعرض أرقاماً مخمّنة. عند الربط ستظهر هنا مباشرة.',cmds:['ملخص اليوم','الحجوزات والطلبات']}}
+function rReport(){exportCsv();return {text:'نزّلت ملف CSV بأرقام ملخص اليوم من بيانات الموقع.',cmds:['ملخص اليوم']}}
+function rHelp(){return {text:'أجيب من بيانات الموقع: الحجوزات والطلبات، المحافظ، الحسابات، المناقصات والوظائف، المفقودات، الدعم الفني. أما بيانات تشغيل الحافلات فغير مربوطة بعد.',cmds:MORE}}
+function rows_(){var s=snap(),M=K_().money;return [['طلبات وحجوزات اليوم',s.bkToday],['بانتظار المعالجة',s.bkPend],['أرصدة العملاء (د.ك)',(Math.round(s.wSum*1000)/1000).toFixed(3)],['حسابات تحتاج انتباه',s.sDef+s.uOff+s.sOff],['مناقصات مفتوحة',s.tOpen.length],['طلبات توظيف قيد المراجعة',s.apps]]}
+function exportCsv(){var r=[['المؤشر','القيمة']].concat(rows_()),t='\uFEFF'+r.map(function(x){return x.join(',')}).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='kptc-summary-'+K_().today()+'.csv';document.body.appendChild(a);a.click();a.remove();T('نُزّل ملف CSV.',1700)}
+function paintReport(){
+  var p=document.getElementById('panel-report');if(!p)return;var s=snap();
+  p.innerHTML='<div class="ai-sec-h">تقرير اليوم، من بيانات الموقع</div><div class="rp-stat-grid">'+rows_().map(function(r){return '<div class="rp-stat"><div class="rs-val">'+r[1]+'</div><div class="rs-lbl">'+r[0]+'</div></div>'}).join('')+'</div><div class="ai-sec-h">آخر النشاط</div><div class="rp-list">'+(s.log.length?s.log.map(function(l){return '<div class="rp-item"><div class="ri-desc">'+esc_(l.msg)+'</div></div>'}).join(''):'<div class="rp-item"><div class="ri-desc">لا نشاط مسجّل بعد.</div></div>')+'</div><div class="ai-note">بيانات تشغيل الخطوط (الركاب، التأخر، الإيراد) غير مربوطة بعد، ولذلك لا تظهر هنا.</div><div style="margin-top:12px;display:flex;gap:7px"><button onclick="exportCsv()" style="flex:1;background:var(--yellow);color:var(--navy);border:none;border-radius:9px;padding:10px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit">تصدير CSV</button></div>';
 }
-
-function respondDailySummary(){
-  return {
-    text:'<strong>📊 ملخص اليوم — '+new Date().toLocaleDateString('ar')+'</strong><br><br>'
-    +'<span class="kpi-inline">👥 '+LIVE.riders_today+'K راكب</span> <span class="kpi-inline">💰 '+LIVE.revenue_today+'K د.ك</span><br><br>'
-    +'<strong>✅ الإيجابيات:</strong><ul>'
-    +'<li>الانتظام '+LIVE.route_punctuality+'% — ممتاز</li>'
-    +'<li>الاشتراكات +124 هذا الشهر</li>'
-    +'<li>الإيراد ارتفع 12.1% عن أمس</li></ul>'
-    +'<strong>⚠️ يحتاج متابعة:</strong><ul>'
-    +'<li>'+LIVE.complaints_pending+' شكوى معلقة — أعلى من أمس</li>'
-    +'<li>'+LIVE.late_routes+' خط متأخر (أبرزها: '+LIVE.worst_route+')</li>'
-    +'<li>'+LIVE.lost_items+' بلاغات مفقودات جديدة</li></ul>'
-    +'<div class="action-row"><button class="act-btn" onclick="quickCmd(\'اقتراحات تحسين\')">💡 اقتراحات</button><button class="act-btn" onclick="openReportPanel(\'تقرير مفصل\',getDetailedReport())">📋 تقرير مفصل</button></div>',
-    cmds:['الشكاوى المعلقة','أداء الخطوط','إيراد اليوم','أرسل تقرير']
-  };
-}
-
-function respondComplaints(){
-  return {
-    text:'<strong>📝 الشكاوى والاستفسارات</strong><br><br>'
-    +'<span class="kpi-inline">🔴 '+LIVE.complaints_pending+' معلقة</span> <span class="kpi-inline">🟡 '+LIVE.complaints_processing+' قيد المعالجة</span> <span class="kpi-inline">✅ '+LIVE.complaints_resolved+' محلولة</span><br><br>'
-    +'<strong>أبرز الشكاوى العاجلة:</strong><ul>'
-    +'<li>COMP-001 — خط 77 — سائق تصرف بشكل غير لائق</li>'
-    +'<li>COMP-003 — حادث بسيارة راكب</li>'
-    +'<li>COMP-008 — خط 102 — لم يقف للموظفين</li></ul>'
-    +'<strong>متوسط الرد:</strong> '+LIVE.response_avg+' — يمكن تحسينه<br><br>'
-    +'<div class="action-row"><button class="act-btn" onclick="quickCmd(\'من هي الشكوى الأكثر إلحاحاً؟\')">⚡ الأكثر إلحاحاً</button><button class="act-btn" onclick="T(\'👤 تم تعيين مسؤول لجميع الشكاوى المعلقة\',2000)">👤 تعيين للكل</button></div>',
-    cmds:['تعيين مسؤول للشكاوى','ما متوسط أوقات الرد؟','تقرير الشكاوى الأسبوعي']
-  };
-}
-
-function respondRiders(){
-  return {
-    text:'<strong>👥 الركاب اليوم</strong><br><br>'
-    +'<span class="kpi-inline">'+LIVE.riders_today+'K راكب</span> — ↑ +8.3% عن أمس<br><br>'
-    +'<strong>أكثر الخطوط ازدحاماً:</strong><ul>'
-    +'<li>خط 99 — السالمية ⇄ الكويت سيتي (16.1K راكب)</li>'
-    +'<li>خط 21 — الفروانية ⇄ المالية (15.2K راكب)</li>'
-    +'<li>خط 77 — السالمية ⇄ الشويخ (13.9K راكب)</li></ul>'
-    +'<strong>ساعات الذروة:</strong> 7:00-9:00ص و4:00-6:00م<br><br>'
-    +'📈 <em>يتوقع الوصول لـ 140K راكب بنهاية اليوم</em>',
-    cmds:['قارن مع الأسبوع الماضي','أداء الخطوط','الخطوط الأقل استخداماً']
-  };
-}
-
-function respondRevenue(){
-  return {
-    text:'<strong>💰 الإيرادات اليوم</strong><br><br>'
-    +'<span class="kpi-inline">'+LIVE.revenue_today+'K د.ك</span> — ↑ +12.1%<br><br>'
-    +'<strong>توزيع الإيرادات:</strong><ul>'
-    +'<li>الاشتراكات الشهرية — 40% (33.7K د.ك)</li>'
-    +'<li>التذاكر اليومية — 18% (15.2K د.ك)</li>'
-    +'<li>رحلات العمرة — 20% (16.8K د.ك)</li>'
-    +'<li>VIP والونش — 12% (10.1K د.ك)</li>'
-    +'<li>الإعلانات — 10% (8.4K د.ك)</li></ul>'
-    +'📈 <em>المتوقع نهاية الشهر: 72,300 د.ك (+8.3% عن الشهر الماضي)</em>',
-    cmds:['تقرير الإيرادات الأسبوعي','مقارنة بالشهر الماضي','أعلى مصادر الدخل']
-  };
-}
-
-function respondSubs(){
-  return {
-    text:'<strong>💳 الاشتراكات النشطة</strong><br><br>'
-    +'<span class="kpi-inline">'+LIVE.active_subs.toLocaleString()+' اشتراك</span> — +124 هذا الشهر<br><br>'
-    +'<strong>التوزيع:</strong><ul>'
-    +'<li>91 يوماً — 1,900 مشترك (40%)</li>'
-    +'<li>31 يوماً — 2,100 مشترك (43%)</li>'
-    +'<li>جهات — 821 مشترك (17%)</li></ul>'
-    +'<strong>⚠️ تنبيه:</strong> 234 اشتراك تنتهي هذا الشهر — يحتاج تواصل<br><br>'
-    +'<div class="action-row"><button class="act-btn" onclick="T(\'📧 تم إرسال رسائل تجديد لـ 234 مشترك\',2000)">📧 تذكير التجديد</button></div>',
-    cmds:['من ستنتهي اشتراكاتهم؟','إيراد الاشتراكات','الباقة الأكثر مبيعاً']
-  };
-}
-
-function respondRoutes(){
-  return {
-    text:'<strong>🗺️ أداء الخطوط اليوم</strong><br><br>'
-    +'<span class="kpi-inline">✅ '+LIVE.route_punctuality+'% انتظام</span> <span class="kpi-inline">⚠️ '+LIVE.late_routes+' متأخر</span><br><br>'
-    +'<strong>الخطوط المتأخرة (الأبرز):</strong><ul>'
-    +'<li>⚠️ خط 77 — متأخر 22 دقيقة — محطة السالمية</li>'
-    +'<li>⚠️ خط 15 — تأخر 8 دقائق — ازدحام الدائري</li>'
-    +'<li>⚠️ خط 103 — تأخر 5 دقائق</li></ul>'
-    +'<strong>الخطوط المثالية اليوم:</strong><ul>'
-    +'<li>✅ خط 99 — 100% انتظام</li>'
-    +'<li>✅ خط 21 — 99.8% انتظام</li></ul>'
-    +'<div class="action-row"><button class="act-btn" onclick="T(\'📱 تم إرسال تنبيه للسائقين المتأخرين\',1800)">📱 تنبيه السائقين</button></div>',
-    cmds:['خط 77 تفاصيل','أسباب التأخر','تقرير الخطوط الأسبوعي']
-  };
-}
-
-function respondLost(){
-  return {
-    text:'<strong>🔍 المفقودات اليوم</strong><br><br>'
-    +'<span class="kpi-inline">'+LIVE.lost_items+' بلاغات جديدة</span> <span class="kpi-inline"> </span><br><br>'
-    +'<strong>أبرز البلاغات الجديدة:</strong><ul>'
-    +'<li>LF-100006 — هاتف Samsung — خط 15</li>'
-    +'<li>LF-100007 — نظارة طبية ذهبية — خط 21</li>'
-    +'<li>LF-100004 — محفظة جلد رجالي — خط 18</li></ul>'
-    +'<strong>⚠️ تنبيه:</strong> 3 أغراض تنتهي مدة حفظها خلال 48 ساعة — يلزم التواصل مع أصحابها',
-    cmds:['من لديهم أغراض تنتهي مدتها؟','إحصائيات المفقودات','الخط الأكثر نسياناً']
-  };
-}
-
-function respondWinch(){
-  return {
-    text:'<strong>🔧 خدمة الونش اليوم</strong><br><br>'
-    +'<span class="kpi-inline">🔴 '+LIVE.winch_active+' طلبات نشطة</span> <span class="kpi-inline">✅ 34 شاحنة متاحة</span><br><br>'
-    +'<strong>الطلبات النشطة:</strong><ul>'
-    +'<li>TOW-482191 — حولي — KPTC-W05 — ETA 12 دق</li>'
-    +'<li>TOW-482188 — الأحمدي — KPTC-W18 — ETA 31 دق</li></ul>'
-    +'<strong>الإيراد اليوم:</strong> 3,200 د.ك<br>'
-    +'<strong>متوسط وقت الاستجابة:</strong> 18 دقيقة',
-    cmds:['إضافة طلب ونش','طاقة الشاحنات','تقرير الونش الأسبوعي']
-  };
-}
-
-function respondEmployee(){
-  return {
-    text:'<strong>👥 الموظفون وبوابة الطلبات</strong><br><br>'
-    +'<span class="kpi-inline">✅ 4,891 حاضر</span> <span class="kpi-inline">🟡 234 إجازة</span><br><br>'
-    +'<strong>طلبات معلقة في البوابة: '+LIVE.portal_requests+'</strong><ul>'
-    +'<li>45 طلب إجازة (منها 12 عاجلة)</li>'
-    +'<li>38 طلب مستلزمات</li>'
-    +'<li>39 فاتورة للصرف</li></ul>'
-    +'<strong>بانتظار موافقتك:</strong><ul>'
-    +'<li>LVE-2026-041 — أحمد القطان — إجازة سنوية</li>'
-    +'<li>INV-2026-018 — إبراهيم الضعيان — فاتورة 45 د.ك</li></ul>'
-    +'<div class="action-row"><button class="act-btn" onclick="T(\'✅ تمت الموافقة على الطلبات العاجلة\',2000)">✅ موافقة العاجلة</button></div>',
-    cmds:['من في إجازة الأسبوع القادم؟','الفواتير المعلقة','تقرير الحضور']
-  };
-}
-
-function respondAds(){
-  return {
-    text:'<strong>📢 الإعلانات النشطة</strong><br><br>'
-    +'<span class="kpi-inline">'+LIVE.ads_active+' حملة نشطة</span> <span class="kpi-inline">128K انطباع يومي</span><br><br>'
-    +'<strong>أبرز الحملات:</strong><ul>'
-    +'<li>بنك الكويت الوطني — Dominance — 150K انطباع/يوم</li>'
-    +'<li>زين الكويت — Growth — 60K انطباع/يوم</li></ul>'
-    +'<strong>الإيراد الشهري:</strong> 42,500 د.ك',
-    cmds:['تقرير أداء الحملات','حملات تنتهي قريباً','إضافة حملة جديدة']
-  };
-}
-
-function respondWebsite(){
-  return {
-    text:'<strong>🌐 الموقع الإلكتروني اليوم</strong><br><br>'
-    +'<span class="kpi-inline">'+LIVE.website_visits.toLocaleString()+' زيارة</span> <span class="kpi-inline">234 حجز إلكتروني</span><br><br>'
-    +'<strong>أكثر الصفحات زيارة:</strong><ul>'
-    +'<li>الرئيسية — 1,842 زيارة</li>'
-    +'<li>الاشتراكات — 1,124 زيارة</li>'
-    +'<li>الخطوط — 987 زيارة</li></ul>'
-    +'<strong>⚠️ ملاحظة:</strong> سرعة التحميل 2.3 ثانية — تحسين مطلوب للوصول لـ 1.5 ثانية',
-    cmds:['الصفحات الأبطأ تحميلاً','مقارنة بالأسبوع الماضي','تحسين سرعة الموقع']
-  };
-}
-
-function respondWeekly(){
-  return {
-    text:'<strong>📅 ملخص الأسبوع الماضي</strong><br><br>'
-    +'<ul>'
-    +'<li>👥 إجمالي الركاب: <strong>892K راكب</strong> ↑ +5.2%</li>'
-    +'<li>💰 الإيراد: <strong>589K د.ك</strong> ↑ +7.8%</li>'
-    +'<li>📝 الشكاوى: 312 محلولة من 382 واردة (81.7%)</li>'
-    +'<li>🗺️ انتظام الخطوط: 97.8% متوسط الأسبوع</li>'
-    +'<li>💳 اشتراكات جديدة: +312 هذا الأسبوع</li></ul>'
-    +'<div class="action-row"><button class="act-btn" onclick="T(\'📄 جاري إنشاء التقرير الأسبوعي...\',2500)">📄 تصدير PDF</button><button class="act-btn" onclick="T(\'📧 تم إرسال التقرير للإدارة العليا\',1800)">📧 إرسال للإدارة</button></div>',
-    cmds:['مقارنة الأسابيع','تقرير شهري','أرسل للمدير']
-  };
-}
-
-function respondSuggestions(){
-  return {
-    text:'<strong>💡 توصيات الذكاء الاصطناعي</strong><br><br>بناءً على تحليل بيانات اليوم:<br><br>'
-    +'<strong>1️⃣ أولوية عاجلة:</strong><br>'+LIVE.complaints_pending+' شكاوى معلقة — يُنصح بتعيين مسؤول لكل واحدة خلال ساعة<br><br>'
-    +'<strong>2️⃣ فرصة إيراد:</strong><br>234 اشتراك تنتهي هذا الشهر — إرسال رسائل تجديد يرفع الاحتفاظ 35%<br><br>'
-    +'<strong>3️⃣ تحسين تشغيلي:</strong><br>خط 77 متأخر باستمرار — تحليل السبب وإضافة حافلة احتياطية في ساعة الذروة<br><br>'
-    +'<strong>4️⃣ فرصة تسويقية:</strong><br>موسم الصيف قادم — إطلاق عروض الاشتراكات للجهات مبكراً يرفع المبيعات<br><br>'
-    +'<strong>5️⃣ تحسين الموقع:</strong><br>سرعة التحميل 2.3 ثانية — تحسينها يرفع التحويلات 20%',
-    cmds:['تعيين مسؤول للشكاوى','إرسال رسائل تجديد','تحليل خط 77']
-  };
-}
-
-function respondSendReport(){
-  return {
-    text:'<strong>📧 إرسال التقرير</strong><br><br>اختر المستلم والنوع:<br><br>'
-    +'<div class="action-row">'
-    +'<button class="act-btn" onclick="T(\'✅ تم إرسال التقرير اليومي للإدارة العليا\',2000)">📧 الإدارة العليا</button>'
-    +'<button class="act-btn" onclick="T(\'✅ تم إرسال التقرير للمدير\',2000)">📧 المدير</button>'
-    +'<button class="act-btn" onclick="T(\'📥 جاري تحميل PDF...\',2200)">📥 تحميل PDF</button>'
-    +'</div><br>'
-    +'<strong>التقرير يشمل:</strong><ul>'
-    +'<li>مؤشرات الأداء الرئيسية</li>'
-    +'<li>الشكاوى وحالة المعالجة</li>'
-    +'<li>الإيرادات والاشتراكات</li>'
-    +'<li>أداء الخطوط</li></ul>',
-    cmds:['تقرير يومي','تقرير أسبوعي','تخصيص التقرير']
-  };
-}
-
-function respondPerformance(){
-  return {
-    text:'<strong>📈 تقرير الأداء المقارن</strong><br><br>'
-    +'<strong>أفضل خطوط اليوم:</strong><ul>'
-    +'<li>🥇 خط 99 — 16.1K راكب — 100% انتظام</li>'
-    +'<li>🥈 خط 21 — 15.2K راكب — 99.8% انتظام</li>'
-    +'<li>🥉 خط 77 — 13.9K راكب — 96% انتظام ⚠️</li></ul>'
-    +'<strong>أسوأ خطوط اليوم:</strong><ul>'
-    +'<li>⚠️ خط 77 — تأخر متكرر (22 دق)</li>'
-    +'<li>⚠️ خط 103 — أقل ركاباً (12.7K)</li></ul>'
-    +'<strong>مقارنة الشهر:</strong><br>↑ +8.3% ركاب عن الشهر الماضي',
-    cmds:['خط 77 تفاصيل','مقارنة مع الربع الأول','توزيع الركاب بالساعة']
-  };
-}
-
-function respondUmrah(){
-  return {
-    text:'<strong>🕌 رحلات العمرة</strong><br><br>'
-    +'<span class="kpi-inline">'+LIVE.umrah_bookings+' حجز مؤكد</span> <span class="kpi-inline">6 رحلات قادمة</span><br><br>'
-    +'<strong>أقرب الرحلات:</strong><ul>'
-    +'<li>14 أغسطس — 3 مقاعد فقط — 76 د.ك</li>'
-    +'<li>20 أغسطس — 8 مقاعد — 108 د.ك</li></ul>'
-    +'<strong>⚠️ تنبيه:</strong> رحلة 3 سبتمبر ممتلئة بالكامل<br>'
-    +'<strong>الإيراد:</strong> 52,400 د.ك',
-    cmds:['تقرير الحجوزات','أضف رحلة جديدة','إشعار قائمة الانتظار']
-  };
-}
-
-function respondVip(){
-  return {
-    text:'<strong>👑 باصات VIP</strong><br><br>'
-    +'<span class="kpi-inline">'+LIVE.vip_active+' حجز نشط</span><br><br>'
-    +'<strong>حجوزات اليوم:</strong><ul>'
-    +'<li>VIP-002 — شركة الخليج — ديوانية 50 مقعد</li>'
-    +'<li>VIP-003 — نورة السالم — خارجية البحرين ✈️</li></ul>'
-    +'<strong>الإيراد:</strong> 12,800 د.ك',
-    cmds:['إضافة حجز VIP','تقرير VIP','المناطق الأكثر طلباً']
-  };
-}
-
-function respondThanks(){
-  return {text:'دائماً في خدمتك! 🌟 هل تحتاج أي شيء آخر أحمد؟',cmds:['ملخص اليوم','إرسال تقرير','اقتراحات تحسين']};
-}
-
-function respondHelp(){
-  return {
-    text:'<strong>🧠 قدراتي كمساعد إداري</strong><br><br>'
-    +'أستطيع مساعدتك في:<br><br>'
-    +'<span class="kpi-inline">📊 ملخصات</span> <span class="kpi-inline">📝 شكاوى</span> <span class="kpi-inline">💰 إيرادات</span><br>'
-    +'<span class="kpi-inline">🚌 خطوط</span> <span class="kpi-inline">👥 موظفين</span> <span class="kpi-inline">🔧 ونش</span><br>'
-    +'<span class="kpi-inline">💳 اشتراكات</span> <span class="kpi-inline">💡 اقتراحات</span> <span class="kpi-inline">📄 تقارير</span><br><br>'
-    +'اكتب سؤالك بالعربية الدارجة وأنا أفهم 😊',
-    cmds:['ملخص اليوم','الشكاوى المعلقة','اقتراحات تحسين']
-  };
-}
-
-function respondDefault(msg){
-  return {
-    text:'لم أفهم طلبك تماماً 🤔<br><br>جرّب:<br>• <em>"ملخص اليوم"</em><br>• <em>"كم الشكاوى المعلقة؟"</em><br>• <em>"اقتراحات تحسين"</em><br>• <em>"أرسل تقرير"</em>',
-    cmds:DEFAULT_CMDS.map(function(c){return c.icon+' '+c.label})
-  };
-}
-
-// Detailed report HTML
-function getDetailedReport(){
-  return '<div class="rp-stat-grid">'
-    +'<div class="rp-stat"><div class="rs-val">'+LIVE.riders_today+'K</div><div class="rs-lbl">راكب اليوم</div><div class="rs-chg rc-up">↑ +8.3%</div></div>'
-    +'<div class="rp-stat"><div class="rs-val">'+LIVE.revenue_today+'K</div><div class="rs-lbl">إيراد (د.ك)</div><div class="rs-chg rc-up">↑ +12.1%</div></div>'
-    +'<div class="rp-stat"><div class="rs-val" style="color:var(--red)">'+LIVE.complaints_pending+'</div><div class="rs-lbl">شكاوى معلقة</div><div class="rs-chg rc-dn">↑ من 19</div></div>'
-    +'<div class="rp-stat"><div class="rs-val">'+LIVE.route_punctuality+'%</div><div class="rs-lbl">انتظام الخطوط</div><div class="rs-chg rc-up">↑ ممتاز</div></div>'
-    +'<div class="rp-stat"><div class="rs-val">'+LIVE.active_subs.toLocaleString()+'</div><div class="rs-lbl">اشتراكات نشطة</div><div class="rs-chg rc-up">↑ +124</div></div>'
-    +'<div class="rp-stat"><div class="rs-val">'+LIVE.employees.toLocaleString()+'</div><div class="rs-lbl">إجمالي الموظفين</div></div>'
-    +'</div>'
-    +'<div style="margin-top:10px;display:flex;gap:7px">'
-    +'<button onclick="T(\'📥 جاري تصدير التقرير...\',2200)" style="flex:1;background:var(--yellow);color:var(--navy);border:none;border-radius:9px;padding:9px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit">📥 تصدير PDF</button>'
-    +'<button onclick="T(\'📧 تم الإرسال للإدارة العليا\',1800)" style="flex:1;background:rgba(255,255,255,.07);color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:9px;font-size:.73rem;font-weight:600;cursor:pointer;font-family:inherit">📧 إرسال</button>'
-    +'</div>';
-}
-
-// Load alerts tab
 function loadAlerts(){
-  var alerts=[
-    {title:'شكاوى معلقة — '+LIVE.complaints_pending,desc:'COMP-001 و COMP-004 و COMP-008 تحتاج متابعة عاجلة',cls:'ri-s-r',act:'الشكاوى المعلقة'},
-    {title:'خط 77 — تأخر 22 دقيقة',desc:'متأخر في محطة السالمية — يؤثر على 13.9K راكب',cls:'ri-s-o',act:'خط 77 تفاصيل'},
-    {title:'234 اشتراك تنتهي هذا الشهر',desc:'يلزم إرسال رسائل تجديد لتجنب الإلغاء',cls:'ri-s-o',act:'إرسال رسائل تجديد'},
-    {title:'3 أغراض مفقودة — تنتهي مدة حفظها',desc:'لازم التواصل مع أصحابها خلال 48 ساعة',cls:'ri-s-r',act:'المفقودات'},
-    {title:'موقع الإلكتروني — سرعة التحميل 2.3 ثانية',desc:'يُنصح بتحسينها للوصول لـ 1.5 ثانية',cls:'ri-s-o',act:'تحسين سرعة الموقع'},
-  ];
-  var box=document.getElementById('alertsList');
-  if(!box)return;
-  box.innerHTML=alerts.map(function(a){
-    return '<div class="rp-item" style="margin-bottom:7px"><div class="ri-top"><span class="ri-name">'+a.title+'</span><span class="ri-status '+a.cls+'">تنبيه</span></div><div class="ri-desc" style="margin-bottom:7px">'+a.desc+'</div><button onclick="switchTab(\'chat\');quickCmd(\''+a.act+'\')" style="background:rgba(255,201,60,.1);border:1px solid rgba(255,201,60,.2);color:var(--yellow);font-size:.67rem;font-weight:700;padding:4px 10px;border-radius:7px;cursor:pointer;font-family:inherit">→ معالجة</button></div>';
-  }).join('');
+  var s=snap(),A=[];
+  if(s.sDef)A.push(['حسابات بكلمة مرور افتراضية: '+s.sDef,'غيّرها من صفحة الحسابات في مركز التحكم.','ri-s-r','siteadmin']);
+  if(s.bkPend)A.push(['طلبات بانتظار المعالجة: '+s.bkPend,'راجعها من الحجوزات والطلبات.','ri-s-o','siteadmin']);
+  s.tOpen.forEach(function(t){var days=Math.round((new Date(t.close)-new Date(K_().today()))/864e5);if(days>=0&&days<=7)A.push(['مناقصة '+t.no+' تغلق خلال '+days+' أيام',t.title,'ri-s-o','siteadmin'])});
+  if(s.apps)A.push(['طلبات توظيف قيد المراجعة: '+s.apps,'راجعها من الوظائف.','ri-s-o','siteadmin']);
+  if(s.it)A.push(['تذاكر دعم فني مفتوحة: '+s.it,'في بوابة الموظفين.','ri-s-o','portal']);
+  if(s.wFrz)A.push(['محافظ موقوفة: '+s.wFrz,'راجع سبب الإيقاف.','ri-s-o','siteadmin']);
+  var box=document.getElementById('alertsList');if(!box)return;
+  box.innerHTML=(A.length?A.map(function(a){return '<div class="rp-item" style="margin-bottom:7px"><div class="ri-top"><span class="ri-name">'+esc_(a[0])+'</span><span class="ri-status '+a[2]+'">تنبيه</span></div><div class="ri-desc" style="margin-bottom:7px">'+esc_(a[1])+'</div><button class="act-btn" onclick="goPage(\''+a[3]+'\')">افتح الصفحة</button></div>'}).join(''):'<div class="rp-item"><div class="ri-desc">لا تنبيهات الآن.</div></div>')+'<div class="ai-note">تنبيهات التشغيل (تأخر الخطوط والشكاوى) غير مربوطة بعد.</div>';
 }
-
-// Toast
-var TT;
-function T(msg,delay){
-  var el=document.getElementById('toastEl');
-  el.textContent=msg;el.style.transform='translateX(50%) translateY(0)';
-  clearTimeout(TT);
-  TT=setTimeout(function(){el.style.transform='translateX(50%) translateY(120px)'},delay||2800);
-}
-
-// Init cmds
-function initCmds(){
-  var box=document.getElementById('aiCmds');
-  if(!box)return;
-  box.innerHTML=DEFAULT_CMDS.map(function(c){return'<button class="cmd-chip" onclick="quickCmd(\''+c.label+'\')">'+c.icon+' '+c.label+'</button>'}).join('');
-}
+var TT;function T(msg,delay){var el=document.getElementById('toastEl');el.textContent=msg;el.style.transform='translateX(50%) translateY(0)';clearTimeout(TT);TT=setTimeout(function(){el.style.transform='translateX(50%) translateY(120px)'},delay||2800)}
+function initCmds(){var box=document.getElementById('aiCmds');if(box)box.innerHTML=DEFAULT_CMDS.map(function(c){return '<button class="cmd-chip" onclick="quickCmd(\''+c.label+'\')">'+c.label+'</button>'}).join('')}
 initCmds();
-
-// Auto-open prompt after 5 seconds
-setTimeout(function(){
-  if(!aiOpened){
-    document.getElementById('aiBadge').textContent='!';
-    document.getElementById('aiBadge').style.background='var(--orange)';
-  }
-},5000);
+function paintHint(){var s=snap(),v=document.querySelectorAll('.dh-stat');if(v.length<3)return;
+  v[0].innerHTML='<div class="dhs-val">'+s.bkToday+'</div><div class="dhs-lbl">طلبات اليوم</div>';
+  v[1].innerHTML='<div class="dhs-val">'+s.bkPend+'</div><div class="dhs-lbl">بانتظار المعالجة</div>';
+  v[2].innerHTML='<div class="dhs-val">'+K_().money(s.wSum).replace(' د.ك','')+'</div><div class="dhs-lbl">أرصدة العملاء (د.ك)</div>'}
+paintHint();K_().onChange&&K_().onChange(function(){paintHint();if(aiOpened){paintReport();loadAlerts()}});
+setTimeout(function(){var b=document.getElementById('aiBadge');if(!b)return;var n=document.getElementById('alertsList');b.textContent=(n?n.children.length:'')||''},300);
 </script>
 <script>(function(){var M={"KPTC_Executive_Landing.html": "exec", "KPTC_Home.html": "home", "KPTC_Routes.html": "routes", "KPTC_Subscriptions.html": "subs", "KPTC_Umrah.html": "umrah", "KPTC_VIP.html": "vip", "KPTC_Winch.html": "winch", "KPTC_LostFound.html": "lost", "KPTC_Advertising.html": "ads", "KPTC_AI_Assistant.html": "assistant", "KPTC_Admin_Dashboard_v3.html": "dashboard", "KPTC_Admin_AI.html": "adminai", "KPTC_Portal.html": "portal", "KPTC_RealEstate.html": "realestate", "KPTC_RE_AI.html": "reai", "KPTC_RE_Client.html": "reclient", "KPTC_Client_Portal.html": "tenant", "KPTC_Website_Prototype.html": "home", "KPTC_Subscriptions_v2.html": "subs"};document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var raw=a.getAttribute('href');var h=raw.split('#')[0].split('/').pop();if(M[h]&&window.parent!==window){e.preventDefault();try{parent.postMessage({kptcNav:M[h]},'*')}catch(x){}}},true);})();</script><!--kptc:core-js--><script id="kptc-core-js">
 /* KPTC design-system runtime.
