@@ -136,6 +136,35 @@ textarea.code{font:500 12px/1.5 ui-monospace,Menlo,monospace;direction:ltr;min-h
 .ac-a{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.ac-a .btn{justify-content:center;text-align:center;padding:9px 8px;font-size:13px}.ac-a .btn.r{background:#fff;color:var(--kp-bad);border-color:var(--kp-bad)}
 .ac-lock,.ac-warn{font-size:13px;border-radius:10px;padding:9px 12px;margin-bottom:12px;background:var(--kp-paper-2);border:1px dashed var(--kp-line-2)}.ac-warn{background:#FFF6E3;border-color:#F0D48E;color:#8a5a00}
 .ac-bk{margin-bottom:6px}.ac-bk h4{font-size:13px;color:var(--kp-muted);margin-bottom:4px}.ac-bk div{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-bottom:1px dashed var(--kp-line)}.ac-bk small{color:var(--kp-muted)}
+.ac-att{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.ac-att button{display:flex;align-items:center;gap:8px;border:1px solid var(--kp-line);background:#fff;border-radius:12px;padding:8px 14px;font:600 13px var(--f-body);color:var(--kp-ink);cursor:pointer}
+.ac-att button b{font-size:16px;color:var(--kp-bad,#C2352E)}.ac-att button.ok b{color:var(--kp-ok,#0C7A4D)}
+.ac-att button:hover{border-color:var(--kp-indigo)}
+.ac-rl{display:none;font-style:normal;font-size:11.5px;font-weight:700;color:var(--kp-indigo);background:var(--kp-paper-2);border-radius:10px;padding:0 8px;margin-inline-start:6px}
+.ac-sm{font-size:13px;line-height:1.8;background:var(--kp-paper-2);border-radius:10px;padding:9px 12px;margin-bottom:12px}
+.ac-sm b{color:var(--kp-indigo)}
+.pq{width:100%;border:2px solid var(--kp-line);border-radius:12px;padding:10px 14px;font:500 14px var(--f-body);margin-bottom:8px;background:#fff}
+.pl-lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--kp-muted);margin:8px 0}
+.pl-lg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-inline-end:5px;vertical-align:-2px}
+.pl-lg .a{background:var(--kp-paper-2);border:1px solid var(--kp-line)}.pl-lg .b{background:#FFC93C}.pl-lg .c{border:2px solid #C2352E}
+.pm label .pt{margin-inline-start:auto;font-size:11px;color:var(--kp-muted);font-weight:600}
+.pm label.add{background:#FFF6D6}.pm label.add .pt{color:#8A6500}
+.pm label.den .pt{color:#C2352E}
+.rl-ph{display:none}
+@media(max-width:700px){
+.ac-top{gap:8px}.ac-q{min-width:0;flex-basis:100%}
+.ac-top .ac-seg,.ac-seg{overflow-x:auto;max-width:100%;scrollbar-width:none}.ac-seg::-webkit-scrollbar{display:none}.ac-seg button{flex:none;padding:9px 12px}
+.ac-r{grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding:10px 12px}
+.ac-m small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-rl{display:inline-block}
+.ac-av{width:36px;height:36px;font-size:15px}
+#pmL.pm{grid-template-columns:1fr;max-height:50vh}#pmL.pm label{min-height:44px;border-bottom:1px solid var(--kp-line);padding:4px 6px;border-radius:8px;font-size:14px}
+#pmL.pm label input{width:22px;height:22px;flex:none}
+.rl-ph{display:block}.rl-tb{display:none}
+.rl-ph .ac-seg{margin-bottom:10px}
+.rl-pr{display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 4px;border-bottom:1px solid var(--kp-line);font-size:14px}
+.rl-pr span{flex:1;min-width:0}.rl-pr input{width:24px;height:24px;accent-color:#2E2C78;flex:none}
+}
 .rp{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.rp-c{display:flex;justify-content:space-between;align-items:center;gap:14px;text-decoration:none;color:inherit}.rp-c h3{margin-bottom:2px}.rp-c p{color:var(--kp-muted);font-size:13.5px}.rp-c small{color:var(--kp-indigo);font-weight:700}.rp-c>svg{width:22px;height:22px;color:var(--kp-muted);flex:none}.ap .rp-c:hover{border-color:var(--kp-indigo)}
 /* v79: home, favourites, command palette, slim rail */
 .ov-hero{flex-wrap:wrap}
@@ -782,12 +811,31 @@ body.gated .gate{display:grid}
     X.dlg('بيانات تواصل الإدارات', '<p style="font-size:12.5px;color:var(--kp-muted);margin:0">تظهر في دليل الموظفين تحت اسم كل إدارة.</p><div class="pm">' + K.DEPTS.map(function(n, i){ var v = inf[n] || {}; return '<h5>' + E(n) + '</h5><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="f">هاتف / داخلي<input name="p' + i + '" dir="ltr" value="' + E(v.p || '') + '"></label><label class="f">بريد الإدارة<input name="e' + i + '" dir="ltr" value="' + E(v.e || '') + '"></label></div>'; }).join('') + '</div>', function(f){
       var o = {}; K.DEPTS.forEach(function(n, i){ var p = K.latin(f['p' + i].value).trim(), e = f['e' + i].value.trim(); if (p || e) o[n] = {p: p, e: e}; }); d.deptInfo = o; K.log('تحديث بيانات تواصل الإدارات'); K.save(); flash('حُفظت بيانات الإدارات.'); });
   }
+  function permSum(u){
+    var base = K.role(u.role).perms, all = base.indexOf('*') > -1, n = 0, t = 0;
+    K.PERMS.forEach(function(g){ g[1].forEach(function(p){ t++; if (K.can(p[0], u)) n++; }); });
+    return 'الدور <b>' + E(K.role(u.role).name) + '</b>' + ((u.grant || []).length ? ' + <b>' + u.grant.length + '</b> إضافية' : '') + ((u.deny || []).length ? ' − <b>' + u.deny.length + '</b> مسحوبة' : '') + ' = <b>' + n + '</b> من ' + t + ' صلاحية';
+  }
   function permForm(id){
     var u = K.db().staff[id], base = K.role(u.role).perms, all = base.indexOf('*') > -1;
-    X.dlg('صلاحيات ' + u.name, '<p style="font-size:12.5px;color:var(--kp-muted);margin:0">الدور: <b>' + E(K.role(u.role).name) + '</b>. المؤشّر يعني أن الصلاحية فعّالة لهذا الموظف. الأخضر من الدور، وما تضيفه أو تسحبه هنا يخصّه وحده.</p><div class="pm">' + K.PERMS.map(function(g){ return '<h5>' + g[0] + '</h5>' + g[1].map(function(p){ var inB = all || base.indexOf(p[0]) > -1, on = K.can(p[0], u); return '<label class="' + (inB ? 'base' : '') + '"><input type="checkbox" name="p" value="' + p[0] + '"' + (on ? ' checked' : '') + '>' + p[1] + '</label>'; }).join(''); }).join('') + '</div>', function(f){
+    var body = K.PERMS.map(function(g){ return '<h5>' + g[0] + '</h5>' + g[1].map(function(p){ var inB = all || base.indexOf(p[0]) > -1, on = K.can(p[0], u); return '<label data-b="' + (inB ? 1 : 0) + '" class="' + (inB && on ? 'base' : (!inB && on ? 'add' : (inB && !on ? 'den' : ''))) + '"><input type="checkbox" name="p" value="' + p[0] + '"' + (on ? ' checked' : '') + '>' + p[1] + '<span class="pt">' + (inB && on ? 'من الدور' : (!inB && on ? 'أُضيفت' : (inB && !on ? 'سُحبت' : ''))) + '</span></label>'; }).join(''); }).join('');
+    X.dlg('صلاحيات ' + u.name, '<div class="ac-sm" id="pmS">' + permSum(u) + '</div><input class="pq" id="pmQ" type="search" autocomplete="off" placeholder="ابحث عن صلاحية"><div class="pl-lg"><span><i class="a"></i>من الدور</span><span><i class="b"></i>أُضيفت له</span><span><i class="c"></i>سُحبت منه</span></div><div class="pm" id="pmL">' + body + '</div>', function(f){
       var g = [], dn = []; [].forEach.call(f.p, function(c){ var inB = all || base.indexOf(c.value) > -1; if (c.checked && !inB) g.push(c.value); if (!c.checked && inB) dn.push(c.value); });
       u.grant = g; u.deny = dn; K.log('تعديل صلاحيات ' + u.name + ' (+' + g.length + ' / −' + dn.length + ')'); K.save(); flash('حُفظت الصلاحيات.'); });
+    var L = $('pmL'); if (L) L.__u = id;
   }
+  document.addEventListener('change', function(e){
+    var c = e.target, L = c.closest && c.closest('#pmL'); if (!L || c.name !== 'p') return;
+    var lb = c.closest('label'), inB = lb.getAttribute('data-b') === '1', pt = lb.querySelector('.pt');
+    lb.className = inB && c.checked ? 'base' : (!inB && c.checked ? 'add' : (inB ? 'den' : '')); pt.textContent = inB && c.checked ? 'من الدور' : (!inB && c.checked ? 'أُضيفت' : (inB ? 'سُحبت' : ''));
+    var u = K.db().staff[L.__u], g = 0, dn = 0, n = 0, t = 0; [].forEach.call(L.querySelectorAll('input[name=p]'), function(x){ var b = x.closest('label').getAttribute('data-b') === '1'; t++; if (x.checked) n++; if (x.checked && !b) g++; if (!x.checked && b) dn++; });
+    $('pmS').innerHTML = 'الدور <b>' + E(K.role(u.role).name) + '</b>' + (g ? ' + <b>' + g + '</b> إضافية' : '') + (dn ? ' − <b>' + dn + '</b> مسحوبة' : '') + ' = <b>' + n + '</b> من ' + t + ' صلاحية';
+  });
+  document.addEventListener('input', function(e){
+    if (e.target.id !== 'pmQ') return; var q = nz(e.target.value);
+    [].forEach.call($('pmL').querySelectorAll('label'), function(l){ l.style.display = !q || nz(l.textContent).indexOf(q) > -1 ? '' : 'none'; });
+    [].forEach.call($('pmL').querySelectorAll('h5'), function(h){ var n = h.nextElementSibling, vis = false; while (n && n.tagName === 'LABEL'){ if (n.style.display !== 'none') vis = true; n = n.nextElementSibling; } h.style.display = vis ? '' : 'none'; });
+  });
 
   /* ======================================================================
      مركز التحكم: لوحة القيادة، الحسابات، التقارير، التطبيقات المرتبطة
@@ -873,14 +921,16 @@ body.gated .gate{display:grid}
   function acRow(x){
     var o = x.o, d = K.db(), staff = x.k === 'staff', off = staff ? o.status !== 'active' : !!o.suspended, bk = staff ? 0 : d.bookings.filter(function(b){ return b.uid === o.id; }).length, w = staff ? null : d.wallets[o.id];
     return '<button type="button" class="ac-r' + (AC.open === x.k + ':' + x.id ? ' on' : '') + '" data-ac="' + x.k + ':' + E(x.id) + '"><span class="ac-av">' + K.avatar(x.k === 'staff' ? 'staff' : 'user', x.id) + '</span>' +
-      '<span class="ac-m"><b>' + E(o.name) + (o.role === 'owner' ? ' <em class="ac-own">مسؤول النظام</em>' : '') + '</b><small>' + (staff ? E(o.id) + ' · ' + E(o.title || '') + ' · ' + E(o.dept || '') : '<bdi class="num">' + E(o.phone || '') + '</bdi>' + (o.email ? ' · ' + E(o.email) : '')) + '</small></span>' +
+      '<span class="ac-m"><b>' + E(o.name) + (o.role === 'owner' ? ' <em class="ac-own">مسؤول النظام</em>' : '') + (staff ? '<i class="ac-rl">' + E(K.role(o.role).name) + '</i>' : '<i class="ac-rl">عميل</i>') + '</b><small>' + (staff ? E(o.id) + ' · ' + E(o.title || '') + ' · ' + E(o.dept || '') : '<bdi class="num">' + E(o.phone || '') + '</bdi>' + (o.email ? ' · ' + E(o.email) : '')) + '</small></span>' +
       '<span class="ac-k"><i class="' + (staff ? 's' : 'u') + '">' + (staff ? E(K.role(o.role).name) : 'عميل') + '</i></span><span class="ac-x num">' + (staff ? (o.last ? ago(o.last) : 'لم يدخل') : bk + ' طلب · ' + K.money(w ? w.balance : 0)) + '</span><span class="ac-st ' + (off ? 'off' : 'on') + '">' + (off ? 'موقوف' : 'فعّال') + '</span></button>';
   }
   V.accounts = function(d){
     var m = me(), canS = K.can('admin.staff', m), canU = K.can('admin.accounts', m);
     $('hA').innerHTML = (canS ? '<button class="btn y" data-act="sfnew">موظف جديد</button> ' : '') + (canU ? '<button class="btn o" data-act="acnewu">عميل جديد</button> ' : '') + (canS ? '<button class="btn o" data-act="deptinfo">بيانات الإدارات</button>' : '');
     var L = acItems(), all = Object.keys(d.staff).length + (canU ? Object.keys(d.users).length : 0);
-    return '<div class="ac-top"><div class="ac-q">' + sv(IC2.search) + '<input data-f="acq" data-id="q" id="acQ" type="search" autocomplete="off" placeholder="ابحث بالاسم أو الرقم الوظيفي أو الهاتف أو البريد أو الرقم المدني…" value="' + E(AC.q) + '"></div>' +
+    var nDef = Object.keys(d.staff).filter(function(k){ return d.staff[k].pass === '12345678'; }).length, nOff = Object.keys(d.staff).filter(function(k){ return d.staff[k].status !== 'active'; }).length + (canU ? Object.keys(d.users).filter(function(k){ return d.users[k].suspended; }).length : 0), nOwn = Object.keys(d.staff).filter(function(k){ return d.staff[k].role === 'owner' && d.staff[k].status === 'active'; }).length;
+    var att = '<div class="ac-att">' + (nDef ? '<button type="button" data-act="ovdef"><b>' + nDef + '</b> بكلمة مرور افتراضية</button>' : '') + (nOff ? '<button type="button" data-act="ovsus"><b>' + nOff + '</b> حساب موقوف</button>' : '') + '<button type="button" class="ok" data-ak="staff"><b>' + nOwn + '</b> مسؤول نظام فعّال</button></div>';
+    return att + '<div class="ac-top"><div class="ac-q">' + sv(IC2.search) + '<input data-f="acq" data-id="q" id="acQ" type="search" autocomplete="off" placeholder="ابحث بالاسم أو الرقم الوظيفي أو الهاتف أو البريد أو الرقم المدني…" value="' + E(AC.q) + '"></div>' +
       '<div class="ac-seg" id="acKind">' + [['all', 'الكل'], ['staff', 'موظفون'], ['user', 'عملاء']].filter(function(x){ return x[0] !== 'user' || canU; }).map(function(x){ return '<button type="button" data-ak="' + x[0] + '" class="' + (AC.kind === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
       '<div class="ac-seg" id="acSt">' + [['all', 'كل الحالات'], ['on', 'فعّال'], ['off', 'موقوف'], ['def', 'كلمة مرور افتراضية']].map(function(x){ return '<button type="button" data-as="' + x[0] + '" class="' + (AC.st === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
       '<div class="ac-meta" id="acMeta">' + L.length + ' من ' + all + ' حساب</div><div class="ac-res" id="acRes">' + (L.length ? L.map(acRow).join('') : '<div class="ac-none"><b>لا حسابات مطابقة</b>جرّب اسماً آخر أو أزل التصفية.</div>') + '</div>' +
@@ -898,7 +948,7 @@ body.gated .gate{display:grid}
     var html = '<div class="ac-dh"><button type="button" class="ac-dx" data-acx="close" aria-label="إغلاق">×</button><span class="ac-dav">' + K.avatar(staff ? 'staff' : 'user', id) + '</span><div><h3>' + E(o.name) + '</h3><p><i class="' + (staff ? 's' : 'u') + '">' + (staff ? E(K.role(o.role).name) : 'عميل') + '</i><span class="ac-st ' + (off ? 'off' : 'on') + '">' + (off ? 'موقوف' : 'فعّال') + '</span></p></div></div>';
     if (lock) html += '<p class="ac-lock">هذا حساب مسؤول النظام. لا يغيّره غيره.</p>';
     if (staff){
-      html += '<div class="ac-kv">' + row('الرقم الوظيفي', o.id, 1) + row('المسمى', o.title) + row('الإدارة', o.dept) + row('البريد', o.email) + row('الهاتف', o.phone, 1) + row('منذ', K.date(o.joined), 1) + row('آخر دخول', o.last ? o.last.replace('T', ' ').slice(0, 16) : 'لم يدخل بعد', 1) + row('الصلاحيات', K.permsOf(o).length + ((o.grant || []).length || (o.deny || []).length ? ' (+' + (o.grant || []).length + ' / −' + (o.deny || []).length + ')' : ''), 1) + '</div>' +
+      html += '<div class="ac-sm">' + permSum(o) + '</div><div class="ac-kv">' + row('الرقم الوظيفي', o.id, 1) + row('المسمى', o.title) + row('الإدارة', o.dept) + row('البريد', o.email) + row('الهاتف', o.phone, 1) + row('منذ', K.date(o.joined), 1) + row('آخر دخول', o.last ? o.last.replace('T', ' ').slice(0, 16) : 'لم يدخل بعد', 1) + row('الصلاحيات', K.permsOf(o).length + ((o.grant || []).length || (o.deny || []).length ? ' (+' + (o.grant || []).length + ' / −' + (o.deny || []).length + ')' : ''), 1) + '</div>' +
         (o.pass === '12345678' ? '<p class="ac-warn">كلمة المرور افتراضية. غيّرها.</p>' : '') +
         (cR && !own ? '<label class="f">الدور<select class="s" data-sf="role" data-id="' + E(id) + '"' + (self ? ' disabled' : '') + '>' + opt(d.roles.filter(function(r){ return r.id !== 'owner' || K.isOwner(m); }).map(function(r){ return [r.id, r.name]; }), o.role) + '</select></label>' : '') +
         '<div class="ac-a">' + (cS ? B('sfedit', 'تعديل البيانات والمسمى') : '') + (cR ? B('sfperm', 'الصلاحيات') : '') + (cS ? B('acpw', 'كلمة مرور جديدة') : '') + (cP ? B('sfphoto', o.photo ? 'تغيير الصورة' : 'إضافة صورة') + (o.photo ? B('sfphotorm', 'إزالة الصورة') : '') : '') + (cS && !self ? B('sfstop', off ? 'تفعيل الحساب' : 'إيقاف الحساب') : '') + (cS && !self && !own ? B('sfdel', 'حذف الحساب', 'o r') : '') + '</div>';
@@ -953,9 +1003,14 @@ body.gated .gate{display:grid}
   V.roles = function(d){
     $('hA').innerHTML = '<button class="btn y" data-act="rlnew">دور جديد</button>';
     var R = d.roles, cnt = function(r){ return Object.keys(d.staff).filter(function(k){ return d.staff[k].role === r.id; }).length; };
-    return '<div class="tw" style="max-height:72vh;overflow:auto"><table class="mx"><thead><tr><th>الصلاحية</th>' + R.map(function(r){ return '<th>' + E(r.name) + '<br><small class="num">' + cnt(r) + ' موظف</small>' + (['emp','admin'].indexOf(r.id) < 0 && !cnt(r) ? '<br><button class="more" style="color:#FFC93C" data-act="rldel" data-id="' + r.id + '">حذف</button>' : '') + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    if (!R.some(function(r){ return r.id === RLP; })) RLP = R[0].id;
+    var cr = R.filter(function(r){ return r.id === RLP; })[0], crs = cr.perms.indexOf('*') > -1, nAll = 0; K.PERMS.forEach(function(g){ nAll += g[1].length; });
+    var ph = '<div class="rl-ph"><div class="ac-seg">' + R.map(function(r){ return '<button type="button" data-rlp="' + r.id + '" class="' + (r.id === RLP ? 'on' : '') + '">' + E(r.name) + '</button>'; }).join('') + '</div><div class="ac-sm">دور <b>' + E(cr.name) + '</b>: <b>' + (crs ? nAll : cr.perms.length) + '</b> من ' + nAll + ' صلاحية، ويحمله <b>' + cnt(cr) + '</b> موظف.' + (crs ? ' مدير النظام يملك كل الصلاحيات.' : ' التغيير يسري فوراً على كل من يحمل الدور.') + '</div>' + K.PERMS.map(function(g){ return '<h4 style="font-size:13px;color:var(--kp-indigo);margin:12px 0 2px">' + g[0] + '</h4>' + g[1].map(function(p){ return '<label class="rl-pr"><span>' + p[1] + '</span><input type="checkbox" data-rl="' + cr.id + '" data-p="' + p[0] + '"' + (crs || cr.perms.indexOf(p[0]) > -1 ? ' checked' : '') + (crs ? ' disabled' : '') + '></label>'; }).join(''); }).join('') + '</div>';
+    return ph + '<div class="tw rl-tb" style="max-height:72vh;overflow:auto"><table class="mx"><thead><tr><th>الصلاحية</th>' + R.map(function(r){ return '<th>' + E(r.name) + '<br><small class="num">' + cnt(r) + ' موظف</small>' + (['emp','admin'].indexOf(r.id) < 0 && !cnt(r) ? '<br><button class="more" style="color:#FFC93C" data-act="rldel" data-id="' + r.id + '">حذف</button>' : '') + '</th>'; }).join('') + '</tr></thead><tbody>' +
       K.PERMS.map(function(g){ return '<tr class="g"><td colspan="' + (R.length + 1) + '">' + g[0] + '</td></tr>' + g[1].map(function(p){ return '<tr><td>' + p[1] + '</td>' + R.map(function(r){ var star = r.perms.indexOf('*') > -1; return '<td><input type="checkbox" data-rl="' + r.id + '" data-p="' + p[0] + '"' + (star || r.perms.indexOf(p[0]) > -1 ? ' checked' : '') + (star ? ' disabled title="مدير النظام يملك كل الصلاحيات"' : '') + '></td>'; }).join('') + '</tr>'; }).join(''); }).join('') + '</tbody></table></div>';
   };
+  var RLP = '';
+  document.addEventListener('click', function(e){ var b = e.target.closest('[data-rlp]'); if (b){ RLP = b.getAttribute('data-rlp'); X.render(); } });
 
   /* ---- benefits and offers ---- */
   T.benefits = ['المزايا والعروض', 'أنشئ عرضاً داخلياً أو خارجياً ووجّهه للجميع، لإدارات محددة، أو لأشخاص بأسمائهم. يصل العرض للموظف في بوابته، وطلبات الاستفادة والمراسلات تظهر هنا.'];
