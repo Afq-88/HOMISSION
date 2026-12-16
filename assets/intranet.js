@@ -55,6 +55,18 @@
   '.in-h input,.in-h select{border:1.5px solid var(--kp-line-2,#cfcde6);border-radius:6px;padding:6px 10px;font:500 13px var(--f-body);background:#fff}',
   '.in-t{width:100%;border-collapse:collapse;font-size:13.5px}.in-t th{text-align:right;font:700 12px var(--f-display);color:var(--kp-muted);padding:9px 14px;background:var(--kp-paper-2,#f6f3ea)}.in-t td{padding:10px 14px;border-top:1px solid var(--border,#eceaf4)}',
   '.in-t tr{cursor:pointer;transition:background .15s}.in-t tbody tr:hover{background:#FFF8E1}.in-t td:first-child{font:700 13px ui-monospace,Menlo,monospace;color:var(--kp-indigo);direction:ltr;text-align:right;white-space:nowrap}',
+  '#view-decisions{min-width:0}.dx-w{display:flex;flex-direction:column;gap:10px;min-width:0;max-width:860px;margin:0 auto}',
+  '.dx-need{background:#fff;border:1.5px solid #C2352E;border-radius:14px;padding:11px 14px;display:flex;flex-direction:column;gap:8px}.dx-need>b{font-size:.86rem;color:#C2352E}.dx-nr{display:flex;align-items:center;gap:10px;justify-content:space-between;min-width:0}.dx-nr>button:first-child{flex:1;min-width:0;border:0;background:none;text-align:start;font:inherit;font-size:.88rem;font-weight:700;color:var(--kp-ink,#14133A);cursor:pointer;padding:0}',
+  '.dx-ok{flex:none;border:0;background:var(--kp-indigo,#2E2C78);color:#fff;border-radius:10px;padding:7px 14px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}',
+  '.dx-tb{display:flex;border:1.5px solid #E6E3DA;border-radius:12px;overflow:hidden;background:#fff}.dx-tb button{flex:1;border:0;background:none;padding:10px 4px;font:inherit;font-size:.88rem;color:var(--kp-ink,#14133A);cursor:pointer}.dx-tb button.on{background:var(--kp-indigo,#2E2C78);color:#fff;font-weight:700}.dx-tb small{opacity:.7;font-size:.72rem;margin-inline-start:4px}',
+  '.dx-q{width:100%;border:1.5px solid #E6E3DA;background:#fff;border-radius:12px;padding:10px 14px;font:inherit;font-size:.9rem}',
+  '.dx-ch{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.dx-ch::-webkit-scrollbar{display:none}.dx-ch button{flex:none;border:1.5px solid #E6E3DA;background:#fff;border-radius:99px;padding:5px 13px;font:inherit;font-size:.8rem;white-space:nowrap;cursor:pointer;color:var(--kp-ink,#14133A)}.dx-ch button.on{background:var(--kp-ink,#14133A);color:#fff;border-color:var(--kp-ink,#14133A);font-weight:700}',
+  '.dx-r{display:flex;gap:11px;align-items:flex-start;width:100%;border:1.5px solid #E6E3DA;background:#fff;border-radius:14px;padding:11px 13px;text-align:start;font:inherit;cursor:pointer;min-width:0}.dx-r:hover{border-color:var(--kp-indigo,#2E2C78)}',
+  '.dx-i{flex:none;width:34px;height:34px;border-radius:10px;background:#E8E7F6;color:var(--kp-indigo,#2E2C78);display:grid;place-items:center}.dx-i.c{background:#FFF1C7;color:#8A5A00}.dx-i svg{width:18px;height:18px}',
+  '.dx-t{flex:1;min-width:0}.dx-t b{display:block;font-size:.9rem;line-height:1.55;color:var(--kp-ink,#14133A)}.dx-t small{display:flex;flex-wrap:wrap;gap:0 7px;font-size:.76rem;color:var(--kp-muted,#6A6990);margin-top:2px}.dx-t .n{font-family:ui-monospace,Menlo,monospace;direction:ltr;unicode-bidi:embed}',
+  '.dx-b{flex:none;font-size:.68rem;font-weight:700;border-radius:99px;padding:1px 9px;margin-top:3px;background:#FFC93C;color:#14133A}.dx-b.m{background:#C2352E;color:#fff}.dx-b.d{background:#E4E3F0;color:#5D5C80}',
+  '.dx-e{text-align:center;color:var(--kp-muted,#6A6990);padding:26px 10px;font-size:.88rem}',
+  'html.kp-app .dx-t small{font-size:.72rem!important}html.kp-app .dx-t b{font-size:.88rem!important}html.kp-app .dx-r,html.kp-app .dx-ok,html.kp-app .dx-tb button,html.kp-app .dx-ch button{min-width:0!important;min-height:0!important}html.kp-app .dx-r{border-radius:14px!important;height:auto!important}html.kp-app .dx-ok{border-radius:10px!important}html.kp-app .dx-tb button{border-radius:0!important}html.kp-app .dx-ch button{border-radius:99px!important}',
   '.in-pg{display:flex;gap:6px;justify-content:center;align-items:center;padding:10px;flex-wrap:wrap}.in-pg button{border:1.5px solid var(--kp-line-2,#cfcde6);background:#fff;border-radius:5px;min-width:34px;height:32px;padding:0 10px;font:700 12.5px var(--f-display);cursor:pointer;color:var(--kp-ink)}.in-pg button.on{background:var(--kp-ink);color:var(--kp-sign);border-color:var(--kp-ink)}.in-pg button[disabled]{opacity:.4;cursor:default}',
   '.in-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}',
   '.in-l{display:grid;padding:6px 0}.in-l a{display:flex;justify-content:space-between;gap:10px;padding:9px 16px;text-decoration:none;color:var(--kp-ink);font-size:13.5px;font-weight:600;border-top:1px solid var(--border,#eceaf4);transition:background .15s,padding .15s}.in-l a:first-child{border:0}.in-l a:hover{background:#FFF8E1;padding-inline-start:22px}.in-l a::after{content:"↗";color:var(--kp-muted)}',
@@ -254,6 +266,32 @@
       (full && pages > 1 ? '<div class="in-pg"><button type="button" data-in="pg" data-i="' + (dp - 1) + '"' + (dp ? '' : ' disabled') + '>السابق</button>' + Array.apply(null, Array(pages)).map(function(_, i){ return '<button type="button" data-in="pg" data-i="' + i + '" class="' + (i === dp ? 'on' : '') + '">' + (i + 1) + '</button>'; }).join('') + '<button type="button" data-in="pg" data-i="' + (dp + 1) + '"' + (dp < pages - 1 ? '' : ' disabled') + '>التالي</button></div>' : '') + '</div>';
   }
 
+  /* ---- القرارات والتعاميم: صندوق واحد (تبويبات، بحث، يلزمك الاطلاع) ---- */
+  var dt = 'all', DXI = {d:'<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/>', c:'<path d="M3 11l14-6v14L3 13z"/><path d="M7 14v5h3l1-4"/>'};
+  function dxAll(u){
+    var L = K.db().decisions.map(function(x){ return {k:'d', id:x.id, t:x.title, c:x.cat, d:x.d, fresh:dAgoX(x.d) <= 14}; });
+    circ().forEach(function(c, i){ L.push({k:'c', id:String(c.id), t:c.title, c:'تعميم', d:c.d || K.today(), idx:i, must:!!c.must, seen:seen(c, u), fresh:!seen(c, u)}); });
+    return L.sort(function(a, b){ return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+  }
+  function dAgoX(iso){ var a = new Date((iso || K.today()) + 'T00:00:00'), b = new Date(K.today() + 'T00:00:00'); return Math.round((b - a) / 864e5); }
+  function dxFull(){
+    var u = K.staffUser(); if (!u) return '';
+    var A = dxAll(u), need = A.filter(function(x){ return x.k === 'c' && x.must && !x.seen; }), nd = A.filter(function(x){ return x.k === 'd'; }).length, nc = A.length - nd;
+    var cats = ['الكل'].concat(K.db().decisions.map(function(d){ return d.cat; }).filter(function(v, i, a){ return a.indexOf(v) === i; }));
+    var L = A.filter(function(x){ return (dt === 'all' || x.k === dt) && (x.k === 'c' || dc === 'الكل' || x.c === dc || dt === 'c') && (!dq || (x.id + ' ' + x.t).indexOf(dq) > -1); });
+    var per = PER, pages = Math.max(1, Math.ceil(L.length / per)); if (dp >= pages) dp = 0;
+    var h = '<div class="dx-w">';
+    if (need.length) h += '<div class="dx-need"><b>يلزمك الاطلاع</b>' + need.map(function(x){ return '<div class="dx-nr"><button type="button" data-in="so" data-i="' + x.idx + '">' + E(x.t) + '</button><button type="button" class="dx-ok" data-in="qa" data-i="' + x.idx + '">اطّلعت</button></div>'; }).join('') + '</div>';
+    h += '<div class="dx-tb" role="tablist">' + [['all', 'الكل', A.length], ['d', 'القرارات', nd], ['c', 'التعاميم', nc]].map(function(t){ return '<button type="button" role="tab" data-in="dtb" data-id="' + t[0] + '" aria-selected="' + (dt === t[0]) + '" class="' + (dt === t[0] ? 'on' : '') + '">' + t[1] + '<small>' + t[2] + '</small></button>'; }).join('') + '</div>' +
+      '<input id="inDq" class="dx-q" type="search" placeholder="ابحث برقم الوثيقة أو الموضوع" value="' + E(dq) + '" aria-label="بحث">';
+    if (dt !== 'c') h += '<div class="dx-ch">' + cats.map(function(c){ return '<button type="button" data-in="dcat" data-id="' + E(c) + '" class="' + (c === dc ? 'on' : '') + '">' + E(c) + '</button>'; }).join('') + '</div>';
+    h += L.slice(dp * per, dp * per + per).map(function(x){
+      var bd = x.k === 'c' ? (x.must && !x.seen ? '<span class="dx-b m">ملزم</span>' : x.seen ? '<span class="dx-b d">اطّلعت</span>' : '<span class="dx-b">جديد</span>') : (x.fresh ? '<span class="dx-b">جديد</span>' : '');
+      return '<button type="button" class="dx-r" data-in="' + (x.k === 'c' ? 'so' : 'doc') + '" ' + (x.k === 'c' ? 'data-i="' + x.idx + '"' : 'data-id="' + E(x.id) + '"') + '><span class="dx-i ' + x.k + '">' + svgi(DXI[x.k]) + '</span><span class="dx-t"><b>' + E(x.t) + '</b><small><span class="n">' + E(x.id) + '</span> · ' + E(x.c) + ' · ' + K.date(x.d) + '</small></span>' + bd + '</button>'; }).join('') || '<div class="dx-e">لا نتائج. جرّب كلمة أخرى أو «الكل».</div>';
+    if (pages > 1) h += '<div class="in-pg"><button type="button" data-in="pg" data-i="' + (dp - 1) + '"' + (dp ? '' : ' disabled') + '>السابق</button>' + Array.apply(null, Array(pages)).map(function(_, i){ return '<button type="button" data-in="pg" data-i="' + i + '" class="' + (i === dp ? 'on' : '') + '">' + (i + 1) + '</button>'; }).join('') + '<button type="button" data-in="pg" data-i="' + (dp + 1) + '"' + (dp < pages - 1 ? '' : ' disabled') + '>التالي</button></div>';
+    return h + '</div>';
+  }
+
   /* ---- calendar: a tear-off desk page, the month as a field of dots, and what's next ---- */
   var cm = new Date(); cm.setDate(1); var csel = K.today(), cdir = 1;
   function iso(d){ return d.getFullYear() + '-' + P2(d.getMonth() + 1) + '-' + P2(d.getDate()); }
@@ -297,7 +335,7 @@
       hero.innerHTML = heroHTML(); bar.innerHTML = slider(); try { var st0 = dash.querySelector('.pt-strip'), qa0 = dash.querySelector('.quick-actions'); if (st0 && qa0 && qa0.nextElementSibling !== st0) dash.insertBefore(st0, qa0.nextSibling); } catch(x){}
     try { var qs = dash.querySelector('.quick-actions'); if (qs){ var ord = ['leave','payslip','supplies','invoice','forms']; [].slice.call(qs.children).sort(function(a, b){ var f = function(x){ var m = (x.getAttribute('onclick') || '').match(/goTo\('([a-z]+)'/); var i = ord.indexOf(m ? m[1] : ''); return i < 0 ? 9 : i; }; return f(a) - f(b); }).forEach(function(c, i){ if (qs.children[i] !== c) qs.insertBefore(c, qs.children[i]); }); [].forEach.call(qs.children, function(c){ if (!c.querySelector('.qa-desc')){ var dd = document.createElement('div'); dd.className = 'qa-desc'; dd.textContent = 'كل الطلبات والنماذج'; c.appendChild(dd); } }); } var kv = dash.querySelector('.kpi-card .kpi-val'), ld = dash.querySelector('.quick-actions .qa-card .qa-desc'); if (kv && ld) ld.textContent = 'رصيدك ' + kv.textContent.trim() + ' يوماً'; } catch(x){} viewer(); autoShow();
       $('inPd').innerHTML = decisions(false); row.innerHTML = calendar() + linksCard();
-      vDec.innerHTML = decisions(true); vSup.innerHTML = support(); vLib.innerHTML = library();
+      vDec.innerHTML = dxFull(); vSup.innerHTML = support(); vLib.innerHTML = library();
     });
     var open = K.db().ittickets.filter(function(t){ return t.status !== 'مُغلق' && (K.can('it.support', u) || t.from === u.id); }).length, b = $('inSupB'); if (b){ b.style.display = open ? '' : 'none'; b.textContent = open; }
   }
@@ -313,6 +351,8 @@
     else if (a === 'dt'){ cdir = csel > K.today() ? -1 : 1; csel = K.today(); cm = new Date(); cm.setDate(1); paint(); }
     else if (a === 'ta'){ var k = +b.getAttribute('data-i'); tabsA.querySelectorAll('.in-tb button').forEach(function(x, i){ x.classList.toggle('on', i === k); }); tabsA.querySelectorAll('.in-pn').forEach(function(x, i){ x.classList.toggle('on', i === k); }); }
     else if (a === 'tl'){ linkTab = +b.getAttribute('data-i'); paint(); }
+    else if (a === 'dtb'){ dt = id; dp = 0; paint(); }
+    else if (a === 'dcat'){ dc = id; dp = 0; paint(); }
     else if (a === 'pg'){ dp = +b.getAttribute('data-i'); paint(); }
     else if (a === 'cm'){ cm.setMonth(cm.getMonth() + (+b.getAttribute('data-i'))); paint(); }
     else if (a === 'day'){ cdir = id >= csel ? 1 : -1; csel = id; var nd2 = new Date(id + 'T00:00:00'); cm = new Date(nd2.getFullYear(), nd2.getMonth(), 1); paint(); }
