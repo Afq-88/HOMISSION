@@ -1,0 +1,17 @@
+# بديل بالحاويات (غير مجرَّب هنا): من مجلد المشروع شغّل  docker compose -f deploy/docker-compose.yml up -d
+# ثم افتح http://عنوان-الخادم:8080
+services:
+  kptc:
+    image: nginx:1.27-alpine
+    ports: ["8080:80"]
+    volumes:
+      - ../index.html:/usr/share/nginx/html/index.html:ro
+      - ../manifest.webmanifest:/usr/share/nginx/html/manifest.webmanifest:ro
+      - ../pages:/usr/share/nginx/html/pages:ro
+      - ../assets:/usr/share/nginx/html/assets:ro
+      - ../src:/usr/share/nginx/html/src:ro
+      - ../icons:/usr/share/nginx/html/icons:ro
+      - ../favicon-16.png:/usr/share/nginx/html/favicon-16.png:ro
+      - ../favicon-32.png:/usr/share/nginx/html/favicon-32.png:ro
+      - ../apple-touch-icon.png:/usr/share/nginx/html/apple-touch-icon.png:ro
+    restart: unless-stopped

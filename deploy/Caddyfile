@@ -2,9 +2,14 @@
 kptc-demo.duckdns.org {
 	root * /var/www/kptc
 	encode zstd gzip
+	# حماية العرض التجريبي بكلمة مرور (أزل علامة # بعد توليد الهاش: caddy hash-password)
+	# basic_auth {
+	#	kptc  الهاش-الذي-يولّده-الأمر
+	# }
 	file_server
 	header {
 		X-Content-Type-Options nosniff
+		X-Robots-Tag "noindex, nofollow"
 		Referrer-Policy strict-origin-when-cross-origin
 		Cache-Control "public, max-age=300"
 	}
