@@ -2139,9 +2139,9 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
 <section class="metrics" id="metrics">
   <div class="section-wrap">
     <div class="metrics-hd">
-      <div class="section-label">المؤشرات الحية</div>
+      <div class="section-label">مؤشرات توضيحية</div>
       <h2 class="section-title">أرقام اليوم في KPTC</h2>
-      <p class="section-subtitle" style="margin:0 auto">لمحة حية من مؤشرات الأداء الرئيسية — محدّثة من قواعد البيانات التشغيلية في اللحظة الراهنة.</p>
+      <p class="section-subtitle" style="margin:0 auto">شكل لوحة المؤشرات المقترحة. الأرقام توضيحية إلى أن تُربط اللوحة ببيانات التشغيل الفعلية، عدا ما نُشر رسمياً (400+ حافلة، 26 خطاً).</p>
     </div>
 
     <div class="metrics-grid">
@@ -2171,9 +2171,9 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
       </div>
       <div class="metric">
         <div class="metric-icon">🗺️</div>
-        <div class="metric-val">150</div>
-        <div class="metric-lbl">خط تشغيلي</div>
-        <div class="metric-chg chg-up">6 محافظات</div>
+        <div class="metric-val">26</div>
+        <div class="metric-lbl">خطاً تشغيلياً</div>
+        <div class="metric-chg chg-up">أرقام الشركة المنشورة</div>
       </div>
       <div class="metric">
         <div class="metric-icon">⭐</div>
@@ -2434,7 +2434,7 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
       <div class="impact-card">
         <div class="ic-icon">🏆</div>
         <div class="ic-val">Top 3</div>
-        <div class="ic-lbl">ضمن أفضل ناقلين في الخليج</div>
+        <div class="ic-lbl">هدف: ضمن أفضل ناقلين في الخليج</div>
         <div class="ic-desc">الوصول لمعايير RTA Dubai وTfL London — وتعزيز مكانة KPTC كأحد أفضل مشغلي النقل العام في منطقة الخليج.</div>
       </div>
     </div>
@@ -2452,8 +2452,8 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
 
     <div class="team-grid">
       <div class="tm-card">
-        <div class="tm-av">أ</div>
-        <div class="tm-name">أحمد فيصل القطان</div>
+        <div class="tm-av">ق</div>
+        <div class="tm-name">قيادة إدارة التسويق</div>
         <div class="tm-role">القائم بأعمال مدير التسويق</div>
         <div class="tm-desc">المسؤول الأول عن تصميم وتنفيذ خطة التحول — يقود ركائز التسويق والعلاقات العامة وخدمة العملاء بتكليف لمدة ثلاثة أشهر.</div>
       </div>
@@ -2461,8 +2461,8 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
 
       <div class="tm-card">
         <div class="tm-av">ف</div>
-        <div class="tm-name">فريق التسويق</div>
-        <div class="tm-role">إبراهيم الضعيان وعبدالله الزبن ومدير الإدارة</div>
+        <div class="tm-name">فريق التنفيذ</div>
+        <div class="tm-role">فريق إدارة التسويق والعلاقات العامة</div>
         <div class="tm-desc">فريق التنفيذ الميداني — العلاقات العامة، التسويق، والإشراف على الحملات والفعاليات والتواصل مع العملاء.</div>
       </div>
     </div>
@@ -2496,16 +2496,6 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
 </footer>
 
 <script>
-// Live metric updates
-setInterval(function(){
-  var m1=document.getElementById('m1');
-  if(m1){var v=parseInt(m1.textContent.replace(',',''));m1.textContent=(v+Math.floor(Math.random()*3-1)).toLocaleString()}
-  var m2=document.getElementById('m2');
-  if(m2){var v=parseInt(m2.textContent);m2.textContent=(v+Math.floor(Math.random()*3))+'K'}
-  var m3=document.getElementById('m3');
-  if(m3){var v=parseFloat(m3.textContent);m3.textContent=(v+Math.random()*.1).toFixed(1)+'K'}
-},4000);
-
 // Smooth scroll animation for progress bars
 var observer=new IntersectionObserver(function(entries){
   entries.forEach(function(e){
