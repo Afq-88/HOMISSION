@@ -242,3 +242,25 @@ html.kp-app:not([data-wn-step="4"]) .wn-bar{display:none!important}
 html.kp-app .wn-main{padding-bottom:24px}
 html.kp-app.ux2 .wn-main{padding-bottom:110px}
 html.kp-app:not([data-wn-step="4"]) .wn-wklink{display:none}
+/* phone: one rhythm — 16px side margin, 14px between fields, 52px controls, 16px radius */
+html.kp-app .wn-body{gap:14px}
+html.kp-app .wn-body .ff{gap:8px}
+html.kp-app .wn-body :is(input,select,textarea){min-height:52px!important;border-radius:16px!important;padding-inline:16px!important;border:1.5px solid #CFCDE3!important;background:#fff!important}
+html.kp-app .wn-body textarea{min-height:88px!important}
+html.kp-app .wn-nav{margin-top:8px;gap:10px}
+html.kp-app .wn-nav button{min-height:52px;border-radius:16px!important}
+html.kp-app .wn-nav .wn-back{flex:1}html.kp-app .wn-nav .wn-next{flex:2}
+html.kp-app .wn-bar{inset-inline:16px!important;border-radius:20px!important;padding:10px 12px!important}
+html.kp-app .wn-bar .wn-send{min-height:50px;border-radius:14px!important}
+html.kp-app .wn-peek{width:50px;min-height:50px;border-radius:14px!important}
+html.kp-app .wn-main{padding-bottom:28px}
+html.kp-app[data-wn-step="4"] .wn-main{padding-bottom:150px}
+html.kp-app[data-wn-step="4"] .wn-wklink{margin-top:6px}
+html.kp-app[data-wn-step="4"] .wn-nav .wn-back{width:100%}
+/* sticky (not fixed): fixed misplaces inside the app iframe, leaving a gap above the dock and overlapping the note */
+html.kp-app .wn-bar{position:sticky!important;inset-inline:auto!important;bottom:10px!important;top:auto!important;margin-top:14px;z-index:20}
+html.kp-app[data-wn-step="4"] .wn-main{padding-bottom:16px}
+html.kp-app.ux2 .wn-main,html.kp-app.ux1 .wn-main{padding-bottom:16px}
+html.kp-app[data-page=winch] body{padding-bottom:14px!important}
+html.kp-app .wn-content{padding-bottom:8px!important}
+html.kp-app #pane-winch{padding-bottom:6px!important}
