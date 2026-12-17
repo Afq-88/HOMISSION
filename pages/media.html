@@ -2717,6 +2717,10 @@ html.kp-app .cv-s:active:not(.taken){scale:.92}
 html.kp-app .cv .cs-key{flex-wrap:wrap;gap:6px 12px}
 html.kp-app .cv .cv-s{min-width:0!important;min-height:0!important;width:var(--cvs)!important;height:var(--cvs)!important}
 html.kp-app .cv-chips{flex-direction:row;justify-content:flex-start}
+/* lost: contact fields were drawn with a transparent border on white (invisible) */
+html.kp-app[data-page=lost] .lf-sp .lf-f input:not([type=checkbox]):not([type=file]){border:1.5px solid #B9B8D6!important;border-radius:12px!important;background:#fff!important;min-height:48px;padding:11px 13px!important;color:#14133A}
+html.kp-app[data-page=lost] .lf-sp .lf-f input[type=file]{border:1.5px dashed #B9B8D6!important;border-radius:12px;padding:8px!important;background:#fff;min-height:48px;width:100%;font-size:13px;color:#65648C}
+html.kp-app[data-page=lost] .lf-sp .lf-f input[type=file]::file-selector-button{border:0;background:#2E2C78;color:#fff;font:700 13px inherit;border-radius:9px;padding:9px 14px;margin-inline-end:10px}
 </style><!--/kptc:app-css-->
 </head>
 <body>
