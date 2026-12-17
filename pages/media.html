@@ -3023,6 +3023,34 @@ html.kp-app[data-page=tenders] .dlg .g2{grid-template-columns:1fr!important}
 html.kp-app[data-page=tenders] .dlg .g2>*{min-width:0}
 html.kp-app[data-page=tenders] .dlg label.f input{border-radius:12px!important;min-height:46px;font-size:16px}
 html.kp-app[data-page=tenders] .dlg .err:empty{display:none}
+
+/* v145 media news: one billboard + headline list (phone) */
+html.kp-app[data-page=media] #news>.sign,html.kp-app[data-page=media] #news>.find,html.kp-app[data-page=media] #nPh,html.kp-app[data-page=media] #nFt{margin-inline:16px!important}
+html.kp-app[data-page=media] #nFt{display:flex!important;align-items:center;justify-content:center;min-height:46px;border:1.5px solid #2E2C78;border-radius:14px;background:#fff;color:#2E2C78;font:700 15px var(--f-body);width:calc(100% - 32px);margin-top:4px!important;margin-bottom:8px!important}
+html.kp-app[data-page=media] #news .find{display:none!important}
+html.kp-app[data-page=media] #news.nph-find .find{display:grid!important;gap:10px;margin-bottom:8px!important}
+html.kp-app[data-page=media] #news .find #nCats{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:8px;scrollbar-width:none}
+html.kp-app[data-page=media] #news .find #nCats button{flex:none;min-height:44px;white-space:nowrap}
+html.kp-app[data-page=media] #news .road{margin:0!important;padding:0!important}
+html.kp-app[data-page=media] #nList{display:block!important;overflow:visible!important;padding:0 8px!important;scroll-snap-type:none!important}
+html.kp-app[data-page=media] #nList>.bd{flex:none!important;max-width:100%!important;width:100%!important}
+html.kp-app[data-page=media] #nList>.bd:not(.ph-on){display:none!important}
+html.kp-app[data-page=media] #nPh{display:grid!important;gap:12px;padding-bottom:12px}
+html.kp-app[data-page=media] .nph-n{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;color:#14133A}
+html.kp-app[data-page=media] .nph-n button{min-height:44px;padding:0 20px;border:0;border-radius:14px;background:#FFC93C;color:#14133A;font:800 15px var(--f-body)}
+html.kp-app[data-page=media] .nph-l{display:grid;gap:8px}
+html.kp-app[data-page=media] .nph-r{all:unset;box-sizing:border-box;display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center;min-height:84px;padding:10px;border:1px solid #E2E1EC;border-radius:14px;background:#fff;cursor:pointer}
+html.kp-app[data-page=media] .nph-r.on{border-color:#2E2C78;background:#F6F5FB}
+html.kp-app[data-page=media] .nph-r img{width:76px;height:64px;object-fit:cover;border-radius:10px;display:block}
+html.kp-app[data-page=media] .nph-r span{display:grid;gap:2px;min-width:0}
+html.kp-app[data-page=media] .nph-r em{font:700 11.5px var(--f-body);color:#2E2C78;font-style:normal}
+html.kp-app[data-page=media] .nph-r b{font:700 14px/1.5 var(--f-body);color:#14133A}
+html.kp-app[data-page=media] .nph-r small{font-size:12px;color:#65648C}
+html.kp-app[data-page=media] #news .road{padding-bottom:0!important;margin-bottom:12px!important}
+html.kp-app[data-page=media] #nList{margin-bottom:0!important}
+html.kp-app[data-page=media] #news::after{display:none!important}
+html.kp-app[data-page=media] #news{padding-bottom:12px!important}
+html.kp-app[data-page=media] .nph-r,html.kp-app[data-page=media] .nph-r.on{border-radius:14px!important}
 </style><!--/kptc:app-css-->
 </head>
 <body>
@@ -3046,7 +3074,9 @@ html.kp-app[data-page=tenders] .dlg .err:empty{display:none}
   <section class="stn" id="news">
     <div class="sign"><i>1</i><div><h2>لوحات الطريق</h2><p>أخبار الشركة وبياناتها على لوحات تمر بجانبك. اسحب الطريق واضغط أي لوحة لتقرأها.</p></div></div>
     <div class="find"><input id="nQ" type="search" placeholder="ابحث في الأخبار…" aria-label="ابحث في الأخبار"><div class="chips" id="nCats" style="margin:0"></div></div>
+    <button class="nph-f" id="nFt" type="button" aria-expanded="false">بحث وتصفية</button>
     <div class="road"><div class="bbs" id="nList"></div></div>
+    <div id="nPh"></div>
   </section>
   <section class="stn" id="gallery">
     <div class="sign"><i>2</i><div><h2>نوافذ الحافلة</h2><p>صور رسمية من الأسطول والمرافق، كل صورة في نافذة. اسحب الصور واضغط أي صورة لتكبيرها.</p></div></div>
@@ -3125,7 +3155,7 @@ html.kp-app[data-page=tenders] .dlg .err:empty{display:none}
 <div class="rd" id="rd"></div>
 <div class="lb" id="lb"><button type="button" class="lb-n" data-lb="-1" aria-label="السابق">→</button><div><img id="lbImg" alt=""><p id="lbCap"></p></div><button type="button" class="lb-n" data-lb="1" aria-label="التالي">←</button></div>
 <button class="auto" type="button" id="autoStop">أوقف الرحلة التلقائية</button>
-<div class="flash" id="flash"></div>
+<style>#nPh,#nFt{display:none}</style><div class="flash" id="flash"></div>
 <script>
 (function(){
   var K = KPTC, $ = function(i){ return document.getElementById(i); }, E = K.esc, cat = 'الكل', q = '', shown = [], rdI = 0, lbI = 0;
@@ -3133,11 +3163,15 @@ html.kp-app[data-page=tenders] .dlg .err:empty{display:none}
   function mins(t){ return 'قراءة ' + Math.max(1, Math.round(String(t).split(/\s+/).length / 180)) + ' د'; }
 
   /* 1 — news as roadside billboards */
+  var fi = 0;
   function render(){
     var all = K.db().news.filter(function(n){ return n.pub; }), cats = ['الكل'].concat(all.map(function(n){ return n.cat; }).filter(function(v, i, a){ return a.indexOf(v) === i; }));
     $('nCats').innerHTML = cats.map(function(c){ return '<button type="button" class="' + (c === cat ? 'on' : '') + '" data-c="' + E(c) + '">' + E(c) + '</button>'; }).join('');
     shown = all.filter(function(n){ return (cat === 'الكل' || n.cat === cat) && (!q || (n.title + ' ' + n.body).indexOf(q) > -1); });
     $('nList').innerHTML = shown.length ? shown.map(function(n, i){ var K0 = function(t){ return E(t).replace(/K-eBus/g, '<bdi style="white-space:nowrap">K-eBus</bdi>'); }; return '<article class="bd' + (i ? '' : ' big') + '" data-n="' + E(n.id) + '" tabindex="0" aria-label="' + E(n.title) + '"><div class="bd-w"><img class="bd-h" src="../assets/billboard-head.webp" alt=""><div class="bd-pn"><img src="' + E(K.newsImg(n)) + '" alt="" loading="lazy"><div class="bd-tx"><div class="bd-mid"><div class="bd-m"><span class="bd-tg">' + E(n.cat) + '</span><span class="bd-dt num">' + K.date(n.d) + '</span></div><h3 class="bd-t">' + K0(n.title) + '</h3></div><span class="bd-go">اقرأ الخبر <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></div><i class="bd-lt"></i></div><i class="bd-lh" style="left:24%"></i><i class="bd-lh" style="left:41.1%"></i><i class="bd-lh" style="left:60.7%"></i><i class="bd-lh" style="left:76.7%"></i></div><img class="bd-pole" src="../assets/billboard-pole.webp" alt=""><img class="bd-base" src="../assets/billboard-base.webp" alt=""></article>'; }).join('') : '<div class="box empty" style="margin-bottom:70px">لا أخبار تطابق بحثك.</div>';
+    if (fi >= shown.length) fi = 0;
+    var arts = $('nList').querySelectorAll('.bd'); for (var z = 0; z < arts.length; z++) arts[z].classList.toggle('ph-on', z === fi);
+    $('nPh').innerHTML = shown.length ? '<div class="nph-n"><button type="button" data-fn="1">التالي</button><span><b class="num">' + (fi + 1) + '</b> من <b class="num">' + shown.length + '</b></span><button type="button" data-fn="-1">السابق</button></div><div class="nph-l">' + shown.map(function(n, i){ return '<button type="button" class="nph-r' + (i === fi ? ' on' : '') + '" data-fi="' + i + '"><img src="' + E(K.newsImg(n)) + '" alt="" loading="lazy"><span><em>' + E(n.cat) + '</em><b>' + E(n.title) + '</b><small class="num">' + K.date(n.d) + '</small></span></button>'; }).join('') + '</div>' : '';
   }
   $('nCats').addEventListener('click', function(e){ var b = e.target.closest('[data-c]'); if (b){ cat = b.getAttribute('data-c'); render(); } });
   $('nQ').addEventListener('input', function(){ q = $('nQ').value.trim(); render(); });
@@ -3150,6 +3184,8 @@ html.kp-app[data-page=tenders] .dlg .err:empty{display:none}
   }
   function rdClose(){ $('rd').classList.remove('on'); document.body.style.overflow = ''; }
   document.addEventListener('click', function(e){
+    var fb = e.target.closest('[data-fi],[data-fn]'); if (fb){ var m = shown.length; fi = fb.hasAttribute('data-fi') ? +fb.getAttribute('data-fi') : (fi + +fb.getAttribute('data-fn') + m) % m; render(); return; }
+    var ft = e.target.closest('#nFt'); if (ft){ var o = document.getElementById('news').classList.toggle('nph-find'); ft.setAttribute('aria-expanded', o); return; }
     var n = e.target.closest('[data-n]'); if (n) return read(n.getAttribute('data-n'));
     if (e.target.closest('[data-soon]')) return flash('سُجّل طلبك، وسيتواصل معك فريق الإعلام.');
     var b = e.target.closest('[data-rd]'); if (!b){ if (e.target === $('rd')) rdClose(); return; } var a = b.getAttribute('data-rd'), x = shown[rdI];

@@ -2760,6 +2760,34 @@ html.kp-app[data-page=tenders] .dlg .g2{grid-template-columns:1fr!important}
 html.kp-app[data-page=tenders] .dlg .g2>*{min-width:0}
 html.kp-app[data-page=tenders] .dlg label.f input{border-radius:12px!important;min-height:46px;font-size:16px}
 html.kp-app[data-page=tenders] .dlg .err:empty{display:none}
+
+/* v145 media news: one billboard + headline list (phone) */
+html.kp-app[data-page=media] #news>.sign,html.kp-app[data-page=media] #news>.find,html.kp-app[data-page=media] #nPh,html.kp-app[data-page=media] #nFt{margin-inline:16px!important}
+html.kp-app[data-page=media] #nFt{display:flex!important;align-items:center;justify-content:center;min-height:46px;border:1.5px solid #2E2C78;border-radius:14px;background:#fff;color:#2E2C78;font:700 15px var(--f-body);width:calc(100% - 32px);margin-top:4px!important;margin-bottom:8px!important}
+html.kp-app[data-page=media] #news .find{display:none!important}
+html.kp-app[data-page=media] #news.nph-find .find{display:grid!important;gap:10px;margin-bottom:8px!important}
+html.kp-app[data-page=media] #news .find #nCats{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:8px;scrollbar-width:none}
+html.kp-app[data-page=media] #news .find #nCats button{flex:none;min-height:44px;white-space:nowrap}
+html.kp-app[data-page=media] #news .road{margin:0!important;padding:0!important}
+html.kp-app[data-page=media] #nList{display:block!important;overflow:visible!important;padding:0 8px!important;scroll-snap-type:none!important}
+html.kp-app[data-page=media] #nList>.bd{flex:none!important;max-width:100%!important;width:100%!important}
+html.kp-app[data-page=media] #nList>.bd:not(.ph-on){display:none!important}
+html.kp-app[data-page=media] #nPh{display:grid!important;gap:12px;padding-bottom:12px}
+html.kp-app[data-page=media] .nph-n{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;color:#14133A}
+html.kp-app[data-page=media] .nph-n button{min-height:44px;padding:0 20px;border:0;border-radius:14px;background:#FFC93C;color:#14133A;font:800 15px var(--f-body)}
+html.kp-app[data-page=media] .nph-l{display:grid;gap:8px}
+html.kp-app[data-page=media] .nph-r{all:unset;box-sizing:border-box;display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center;min-height:84px;padding:10px;border:1px solid #E2E1EC;border-radius:14px;background:#fff;cursor:pointer}
+html.kp-app[data-page=media] .nph-r.on{border-color:#2E2C78;background:#F6F5FB}
+html.kp-app[data-page=media] .nph-r img{width:76px;height:64px;object-fit:cover;border-radius:10px;display:block}
+html.kp-app[data-page=media] .nph-r span{display:grid;gap:2px;min-width:0}
+html.kp-app[data-page=media] .nph-r em{font:700 11.5px var(--f-body);color:#2E2C78;font-style:normal}
+html.kp-app[data-page=media] .nph-r b{font:700 14px/1.5 var(--f-body);color:#14133A}
+html.kp-app[data-page=media] .nph-r small{font-size:12px;color:#65648C}
+html.kp-app[data-page=media] #news .road{padding-bottom:0!important;margin-bottom:12px!important}
+html.kp-app[data-page=media] #nList{margin-bottom:0!important}
+html.kp-app[data-page=media] #news::after{display:none!important}
+html.kp-app[data-page=media] #news{padding-bottom:12px!important}
+html.kp-app[data-page=media] .nph-r,html.kp-app[data-page=media] .nph-r.on{border-radius:14px!important}
 </style><!--/kptc:app-css-->
 </head>
 <body>
