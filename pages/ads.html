@@ -2944,6 +2944,42 @@ html.kp-app[data-page=workshop] .wz.wz .wk-slots button{direction:ltr!important;
 html.kp-app[data-page=workshop] .wz.wz .wk-slots button span{display:block;white-space:nowrap}
 html.kp-app[data-page=workshop] .wz.wz .wk-slots button span:first-child::before{content:'من ';font-weight:500}html.kp-app[data-page=workshop] .wz.wz .wk-slots button span:last-child::before{content:'إلى ';font-weight:500}
 @media(max-width:340px){html.kp-app[data-page=workshop] .wz.wz .wk-slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ads phone gateway + wizard */
+html.kp-app[data-page=ads] .ad-gate{margin:14px 16px 0;display:grid;gap:12px}
+html.kp-app[data-page=ads] .ad-q{font:700 20px var(--f-display);margin:4px 0 0;color:#14133A}
+html.kp-app[data-page=ads] .ad-gc{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+html.kp-app[data-page=ads] .ad-c{display:grid;gap:6px;align-content:center;justify-items:center;text-align:center;min-height:112px;padding:14px 10px;border-radius:18px!important;border:1.5px solid #B9B8D6;background:#fff;color:#14133A;font-family:inherit}
+html.kp-app[data-page=ads] .ad-c b{font:700 15px var(--f-display)}html.kp-app[data-page=ads] .ad-c small{font-size:12px;color:#5C5B82;line-height:1.5}
+html.kp-app[data-page=ads] .ad-c.p{background:#2E2C78;border-color:#2E2C78;color:#fff}html.kp-app[data-page=ads] .ad-c.p small{color:#D7D6F0}
+html.kp-app[data-page=ads] .ad-note{background:#FFF1CC;color:#6B4600;border-radius:12px;padding:8px 12px;font-size:12.5px;font-weight:600}
+html.kp-app[data-page=ads] .ad-call{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0 16px;border-radius:16px;background:#14133A;color:#fff;text-decoration:none;font-weight:700}
+html.kp-app[data-page=ads] .ad-call b{color:#FFC93C;font-size:17px}
+html.kp-app[data-page=ads] .ad-dots{display:none;gap:8px;margin:12px 16px}
+html.kp-app[data-ad="1"] .ad-dots,html.kp-app[data-ad="2"] .ad-dots,html.kp-app[data-ad="3"] .ad-dots,html.kp-app[data-ad="4"] .ad-dots{display:flex}
+html.kp-app[data-page=ads] .ad-dot{appearance:none;flex:1;border:0!important;background:none!important;padding:0!important;display:grid;gap:5px;text-align:center;font:600 12px var(--f-body);color:#6F6E96;min-height:40px!important;min-width:0!important;border-radius:0!important}
+html.kp-app[data-page=ads] .ad-dot i{display:block;height:5px;border-radius:9px;background:#D3D2E4}
+html.kp-app[data-page=ads] .ad-dot.past i{background:#1E7B4B}html.kp-app[data-page=ads] .ad-dot.on i{background:#2E2C78}html.kp-app[data-page=ads] .ad-dot.on{color:#14133A}
+html.kp-app[data-page=ads] .ad-g{display:none}html.kp-app[data-page=ads] .ad-g.ad-on{display:block}
+html.kp-app[data-page=ads] .main-grid{display:block!important;padding-inline:16px}
+html.kp-app[data-ad="0"] .ad-gate~.main-grid .ad-g[data-g="5"]{display:block}
+html.kp-app:not([data-ad="0"]) .hero,html.kp-app:not([data-ad="0"]) .stats-section{display:none!important}
+html.kp-app[data-ad="0"] .hero{display:none!important}
+html.kp-app[data-ad="1"] .ad-gate,html.kp-app[data-ad="2"] .ad-gate,html.kp-app[data-ad="3"] .ad-gate,html.kp-app[data-ad="4"] .ad-gate{display:none}
+html.kp-app[data-ad="0"] .ad-bar{display:none!important}
+html.kp-app[data-page=ads] .ad-bar{position:sticky;bottom:10px;z-index:20;margin:14px 16px 0;display:flex;align-items:center;gap:8px;padding:10px;background:#fff;border:1.5px solid #14133A;border-radius:18px;box-shadow:0 8px 22px rgba(20,19,58,.18)}
+html.kp-app[data-page=ads] .ad-tot{flex:1;min-width:0;display:grid;line-height:1.2}html.kp-app[data-page=ads] .ad-tot small{font-size:11px;color:#6F6E96}html.kp-app[data-page=ads] .ad-tot b{font:700 16px var(--f-display);color:#14133A}
+html.kp-app[data-page=ads] .ad-bar button{min-height:48px!important;min-width:0!important;border-radius:14px!important;font-weight:700;font-size:14.5px;padding:0 16px!important;border:1.5px solid #14133A!important}
+html.kp-app[data-page=ads] .ad-back{background:#fff;color:#14133A}html.kp-app[data-page=ads] .ad-next{background:#FFC93C;color:#14133A;min-width:104px!important}
+html.kp-app[data-page=ads] .page-body{padding-bottom:14px!important}
+html.kp-app[data-page=ads] body{padding-bottom:14px!important}
+/* reclient compact unit cards */
+html.kp-app.kp-app[data-page=reclient] .uc-banner.uc-banner{min-height:0!important;height:auto!important;padding:10px 14px!important;border-radius:18px 18px 0 0!important;flex-direction:row-reverse}
+html.kp-app.kp-app[data-page=reclient] .uc-banner>svg,html.kp-app.kp-app[data-page=reclient] .uc-banner>.i,html.kp-app.kp-app[data-page=reclient] .uc-banner .ki{display:none!important}
+html.kp-app.kp-app[data-page=reclient] .uc-body.uc-body{padding:10px 14px 14px!important;gap:6px!important}
+html.kp-app[data-page=ads] body{overflow:visible!important;overflow-x:clip!important}
+html.kp-app.kp-app[data-page=reclient] .uc-type{display:none!important}
+html.kp-app.kp-app[data-page=reclient] .unit-card .uc-body{padding-top:8px!important}
 </style><!--/kptc:app-css-->
 </head>
 <body>
@@ -3604,7 +3640,45 @@ function showToast(msg) {
 <div><h4>خدمة العملاء</h4><ul><li><a href="KPTC_LostFound.html">المفقودات</a></li><li><a href="KPTC_AI_Assistant.html">كابتن K</a></li><li><a href="KPTC_Home.html#contact">الشكاوى</a></li><li><a href="KPTC_Home.html#contact">تواصل معنا</a></li></ul></div>
 <div><h4>الشركة</h4><ul><li><a href="KPTC_Home.html#about">عن KPTC</a></li><li><a href="KPTC_Advertising.html">أعلن معنا</a></li><li><a href="KPTC_RE_Client.html">مساحات للإيجار</a></li><li><a href="KPTC_Portal.html">بوابة الموظفين</a></li></ul></div>
 </div><div class="k2-fb"><span>© 2026 شركة النقل العام الكويتية. جميع الحقوق محفوظة.</span><span>kptc.com.kw</span></div></div></footer>
-<script>(function(){var M={"KPTC_Executive_Landing.html": "exec", "KPTC_Home.html": "home", "KPTC_Routes.html": "routes", "KPTC_Subscriptions.html": "subs", "KPTC_Umrah.html": "umrah", "KPTC_VIP.html": "vip", "KPTC_Winch.html": "winch", "KPTC_LostFound.html": "lost", "KPTC_Advertising.html": "ads", "KPTC_AI_Assistant.html": "assistant", "KPTC_Admin_Dashboard_v3.html": "dashboard", "KPTC_Admin_AI.html": "adminai", "KPTC_Portal.html": "portal", "KPTC_RealEstate.html": "realestate", "KPTC_RE_AI.html": "reai", "KPTC_RE_Client.html": "reclient", "KPTC_Client_Portal.html": "tenant", "KPTC_Website_Prototype.html": "home", "KPTC_Subscriptions_v2.html": "subs"};document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var raw=a.getAttribute('href');var h=raw.split('#')[0].split('/').pop();if(M[h]&&window.parent!==window){e.preventDefault();try{parent.postMessage({kptcNav:M[h]},'*')}catch(x){}}},true);})();</script><!--kptc:core-js--><script id="kptc-core-js">
+<script>(function(){var M={"KPTC_Executive_Landing.html": "exec", "KPTC_Home.html": "home", "KPTC_Routes.html": "routes", "KPTC_Subscriptions.html": "subs", "KPTC_Umrah.html": "umrah", "KPTC_VIP.html": "vip", "KPTC_Winch.html": "winch", "KPTC_LostFound.html": "lost", "KPTC_Advertising.html": "ads", "KPTC_AI_Assistant.html": "assistant", "KPTC_Admin_Dashboard_v3.html": "dashboard", "KPTC_Admin_AI.html": "adminai", "KPTC_Portal.html": "portal", "KPTC_RealEstate.html": "realestate", "KPTC_RE_AI.html": "reai", "KPTC_RE_Client.html": "reclient", "KPTC_Client_Portal.html": "tenant", "KPTC_Website_Prototype.html": "home", "KPTC_Subscriptions_v2.html": "subs"};document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var raw=a.getAttribute('href');var h=raw.split('#')[0].split('/').pop();if(M[h]&&window.parent!==window){e.preventDefault();try{parent.postMessage({kptcNav:M[h]},'*')}catch(x){}}},true);})();
+/* phone gateway + wizard (design A) */
+(function(){
+  if(!document.documentElement.classList.contains('kp-app'))return;
+  var ml=document.getElementById('builderSection');if(!ml||document.getElementById('adGate'))return;
+  var left=ml.firstElementChild,panel=ml.children[1];
+  var heads=left.querySelectorAll(':scope>.sec-header');
+  function wrap(n,els){var d=document.createElement('div');d.className='ad-g';d.dataset.g=n;els[0].parentNode.insertBefore(d,els[0]);els.forEach(function(e){d.appendChild(e)});return d}
+  var kids=[].slice.call(left.children);
+  var pk=kids.filter(function(e){return e.classList.contains('pkg-grid')})[0];
+  var h1=heads[0],h2=heads[1],pos=h2&&h2.nextElementSibling;
+  var cards=[].slice.call(left.querySelectorAll(':scope>.builder-card'));
+  var h3=heads[2],why=h3&&h3.nextElementSibling,h4=heads[3],faq=h4&&h4.nextElementSibling;
+  if(!(h1&&pk&&h2&&pos&&cards.length&&h3&&why&&h4&&faq))return;
+  wrap(1,[h1,pk]);wrap(2,[h2,pos]);wrap(3,cards);var gi=wrap(5,[h3,why,h4,faq]);
+  var g4=document.createElement('div');g4.className='ad-g';g4.dataset.g='4';panel.parentNode.insertBefore(g4,panel);g4.appendChild(panel);
+  var stats=document.querySelector('.stats-section');
+  var gate=document.createElement('div');gate.id='adGate';gate.className='ad-gate';
+  gate.innerHTML='<p class="ad-q">ماذا تريد؟</p><div class="ad-gc"><button type="button" class="ad-c p" data-go="1"><b>أعلن على الحافلات</b><small>باقات ومواضع وعرض سعر</small></button><button type="button" class="ad-c" data-sp="1"><b>استأجر مساحة</b><small>محلات ومساحات في المحطات</small></button></div><div class="ad-note">الأسعار استرشادية حتى تعتمدها الإدارة</div><a class="ad-call" href="tel:1880001"><span>تحدث مع مسؤول</span><b>1880001</b></a>';
+  ml.parentNode.insertBefore(gate,ml);
+  var dots=document.createElement('div');dots.className='ad-dots';dots.innerHTML=['الباقة','المواضع','الحملة','الملخص'].map(function(t,i){return '<button type="button" class="ad-dot" data-i="'+(i+1)+'" aria-label="'+t+'"><i></i><span>'+t+'</span></button>'}).join('');
+  ml.parentNode.insertBefore(dots,ml);
+  var bar=document.createElement('div');bar.className='ad-bar';bar.innerHTML='<div class="ad-tot"><small>الإجمالي</small><b id="adTot">—</b></div><button type="button" class="ad-back">رجوع</button><button type="button" class="ad-next">التالي</button>';
+  ml.parentNode.appendChild(bar);
+  var cur=0,root=document.documentElement;
+  function tot(){var t=document.getElementById('sum-total'),b=document.getElementById('adTot');if(t&&b)b.textContent=t.textContent.trim()||'—'}
+  function go(n,quiet){cur=n;root.setAttribute('data-ad',n);
+    document.querySelectorAll('.ad-g').forEach(function(g){var k=+g.dataset.g;g.classList.toggle('ad-on',k===n||(k===5&&n===0))});
+    dots.querySelectorAll('.ad-dot').forEach(function(d){var i=+d.dataset.i;d.classList.toggle('on',i===n);d.classList.toggle('past',i<n);d.disabled=i>n});
+    bar.querySelector('.ad-back').style.visibility='visible';bar.querySelector('.ad-next').style.display=n===4?'none':'';tot();
+    if(!quiet)window.scrollTo({top:0,behavior:'smooth'})}
+  gate.addEventListener('click',function(e){var a=e.target.closest('[data-go]'),b=e.target.closest('[data-sp]');if(a)go(1);if(b){try{parent.postMessage({kptcNav:'reclient'},'*')}catch(x){}}});
+  dots.addEventListener('click',function(e){var b=e.target.closest('.ad-dot');if(b&&!b.disabled)go(+b.dataset.i)});
+  bar.querySelector('.ad-back').onclick=function(){go(cur>1?cur-1:0)};
+  bar.querySelector('.ad-next').onclick=function(){go(Math.min(4,cur+1))};
+  ml.addEventListener('click',function(){setTimeout(tot,60)});ml.addEventListener('input',function(){setTimeout(tot,60)});ml.addEventListener('change',function(){setTimeout(tot,60)});
+  go(0,true);
+})();
+</script><!--kptc:core-js--><script id="kptc-core-js">
 /* KPTC design-system runtime.
    1) Replaces emoji pictographs with one consistent line-icon set (presentation only:
       no ids, handlers or data are touched; form values/options are left as data).
