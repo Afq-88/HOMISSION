@@ -466,3 +466,4 @@ v123: Umrah form on phone - round 44px +/- steppers placed next to their labels,
 v124: Home trip planner on phone - swap button now sits beside the two fields (no overlap), time selector is one even 3-part control, full-width 52px search button, 40px+ quick chips, departures board bar full width
 v125: Home "other services" section (design A) - six equal cards in a 2x3 grid with icon, title and one-line description; Ask Captain K as the dark sixth card
 v126: VIP domestic on phone (design C) - ask passengers and hours first, then show only the buses that fit with the price for the chosen hours; own icon per category (coaster van, diwaniya group, VIP crown) beside the existing tab icons; shorter hero and cards; empty booking summary and floating Next hidden on the first step
+v127: اختيار المقعد على الهاتف — خريطة عمودية (المقدمة أعلى) بمقاعد كبيرة وشريط ثابت «اقترح لي / مسح»، تعمل لكل أحجام الحافلات؛ التفضيل يُؤكَّد بعد تخصيص الحافلة

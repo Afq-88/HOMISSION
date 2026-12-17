@@ -78,6 +78,24 @@
     }
     if (cfg.back){ var br = cfg.rows + 1, bk = []; for (var k = 1; k <= cfg.back; k++){ bk.push(n); cells += seat(n++, br, cfg.back === 5 ? k : (k < 3 ? k : k + 1), k === 1 || k === cfg.back); } rowsList.push(bk); }
     var total = n - 1, max = cfg.max ? cfg.max() : 0;
+    /* phone: the bus runs top to bottom (front first), seats are 34-46px, and the bar stays under the header */
+    if (document.documentElement.classList.contains('kp-app')){
+      var vs = function(num, win){
+        var tk = cfg.taken.indexOf(num) > -1, i = cfg.sel.indexOf(num), g = cfg.gold && cfg.gold(num);
+        var tip = 'مقعد ' + num + (win ? ' · نافذة' : '') + (g ? ' · VIP' : '') + (tk ? ' · محجوز' : '');
+        return '<button type="button" class="cv-s' + (g ? ' gold' : '') + (tk ? ' taken' : '') + (i > -1 ? ' sel' : '') + '" data-n="' + num + '" aria-label="' + tip + '" aria-pressed="' + (i > -1) + '"' + (tk ? ' disabled' : ' onclick="' + cfg.fn + '(' + num + ')"') + '>' + num + '</button>';
+      }, vr = '';
+      rowsList.forEach(function(rw, k){
+        if (k < cfg.rows) vr += '<div class="cv-r"><span class="cv-n">' + (k + 1) + '</span>' + vs(rw[0], 1) + vs(rw[1], 0) + '<i class="cv-a"></i>' + vs(rw[2], 0) + vs(rw[3], 1) + '</div>';
+        else vr += '<div class="cv-r cv-b"><span class="cv-n">' + (k + 1) + '</span>' + rw.map(function(x, q){ return vs(x, q === 0 || q === rw.length - 1); }).join('') + '</div>';
+      });
+      var chips = cfg.sel.slice().sort(function(a, b){ return a - b; }).map(function(x){ return '<b>' + x + '</b>'; }).join('');
+      cfg.box.innerHTML = '<div class="cv"><div class="cv-bar"><div class="cv-top"><span class="cv-c">اخترت <b>' + cfg.sel.length + '</b>' + (max ? ' من ' + max : '') + '</span><span class="cv-chips">' + chips + '</span></div>' +
+        '<div class="cv-act"><button type="button" class="cs-auto" data-cs="auto">اقترح لي مقاعد متجاورة</button><button type="button" data-cs="clear">مسح</button></div></div>' +
+        '<div class="cs-key"><span><i></i>متاح</span><span><i class="k-sel"></i>اختيارك</span><span><i class="k-tak"></i>محجوز</span>' + (cfg.gold ? '<span><i class="k-gold"></i>VIP +3 د.ك</span>' : '') + '</div>' +
+        '<div class="cv-bus"><div class="cv-cab"><span class="cv-door">الباب</span><span class="cs-wheel" title="السائق"></span></div>' + vr + '</div>' +
+        '<div class="cs-note">المقدمة في الأعلى · ' + total + ' مقعداً</div></div>';
+    } else
     cfg.box.innerHTML = '<div class="cs"><div class="cs-bar"><button type="button" class="cs-auto" data-cs="auto">اقترح لي أفضل المقاعد</button><button type="button" data-cs="clear">مسح الاختيار</button>' +
       '<span class="cs-count">اخترت <b>' + cfg.sel.length + '</b>' + (max ? ' من ' + max : '') + '</span></div>' +
       '<div class="cs-key"><span><i></i>متاح</span><span><i class="k-sel"></i>اختيارك</span><span><i class="k-tak"></i>محجوز</span>' + (cfg.gold ? '<span><i class="k-gold"></i>VIP ذهبي +3 د.ك</span>' : '') + '</div>' +

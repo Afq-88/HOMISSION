@@ -2689,6 +2689,34 @@ html.kp-app[data-page=vip] .kxv-none{background:#fff;border-radius:16px;padding:
 html.kp-app[data-page=vip] #tab-domestic.kxv-s0 .vb-nav,html.kp-app[data-page=vip] #tab-domestic.kxv-s0 .vb-aside{display:none!important}
 html.kp-app[data-page=vip] .hero-sub,html.kp-app[data-page=vip] .vip-label{display:none!important}
 html.kp-app[data-page=vip] .vb-hero h1{font-size:clamp(24px,7vw,28px)!important;margin-bottom:10px!important}
+/* seat map on phone: vertical bus, big seats, bar under the header */
+html.kp-app .cv{display:grid;gap:10px;--cvs:clamp(30px,calc((100vw - 152px)/4.2),46px);min-width:0;max-width:100%}
+html.kp-app .cv>*{min-width:0;max-width:100%;box-sizing:border-box}
+html.kp-app .cv-r{gap:clamp(3px,1.4vw,6px)}
+html.kp-app .cv-bar{position:sticky;top:0;z-index:6;background:#F6F5FB;padding:8px 0;display:grid;gap:8px;border-bottom:1px solid #E2E1EC}
+html.kp-app .cv-top{display:flex;align-items:center;gap:8px;min-height:32px}
+html.kp-app .cv-c{font-weight:700;font-size:14px;flex:none}.cv-c b{color:#2E2C78}
+html.kp-app .cv-chips{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;min-width:0}
+html.kp-app .cv-chips b{flex:none;background:#2E2C78;color:#fff;border-radius:99px;padding:1px 10px;font-size:13px;font-variant-numeric:tabular-nums}
+html.kp-app .cv-act{display:flex;gap:8px}
+html.kp-app .cv-act button{min-height:46px;border-radius:14px;font-weight:700;font-size:14px;border:1.5px solid #14133A;background:#fff;color:#14133A;padding:0 14px;flex:none}
+html.kp-app .cv-act .cs-auto{background:#FFC93C;flex:1;min-width:0}
+html.kp-app .cv-bus{background:#fff;border:2px solid #14133A;border-radius:34px 34px 18px 18px;padding:12px 8px 16px;display:grid;gap:7px;justify-items:center}
+html.kp-app .cv-cab{width:100%;display:flex;justify-content:space-between;align-items:center;padding:0 8px 8px;border-bottom:2px dashed #D3D2E4;margin-bottom:4px}
+html.kp-app .cv-door{background:#FFC93C;color:#14133A;border-radius:8px;padding:2px 10px;font-weight:700;font-size:12px}
+html.kp-app .cv .cs-wheel{width:28px;height:28px}
+html.kp-app .cv-r{display:flex;align-items:center;justify-content:center;gap:6px}
+html.kp-app .cv-n{width:16px;text-align:center;font-size:11px;color:#A9A8CF;font-variant-numeric:tabular-nums;flex:none}
+html.kp-app .cv-a{width:clamp(14px,5vw,26px);flex:none}
+html.kp-app .cv-s{width:var(--cvs);height:var(--cvs);border-radius:12px 12px 8px 8px;border:1.5px solid #B3B2D0;background:#fff;font-weight:700;font-size:13px;color:#14133A;display:grid;place-items:center;padding:0;font-variant-numeric:tabular-nums;position:relative;flex:none}
+html.kp-app .cv-s::after{content:"";position:absolute;inset-inline:18%;bottom:3px;height:3px;border-radius:2px;background:#D3D2E4}
+html.kp-app .cv-s.sel{background:#2E2C78;border-color:#2E2C78;color:#fff}html.kp-app .cv-s.sel::after{background:#FFC93C}
+html.kp-app .cv-s.taken{background:repeating-linear-gradient(45deg,#E4E3F1 0 4px,#fff 4px 8px);color:#A9A8CF;border-color:#E4E3F1}
+html.kp-app .cv-s.gold{border-color:#E0A800;background:#FFF6D6}html.kp-app .cv-s.gold.sel{background:#2E2C78;border-color:#E0A800}
+html.kp-app .cv-s:active:not(.taken){scale:.92}
+html.kp-app .cv .cs-key{flex-wrap:wrap;gap:6px 12px}
+html.kp-app .cv .cv-s{min-width:0!important;min-height:0!important;width:var(--cvs)!important;height:var(--cvs)!important}
+html.kp-app .cv-chips{flex-direction:row;justify-content:flex-start}
 </style><!--/kptc:app-css-->
 </head>
 <body>
