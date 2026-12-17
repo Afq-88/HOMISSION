@@ -2505,6 +2505,15 @@ html.kp-app[data-page=subs] #kpCartBar.on{width:calc(100% - 76px);padding:6px 6p
 html.kp-app[data-page=subs] #kpCartBar b{font-size:12.5px}
 html.kp-app[data-page=subs] #kpCartBar button{padding:0 12px;font-size:13.5px;min-height:42px}
 }
+/* vip form: visible borders on selects/inputs, dates and times read left-to-right */
+html.kp-app[data-page=vip] :is(.tab-pane,.vb-main,form,.form-card,.fc-body,[id^=tab-]) :is(select,input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea){border:1.5px solid #B9B8D6!important;border-radius:16px!important;background-color:#fff!important;min-height:52px;padding-inline:16px!important;color:#14133A}
+html.kp-app[data-page=vip] textarea{min-height:88px}
+html.kp-app[data-page=vip] :is(input[type=date],input[type=time]){direction:ltr;text-align:right}
+html.kp-app[data-page=vip] select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232E2C78' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:left 14px center!important;background-size:18px!important;appearance:none;-webkit-appearance:none}
+html.kp-app[data-page=vip] .f-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232E2C78' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:left 14px center!important;background-size:18px!important;padding-inline-start:16px!important;padding-inline-end:40px!important}
+html.kp-app[data-page=vip] .field-grid>.field{min-width:0}
+html.kp-app[data-page=vip] .field-grid :is(select,input){width:100%;min-width:0;box-sizing:border-box}
+@media(max-width:340px){html.kp-app[data-page=vip] .field-grid{grid-template-columns:minmax(0,1fr)!important}}
 </style><!--/kptc:app-css-->
 </head>
 <body>
