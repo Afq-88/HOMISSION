@@ -220,3 +220,25 @@ html.kp-app.ux2 .wn-main{padding-bottom:110px}
 html.kp-app .wn-bar .wn-send{white-space:nowrap}
 @media(max-width:340px){html.kp-app .wn-tot b{font-size:17px}html.kp-app .wn-tot small{font-size:10.5px}html.kp-app .wn-bar .wn-send{font-size:13px!important;padding:8px 10px!important}html.kp-app .wn-peek{width:40px}}
 @media(max-width:340px){html.kp-app .wn-bar-top{grid-template-columns:auto 1fr}html.kp-app .wn-tot{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:8px}html.kp-app .wn-tot small{font-size:11px}html.kp-app .wn-bar .wn-send{font-size:14px!important}}
+
+/* phone wizard (one question per screen) */
+html.kp-app .wn-st:not(.open){display:none}
+html.kp-app .wn-st{border:0;background:none;box-shadow:none!important;overflow:visible}
+html.kp-app .wn-h{pointer-events:none;padding:4px 2px 10px;min-height:0}
+html.kp-app .wn-h .wn-t{font-size:20px;font-weight:700}
+html.kp-app .wn-h .wn-v,html.kp-app .wn-h>.wn-ic{display:none}
+html.kp-app .wn-body{padding:0 0 14px}
+html.kp-app .wn-dots{display:flex;gap:6px;margin:2px 0 10px}
+html.kp-app .wn-dot{appearance:none;flex:1;border:0;background:none;padding:0;display:grid;gap:5px;text-align:center;font:600 11.5px var(--f-body);color:#8A89AE;min-height:40px;border-radius:0!important}
+html.kp-app .wn-dot i{display:block;height:5px;border-radius:9px;background:#D3D2E4}
+html.kp-app .wn-dot.past i{background:#1E7B4B}html.kp-app .wn-dot.on i{background:#2E2C78}
+html.kp-app .wn-dot.on{color:#14133A}html.kp-app .wn-dot:disabled{opacity:.7}
+html.kp-app .wn-nav{display:flex;gap:8px;margin-top:6px}
+html.kp-app .wn-nav button{min-height:50px;border-radius:14px!important;font-weight:700;font-size:15px;flex:1;border:1.5px solid #14133A;background:#fff;color:#14133A}
+html.kp-app .wn-nav .wn-next{background:#FFC93C;flex:2}
+html.kp-app .wn-need{outline:3px solid #C2352E;outline-offset:2px}
+html.kp-app .ctype,html.kp-app .prob-card{min-height:92px}
+html.kp-app:not([data-wn-step="4"]) .wn-bar{display:none!important}
+html.kp-app .wn-main{padding-bottom:24px}
+html.kp-app.ux2 .wn-main{padding-bottom:110px}
+html.kp-app:not([data-wn-step="4"]) .wn-wklink{display:none}

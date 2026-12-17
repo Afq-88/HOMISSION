@@ -1613,6 +1613,28 @@ html.kp-app.ux2 .wn-main{padding-bottom:110px}
 html.kp-app .wn-bar .wn-send{white-space:nowrap}
 @media(max-width:340px){html.kp-app .wn-tot b{font-size:17px}html.kp-app .wn-tot small{font-size:10.5px}html.kp-app .wn-bar .wn-send{font-size:13px!important;padding:8px 10px!important}html.kp-app .wn-peek{width:40px}}
 @media(max-width:340px){html.kp-app .wn-bar-top{grid-template-columns:auto 1fr}html.kp-app .wn-tot{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:8px}html.kp-app .wn-tot small{font-size:11px}html.kp-app .wn-bar .wn-send{font-size:14px!important}}
+
+/* phone wizard (one question per screen) */
+html.kp-app .wn-st:not(.open){display:none}
+html.kp-app .wn-st{border:0;background:none;box-shadow:none!important;overflow:visible}
+html.kp-app .wn-h{pointer-events:none;padding:4px 2px 10px;min-height:0}
+html.kp-app .wn-h .wn-t{font-size:20px;font-weight:700}
+html.kp-app .wn-h .wn-v,html.kp-app .wn-h>.wn-ic{display:none}
+html.kp-app .wn-body{padding:0 0 14px}
+html.kp-app .wn-dots{display:flex;gap:6px;margin:2px 0 10px}
+html.kp-app .wn-dot{appearance:none;flex:1;border:0;background:none;padding:0;display:grid;gap:5px;text-align:center;font:600 11.5px var(--f-body);color:#8A89AE;min-height:40px;border-radius:0!important}
+html.kp-app .wn-dot i{display:block;height:5px;border-radius:9px;background:#D3D2E4}
+html.kp-app .wn-dot.past i{background:#1E7B4B}html.kp-app .wn-dot.on i{background:#2E2C78}
+html.kp-app .wn-dot.on{color:#14133A}html.kp-app .wn-dot:disabled{opacity:.7}
+html.kp-app .wn-nav{display:flex;gap:8px;margin-top:6px}
+html.kp-app .wn-nav button{min-height:50px;border-radius:14px!important;font-weight:700;font-size:15px;flex:1;border:1.5px solid #14133A;background:#fff;color:#14133A}
+html.kp-app .wn-nav .wn-next{background:#FFC93C;flex:2}
+html.kp-app .wn-need{outline:3px solid #C2352E;outline-offset:2px}
+html.kp-app .ctype,html.kp-app .prob-card{min-height:92px}
+html.kp-app:not([data-wn-step="4"]) .wn-bar{display:none!important}
+html.kp-app .wn-main{padding-bottom:24px}
+html.kp-app.ux2 .wn-main{padding-bottom:110px}
+html.kp-app:not([data-wn-step="4"]) .wn-wklink{display:none}
 </style><!--/kptc:page-css-->
 <!--kptc:app-css--><style id="kptc-app">
 /* ══ PHONE APP MODE ═══════════════════════════════════════════════════════════════════════════════
@@ -3286,6 +3308,37 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 
 // Init
 updateWinchOrder();
+
+/* phone wizard: one question per screen (design B) */
+(function(){
+  if(!document.documentElement.classList.contains('kp-app'))return;
+  var steps=document.querySelector('.wn-steps');if(!steps||document.getElementById('wnDots'))return;
+  var T=['نوع المركبة','المشكلة','الموقع','بياناتك'],cur=1;
+  var dots=document.createElement('div');dots.id='wnDots';dots.className='wn-dots';
+  dots.innerHTML=T.map(function(t,i){return '<button type="button" class="wn-dot" data-i="'+(i+1)+'" aria-label="'+t+'"><i></i><span>'+t+'</span></button>'}).join('');
+  steps.insertBefore(dots,steps.firstChild);
+  dots.addEventListener('click',function(e){var b=e.target.closest('.wn-dot');if(b&&+b.dataset.i<=cur)wnOpen(+b.dataset.i)});
+  function locOK(){var g=document.getElementById('govSelect');return (typeof gpsOK!=='undefined'&&gpsOK)||(g&&g.value&&g.value!=='اختر')}
+  [1,2,3,4].forEach(function(n){
+    var body=document.querySelector('#st'+n+' .wn-body');if(!body)return;
+    var nav=document.createElement('div');nav.className='wn-nav';
+    nav.innerHTML=(n>1?'<button type="button" class="wn-back">رجوع</button>':'')+(n<4?'<button type="button" class="wn-next">التالي</button>':'');
+    body.appendChild(nav);
+    var b=nav.querySelector('.wn-back'),x=nav.querySelector('.wn-next');
+    if(b)b.onclick=function(){wnOpen(n-1)};
+    if(x)x.onclick=function(){if(n===3&&!locOK()){var g=document.getElementById('autoLocBox');if(g)g.classList.add('wn-need');setTimeout(function(){g&&g.classList.remove('wn-need')},1400);return}wnOpen(n+1)};
+  });
+  var o=window.wnOpen;
+  window.wnOpen=function(n,keep){
+    cur=Math.max(cur,n);
+    o(n,true);
+    document.querySelectorAll('.wn-st').forEach(function(x){if(+x.dataset.n!==n){x.classList.remove('open');x.querySelector('.wn-h').setAttribute('aria-expanded','false')}});
+    document.documentElement.setAttribute('data-wn-step',n);
+    document.querySelectorAll('.wn-dot').forEach(function(d){var i=+d.dataset.i;d.classList.toggle('on',i===n);d.classList.toggle('past',i<n);d.disabled=i>cur});
+    var el=document.getElementById('wnDots');if(el&&!keep)window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-70),behavior:'smooth'});
+  };
+  window.wnOpen(1,true);
+})();
 </script>
 <footer class="k2-foot"><div class="k2-w"><div class="k2-fg">
 <div><a class="k2-brand" href="KPTC_Home.html"><svg viewBox="0 0 30 38" aria-hidden="true"><path d="M15 1C7.3 1 1 7.2 1 14.9 1 25.3 15 37 15 37s14-11.7 14-22.1C29 7.2 22.7 1 15 1z" fill="none" stroke="#FFC93C" stroke-width="2.4"/><circle cx="15" cy="14.5" r="5" fill="#FFC93C"/></svg><span><b>KPTC</b></span></a><p>شركة النقل العام الكويتية، أول وأكبر مشغّل للنقل العام في الكويت منذ 1962، مملوكة بالكامل للدولة.</p></div>
