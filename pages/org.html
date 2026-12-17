@@ -1908,9 +1908,15 @@ html.kp-app[data-page=winch] .main-tabs{background:#fff}
 /* media: no illustrated banner, just a clean title */
 html.kp-app[data-page=media] .ride-w :is(.sun,.lay){display:none!important}
 html.kp-app[data-page=media] :is(.led,.grab){display:none!important}
-html.kp-app[data-page=media] :is(.ride,.ride-w){background:transparent!important;border:0!important;box-shadow:none!important;min-height:0!important;height:auto!important}
-html.kp-app[data-page=media] .ride-t{position:static!important;padding:0!important}
-html.kp-app[data-page=media] .ride-t small{background:#E9E8F6!important;color:#2E2C78!important;border-radius:999px;padding:4px 12px}
+html.kp-app[data-page=media] .ride{background:#05061a!important;border:0!important;box-shadow:none!important;min-height:0!important;height:auto!important;padding:0!important}
+html.kp-app[data-page=media] .ride .w{padding:0!important;max-width:none!important}
+html.kp-app[data-page=media] .ride-w{position:relative!important;background:#05061a!important;border:0!important;box-shadow:none!important;min-height:330px!important;height:330px!important;overflow:hidden;display:block!important}
+html.kp-app[data-page=media] .ride-t{position:absolute!important;inset:0 0 auto 0!important;padding:28px 18px 0!important;z-index:12!important;color:#fff}
+html.kp-app[data-page=media] .ride-t h1,html.kp-app[data-page=media] .ride-t h1 *{color:#fff!important}
+html.kp-app[data-page=media] .ride-t h1 em{color:#FFC93C!important}
+html.kp-app[data-page=media] .ride-t p{color:#E4E3F5!important;max-width:78%;font-size:13.5px;line-height:1.7}
+html.kp-app[data-page=media] .ride-a{display:flex;gap:8px;margin-top:10px}
+html.kp-app[data-page=media] .ride-t small{background:#FFC93C!important;color:#14133A!important;border-radius:999px;padding:4px 12px;font-weight:700}
 html.kp-app[data-page=media] nav.line{display:none}
 /* home: board folds, white form card on light ground */
 html.kp-app[data-page=home] .finder{box-shadow:0 1px 2px rgba(20,19,58,.05),0 10px 24px -16px rgba(20,19,58,.25)!important}
@@ -2030,7 +2036,7 @@ html.kp-app[data-page=umrah] .wstep-label{display:none!important}
 html.kp-app[data-page=umrah] .wstep.active .wstep-label{display:block!important;font-size:12px!important;font-weight:800;color:#2E2C78!important}
 html.kp-app[data-page=umrah] .wstep :is(svg,.wstep-icon,i){display:none!important}
 html.kp-app[data-page=media] :is(.kp-hero,.ride,.page-hero)::before,html.kp-app[data-page=media] :is(.kp-hero,.ride,.page-hero)::after{display:none!important}
-html.kp-app[data-page=media] .ride-a .btn{background:#fff!important;color:#2E2C78!important;border:1.5px solid #D9D8EA!important;box-shadow:none!important}
+html.kp-app[data-page=media] .ride-a .btn{box-shadow:none!important;min-height:44px}
 html.kp-app[data-page=media] :is(h1,h2) {text-shadow:none!important;-webkit-text-stroke:0!important}
 html.kp-app[data-page=vip] :is(.vip-call,.call-box,a[href^="tel"]){border-radius:20px!important}
 html.kp-app[data-page=home] :is(.finder .chips,.finder-hot) :is(a,button){border-style:solid!important;border-color:#D9D8EA!important;font-size:13px!important}
@@ -2681,6 +2687,32 @@ html.kp-app.kp-app[data-page=reclient] .uc-body.uc-body{padding:10px 14px 14px!i
 html.kp-app[data-page=ads] body{overflow:visible!important;overflow-x:clip!important}
 html.kp-app.kp-app[data-page=reclient] .uc-type{display:none!important}
 html.kp-app.kp-app[data-page=reclient] .unit-card .uc-body{padding-top:8px!important}
+
+/* media: station rail + station folds */
+html.kp-app[data-page=media] .ride-t h1 em{background:transparent!important;box-shadow:none!important;color:#FFC93C!important}
+html.kp-app[data-page=media] .ride-t p{color:#fff!important;opacity:.92;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+html.kp-app[data-page=media] .ms-rail{position:sticky;top:0;z-index:40;background:#14133A;margin:0 0 6px;padding:8px 0 10px;color:#fff;box-shadow:0 8px 18px -10px rgba(20,19,58,.5)}
+html.kp-app[data-page=media] .ms-tr{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 12px 8px}
+html.kp-app[data-page=media] .ms-tr::-webkit-scrollbar{display:none}
+html.kp-app[data-page=media] .ms-tr button{flex:none;min-height:36px!important;min-width:0!important;padding:0 14px!important;border:0!important;border-radius:999px!important;background:transparent;color:#B9B8D6;font:600 13px var(--f-body);transition:background .25s,color .25s}
+html.kp-app[data-page=media] .ms-tr button.on{background:#FFC93C;color:#14133A;font-weight:700}
+html.kp-app[data-page=media] .ms-ln{position:relative;height:16px;margin:0 12px}
+html.kp-app[data-page=media] .ms-ln::before{content:"";position:absolute;inset-inline:0;top:7px;height:2px;background:#4A4990;border-radius:2px}
+html.kp-app[data-page=media] .ms-ln i{position:absolute;top:7px;inset-inline-start:0;height:2px;width:var(--p,0%);background:#FFC93C;border-radius:2px}
+html.kp-app[data-page=media] .ms-bus{position:absolute;top:-1px;inset-inline-start:calc(var(--p,0%) * .93);width:28px;height:16px}
+html.kp-app[data-page=media] .kp-fold>summary{min-height:72px!important;gap:12px;justify-content:flex-start!important;padding:0 14px!important}
+html.kp-app[data-page=media] .kp-fold>summary .ms-n{flex:none;width:34px;height:34px;border-radius:50%;background:#FFC93C;color:#14133A;display:grid;place-items:center;font:700 15px var(--f-display);font-style:normal}
+html.kp-app[data-page=media] .kp-fold>summary .ms-t{flex:1;min-width:0;display:grid;gap:2px}
+html.kp-app[data-page=media] .kp-fold>summary .ms-t b{font:800 16px var(--f-display);color:#14133A}
+html.kp-app[data-page=media] .kp-fold>summary .ms-t small{font-size:12.5px;color:#5C5B82;line-height:1.5;font-weight:500}
+html.kp-app[data-page=media] .kp-fold>summary::after{margin-inline-start:auto;flex:none}
+html.kp-app[data-page=media] #news .sign i{width:34px!important;height:34px!important;font-size:15px}
+html.kp-app[data-page=media] body{overflow:visible!important;overflow-x:clip!important}
+html.kp-app[data-page=media] .ride .ride-t h1 em{background:none!important;-webkit-text-fill-color:#FFC93C!important;color:#FFC93C!important}
+html.kp-app[data-page=media] .ride .ride-t h1{-webkit-text-fill-color:#fff}
+html.kp-app[data-page=media] .ride .ride-t p{color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1}
+html.kp-app[data-page=media] .kp-fold .stn>.sign{display:none!important}
+html.kp-app[data-page=media] .kp-fold>.stn{padding-top:4px!important}
 </style><!--/kptc:app-css-->
 </head>
 <body>
