@@ -460,3 +460,4 @@ v117: account (حسابي) phone one-screen layout: compact greeting, wallet fir
 v118: account - stats strip moved under the name, avatar/ring/date spacing fixed, small-width card, demo user renamed to م. منصور السعد
 v119: account card - removed flip/tilt/shine on phone, calmer letter/number spacing in greeting + card
 v120: account requests list - formal ledger rows (status stripe, ref no, expandable with stage bar + named action), original table kept for desktop
+v121: services sheet redesigned - emergency tow strip, 5 task cards in rider words, company pages / staff / display tools folded, synonym search (length 1676 -> 784px)
