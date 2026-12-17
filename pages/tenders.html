@@ -635,6 +635,73 @@ setTimeout(soft,800);setTimeout(soft,2000)})();
   /* the department list now follows the organisation chart (kept as a property so older code keeps working) */
   window.addEventListener('message', function(e){ if (e.data && e.data.kpRedraw){ subs.forEach(function(f){ try { f(mem); } catch(x){} }); } });
   Object.defineProperty(K, "DEPTS", {get: function(){ return K.depts(); }});
+
+  /* ---- shared public content on Firebase (free Spark plan) ------------------------------------------------
+     Only public site content travels: news, tenders, jobs, site settings, page switches, top notice.
+     Customers, wallets, bookings, compensation and staff stay in this browser (demo) until a later stage.
+     Visitors read with the public web key; only a signed-in staff account (named in the Firestore rules) writes. */
+  var FB = {apiKey:'AIzaSyD02AgKdF4fg6EZIQYS7A9uhs0rJK4_Q7M', projectId:'kptc-4ea83'};
+  var CKEYS = ['news','tenders','jobs','site','pages','notice'];
+  var DOCS = 'https://firestore.googleapis.com/v1/projects/' + FB.projectId + '/databases/(default)/documents/public/';
+  var cst = {state:'off', msg:'', at:0, pending:0}, ctimer = null, auth = null;
+  try { auth = JSON.parse(sessionStorage.getItem('kptc.cloud.auth') || 'null'); } catch(x){}
+  function cmeta(){ var d = load(); return d.cloud || (d.cloud = {t:{}, sent:{}}); }
+  function cpersist(){ try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch(x){} subs.forEach(function(f){ try { f(mem); } catch(x){} }); }
+  function cjson(k){ return JSON.stringify(load()[k] == null ? null : load()[k]); }
+  function cerr(e){ var m = String((e && e.message) || e); return /INVALID_LOGIN|INVALID_PASSWORD|INVALID_EMAIL|EMAIL_NOT_FOUND|INVALID_CREDENTIAL/.test(m) ? 'البريد أو كلمة المرور غير صحيحة.' : /TOO_MANY/.test(m) ? 'محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.' : /USER_DISABLED/.test(m) ? 'هذا الحساب معطّل.' : /Failed to fetch|NetworkError|load failed/i.test(m) ? 'تعذّر الاتصال بالإنترنت.' : /PERMISSION|403/.test(m) ? 'هذا الحساب غير مصرّح له بالنشر.' : m; }
+  function cfetch(url, opt){ return fetch(url, opt).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if (!r.ok){ var e = new Error((j.error && (j.error.message || j.error.status)) || ('HTTP ' + r.status)); e.status = r.status; throw e; } return j; }); }); }
+  function ctoken(){
+    if (!auth) return Promise.reject(new Error('NOT_SIGNED'));
+    if (Date.now() < auth.exp - 60000) return Promise.resolve(auth.idToken);
+    return cfetch('https://securetoken.googleapis.com/v1/token?key=' + FB.apiKey, {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'grant_type=refresh_token&refresh_token=' + encodeURIComponent(auth.refreshToken)}).then(function(j){
+      auth.idToken = j.id_token; auth.refreshToken = j.refresh_token; auth.exp = Date.now() + Number(j.expires_in) * 1000; try { sessionStorage.setItem('kptc.cloud.auth', JSON.stringify(auth)); } catch(x){} return auth.idToken; });
+  }
+  function cread(k){ return cfetch(DOCS + k + '?key=' + FB.apiKey).then(function(j){ var f = j.fields || {}; return {v:f.v && f.v.stringValue, t:Number(f.t && f.t.integerValue || 0)}; }, function(e){ if (e.status === 404) return null; throw e; }); }
+  function cwrite(k){
+    var str = cjson(k); if (str.length > 900000) return Promise.reject(new Error('حجم «' + k + '» أكبر من الحد المسموح.'));
+    var t = Date.now();
+    return ctoken().then(function(tok){ return cfetch(DOCS + k + '?updateMask.fieldPaths=v&updateMask.fieldPaths=t&key=' + FB.apiKey, {method:'PATCH', headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + tok}, body:JSON.stringify({fields:{v:{stringValue:str}, t:{integerValue:String(t)}}})}); }).then(function(){ var m = cmeta(); m.t[k] = t; m.sent[k] = str; });
+  }
+  function cpull(force){
+    var last = 0; try { last = Number(localStorage.getItem('kptc.cloud.pulled') || 0); } catch(x){}
+    if (!force && Date.now() - last < 300000){ return Promise.resolve('skipped'); }
+    try { localStorage.setItem('kptc.cloud.pulled', String(Date.now())); } catch(x){}
+    return Promise.all(CKEYS.map(function(k){ return cread(k).then(function(r){ return [k, r]; }); })).then(function(all){
+      var m = cmeta(), changed = false, got = 0;
+      all.forEach(function(p){ var k = p[0], r = p[1]; if (!r || r.v == null) return; got++;
+        if ((m.t[k] || 0) >= r.t && m.sent[k] === r.v) return;
+        if (m.sent[k] != null && cjson(k) !== m.sent[k] && auth) return;   // a signed-in editor keeps unpublished local edits
+        try { mem[k] = JSON.parse(r.v); m.t[k] = r.t; m.sent[k] = r.v; changed = true; } catch(x){} });
+      cst.state = got ? 'ok' : 'empty'; cst.at = Date.now(); cst.msg = got ? '' : 'لا يوجد محتوى منشور على الخادم بعد.';
+      if (changed) cpersist(); return got ? 'ok' : 'empty';
+    }).catch(function(e){ cst.state = e.status === 403 ? 'denied' : 'error'; cst.msg = e.status === 403 ? 'قواعد الخادم تمنع القراءة. تأكد من نشر القواعد.' : cerr(e); return 'error'; });
+  }
+  function cpush(){
+    if (!auth) return Promise.resolve();
+    var m = cmeta(), todo = CKEYS.filter(function(k){ return m.sent[k] != null && cjson(k) !== m.sent[k]; });
+    cst.pending = todo.length; if (!todo.length) return Promise.resolve();
+    return Promise.all(todo.map(cwrite)).then(function(){ cst.pending = 0; cst.state = 'ok'; cst.msg = ''; try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch(x){} }, function(e){ cst.state = e.status === 403 ? 'denied' : 'error'; cst.msg = cerr(e); });
+  }
+  function cschedule(){ if (!auth) return; clearTimeout(ctimer); ctimer = setTimeout(cpush, 1500); }
+  var _save = save; save = function(){ _save(); cschedule(); }; K.save = save;
+  K.cloud = {
+    keys: CKEYS, projectId: FB.projectId,
+    status: function(){ var m = cmeta(); return {state:cst.state, msg:cst.msg, at:cst.at, pending:cst.pending, signed:!!auth, email:auth && auth.email || '', published:CKEYS.filter(function(k){ return m.sent[k] != null; }).length}; },
+    pull: function(){ return cpull(true).then(function(r){ subs.forEach(function(f){ try { f(mem); } catch(x){} }); return r; }); },
+    signIn: function(email, pass){
+      return cfetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + FB.apiKey, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email:String(email || '').trim(), password:pass, returnSecureToken:true})}).then(function(j){
+        auth = {email:j.email, idToken:j.idToken, refreshToken:j.refreshToken, exp:Date.now() + Number(j.expiresIn) * 1000}; try { sessionStorage.setItem('kptc.cloud.auth', JSON.stringify(auth)); } catch(x){}
+        log('ربط النشر بالخادم: ' + j.email); return {ok:true}; }).catch(function(e){ return {error:cerr(e)}; });
+    },
+    signOut: function(){ auth = null; try { sessionStorage.removeItem('kptc.cloud.auth'); } catch(x){} },
+    /* first publication, or "make the server equal to what I see now" (asks for a signed-in editor) */
+    publishAll: function(){
+      if (!auth) return Promise.resolve({error:'سجّل دخول الخادم أولاً.'});
+      return Promise.all(CKEYS.map(cwrite)).then(function(){ cst.state = 'ok'; cst.msg = ''; cst.pending = 0; log('نشر كل المحتوى العام على الخادم'); cpersist(); return {ok:true}; }, function(e){ cst.state = e.status === 403 ? 'denied' : 'error'; cst.msg = cerr(e); return {error:cst.msg}; });
+    }
+  };
+  /* pages that visitors open pull the shared content once per five minutes (shared across tabs) */
+  if (typeof document !== 'undefined' && document.addEventListener){ document.addEventListener('DOMContentLoaded', function(){ setTimeout(function(){ cpull(false); }, 400); }); }
 })();
 </script><!--/kptc:head-js-->
 <!--kptc:core-css--><style id="kptc-core">

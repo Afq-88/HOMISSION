@@ -635,6 +635,73 @@ setTimeout(soft,800);setTimeout(soft,2000)})();
   /* the department list now follows the organisation chart (kept as a property so older code keeps working) */
   window.addEventListener('message', function(e){ if (e.data && e.data.kpRedraw){ subs.forEach(function(f){ try { f(mem); } catch(x){} }); } });
   Object.defineProperty(K, "DEPTS", {get: function(){ return K.depts(); }});
+
+  /* ---- shared public content on Firebase (free Spark plan) ------------------------------------------------
+     Only public site content travels: news, tenders, jobs, site settings, page switches, top notice.
+     Customers, wallets, bookings, compensation and staff stay in this browser (demo) until a later stage.
+     Visitors read with the public web key; only a signed-in staff account (named in the Firestore rules) writes. */
+  var FB = {apiKey:'AIzaSyD02AgKdF4fg6EZIQYS7A9uhs0rJK4_Q7M', projectId:'kptc-4ea83'};
+  var CKEYS = ['news','tenders','jobs','site','pages','notice'];
+  var DOCS = 'https://firestore.googleapis.com/v1/projects/' + FB.projectId + '/databases/(default)/documents/public/';
+  var cst = {state:'off', msg:'', at:0, pending:0}, ctimer = null, auth = null;
+  try { auth = JSON.parse(sessionStorage.getItem('kptc.cloud.auth') || 'null'); } catch(x){}
+  function cmeta(){ var d = load(); return d.cloud || (d.cloud = {t:{}, sent:{}}); }
+  function cpersist(){ try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch(x){} subs.forEach(function(f){ try { f(mem); } catch(x){} }); }
+  function cjson(k){ return JSON.stringify(load()[k] == null ? null : load()[k]); }
+  function cerr(e){ var m = String((e && e.message) || e); return /INVALID_LOGIN|INVALID_PASSWORD|INVALID_EMAIL|EMAIL_NOT_FOUND|INVALID_CREDENTIAL/.test(m) ? 'البريد أو كلمة المرور غير صحيحة.' : /TOO_MANY/.test(m) ? 'محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.' : /USER_DISABLED/.test(m) ? 'هذا الحساب معطّل.' : /Failed to fetch|NetworkError|load failed/i.test(m) ? 'تعذّر الاتصال بالإنترنت.' : /PERMISSION|403/.test(m) ? 'هذا الحساب غير مصرّح له بالنشر.' : m; }
+  function cfetch(url, opt){ return fetch(url, opt).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if (!r.ok){ var e = new Error((j.error && (j.error.message || j.error.status)) || ('HTTP ' + r.status)); e.status = r.status; throw e; } return j; }); }); }
+  function ctoken(){
+    if (!auth) return Promise.reject(new Error('NOT_SIGNED'));
+    if (Date.now() < auth.exp - 60000) return Promise.resolve(auth.idToken);
+    return cfetch('https://securetoken.googleapis.com/v1/token?key=' + FB.apiKey, {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'grant_type=refresh_token&refresh_token=' + encodeURIComponent(auth.refreshToken)}).then(function(j){
+      auth.idToken = j.id_token; auth.refreshToken = j.refresh_token; auth.exp = Date.now() + Number(j.expires_in) * 1000; try { sessionStorage.setItem('kptc.cloud.auth', JSON.stringify(auth)); } catch(x){} return auth.idToken; });
+  }
+  function cread(k){ return cfetch(DOCS + k + '?key=' + FB.apiKey).then(function(j){ var f = j.fields || {}; return {v:f.v && f.v.stringValue, t:Number(f.t && f.t.integerValue || 0)}; }, function(e){ if (e.status === 404) return null; throw e; }); }
+  function cwrite(k){
+    var str = cjson(k); if (str.length > 900000) return Promise.reject(new Error('حجم «' + k + '» أكبر من الحد المسموح.'));
+    var t = Date.now();
+    return ctoken().then(function(tok){ return cfetch(DOCS + k + '?updateMask.fieldPaths=v&updateMask.fieldPaths=t&key=' + FB.apiKey, {method:'PATCH', headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + tok}, body:JSON.stringify({fields:{v:{stringValue:str}, t:{integerValue:String(t)}}})}); }).then(function(){ var m = cmeta(); m.t[k] = t; m.sent[k] = str; });
+  }
+  function cpull(force){
+    var last = 0; try { last = Number(localStorage.getItem('kptc.cloud.pulled') || 0); } catch(x){}
+    if (!force && Date.now() - last < 300000){ return Promise.resolve('skipped'); }
+    try { localStorage.setItem('kptc.cloud.pulled', String(Date.now())); } catch(x){}
+    return Promise.all(CKEYS.map(function(k){ return cread(k).then(function(r){ return [k, r]; }); })).then(function(all){
+      var m = cmeta(), changed = false, got = 0;
+      all.forEach(function(p){ var k = p[0], r = p[1]; if (!r || r.v == null) return; got++;
+        if ((m.t[k] || 0) >= r.t && m.sent[k] === r.v) return;
+        if (m.sent[k] != null && cjson(k) !== m.sent[k] && auth) return;   // a signed-in editor keeps unpublished local edits
+        try { mem[k] = JSON.parse(r.v); m.t[k] = r.t; m.sent[k] = r.v; changed = true; } catch(x){} });
+      cst.state = got ? 'ok' : 'empty'; cst.at = Date.now(); cst.msg = got ? '' : 'لا يوجد محتوى منشور على الخادم بعد.';
+      if (changed) cpersist(); return got ? 'ok' : 'empty';
+    }).catch(function(e){ cst.state = e.status === 403 ? 'denied' : 'error'; cst.msg = e.status === 403 ? 'قواعد الخادم تمنع القراءة. تأكد من نشر القواعد.' : cerr(e); return 'error'; });
+  }
+  function cpush(){
+    if (!auth) return Promise.resolve();
+    var m = cmeta(), todo = CKEYS.filter(function(k){ return m.sent[k] != null && cjson(k) !== m.sent[k]; });
+    cst.pending = todo.length; if (!todo.length) return Promise.resolve();
+    return Promise.all(todo.map(cwrite)).then(function(){ cst.pending = 0; cst.state = 'ok'; cst.msg = ''; try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch(x){} }, function(e){ cst.state = e.status === 403 ? 'denied' : 'error'; cst.msg = cerr(e); });
+  }
+  function cschedule(){ if (!auth) return; clearTimeout(ctimer); ctimer = setTimeout(cpush, 1500); }
+  var _save = save; save = function(){ _save(); cschedule(); }; K.save = save;
+  K.cloud = {
+    keys: CKEYS, projectId: FB.projectId,
+    status: function(){ var m = cmeta(); return {state:cst.state, msg:cst.msg, at:cst.at, pending:cst.pending, signed:!!auth, email:auth && auth.email || '', published:CKEYS.filter(function(k){ return m.sent[k] != null; }).length}; },
+    pull: function(){ return cpull(true).then(function(r){ subs.forEach(function(f){ try { f(mem); } catch(x){} }); return r; }); },
+    signIn: function(email, pass){
+      return cfetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + FB.apiKey, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email:String(email || '').trim(), password:pass, returnSecureToken:true})}).then(function(j){
+        auth = {email:j.email, idToken:j.idToken, refreshToken:j.refreshToken, exp:Date.now() + Number(j.expiresIn) * 1000}; try { sessionStorage.setItem('kptc.cloud.auth', JSON.stringify(auth)); } catch(x){}
+        log('ربط النشر بالخادم: ' + j.email); return {ok:true}; }).catch(function(e){ return {error:cerr(e)}; });
+    },
+    signOut: function(){ auth = null; try { sessionStorage.removeItem('kptc.cloud.auth'); } catch(x){} },
+    /* first publication, or "make the server equal to what I see now" (asks for a signed-in editor) */
+    publishAll: function(){
+      if (!auth) return Promise.resolve({error:'سجّل دخول الخادم أولاً.'});
+      return Promise.all(CKEYS.map(cwrite)).then(function(){ cst.state = 'ok'; cst.msg = ''; cst.pending = 0; log('نشر كل المحتوى العام على الخادم'); cpersist(); return {ok:true}; }, function(e){ cst.state = e.status === 403 ? 'denied' : 'error'; cst.msg = cerr(e); return {error:cst.msg}; });
+    }
+  };
+  /* pages that visitors open pull the shared content once per five minutes (shared across tabs) */
+  if (typeof document !== 'undefined' && document.addEventListener){ document.addEventListener('DOMContentLoaded', function(){ setTimeout(function(){ cpull(false); }, 400); }); }
 })();
 </script><!--/kptc:head-js-->
 <!--kptc:core-css--><style id="kptc-core">
@@ -2381,7 +2448,7 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
     general: function(d){
       $('hA').innerHTML = '';
       var S = K.site(), n = d.notice;
-      return '<div class="studio"><div>' +
+      return '<div class="studio"><div>' + cloudBox() +
         '<div class="box gbox"><h3>شريط التنبيه أعلى الموقع <button class="sw ' + (n.on ? 'on' : '') + '" data-act="nt" aria-label="تفعيل الشريط"></button></h3><label class="f">نص التنبيه<input id="ntx" value="' + E(n.text) + '" placeholder="مثال: تعديل مؤقت على مسار خط 15"></label><div class="grid g2" style="gap:12px"><label class="f">اللون<select id="ntone">' + [['yellow','أصفر (معلومة)'],['ink','كحلي (إعلان)'],['red','أحمر (عاجل)']].map(function(o){ return '<option value="' + o[0] + '"' + ((n.tone || 'yellow') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label><label class="f">يفتح صفحة<select id="nlink"><option value="">بدون رابط</option>' + LINKS.map(function(o){ return '<option value="' + o[0] + '"' + (n.link === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label></div><div><button class="btn sm" data-act="ntsave">حفظ التنبيه</button></div></div>' +
         '<div class="box gbox"><h3>وضع الصيانة الشامل <button class="sw ' + (S.maintenance.on ? 'on' : '') + '" data-act="mt" aria-label="وضع الصيانة"></button></h3><p style="color:var(--kp-muted);font-size:14px">يضع كل صفحات الزوار تحت الصيانة دفعة واحدة. لوحات الإدارة لا تتأثر.</p><label class="f">الرسالة<input id="mtx" value="' + E(S.maintenance.text) + '" placeholder="الموقع تحت الصيانة. للاستفسار اتصل 1880001."></label><div><button class="btn sm" data-act="mtsave">حفظ الرسالة</button></div></div>' +
         '<div class="box gbox"><h3>زر كابتن K <button class="sw ' + (S.assistant === false ? '' : 'on') + '" data-act="as" aria-label="زر المساعد"></button></h3><p style="color:var(--kp-muted);font-size:14px">يظهر زر «اسأل كابتن K» في كل صفحات الزوار.</p></div>' +
@@ -2541,6 +2608,16 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
           f.elements.imgData.value = url; th(url); f.querySelector('[data-upx]').hidden = false; $('upInfo').textContent = 'صورة مرفوعة · ' + w + '×' + h + ' · ' + Math.round(url.length * .75 / 1024) + ' ك.ب'; } };
       inp.click(); }
   });
+  function cloudBox(){
+    if (!K.can('admin.backup')) return '';
+    var c = K.cloud.status(), L = {off:'لم يُفحص بعد', ok:'متصل ويعمل', empty:'متصل، ولا يوجد محتوى منشور بعد', denied:'مرفوض من قواعد الخادم', error:'خطأ في الاتصال'}[c.state] || c.state;
+    return '<div class="box gbox" id="clBox"><h3>الربط بالخادم (محتوى الموقع العام)</h3><p style="color:var(--kp-muted);font-size:14px">الأخبار والمناقصات والوظائف وإعدادات الصفحات وشريط التنبيه. ما تنشره هنا يراه كل الزوار. أما العملاء والمحافظ والتعويضات فتبقى في هذا المتصفح (تجريبي).</p>' +
+      '<p><b>الحالة:</b> ' + E(L) + (c.msg ? ' — ' + E(c.msg) : '') + (c.published ? ' · منشور <span class="num">' + c.published + '</span> من <span class="num">' + K.cloud.keys.length + '</span>' : '') + (c.pending ? ' · بانتظار الرفع <span class="num">' + c.pending + '</span>' : '') + '</p>' +
+      (c.signed ? '<p><b>مسجّل للنشر:</b> <span dir="ltr">' + E(c.email) + '</span></p><div class="ac-a"><button type="button" class="btn y" data-act="clpub">نشر كل المحتوى الآن</button><button type="button" class="btn o" data-act="clpull">جلب من الخادم</button><button type="button" class="btn o" data-act="clout">إنهاء جلسة النشر</button></div>' :
+        '<label class="f">بريد النشر<input id="cle" type="email" dir="ltr" autocomplete="username"></label><label class="f">كلمة المرور<input id="clp" type="password" dir="ltr" autocomplete="current-password"></label><div class="ac-a"><button type="button" class="btn y" data-act="clin">دخول النشر</button><button type="button" class="btn o" data-act="clpull">جلب من الخادم</button></div>') +
+      '<p style="color:var(--kp-muted);font-size:12.5px;margin-top:10px">حساب النشر منفصل عن حسابات الموظفين التجريبية، ويُنشأ في لوحة Firebase. الجلسة تنتهي بإغلاق المتصفح. تجنّب النشر قبل مراجعة المحتوى: ما يُنشر يصل للزوار خلال دقائق.</p></div>';
+  }
+  function cloudDone(p, ok){ p.then(function(r){ flash(r && r.error ? r.error : ok); render(); }); }
   function cpDlg(){
     var d = K.db(), P = K.compPolicy(); editing = null; $('dT').textContent = 'تعويض راكب';
     $('dF').innerHTML = '<label class="f">الراكب (اسم أو هاتف)<input name="q" placeholder="اكتب للبحث" autocomplete="off"></label><label class="f">اختر من النتائج<select name="u" size="4" style="height:auto"></select></label>' +
@@ -2581,6 +2658,10 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
     else if (a === 'del'){ if (b.getAttribute('data-sure')){ d[k] = d[k].filter(function(x){ return x.id !== id; }); K.log('حذف من ' + k); K.save(); flash('تم الحذف.'); } else { b.setAttribute('data-sure','1'); b.textContent = 'تأكيد الحذف'; } }
     else if (a === 'pub'){ var n = find(d.news); n.pub = !n.pub; K.save(); }
     else if (a === 'jopen'){ var j = find(d.jobs); j.open = !j.open; K.save(); }
+    else if (a === 'clin'){ var ce = $('cle').value, cp2 = $('clp').value; if (!ce || !cp2){ flash('اكتب البريد وكلمة المرور.'); return; } cloudDone(K.cloud.signIn(ce, cp2), 'تم الدخول. يمكنك الآن النشر.'); return; }
+    else if (a === 'clout'){ K.cloud.signOut(); flash('انتهت جلسة النشر.'); render(); return; }
+    else if (a === 'clpub'){ if (!confirm('سيُنشر كل المحتوى العام كما تراه الآن ويستبدل ما على الخادم. تأكيد؟')) return; cloudDone(K.cloud.publishAll(), 'نُشر المحتوى على الخادم.'); return; }
+    else if (a === 'clpull'){ cloudDone(K.cloud.pull().then(function(r){ return r === 'error' ? {error: K.cloud.status().msg || 'تعذّر الجلب.'} : {}; }), 'جُلب المحتوى من الخادم.'); return; }
     else if (a === 'cpnew'){ cpDlg(); }
     else if (a === 'cpok' || a === 'cpno'){ var ok = a === 'cpok'; if (ok){ var r1 = K.compDecide(id, true, ''); flash(r1.error || 'اعتُمد التعويض وأُضيف إلى محفظة الراكب.'); } else { editing = null; $('dT').textContent = 'رفض التعويض'; $('dF').innerHTML = '<label class="f">سبب الرفض<input name="w" autofocus></label><div class="err" id="dE"></div><button class="btn y" type="submit">تأكيد الرفض</button>'; $('dlg').classList.add('on'); $('dF').onsubmit = function(e){ e.preventDefault(); e.stopImmediatePropagation(); var r2 = K.compDecide(id, false, $('dF').elements.w.value); if (r2.error){ $('dE').textContent = r2.error; return; } $('dF').onsubmit = null; $('dlg').classList.remove('on'); flash('رُفض التعويض.'); render(); }; return; } }
     else if (a === 'cpcsv'){ var rows = [['الرقم','التاريخ','الراكب','المبلغ','السبب','المرجع','الموظف','الحالة','المعتمد']].concat(K.compList().map(function(c){ return [c.id, c.d, (d.users[c.uid] || {}).name || '', c.amount, c.reason, c.ref, c.byName, c.status, c.approverName || '']; })); var csv = '\ufeff' + rows.map(function(r){ return r.map(function(x){ return '"' + String(x).replace(/"/g, '""') + '"'; }).join(','); }).join('\n'); var A = document.createElement('a'); A.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'})); A.download = 'kptc-compensations.csv'; document.body.appendChild(A); A.click(); A.remove(); K.log('تصدير سجل التعويضات'); return; }
