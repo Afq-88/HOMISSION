@@ -485,3 +485,4 @@ v142: careers quick apply: only name+phone shown, optional CV/email folded, job 
 v143: careers phone layout: one spacing scale, chips scroller, full-width track button, ordered card buttons, deadline line
 v144: tenders phone: cards grouped by closing date, days-left red when <=14, bid sheet fixed, stats day count consistent
 v145: media news on phone: one billboard + prev/next + headline list, search folded, gutters
+v146: pdi short request on phone: summary line, 4 required fields, extra details folded, placeholders, sticky full-width submit

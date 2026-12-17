@@ -2788,6 +2788,17 @@ html.kp-app[data-page=media] #nList{margin-bottom:0!important}
 html.kp-app[data-page=media] #news::after{display:none!important}
 html.kp-app[data-page=media] #news{padding-bottom:12px!important}
 html.kp-app[data-page=media] .nph-r,html.kp-app[data-page=media] .nph-r.on{border-radius:14px!important}
+
+/* v146 pdi: short request form (phone) */
+html.kp-app[data-page=pdi] .pd-sum{display:block!important;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#2E2C78;color:#fff;font:600 14px/1.6 var(--f-body)}
+html.kp-app[data-page=pdi] #fP .fg2{grid-template-columns:1fr!important;gap:12px!important}
+html.kp-app[data-page=pdi] #fP .fg2 .fg2{margin-top:12px}
+html.kp-app[data-page=pdi] #fP label.f input,html.kp-app[data-page=pdi] #fP label.f select{min-height:48px;border-radius:12px!important;font-size:16px}
+html.kp-app[data-page=pdi] .pdo>summary{display:flex!important;align-items:center;gap:8px;min-height:48px;padding:6px 14px;border:1.5px dashed #2E2C78;border-radius:12px;background:#f6f5ff;color:#2E2C78;font:700 14px/1.4 var(--f-body);cursor:pointer;list-style:none}
+html.kp-app[data-page=pdi] .pdo>summary::-webkit-details-marker{display:none}
+html.kp-app[data-page=pdi] .pdo>summary::after{content:"+";margin-inline-start:auto;font-size:20px}
+html.kp-app[data-page=pdi] .pdo[open]>summary::after{content:"−"}
+html.kp-app[data-page=pdi] #pGo{justify-self:stretch!important;width:100%;min-height:52px;border-radius:14px!important;position:sticky;bottom:8px;z-index:3;box-shadow:0 10px 22px -10px rgba(20,19,58,.5)}
 </style><!--/kptc:app-css-->
 </head>
 <body>
@@ -2825,15 +2836,17 @@ html.kp-app[data-page=media] .nph-r,html.kp-app[data-page=media] .nph-r.on{borde
     <h2 class="st">اطلب فحصاً</h2><p class="sd">للوكالات، الشركات، الجهات الحكومية والأفراد. التكلفة تُحدَّد بعرض سعر حسب نوع المركبة وعددها.</p>
     <div class="two">
       <form class="box form" id="fP" novalidate>
-        <div class="fg2">
-          <label class="f">الاسم<input name="name" autocomplete="name"></label><label class="f">رقم الهاتف<input name="phone" dir="ltr" inputmode="numeric" autocomplete="tel"></label>
-          <label class="f">الجهة (اختياري)<input name="org"></label><label class="f">نوع المركبة<select name="kind"><option>حافلة كبيرة</option><option>حافلة متوسطة</option><option>حافلة صغيرة</option><option>شاحنة</option><option>مركبة خفيفة</option></select></label>
-          <label class="f">الصنع والموديل<input name="make" placeholder="مثال: الشركة — الطراز — السنة"></label><label class="f">عدد المركبات<input name="count" inputmode="numeric" dir="ltr" value="1"></label>
+        <p class="pd-sum">فحص من 6 مجموعات ثم تقرير PDF برقم الطلب. السعر بعرض بعد الطلب.</p><div class="fg2">
+          <label class="f">الاسم<input name="name" autocomplete="name" placeholder="الاسم الكامل"></label><label class="f">رقم الهاتف<input name="phone" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="9XXXXXXX"></label>
+          <label class="f">الصنع والموديل<input name="make" placeholder="مثال: الشركة — الطراز — السنة"></label><label class="f">عدد المركبات<input name="count" inputmode="numeric" dir="ltr" value="1" placeholder="1"></label>
+          <details class="pdo full" id="pOpt" open><summary>تفاصيل إضافية: الجهة، النوع، الشاصي، المكان، الموعد</summary><div class="fg2">
+          <label class="f">الجهة (اختياري)<input name="org" placeholder="اسم الشركة أو الجهة"></label><label class="f">نوع المركبة<select name="kind"><option>حافلة كبيرة</option><option>حافلة متوسطة</option><option>حافلة صغيرة</option><option>شاحنة</option><option>مركبة خفيفة</option></select></label>
           <label class="f full">رقم الشاصي (اختياري)<input name="vin" dir="ltr"></label>
           <div class="full"><div style="font-weight:700;font-size:14px;margin-bottom:6px">مكان الفحص</div><div class="opt"><label><input type="radio" name="where" value="ورشة KPTC" checked>في ورشة KPTC<small>تُحضر المركبات إلى الورشة</small></label><label><input type="radio" name="where" value="موقع العميل">في موقعك<small>يحضر الفريق الفني إليك</small></label></div></div>
-          <label class="f">التاريخ المفضل<input name="date" type="date"></label><label class="f">ملاحظات<input name="note"></label>
+          <label class="f">التاريخ المفضل<input name="date" type="date"></label><label class="f">ملاحظات<input name="note" placeholder="أي ملاحظة تهمنا"></label>
+          </div></details>
         </div>
-        <div class="err" id="pErr"></div><button class="btn y" type="submit" style="justify-self:start">أرسل الطلب</button>
+        <div class="err" id="pErr"></div><button class="btn y" type="submit" style="justify-self:start" id="pGo">أرسل الطلب</button>
       </form>
       <div class="box"><h3>بعد الإرسال</h3><p class="sd" style="margin:6px 0 12px">يصلك رقم الطلب فوراً. تراجعه الإدارة الهندسية، تؤكد الموعد، ثم تتابع الحالة والنتيجة هنا برقم الطلب.</p><p>للاستفسار: الخط الساخن <b class="num">1880001</b></p><p class="sd" style="margin-top:12px">تحتاج نقل المركبة إلى الورشة؟ <a href="KPTC_Winch.html" style="color:var(--kp-indigo);font-weight:700">اطلب ونشاً</a></p></div>
     </div>
@@ -2843,12 +2856,13 @@ html.kp-app[data-page=media] .nph-r,html.kp-app[data-page=media] .nph-r.on{borde
     <div class="box" style="max-width:640px"><form class="trk" id="fT" novalidate><input id="tRef" dir="ltr" placeholder="PDI-00000"><button class="btn" type="submit">تتبّع</button></form><div id="tOut"></div></div>
   </section>
 </div></main>
-<div class="flash" id="flash"></div>
+<style>.pdo>summary{display:none}.pd-sum{display:none}</style><div class="flash" id="flash"></div>
 <script>
 (function(){
   var K = KPTC, $ = function(i){ return document.getElementById(i); }, E = K.esc, ST = ['جديد','مجدول','قيد الفحص','مكتمل'];
   function flash(t){ var f = $('flash'); f.textContent = t; f.classList.add('on'); setTimeout(function(){ f.classList.remove('on'); }, 2800); }
   var f = $('fP'); f.date.value = K.today(3); f.date.min = K.today(1);
+  (function(){ var o = document.getElementById('pOpt'); if (o && document.documentElement.classList.contains('kp-app')) o.open = false; setTimeout(function(){ if (o && document.documentElement.classList.contains('kp-app')) o.open = false; }, 900); })();
   f.addEventListener('submit', function(e){ e.preventDefault(); var ph = K.latin(f.phone.value).replace(/\D/g, ''), n = parseInt(K.latin(f.count.value), 10);
     if (!f.name.value.trim() || ph.length < 8 || !f.make.value.trim() || !(n > 0)){ $('pErr').textContent = 'أكمل الاسم ورقم الهاتف (8 أرقام) والصنع والموديل وعدد المركبات.'; return; } $('pErr').textContent = '';
     var id = 'PDI-' + Math.floor(Math.random() * 90000 + 10000), r = {id:id, d:K.today(), name:f.name.value.trim(), phone:ph, org:f.org.value.trim(), kind:f.kind.value, make:f.make.value.trim(), count:n, vin:f.vin.value.trim(), where:f.where.value, date:f.date.value, note:f.note.value.trim(), status:'جديد', result:'', remarks:'', inspector:'', checks:{}};
