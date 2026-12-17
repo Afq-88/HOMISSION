@@ -116,6 +116,9 @@
   '.lf-tl div::after{content:"";position:absolute;right:7px;top:19px;bottom:0;width:2px;background:var(--kp-line-2)}.lf-tl div:last-child::after{display:none}',
   '.lf-tl div.ok::before{background:#1E7F55;border-color:#1E7F55}.lf-tl div.ok::after{background:#1E7F55}.lf-tl div.now::before{background:var(--kp-sign);border-color:var(--kp-ink);animation:lf-p 1.6s infinite}@keyframes lf-p{50%{box-shadow:0 0 0 6px rgba(255,201,60,.4)}}',
   '.lf-tl b{font:700 15px var(--f-display);display:block}.lf-tl small{color:var(--kp-muted);font-size:12.5px}',
+  '.lf-act{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}.lf-ab{display:grid;gap:4px;justify-items:center;text-align:center;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:18px;padding:14px 8px;min-height:104px;font:inherit;cursor:pointer}.lf-ab svg{width:28px;height:28px}.lf-ab b{font:700 15px var(--f-display)}.lf-ab small{font-size:12px;opacity:.8}.lf-ab.p{background:var(--kp-sign);color:var(--kp-ink);border-color:var(--kp-sign)}',
+  '.lf-trk{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;border:0;background:none;color:#fff;font:700 14px var(--f-body);min-height:44px;padding:0 4px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.2)}.lf-trk i{font-style:normal;font-size:20px;color:var(--kp-sign)}',
+  '.lf-filt{margin-top:12px;border:1.5px solid rgba(255,255,255,.25);border-radius:14px;padding:0 12px}.lf-filt summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:48px;font-weight:700;font-size:14px;cursor:pointer}.lf-filt summary::-webkit-details-marker{display:none}.lf-filt summary em{font-style:normal;background:var(--kp-sign);color:var(--kp-ink);border-radius:99px;padding:0 10px;font-size:12px}.lf-filt summary em:empty{display:none}.lf-filt[open]{padding-bottom:12px}',
   '.lf-fab{position:fixed;bottom:18px;inset-inline-end:18px;z-index:80;display:none}',
   '@media(max-width:900px){.lf-hg{grid-template-columns:1fr}.lf-radar{max-width:220px;order:-1;margin-bottom:-6px}.lf-cats{grid-template-columns:repeat(4,minmax(0,1fr))}.lf-info{grid-template-columns:1fr}.lf-bar{top:62px}}',
   '@media(max-width:560px){.lf-w{padding-inline:14px}.lf-2{grid-template-columns:1fr}.lf-ct{grid-template-columns:repeat(4,minmax(0,1fr))}.lf-q button{padding:0 14px}.lf-g{grid-template-columns:1fr}.lf-sh{padding:0;align-items:end}.lf-sp{border-radius:20px 20px 0 0;max-height:94vh}}'
@@ -137,6 +140,20 @@
     '<section class="lf-main"><div class="lf-w"><div class="lf-g" id="lfGrid"></div>' +
       '<div class="lf-info"><div><b>مكتب المفقودات</b><span>المقر الرئيسي KPTC — المرقاب. من الأحد إلى الخميس، 7 صباحاً حتى 3 عصراً.</span></div><div><b>للاستفسار</b><span>الخط الساخن <b class="num" style="display:inline">1880001</b>. اذكر رقم بلاغك عند الاتصال.</span></div><div><b>عند الاستلام</b><span>أحضر هويتك الشخصية. نطلب منك وصف علامة تثبت ملكيتك للغرض.</span></div></div>' +
     '</div></section>';
+
+  /* phone: the two things a visitor wants come first (report / look), filters fold away */
+  if (document.documentElement.classList.contains('kp-app')){
+    var hg = $('.lf-hg > div', root), q = $('#lfForm', root), cats = $('#lfCats', root), fl = $('.lf-fl', root);
+    var act = el('div', 'lf-act', '<button type="button" class="lf-ab p" id="lfA1">' + ico('<path d="M12 5v14M5 12h14"/>') + '<b>أبلّغ عن مفقود</b><small>3 خطوات قصيرة</small></button>' +
+      '<button type="button" class="lf-ab" id="lfA2">' + ico('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>') + '<b>ابحث في الموجودات</b><small id="lfA2n"></small></button>' +
+      '<button type="button" class="lf-trk" id="lfA3"><span>تتبّع بلاغي برقمه</span><i aria-hidden="true">‹</i></button>');
+    hg.insertBefore(act, $('h1', hg));
+    var det = el('details', 'lf-filt', '<summary><span>تصفية النتائج</span><em id="lfFn"></em></summary>'); det.appendChild(cats); det.appendChild(fl); hg.appendChild(det);
+    $('#lfA1').onclick = function(){ report(); }; $('#lfA3').onclick = function(){ track(); };
+    $('#lfA2').onclick = function(){ var i = $('#lfSearch'); i.scrollIntoView({behavior:'smooth', block:'center'}); setTimeout(function(){ try { i.focus(); } catch(e){} }, 350); };
+    var _r = null; var sync = function(){ var n = $('#lfA2n'), c = $('#lfFn'); if (n) n.textContent = items().length + ' غرضاً في المخزن'; if (c){ var k = (S.cat ? 1 : 0) + (S.line ? 1 : 0) + (S.when !== 'all' ? 1 : 0); c.textContent = k ? k + ' مفعّل' : ''; } };
+    root.addEventListener('click', function(){ setTimeout(sync, 160); }); root.addEventListener('change', function(){ setTimeout(sync, 160); }); setTimeout(sync, 200);
+  }
 
   /* line selector */
   var sel = $('#lfLine'); function fillLines(){ var cur = sel.value; sel.innerHTML = '<option value="">كل الخطوط</option>' + lines().map(function(l){ return '<option value="' + E(l) + '">خط ' + E(l) + '</option>'; }).join(''); sel.value = cur; }
