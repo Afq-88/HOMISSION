@@ -483,3 +483,4 @@ v140: المركز الإعلامي على الهاتف مبسّط: ثلاث م�
 v141: careers apply form on phone: bottom sheet, styled CV picker, placeholders, input types, status line
 v142: careers quick apply: only name+phone shown, optional CV/email folded, job details toggle
 v143: careers phone layout: one spacing scale, chips scroller, full-width track button, ordered card buttons, deadline line
+v144: tenders phone: cards grouped by closing date, days-left red when <=14, bid sheet fixed, stats day count consistent
