@@ -488,3 +488,4 @@ v145: media news on phone: one billboard + prev/next + headline list, search fol
 v146: pdi short request on phone: summary line, 4 required fields, extra details folded, placeholders, sticky full-width submit
 v147: tenant portal on phone (design B): overdue amount bar + pay-now, six tasks as rows, quick stats after, contract/payments history folded
 v148: tenant portal phone spacing: 16/12/8 scale, equal gutters for cards and forms, section headings, button sizes
+v149: org chart on phone: compact tree rows with chevron inside the row, list no longer shows the map above it, even control rows, shorter page
