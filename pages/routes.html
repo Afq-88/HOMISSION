@@ -3227,6 +3227,29 @@ html.kp-app[data-page=org] .seg2{display:grid!important;grid-template-columns:1f
 html.kp-app[data-page=org] .seg2 button{min-height:44px!important;border-radius:12px!important;justify-content:center}
 html.kp-app[data-page=org] :is(.kp-hero,.hero,.page-hero){padding-bottom:8px!important;min-height:0!important;margin-bottom:0!important}
 html.kp-app[data-page=org] main{padding-top:0!important}
+
+/* v150 assistant: full-screen chat (phone) */
+html.kp-app[data-page=assistant] .chat-window{inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;border-radius:0!important;border:0!important}
+html.kp-app[data-page=assistant] .chat-header{padding:10px 12px!important;gap:10px}
+html.kp-app[data-page=assistant] .ch-avatar{width:40px;height:40px;border-radius:12px!important}
+html.kp-app[data-page=assistant] .ch-info{min-width:0}
+html.kp-app[data-page=assistant] .ch-name{font-size:16px!important;white-space:nowrap;margin:0!important}
+html.kp-app[data-page=assistant] .ch-status{font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.kp-app[data-page=assistant] .ch-btn{width:44px!important;height:44px!important;border-radius:12px!important;font-size:16px!important}
+html.kp-app[data-page=assistant] .welcome-screen{padding:10px 14px!important;display:flex;align-items:center;gap:12px;text-align:start!important}
+html.kp-app[data-page=assistant] .welcome-screen .ws-avatar{width:36px;height:36px;flex:none;margin:0!important;font-size:16px}
+html.kp-app[data-page=assistant] .welcome-screen .ws-title{font-size:15px!important;margin:0!important}
+html.kp-app[data-page=assistant] .welcome-screen .ws-sub{font-size:12.5px!important;margin:0!important}
+html.kp-app[data-page=assistant] .chat-body{padding:12px!important;gap:8px!important;min-height:0}
+html.kp-app[data-page=assistant] .suggestions{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:8px!important;padding:8px 12px!important;scrollbar-width:none}
+html.kp-app[data-page=assistant] .suggestions::-webkit-scrollbar{display:none}
+html.kp-app[data-page=assistant] .sug-label{display:none!important}
+html.kp-app[data-page=assistant] .sug-btn{flex:none;white-space:nowrap;min-height:40px;padding:0 14px!important;border-radius:99px!important;font-size:13px!important}
+html.kp-app[data-page=assistant] .chat-input{padding:10px 12px calc(10px + var(--sab,0px))!important;display:grid!important;grid-template-columns:minmax(0,1fr) 48px;gap:8px!important}
+html.kp-app[data-page=assistant] .chat-input input{min-height:48px;border-radius:14px!important;font-size:16px!important;min-width:0}
+html.kp-app[data-page=assistant] .chat-send{width:48px!important;height:48px!important;border-radius:14px!important;font-size:18px!important}
+html.kp-app[data-page=assistant] .chat-footer{display:none!important}
+html.kp-app[data-page=assistant] .ck-g button{border:1px solid #E2E1EC!important;box-shadow:none!important;border-radius:16px!important}
 </style><!--/kptc:app-css-->
 </head>
 <body>
