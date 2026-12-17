@@ -246,6 +246,8 @@ setTimeout(soft,800);setTimeout(soft,2000)})();
         {id:'content', name:'محرر الموقع', perms:['portal.leave','portal.supplies','portal.invoice','portal.payslip','portal.benefits','portal.directory','portal.news','portal.policies','portal.occasions','site.pages','site.texts','site.elements','site.home','site.news','site.tenders','site.jobs','site.sched']},
         {id:'fin', name:'الشؤون المالية', perms:['portal.leave','portal.supplies','portal.invoice','portal.payslip','portal.benefits','portal.directory','portal.news','portal.policies','portal.occasions','approve.invoice','ops.wallets','ops.bookings']},
         {id:'asst', name:'مساعد مدير إدارة', perms:['portal.leave','portal.supplies','portal.invoice','portal.payslip','portal.benefits','portal.directory','portal.news','portal.policies','portal.occasions','approve.leave','approve.supplies','occasions.post']},
+        {id:'cs', name:'موظف خدمة العملاء', perms:['portal.leave','portal.supplies','portal.invoice','portal.payslip','portal.benefits','portal.directory','portal.news','portal.policies','portal.occasions','ops.bookings','ops.compensate','studio.access']},
+        {id:'cssv', name:'مشرف خدمة العملاء', perms:['portal.leave','portal.supplies','portal.invoice','portal.payslip','portal.benefits','portal.directory','portal.news','portal.policies','portal.occasions','ops.bookings','ops.compensate','ops.compensate.approve','studio.access']},
         {id:'admin', name:'مدير النظام', perms:['*']},
         {id:'owner', name:'مسؤول النظام', perms:['*']}
       ],
@@ -255,6 +257,8 @@ setTimeout(soft,800);setTimeout(soft,2000)})();
         'KPTC-ENG':  {id:'KPTC-ENG', email:'engineer@kptc.com.kw', name:'مهندس الصيانة', title:'مهندس أول', dept:'الإدارة الهندسية', role:'eng', pass:'12345678', status:'active', grant:[], deny:[], phone:'', joined:today(-2100)},
         'KPTC-3310': {id:'KPTC-3310', email:'hr.staff@kptc.com.kw', name:'موظف الموارد البشرية', title:'أخصائي شؤون الموظفين', dept:'الموارد البشرية', role:'hr', pass:'12345678', status:'active', grant:[], deny:[], phone:'', joined:today(-700)},
         'KPTC-5120': {id:'KPTC-5120', email:'web.editor@kptc.com.kw', name:'محرر الموقع', title:'أخصائي محتوى رقمي', dept:'التسويق والعلاقات العامة', role:'content', pass:'12345678', status:'active', grant:[], deny:[], phone:'', joined:today(-300)},
+        'KPTC-CS01': {id:'KPTC-CS01', email:'cs.agent@kptc.com.kw', name:'موظف خدمة عملاء (تجريبي)', title:'موظف خدمة العملاء', dept:'التسويق والعلاقات العامة', role:'cs', pass:'12345678', status:'active', grant:[], deny:[], phone:'', joined:today(-200)},
+        'KPTC-CS02': {id:'KPTC-CS02', email:'cs.lead@kptc.com.kw', name:'مشرف خدمة عملاء (تجريبي)', title:'مشرف خدمة العملاء', dept:'التسويق والعلاقات العامة', role:'cssv', pass:'12345678', status:'active', grant:[], deny:[], phone:'', joined:today(-600)},
         'KPTC-0001': {id:'KPTC-0001', email:'owner@kptc.com.kw', name:'مسؤول النظام', title:'مسؤول أنظمة المعلومات', dept:'تقنية المعلومات', role:'owner', pass:'12345678', status:'active', grant:[], deny:[], phone:'', joined:today(-2900)},
         'KPTC-1001': {id:'KPTC-1001', email:'sysadmin@kptc.com.kw', name:'مدير النظام', title:'مدير تقنية المعلومات', dept:'تقنية المعلومات', role:'admin', pass:'12345678', status:'active', grant:[], deny:[], phone:'', joined:today(-2600)}
       },
@@ -275,7 +279,7 @@ setTimeout(soft,800);setTimeout(soft,2000)})();
         {id:'tenders', name:'المناقصات', pages:['tenders'], perms:['site.tenders'], dept:'الشؤون المالية'},
         {id:'hr', name:'الوظائف والبوابة الداخلية', pages:['careers','portal'], perms:['site.jobs','benefits.manage','benefits.claims','occasions.post','occasions.moderate','portal.admin'], dept:'الموارد البشرية'},
         {id:'estate', name:'الأصول العقارية', pages:['reclient'], perms:['ops.bookings'], dept:'المرافق والصيانة'},
-        {id:'care', name:'خدمة العملاء والمفقودات', pages:['lost','assistant','account'], perms:['ops.bookings','ops.wallets'], dept:'التسويق والعلاقات العامة'}
+        {id:'care', name:'خدمة العملاء والمفقودات', pages:['lost','assistant','account'], perms:['ops.bookings','ops.wallets','ops.compensate'], dept:'التسويق والعلاقات العامة'}
       ].map(function(x){ x.owner = ''; x.team = []; x.status = 'لم يُسلَّم'; x.note = ''; return x; }),
       org: seedOrg(),      // {units:[{id,p,n,lv,who,uid,ph,t,dk,sid,ref,ex,d}], board:[{id,n,t,uid,ph}]} — drives the org chart, the board page and the department lists
       deptInfo: {},        // contact details a department publishes in the staff directory: {dept:{p:phone, e:email}}
@@ -337,6 +341,9 @@ setTimeout(soft,800);setTimeout(soft,2000)})();
       applications: [
         {id:'AP-9001', job:'J-102', name:'خالد المطيري', phone:'66012345', email:'k.m@example.com', exp:'4', note:'خبرة في مراكز الاتصال', d:today(-2), status:'قيد المراجعة'}
       ],
+      /* compensation to passengers: every case has a reason, a reference and a limit; the figures are illustrative until the management decides them */
+      comp: [],
+      compPolicy: {self:5, max:50, daily:20, demo:true},
       log: []
     };
   }
@@ -356,6 +363,13 @@ setTimeout(soft,800);setTimeout(soft,2000)})();
         var SS = mem.site = mem.site || {}, HH = SS.home || {}; SS.hidden = SS.hidden || {}; SS.hiddenLabels = SS.hiddenLabels || {};
         (mem.roles || []).forEach(function(r){ if (r.id === 'admin' && r.perms.indexOf('*') < 0 && r.perms.indexOf('org.manage') < 0) r.perms.push('org.manage'); });
         Object.keys(HM).forEach(function(k){ if (HH[k] === false){ var L = SS.hidden.home = SS.hidden.home || []; if (L.indexOf(HM[k][0]) < 0){ L.push(HM[k][0]); (SS.hiddenLabels.home = SS.hiddenLabels.home || {})[HM[k][0]] = {l:HM[k][1], i:0}; } HH[k] = true; } });
+      } } catch(x){}
+    try { if (!mem.mig8){ mem.mig8 = 1;   /* compensation: two customer-service roles, two permissions, demo staff */
+        var R8 = mem.roles = mem.roles || [], S8 = seed();
+        ['cs','cssv'].forEach(function(rid){ if (!R8.some(function(r){ return r.id === rid; })) R8.splice(Math.max(0, R8.length - 2), 0, S8.roles.filter(function(r){ return r.id === rid; })[0]); });
+        R8.forEach(function(r){ if (r.id === 'admin' && r.perms.indexOf('*') < 0){ ['ops.compensate','ops.compensate.approve'].forEach(function(p){ if (r.perms.indexOf(p) < 0) r.perms.push(p); }); } if (r.id === 'fin' && r.perms.indexOf('ops.compensate.approve') < 0) r.perms.push('ops.compensate.approve'); });
+        mem.staff = mem.staff || {}; ['KPTC-CS01','KPTC-CS02'].forEach(function(k){ if (!mem.staff[k]) mem.staff[k] = S8.staff[k]; });
+        ((mem.sections || []).forEach(function(sc){ if (sc.id === 'care' && sc.perms && sc.perms.indexOf('ops.compensate') < 0) sc.perms.push('ops.compensate'); }));
       } } catch(x){}
     try { if (!mem.mig5){ mem.mig5 = 1; (mem.roles || []).forEach(function(r){ if ((r.id === 'admin' || r.id === 'content') && r.perms.indexOf('*') < 0 && r.perms.indexOf('site.marketing') < 0) r.perms.push('site.marketing'); }); } } catch(x){}
     try { if (!mem.mig3){ mem.mig3 = 1; var add = {sup:['approve.forms'], hr:['approve.hr'], fin:['approve.fin']}; (mem.roles || []).forEach(function(r){ (add[r.id] || []).forEach(function(p){ if (r.perms.indexOf(p) < 0) r.perms.push(p); }); }); if (mem.library && mem.library.length <= 4) mem.library = s.library; } } catch(x){}
@@ -403,6 +417,51 @@ setTimeout(soft,800);setTimeout(soft,2000)})();
       w.balance = Math.round((w.balance + amount)*1000)/1000;
       var tx = {id:id('TX'), d:today(), t:type, a:amount, note:note||'', by:by||'العميل'}; w.tx.unshift(tx);
       log((by||'العميل') + ': ' + type + ' ' + money(Math.abs(amount)) + ' — ' + (load().users[uid]||{}).name); save(); return {tx:tx, balance:w.balance};
+    },
+
+    /* compensation to passengers (wallet credit only, never cash): reason + reference + limits + approval + audit */
+    COMP_REASONS: ['تأخر الحافلة عن الجدول','إلغاء رحلة أو خط','خصم أو تحصيل خاطئ','عطل أثناء الرحلة','سوء معاملة أو سلوك','فقدان أو تلف أغراض','أخرى (يُشرح في الملاحظة)'],
+    compPolicy: function(){ var d = load(); if (!d.compPolicy) d.compPolicy = {self:5, max:50, daily:20, demo:true}; return d.compPolicy; },
+    compList: function(){ var d = load(); return d.comp || (d.comp = []); },
+    compDayTotal: function(staffId, day){ return K.compList().filter(function(c){ return c.by === staffId && c.d === day && c.status !== 'مرفوض'; }).reduce(function(a, c){ return a + c.amount; }, 0); },
+    /* flags a supervisor should look at: the same passenger again within 30 days, or an employee near the daily cap */
+    compFlags: function(c){
+      var f = [], P = K.compPolicy(), lim = new Date(c.d + 'T00:00:00'); lim.setDate(lim.getDate() - 30);
+      var rep = K.compList().filter(function(x){ return x.id !== c.id && x.uid === c.uid && x.status !== 'مرفوض' && x.d <= c.d && new Date(x.d + 'T00:00:00') >= lim; }).length;
+      if (rep) f.push('تعويض سابق لنفس الراكب خلال 30 يوماً (' + rep + ')');
+      if (K.compDayTotal(c.by, c.d) >= P.daily * 0.8) f.push('إجمالي الموظف اليوم قريب من السقف اليومي');
+      return f;
+    },
+    compensate: function(uid, amount, reason, ref, note){
+      var u = K.staffUser(), d = load(), P = K.compPolicy();
+      if (!u || !K.can('ops.compensate', u)) return {error:'ليست لديك صلاحية منح التعويض.'};
+      if (!d.users[uid]) return {error:'اختر الراكب.'};
+      amount = Math.round(Number(amount)*1000)/1000; if (!(amount > 0)) return {error:'أدخل مبلغاً صحيحاً.'};
+      if (K.COMP_REASONS.indexOf(reason) < 0) return {error:'اختر سبب التعويض.'};
+      ref = String(ref || '').trim(); if (ref.length < 3) return {error:'اكتب رقم البلاغ أو الحجز المرتبط بالحالة.'};
+      note = String(note || '').trim(); if (/^أخرى/.test(reason) && note.length < 5) return {error:'اشرح السبب في الملاحظة.'};
+      if (amount > P.max) return {error:'المبلغ يتجاوز الحد الأقصى للحالة الواحدة (' + money(P.max) + ').'};
+      var today_ = today(), day = K.compDayTotal(u.id, today_);
+      if (day + amount > P.daily) return {error:'يتجاوز سقفك اليومي (' + money(P.daily) + '). المتبقي ' + money(Math.max(0, P.daily - day)) + '.'};
+      var canApprove = K.can('ops.compensate.approve', u), auto = amount <= P.self || canApprove;
+      var c = {id:id('CMP'), uid:uid, amount:amount, reason:reason, ref:ref, note:note, by:u.id, byName:u.name, d:today_, at:new Date().toISOString(), status:auto ? 'معتمد' : 'بانتظار الاعتماد'};
+      if (auto){
+        var r = K.walletTx(uid, amount, 'تعويض', reason + ' — ' + ref, u.name); if (r.error) return r;
+        r.tx.comp = c.id; c.tx = r.tx.id; c.approver = canApprove && amount > P.self ? u.id : ''; c.approverName = canApprove && amount > P.self ? u.name : '';
+      }
+      K.compList().unshift(c);
+      log('تعويض ' + c.id + ': ' + money(amount) + ' — ' + d.users[uid].name + ' — ' + reason + ' — ' + c.status + ' (' + u.name + ')', 'ops'); save(); return {comp:c};
+    },
+    compDecide: function(cid, ok, why){
+      var u = K.staffUser(), d = load(); if (!u || !K.can('ops.compensate.approve', u)) return {error:'ليست لديك صلاحية الاعتماد.'};
+      var c = K.compList().filter(function(x){ return x.id === cid; })[0]; if (!c) return {error:'الحالة غير موجودة.'};
+      if (c.status !== 'بانتظار الاعتماد') return {error:'هذه الحالة تمت معالجتها.'};
+      if (c.by === u.id) return {error:'لا يجوز أن تعتمد تعويضاً طلبته بنفسك.'};
+      why = String(why || '').trim(); if (!ok && why.length < 3) return {error:'اكتب سبب الرفض.'};
+      if (ok){ var r = K.walletTx(c.uid, c.amount, 'تعويض', c.reason + ' — ' + c.ref, u.name); if (r.error) return r; r.tx.comp = c.id; c.tx = r.tx.id; c.status = 'معتمد'; }
+      else c.status = 'مرفوض';
+      c.approver = u.id; c.approverName = u.name; c.decided = today(); c.decision = why;
+      log((ok ? 'اعتماد' : 'رفض') + ' التعويض ' + c.id + ' (' + money(c.amount) + ') — ' + u.name, 'ops'); save(); return {comp:c};
     },
 
     /* bookings made on the service pages */
@@ -528,7 +587,7 @@ setTimeout(soft,800);setTimeout(soft,2000)})();
       ['الاعتمادات', [['approve.leave','اعتماد الإجازات'],['approve.supplies','اعتماد المستلزمات'],['approve.invoice','اعتماد صرف الفواتير'],['approve.forms','اعتماد نماذج موظفي الإدارة (المسؤول المباشر)'],['approve.hr','اعتماد الشؤون الإدارية والموارد البشرية'],['approve.fin','اعتماد الشؤون المالية والمراجعة'],['approve.exec','اعتماد الإدارة التنفيذية']]],
       ['المزايا والمناسبات', [['benefits.manage','إنشاء العروض وتخصيصها'],['benefits.claims','اعتماد طلبات الاستفادة'],['occasions.post','نشر مناسبة مباشرة'],['occasions.moderate','مراجعة المناسبات المقترحة'],['portal.admin','التعاميم والقرارات والتقويم ومركز المعلومات'],['it.support','الرد على بلاغات الدعم الفني']]],
       ['محتوى الموقع', [['site.pages','إظهار الصفحات وإخفاؤها وترتيبها'],['site.marketing','كاتب المحتوى والخبير التسويقي'],['org.manage','إدارة الهيكل التنظيمي ومجلس الإدارة'],['site.texts','تحرير نصوص الصفحات'],['site.elements','إخفاء عناصر الصفحات وحقولها'],['site.home','أقسام الصفحة الرئيسية والتنبيهات'],['site.news','الأخبار والمركز الإعلامي'],['site.tenders','المناقصات'],['site.jobs','الوظائف وطلبات التوظيف'],['site.sched','مواعيد الخطوط']]],
-      ['العمليات', [['ops.bookings','الحجوزات والطلبات'],['ops.wallets','محافظ العملاء'],['ops.winch','طلبات الونش والورشة'],['ops.pdi','طلبات فحص PDI']]],
+      ['العمليات', [['ops.bookings','الحجوزات والطلبات'],['ops.wallets','محافظ العملاء'],['ops.compensate','منح تعويض للراكب (ضمن السقف)'],['ops.compensate.approve','اعتماد التعويضات الأكبر من السقف'],['ops.winch','طلبات الونش والورشة'],['ops.pdi','طلبات فحص PDI']]],
       ['إدارة النظام', [['admin.staff','حسابات الموظفين'],['admin.roles','الأدوار والصلاحيات'],['admin.log','سجل النشاط'],['admin.backup','النسخ والاستعادة'],['admin.sections','تسليم الأقسام والإشراف عليها'],['admin.support','الرد على طلبات الدعم'],['admin.photos','تغيير صور الموظفين'],['admin.accounts','الحسابات: البحث والتحكم بحسابات الموظفين والعملاء'],['studio.access','دخول مركز التحكم']]]
     ],
     staffUser: function(){ var d = load(); return d.staffSession && d.staff[d.staffSession] || null; },
