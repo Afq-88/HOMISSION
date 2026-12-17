@@ -1599,6 +1599,20 @@ html[data-page].kp-app .wn-bar .wn-send{background:#FFC93C!important;color:#1413
 html[data-page].kp-app .wn-fine a{color:#FFC93C!important}
 html[data-page].kp-app .wn-st{border-radius:16px}
 html[data-page].kp-app .wn-wklink{border-radius:16px}
+
+/* phone: one-row order bar (price | details | send) so it covers less of the form */
+html.kp-app .wn-bar{padding:10px 12px!important;gap:6px}
+html.kp-app .wn-bar-top{grid-template-columns:1fr auto auto;gap:8px}
+html.kp-app .wn-tot small{font-size:11.5px;line-height:1.3}
+html.kp-app .wn-tot b{font-size:22px}
+html.kp-app .wn-peek{grid-column:auto;width:46px;min-height:46px;padding:0;font-size:0;border-radius:12px}
+html.kp-app .wn-peek .wn-ic{width:20px;height:20px}
+html.kp-app .wn-bar .wn-send{min-height:46px;padding:8px 14px!important;font-size:14.5px!important}
+html.kp-app .wn-det{max-height:42vh;overflow:auto}
+html.kp-app.ux2 .wn-main{padding-bottom:110px}
+html.kp-app .wn-bar .wn-send{white-space:nowrap}
+@media(max-width:340px){html.kp-app .wn-tot b{font-size:17px}html.kp-app .wn-tot small{font-size:10.5px}html.kp-app .wn-bar .wn-send{font-size:13px!important;padding:8px 10px!important}html.kp-app .wn-peek{width:40px}}
+@media(max-width:340px){html.kp-app .wn-bar-top{grid-template-columns:auto 1fr}html.kp-app .wn-tot{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:8px}html.kp-app .wn-tot small{font-size:11px}html.kp-app .wn-bar .wn-send{font-size:14px!important}}
 </style><!--/kptc:page-css-->
 <!--kptc:app-css--><style id="kptc-app">
 /* ══ PHONE APP MODE ═══════════════════════════════════════════════════════════════════════════════
@@ -2983,7 +2997,7 @@ html.kp-app .cv-chips{flex-direction:row;justify-content:flex-start}
       <!-- ORDER PANEL -->
       <aside class="wn-bar" id="wnBar" aria-label="ملخص الطلب">
         <div class="wn-bar-top">
-          <div class="wn-tot"><small>الإجمالي التقريبي</small><b id="sum-total">5.000 د.ك</b></div>
+          <div class="wn-tot"><small>يبدأ من (يتحدد بالمنطقة)</small><b id="sum-total">5.000 د.ك</b></div>
           <button class="btn-request wn-send" id="requestBtn" onclick="submitWinch()">أرسل طلب الونش</button>
           <button type="button" class="wn-peek" id="wnPeek" onclick="wnPeek()" aria-expanded="false" aria-controls="wnDet">التفاصيل<svg class="wn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m6 9 6 6 6-6"/></svg></button>
         </div>
@@ -3202,6 +3216,7 @@ function updateWinchOrder() {
   $w('sum-extra').textContent = probExtra ? probExtra + '.000 د.ك' : '—';
   $w('sum-total').textContent = total + '.000 د.ك';
   $w('etaMin').textContent = '—';
+  { const tl = document.querySelector('.wn-tot small'); if (tl) tl.textContent = (gpsOK || hasGov) ? 'الإجمالي التقريبي' : 'يبدأ من (يتحدد بالمنطقة)'; }
   wnDone();
 }
 
