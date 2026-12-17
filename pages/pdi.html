@@ -2158,6 +2158,45 @@ html.kp-app[data-page=subs] .kp-hero h1{font-size:20px!important}
 html.kp-app.kp-app[data-page=subs] .page-hero h1,html.kp-app.kp-app[data-page=subs] .kp-hero .hero-inner h1{font-size:19px!important;line-height:1.35!important;margin:0 0 6px!important}
 html.kp-app.kp-app[data-page=subs] .kp-hero{padding-block:12px 6px!important;min-height:0!important}
 html.kp-app[data-page=subs] .kxs-bar{padding-inline-start:64px}
+
+/* account: one-screen layout (design A) */
+html.kp-app[data-page=account] #vMe .top{display:flex!important;flex-direction:column;gap:12px;margin-bottom:12px}
+html.kp-app[data-page=account] #vMe .hello,html.kp-app[data-page=account] #vMe .mc-wrap{display:contents}
+html.kp-app[data-page=account] #vMe .hello{background:none}
+html.kp-app[data-page=account] #vMe .me-top{order:1;padding:0!important;background:none!important;border:0!important;display:flex;align-items:center;gap:12px}
+html.kp-app[data-page=account] #vMe .me-av{width:48px!important;height:48px!important;border-radius:16px!important}
+html.kp-app[data-page=account] #vMe .me-id h2{font-size:18px!important;margin:0}
+html.kp-app[data-page=account] #vMe #wCard{order:2;margin:0!important;max-width:none!important;padding:14px 16px!important;min-height:0!important}
+html.kp-app[data-page=account] #vMe #wCard .bal strong{font-size:30px!important}
+html.kp-app[data-page=account] #vMe .mc{order:3}
+html.kp-app[data-page=account] #vMe .mc-act{order:4;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+html.kp-app[data-page=account] #vMe .mc-act .btn{min-width:0;padding-inline:6px!important;font-size:12.5px!important;white-space:normal;line-height:1.25}
+html.kp-app[data-page=account] #vMe .mc-hint{display:none}
+html.kp-app[data-page=account] #vMe .me-act{order:5}
+html.kp-app[data-page=account] #vMe .kpis{order:6}
+html.kp-app[data-page=account] #vMe .kxa-more{order:7;background:#fff;border:1px solid #E2E1EC;border-radius:16px;padding:0 12px}
+html.kp-app[data-page=account] #vMe .kxa-more>summary{min-height:48px;display:flex;align-items:center;font-weight:700;font-size:14px;cursor:pointer}
+html.kp-app[data-page=account] #vMe .kxa-more[open]{padding-bottom:12px}
+.kxa-mini{display:none}
+html.kp-app[data-page=account] .kxa-mini{display:flex;position:sticky;top:0;z-index:20;align-items:center;justify-content:space-between;gap:10px;background:#2E2C78;color:#fff;border-radius:0 0 16px 16px;padding:8px 14px;margin:0 -4px 0;transform:translateY(-120%);height:0;overflow:hidden;opacity:0;transition:transform .25s,opacity .25s}
+html.kp-app[data-page=account] .kxa-mini.on{transform:none;height:auto;opacity:1;margin-bottom:10px}
+.kxa-mini small{display:block;color:#B7B5D6;font-size:11px}.kxa-mini b{font-size:20px;color:#FFC93C;font-variant-numeric:tabular-nums}
+.kxa-top{border:0;border-radius:12px;background:#FFC93C;color:#14133A;font:700 14px var(--f-display,inherit);min-height:40px;padding:0 18px}
+.kxa-pw{display:flex;align-items:center;position:relative}
+.kxa-pw input{flex:1;min-width:0;padding-inline-end:64px!important}
+.kxa-eye{position:absolute;inset-inline-end:8px;border:0;background:none;color:#2E2C78;font:700 13px var(--f-display,inherit);min-height:40px;padding:0 8px}
+html.kp-app[data-page=account] .kp-hero{padding-block:12px 8px!important;min-height:0!important}
+html.kp-app[data-page=account] .kp-hero :is(.hero-tag,p){display:none!important}
+html.kp-app.kp-app[data-page=account] .kp-hero h1{font-size:19px!important;line-height:1.35!important;margin:0!important}
+@media(prefers-reduced-motion:reduce){.kxa-mini{transition:none}}
+html.kp-app[data-page=account] #vMe .hello::before,html.kp-app[data-page=account] #vMe .hello::after{display:none!important;content:none!important}
+html.kp-app[data-page=account] #vMe .me-top{margin-top:0!important;align-items:center!important}
+html.kp-app[data-page=account] #vMe .me-id{margin-top:0!important}
+html.kp-app[data-page=account] #vMe .me-av .kp-av{font-size:20px!important}
+html.kp-app[data-page=account] #vMe .me-av .cam{width:22px;height:22px;bottom:-4px}
+html.kp-app[data-page=account] #vMe .me-av::after{width:11px;height:11px;border-width:2px}
+html.kp-app.kp-app[data-page=account] #vMe .me-top{flex-direction:row!important;text-align:start!important;justify-content:flex-start!important}
+html.kp-app.kp-app[data-page=account] #vMe .me-id{justify-items:start!important;text-align:start!important}
 </style><!--/kptc:app-css-->
 </head>
 <body>

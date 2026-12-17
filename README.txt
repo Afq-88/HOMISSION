@@ -456,3 +456,4 @@ v113: صفحة الخطوط على الهاتف (التصميم ج، القائ�
 v114: routes - fixed the K-Bus explorer chips overlap, 3D labels collision (priority + nudge + hide), search box spacing, list no longer shows through the map overlay
 v115: routes map - demo-labelled simulated buses on the corridors + demo departures panel on station tap (toggle, always badged); re-applied explorer-chip fix in src/pages/routes.css (v114 build had overwritten it)
 v116: subs (تذاكري) phone quick-buy: one price card + segmented plan + sticky pay bar (existing plans folded, nothing removed), compact hero/tabs, example-data label, placeholder passenger name
+v117: account (حسابي) phone one-screen layout: compact greeting, wallet first, card + actions, details folded, sticky balance bar, show/hide password
