@@ -2412,6 +2412,54 @@ html.kp-app.ux1[data-page=home] .hero .wrap,html.kp-app.ux1[data-page=home] .her
 @media(max-height:480px) and (orientation:landscape){html.kp-app.ux1[data-page=home] .hero[data-street]{--sceneH:150px;--suny:58px}.kx-sk{max-height:62%}}
 html.kp-app.kp-app.ux1[data-page=home] .hero[data-street]{padding:0!important;margin:0!important;min-height:0!important}
 html.kp-app.kp-app.ux1[data-page=home] .hero[data-street] .lead{display:block!important}
+
+/* ===== routes: live list (design C) ===== */
+.kxr{display:none}
+html.kp-app[data-page=routes] .kxr{display:block}
+html.kp-app[data-page=routes] .page-hero,html.kp-app[data-page=routes] .main .sidebar{display:none!important}
+html.kp-app[data-page=routes] .main{padding:0!important;display:block!important}
+html.kp-app[data-page=routes] .map-panel{display:none!important}
+html.kp-app[data-page=routes] body.kxr-map .map-panel{display:block!important;position:fixed;inset:0;z-index:60;background:#F6F5FB;overflow:auto;padding:56px 0 24px!important}
+html.kp-app[data-page=routes] body.kxr-map #mapView{height:58vh!important;min-height:280px!important}
+.kxr-x{display:none}
+html.kp-app[data-page=routes] body.kxr-map .kxr-x{display:block;position:fixed;top:10px;inset-inline-start:12px;z-index:61;height:40px;padding:0 16px;border:0;border-radius:99px;background:#2E2C78;color:#fff;font:700 14px var(--f-body,inherit);box-shadow:0 8px 20px -8px rgba(20,19,58,.6)}
+.kxr{padding:0 0 24px;min-width:0}
+.kxr-h{position:sticky;top:0;z-index:5;background:var(--paper,#F6F5FB);padding:10px 16px 10px;display:grid;gap:10px}
+.kxr-c{margin:0;font-size:12.5px;color:#65648C}
+.kxr-s{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E2E1EC;border-radius:16px;padding:6px 8px 6px 14px;min-width:0}
+.kxr-s>svg{flex:none;color:#2E2C78}
+.kxr-s input{flex:1;min-width:0;border:0;outline:0;background:none;font:500 16px var(--f-body,inherit);color:#14133A;height:40px}
+.kxr-mb{flex:none;display:flex;align-items:center;gap:6px;height:40px;padding:0 14px;border:0;border-radius:12px;background:#ECEBF6;color:#2E2C78;font:700 13.5px var(--f-body,inherit)}
+.kxr-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}
+.kxr-chips::-webkit-scrollbar{display:none}
+.kxr-chip{flex:none;border:1px solid #E2E1EC;background:#fff;color:#14133A;border-radius:99px;padding:0 14px;height:38px;font:600 13.5px var(--f-body,inherit);white-space:nowrap;transition:background .2s,color .2s}
+.kxr-chip[aria-pressed=true]{background:#2E2C78;color:#fff;border-color:#2E2C78}
+.kxr-l{display:grid;gap:8px;padding:2px 16px 8px;min-width:0}
+.kxr-sec{display:flex;align-items:center;gap:8px;font:800 12.5px var(--f-display,inherit);color:#65648C;margin-top:8px}
+.kxr-sec::after{content:"";flex:1;height:1px;background:#E2E1EC}
+.kxr-r{background:#fff;border:1px solid #E2E1EC;border-radius:18px;overflow:hidden;animation:kxrin .35s both;min-width:0}
+@keyframes kxrin{from{opacity:0;translate:0 10px}}
+.kxr-hd{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:10px 6px 10px 12px;text-align:start;min-height:64px;color:#14133A}
+.kxr-n{flex:none;min-width:48px;text-align:center;background:#2E2C78;color:#fff;border-radius:11px;font:800 16px var(--f-display,inherit);padding:6px 8px;font-variant-numeric:tabular-nums}
+.kxr-t{flex:1;min-width:0}
+.kxr-t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kxr-t small{display:block;color:#65648C;font-size:12.5px}
+.kxr-f{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#B3B2D0;transition:scale .2s,color .2s}
+.kxr-f:active{scale:.8}
+.kxr-f[aria-pressed=true]{color:#FFC93C}.kxr-f[aria-pressed=true] svg{fill:#FFC93C}
+.kxr-ex{display:none;padding:0 14px 14px}
+.kxr-r[data-open=true] .kxr-ex{display:block;animation:kxrin .3s both}
+.kxr-ex p{margin:0 0 8px;font-size:14px;line-height:1.7;color:#14133A}
+.kxr-ex .kxr-sm{font-size:12.5px;color:#65648C}
+.kxr-a{display:flex;gap:8px;flex-wrap:wrap}
+.kxr-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border-radius:14px;border:1.5px solid #E2E1EC;background:#fff;color:#2E2C78;font:700 14px var(--f-body,inherit);text-decoration:none;flex:1 1 120px}
+.kxr-b.p{background:#2E2C78;color:#fff;border-color:#2E2C78}
+.kxr-e{text-align:center;padding:36px 12px;color:#65648C;display:grid;gap:4px}
+.kxr-e b{color:#14133A;font-size:16px}
+@media(min-width:560px){.kxr-h,.kxr-l{max-width:640px;margin-inline:auto;width:100%}}
+@media(prefers-reduced-motion:reduce){.kxr-r,.kxr-r[data-open=true] .kxr-ex{animation:none}}
+
+.kxr{padding-bottom:84px}
 </style><!--/kptc:app-css-->
 </head>
 <body>
@@ -2983,6 +3031,54 @@ window.onload = () => {
   ['quickSearch','swapLocations'].forEach(function(n){var o=window[n];window[n]=function(){var r=o.apply(this,arguments);sync();return r}});
   F.addEventListener('change',sync);T.addEventListener('change',sync);
   sync();
+})();
+</script>
+<script>
+/* phone: route list (design C) built from the same `routes` data; real fields only */
+(function(){
+  if(!document.documentElement.classList.contains('kp-app'))return;
+  function go(){
+    var R;try{R=routes}catch(e){return}
+    if(!R||!document.querySelector('.page-hero')||document.getElementById('kxr'))return;
+    var KEY='kptc.favroutes',fav={};try{fav=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+    function save(){try{localStorage.setItem(KEY,JSON.stringify(fav))}catch(e){}}
+    var term=function(r){return (r.from&&r.from[0])||''};
+    var TERMS=[];R.forEach(function(r){var t=term(r);if(t&&TERMS.indexOf(t)<0)TERMS.push(t)});
+    var st={chip:'الكل',q:'',open:null};
+    var IC={s:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+      m:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
+      st:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>',
+      ph:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>'};
+    var norm=function(s){return String(s).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).toLowerCase()};
+    var root=document.createElement('section');root.id='kxr';root.className='kxr';
+    root.innerHTML='<div class="kxr-h"><p class="kxr-c" id="kxc"></p><div class="kxr-s">'+IC.s+'<input id="kxq" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="رقم الخط أو المحطة" aria-label="بحث عن خط"><button type="button" class="kxr-mb" id="kxmap">'+IC.m+'<span>خريطة</span></button></div><div class="kxr-chips" id="kxch" role="group" aria-label="تصفية بحسب المحطة"></div></div><div class="kxr-l" id="kxl"></div>';
+    var ph=document.querySelector('.page-hero');ph.parentNode.insertBefore(root,ph);
+    var close=document.createElement('button');close.type='button';close.className='kxr-x';close.id='kxx';close.textContent='إغلاق الخريطة';
+    var mp=document.querySelector('.map-panel');if(mp)mp.insertBefore(close,mp.firstChild);
+    function chips(){document.getElementById('kxch').innerHTML=['الكل'].concat(TERMS).map(function(c){return '<button type="button" class="kxr-chip" aria-pressed="'+(c===st.chip)+'">'+c+'</button>'}).join('')}
+    function row(r,i){var o=st.open===r.num,f=!!fav[r.num],extra=(r.freq&&r.freq!=='—')?' · كل '+r.freq:'';
+      return '<div class="kxr-r" style="animation-delay:'+Math.min(i,12)*40+'ms" data-open="'+o+'"><button type="button" class="kxr-hd" data-n="'+r.num+'" aria-expanded="'+o+'"><span class="kxr-n">'+r.num+'</span><span class="kxr-t"><b>'+(r.name||('خط '+r.num))+'</b>'+(extra?'<small>'+extra.replace(' · ','')+'</small>':'')+'</span><span class="kxr-f" role="button" tabindex="0" data-f="'+r.num+'" aria-label="'+(f?'إزالة من المفضلة':'إضافة إلى المفضلة')+'" aria-pressed="'+f+'">'+IC.st+'</span></button><div class="kxr-ex"><p>الخط ينطلق من محطة <b>'+term(r)+'</b>. تفاصيل المحطات في خريطة الشبكة الرسمية.</p><p class="kxr-sm">مواعيد الحافلات الفعلية: الخط الساخن <span dir="ltr">1880001</span>. التذكرة 0.250 د.ك.</p><div class="kxr-a"><button type="button" class="kxr-b p" data-map="'+r.num+'">'+IC.m+'اعرضه على الخريطة</button><a class="kxr-b" href="tel:1880001">'+IC.ph+'اتصل</a></div></div></div>'}
+    function list(){var q=norm(st.q.trim());
+      var L=R.filter(function(r){return (st.chip==='الكل'||term(r)===st.chip)&&(!q||norm(r.num+' '+(r.name||'')+' '+term(r)).indexOf(q)>-1)});
+      document.getElementById('kxc').textContent=L.length+' من '+R.length+' مساراً · '+TERMS.length+' محطات رئيسية';
+      var fv=L.filter(function(r){return fav[r.num]}),ot=L.filter(function(r){return !fav[r.num]}),h='',i=0;
+      if(fv.length)h+='<div class="kxr-sec">خطوطي المفضلة</div>'+fv.map(function(r){return row(r,i++)}).join('');
+      if(ot.length){if(st.chip==='الكل'&&!q){TERMS.forEach(function(t){var g=ot.filter(function(r){return term(r)===t});if(g.length)h+='<div class="kxr-sec">محطة '+t+'</div>'+g.map(function(r){return row(r,i++)}).join('')})}else h+='<div class="kxr-sec">الخطوط</div>'+ot.map(function(r){return row(r,i++)}).join('')}
+      if(!L.length)h='<div class="kxr-e"><b>لا يوجد خط بهذا الاسم</b><span>جرّب رقم الخط أو اسم المحطة.</span></div>';
+      document.getElementById('kxl').innerHTML=h}
+    function openMap(n){if(n&&typeof selectRoute==='function'){try{selectRoute(n)}catch(e){}}document.body.classList.add('kxr-map');setTimeout(function(){window.dispatchEvent(new Event('resize'))},60);setTimeout(function(){window.dispatchEvent(new Event('resize'))},400)}
+    chips();list();
+    root.addEventListener('input',function(e){if(e.target.id==='kxq'){st.q=e.target.value;list()}});
+    root.addEventListener('click',function(e){
+      var c=e.target.closest('.kxr-chip');if(c){st.chip=c.textContent;chips();list();return}
+      if(e.target.closest('#kxmap')){openMap();return}
+      var m=e.target.closest('[data-map]');if(m){openMap(m.dataset.map);return}
+      var f=e.target.closest('[data-f]');if(f){var k=f.dataset.f;if(fav[k])delete fav[k];else fav[k]=1;save();list();return}
+      var h=e.target.closest('.kxr-hd');if(h){st.open=st.open===h.dataset.n?null:h.dataset.n;list();var o=document.querySelector('.kxr-r[data-open="true"]');if(o&&o.scrollIntoView)o.scrollIntoView({block:'nearest',behavior:'smooth'})}});
+    root.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-f]')){e.preventDefault();e.target.closest('[data-f]').click()}});
+    close.addEventListener('click',function(){document.body.classList.remove('kxr-map')});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
 </script>
 <!--kptc:core-js--><script id="kptc-core-js">
