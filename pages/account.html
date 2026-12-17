@@ -2311,6 +2311,27 @@ html.kp-app[data-page=account] #vMe .mc-act .btn:first-child{grid-column:1/-1}
 }
 @media(max-width:320px){html.kp-app[data-page=account] #vMe .mc-ring{display:none!important}html.kp-app[data-page=account] #vMe .mc-bot{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}}
 @media(max-width:360px){html.kp-app[data-page=account] #vMe .mc-bot>div:nth-child(2){display:block!important}}
+
+/* account v118b: no card flip/tilt on phone; calmer type spacing */
+html.kp-app[data-page=account] #mcFlip,html.kp-app[data-page=account] .mc-shine{display:none!important}
+html.kp-app[data-page=account] #vMe .mc,html.kp-app[data-page=account] #vMe .mc *{transition:none!important}
+html.kp-app[data-page=account] #vMe .mc{transform:none!important;animation:none!important}
+html.kp-app[data-page=account] #vMe .mc-act{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html.kp-app[data-page=account] #vMe .mc-act .btn:first-child{grid-column:auto}
+html.kp-app[data-page=account] #vMe .me-top{gap:14px!important}
+html.kp-app[data-page=account] #vMe .me-id{gap:4px!important;padding-inline-start:2px}
+html.kp-app[data-page=account] #vMe .me-id h2{letter-spacing:0!important;word-spacing:.12em;line-height:1.4!important}
+html.kp-app[data-page=account] #vMe .me-since{display:block;unicode-bidi:plaintext;letter-spacing:0;word-spacing:.15em;font-size:12.5px!important}
+html.kp-app[data-page=account] #vMe .num,html.kp-app[data-page=account] #vMe .mc-bot b,html.kp-app[data-page=account] #vMe .kpis b{letter-spacing:0!important;unicode-bidi:isolate}
+html.kp-app[data-page=account] #vMe .mc-mid{gap:16px!important}
+html.kp-app[data-page=account] #vMe .mc-mid h3{font-size:18px!important;word-spacing:.12em;letter-spacing:0!important;line-height:1.45}
+html.kp-app[data-page=account] #vMe .mc-mid p{letter-spacing:.06em!important;font-size:13px!important;margin-top:4px}
+html.kp-app[data-page=account] #vMe .mc-bot{gap:20px!important}
+html.kp-app[data-page=account] #vMe .mc-bot small{margin-bottom:3px;word-spacing:.12em}
+html.kp-app[data-page=account] #vMe .mc-bot b{white-space:nowrap}
+html.kp-app[data-page=account] #vMe .mc-ring{margin-inline-start:10px!important}
+html.kp-app[data-page=account] #vMe .mc-top{margin-bottom:6px}
+html.kp-app[data-page=account] #vMe .mc-logo{letter-spacing:.1em!important;gap:10px}
 </style><!--/kptc:app-css-->
 </head>
 <body>
@@ -2471,7 +2492,7 @@ html.kp-app[data-page=account] #vMe .mc-act .btn:first-child{grid-column:1/-1}
     wrap.addEventListener('pointermove', function(e){ if (e.pointerType === 'touch' || c.classList.contains('flip')) return; var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; c.classList.add('tilt'); c.style.setProperty('--ry', ((x - .5) * 14) + 'deg'); c.style.setProperty('--rx', ((.5 - y) * 11) + 'deg'); c.style.setProperty('--mx', (x * 100) + '%'); c.style.setProperty('--my', (y * 100) + '%'); });
     wrap.addEventListener('pointerleave', function(){ c.classList.remove('tilt'); c.style.setProperty('--ry', '0deg'); c.style.setProperty('--rx', '0deg'); c.style.setProperty('--mx', '50%'); c.style.setProperty('--my', '50%'); });
     window.addEventListener('deviceorientation', function(e){ if (e.gamma == null || c.classList.contains('flip')) return; c.classList.add('tilt'); c.style.setProperty('--ry', Math.max(-9, Math.min(9, e.gamma / 4)) + 'deg'); c.style.setProperty('--rx', Math.max(-7, Math.min(7, (e.beta - 45) / -6)) + 'deg'); c.style.setProperty('--mx', (50 + e.gamma) + '%'); });
-    function flip(){ if (c.getAttribute('data-t')) return; c.setAttribute('data-t', '1'); c.style.setProperty('--sx', '.02'); setTimeout(function(){ c.classList.toggle('flip'); c.style.setProperty('--sx', '1'); c.removeAttribute('data-t'); $('mcFlip').textContent = c.classList.contains('flip') ? 'أرني الوجه' : 'اقلب البطاقة'; }, 240); }
+    function flip(){ if (document.documentElement.classList.contains('kp-app')) return; if (c.getAttribute('data-t')) return; c.setAttribute('data-t', '1'); c.style.setProperty('--sx', '.02'); setTimeout(function(){ c.classList.toggle('flip'); c.style.setProperty('--sx', '1'); c.removeAttribute('data-t'); $('mcFlip').textContent = c.classList.contains('flip') ? 'أرني الوجه' : 'اقلب البطاقة'; }, 240); }
     $('mcFlip').onclick = flip; c.addEventListener('click', function(e){ if (e.target.closest('button')) return; flip(); });
     $('mcDl').onclick = function(){ if (!cardData) return; savePng(); };
     $('mcWl').onclick = function(){ if (!cardData) return; var d = cardData, go = function(){ KPWallet.open({kind: 'member', untilIso: d.untilIso, url: KPStaffID.memberUrl({id: d.u.id, name: d.u.name, plan: d.t.plan, tier: d.t.name, until: d.untilIso}, new URL('staffid.html', location.href).href.split('#')[0]), id: d.u.id, name: d.u.name, tier: d.t.k, tierName: d.t.name, plan: d.t.plan, no: d.no, until: d.until, photoUrl: d.u.photo || '', png: savePng}); }; function ld(src, ok){ var sc = document.createElement('script'); sc.src = src; sc.onload = ok; document.head.appendChild(sc); } if (window.KPWallet && window.KPStaffID) go(); else ld('../assets/staffid.js', function(){ ld('../assets/wallet.js', go); }); };

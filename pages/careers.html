@@ -2218,6 +2218,27 @@ html.kp-app[data-page=account] #vMe .mc-act .btn:first-child{grid-column:1/-1}
 }
 @media(max-width:320px){html.kp-app[data-page=account] #vMe .mc-ring{display:none!important}html.kp-app[data-page=account] #vMe .mc-bot{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}}
 @media(max-width:360px){html.kp-app[data-page=account] #vMe .mc-bot>div:nth-child(2){display:block!important}}
+
+/* account v118b: no card flip/tilt on phone; calmer type spacing */
+html.kp-app[data-page=account] #mcFlip,html.kp-app[data-page=account] .mc-shine{display:none!important}
+html.kp-app[data-page=account] #vMe .mc,html.kp-app[data-page=account] #vMe .mc *{transition:none!important}
+html.kp-app[data-page=account] #vMe .mc{transform:none!important;animation:none!important}
+html.kp-app[data-page=account] #vMe .mc-act{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html.kp-app[data-page=account] #vMe .mc-act .btn:first-child{grid-column:auto}
+html.kp-app[data-page=account] #vMe .me-top{gap:14px!important}
+html.kp-app[data-page=account] #vMe .me-id{gap:4px!important;padding-inline-start:2px}
+html.kp-app[data-page=account] #vMe .me-id h2{letter-spacing:0!important;word-spacing:.12em;line-height:1.4!important}
+html.kp-app[data-page=account] #vMe .me-since{display:block;unicode-bidi:plaintext;letter-spacing:0;word-spacing:.15em;font-size:12.5px!important}
+html.kp-app[data-page=account] #vMe .num,html.kp-app[data-page=account] #vMe .mc-bot b,html.kp-app[data-page=account] #vMe .kpis b{letter-spacing:0!important;unicode-bidi:isolate}
+html.kp-app[data-page=account] #vMe .mc-mid{gap:16px!important}
+html.kp-app[data-page=account] #vMe .mc-mid h3{font-size:18px!important;word-spacing:.12em;letter-spacing:0!important;line-height:1.45}
+html.kp-app[data-page=account] #vMe .mc-mid p{letter-spacing:.06em!important;font-size:13px!important;margin-top:4px}
+html.kp-app[data-page=account] #vMe .mc-bot{gap:20px!important}
+html.kp-app[data-page=account] #vMe .mc-bot small{margin-bottom:3px;word-spacing:.12em}
+html.kp-app[data-page=account] #vMe .mc-bot b{white-space:nowrap}
+html.kp-app[data-page=account] #vMe .mc-ring{margin-inline-start:10px!important}
+html.kp-app[data-page=account] #vMe .mc-top{margin-bottom:6px}
+html.kp-app[data-page=account] #vMe .mc-logo{letter-spacing:.1em!important;gap:10px}
 </style><!--/kptc:app-css-->
 </head>
 <body>
