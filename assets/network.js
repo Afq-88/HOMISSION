@@ -42,6 +42,10 @@
   function chips(h){ return linesOf(h).map(function(r){ return '<button type="button" class="nw-chip" data-line="' + r.num + '" style="--c:' + col(r.num) + '">' + r.num + '</button>'; }).join(''); }
 
   var state = {hub:null, to:null, line:null}, view = 'map', listeners = [];
+  var demoBus = null, demoOn = true, setDemo = function(){}, tick = 0;
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function mmss(x){ x = Math.max(0, Math.round(x)); return Math.floor(x / 60) + ':' + ('0' + x % 60).slice(-2); }
+  function demoSecs(num, h){ var k = 0, q = num + h; for (var i = 0; i < q.length; i++) k = (k * 31 + q.charCodeAt(i)) % 997; var base = 90 + k % 330; return (base - tick % base + base) % base + 15; }
   function emit(){ listeners.forEach(function(f){ try { f(); } catch(e){ console.error(e); } }); }
 
   /* ---------- 1. the map ---------- */
@@ -71,6 +75,27 @@
       marks[h] = L.marker(ll(h), {icon:L.divIcon({className:'', iconSize:[0,0], html:'<div class="nw-pin' + (d[5] ? ' main' : '') + '" data-hub="' + h + '"><i></i><b>' + d[0] + (n ? '<em>' + n + '</em>' : '') + '</b></div>'}), zIndexOffset:d[5] ? 500 : 0, keyboard:false}).addTo(net);
       marks[h].on('click', function(){ pick(h); });
     });
+    /* demo layer: simulated buses on the corridors (no live GPS exists; always labelled as a demo) */
+    var busL = L.layerGroup().addTo(map), buses = [];
+    EDGE.forEach(function(e, i){
+      var ls = linesOf(e[0]).concat(linesOf(e[1])); if (!ls.length) return;
+      var n = ls[i % ls.length].num, b = {a:e[0], b:e[1], pts:bend(e[0], e[1]), n:n, t:(i * .137) % 1, v:.00022 + ((i * 7) % 5) * .00005, dir:i % 2 ? -1 : 1};
+      b.m = L.marker(b.pts[0], {icon:L.divIcon({className:'', iconSize:[0,0], html:'<div class="nw-bus" style="--c:' + col(n) + '"><b>' + n + '</b></div>'}), zIndexOffset:600}).addTo(busL);
+      b.m.on('click', function(ev){ if (ev.originalEvent) L.DomEvent.stopPropagation(ev); demoBus = b; state.hub = state.to = state.line = null; emit(); });
+      buses.push(b);
+    });
+    function at(b){ var f = b.t * (b.pts.length - 1), i = Math.min(b.pts.length - 2, Math.floor(f)), u = f - i, A = b.pts[i], B = b.pts[i + 1]; return [A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u]; }
+    buses.forEach(function(b){ b.m.setLatLng(at(b)); });
+    var lastT = 0;
+    function frame(ts){
+      requestAnimationFrame(frame);
+      if (!demoOn || still || view !== 'map' || document.hidden || !m.offsetParent) { lastT = ts; return; }
+      var dt = Math.min(100, ts - lastT); lastT = ts;
+      buses.forEach(function(b){ b.t += b.v * b.dir * dt / 16; if (b.t >= 1){ b.t = 1; b.dir = -1; } else if (b.t <= 0){ b.t = 0; b.dir = 1; } b.m.setLatLng(at(b)); });
+    }
+    requestAnimationFrame(frame);
+    setDemo = function(on){ demoOn = on; if (on) busL.addTo(map); else { map.removeLayer(busL); demoBus = null; } };
+    window.__kpBusNext = function(){ if (!demoBus) return null; var b = demoBus, to = b.dir > 0 ? b.b : b.a, left = b.dir > 0 ? 1 - b.t : b.t; return {n:b.n, to:to, s:left / b.v * 16 / 1000}; };
     function paint(){
       sel.clearLayers();
       document.querySelectorAll('.nw-pin').forEach(function(p){ var h = p.getAttribute('data-hub'); p.classList.toggle('on', h === state.hub || h === state.to); p.style.setProperty('--c', state.line && h === state.hub ? col(state.line) : '#FFC93C'); });
@@ -103,8 +128,10 @@
   var lg = document.getElementById('mapOverlay');
   if (lg){ var items = lg.querySelectorAll('.legend-item'), txt = ['<i class="nw-k k1"></i> محطة رئيسية', '<i class="nw-k k2"></i> محطة فرعية', '<i class="nw-k k3"></i> ممر الشبكة', '<i class="nw-k k4"></i> رحلتك المختارة']; items.forEach(function(it, i){ if (txt[i]) it.innerHTML = txt[i]; }); }
 
+  function deps(h){ var l = linesOf(h).slice(0, 4); if (!l.length || !demoOn) return ''; return '<div class="nw-deps"><small>المغادرات القادمة · مواعيد توضيحية</small>' + l.map(function(r){ var sec = demoSecs(r.num, h); return '<div><span class="nw-chip on" style="--c:' + col(r.num) + '">' + r.num + '</span><em class="nw-dep' + (sec < 90 ? ' soon' : '') + '" data-cd="' + sec + '">' + mmss(sec) + '</em></div>'; }).join('') + '</div>'; }
   function card(){
     var h = state.hub, t = state.to, s = '';
+    if (!h && demoBus && demoOn){ var nx = window.__kpBusNext(); hud.innerHTML = '<div class="nw-card"><div class="nw-trip"><b>خط ' + demoBus.n + '</b><span class="nw-n">حافلة محاكاة</span></div><div class="nw-bp">متجهة إلى ' + HUB[nx.to][0] + ' · وصول تقديري بعد ' + Math.max(1, Math.round(nx.s / 60)) + ' د</div><div class="nw-dm">موقع وهمي لأغراض العرض. لا يوجد تتبع مباشر للحافلات حالياً.</div><div class="nw-act"><button type="button" data-do="clear">إغلاق</button></div></div>'; return; }
     if (!h){ hud.innerHTML = '<div class="nw-card nw-hint"><b>اضغط أي محطة</b><span>لتشاهد خطوطها، ثم محطة ثانية لترسم رحلتك</span></div>'; return; }
     if (h && t){
       var p = path(h, t), via = p.slice(1, -1).map(function(x){ return HUB[x][0]; });
@@ -115,12 +142,16 @@
     } else {
       var n = linesOf(h).length;
       s = '<div class="nw-card"><div class="nw-trip"><b>محطة ' + HUB[h][0] + '</b><span class="nw-n">' + (n ? n + (n > 10 ? ' خطاً' : n > 2 ? ' خطوط' : n === 2 ? ' خطان' : ' خط') : 'محطة عبور') + '</span></div>' +
-        (n ? '<div class="nw-row">' + chips(h) + '</div>' : '') + '<p>اختر محطة ثانية لترسم رحلتك على الشبكة.</p><div class="nw-act"><button type="button" data-do="clear">مسح</button></div></div>';
+        (n ? '<div class="nw-row">' + chips(h) + '</div>' : '') + '<p>اختر محطة ثانية لترسم رحلتك على الشبكة.</p>' + deps(h) + '<div class="nw-act"><button type="button" data-do="clear">مسح</button></div></div>';
     }
     hud.innerHTML = s;
+    if (h && !t) hud.querySelectorAll('.nw-dep[data-cd]').forEach(function(x){ x.textContent = mmss(+x.getAttribute('data-cd')); });
     if (state.line){ var c = hud.querySelector('[data-line="' + state.line + '"]'); if (c) c.classList.add('on'); }
   }
   listeners.push(card);
+  var dm = el('button', 'nw-demo', '<i></i><span>عرض توضيحي · حافلات محاكاة</span>'); dm.type = 'button'; dm.setAttribute('aria-pressed', 'true'); box.appendChild(dm);
+  dm.addEventListener('click', function(){ var on = dm.getAttribute('aria-pressed') !== 'true'; dm.setAttribute('aria-pressed', on); dm.querySelector('span').textContent = on ? 'عرض توضيحي · حافلات محاكاة' : 'الحافلات المحاكاة متوقفة'; setDemo(on); emit(); });
+  setInterval(function(){ if (view !== 'map') return; tick++; hud.querySelectorAll('.nw-dep[data-cd]').forEach(function(x){ var v = (+x.getAttribute('data-cd')) - 1; if (v < 5) v = 300; x.setAttribute('data-cd', v); x.textContent = mmss(v); x.classList.toggle('soon', v < 90); }); }, 1000);
   hud.addEventListener('click', function(e){
     var c = e.target.closest('[data-line]'); if (c){ try { selectRoute(c.getAttribute('data-line')); } catch(x){} return; }
     var d = e.target.closest('[data-do]'); if (!d) return; d = d.getAttribute('data-do');
@@ -134,6 +165,7 @@
     }
   });
   function pick(h){
+    demoBus = null;
     if (!state.hub || (state.hub && state.to)){ state.hub = h; state.to = null; state.line = null; }
     else if (h === state.hub){ state.hub = null; state.line = null; }
     else { state.to = h; state.line = null; }
