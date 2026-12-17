@@ -2781,6 +2781,28 @@ html.kp-app[data-page=home] .hero-side>details.kp-fold,html.kp-app[data-page=hom
 html.kp-app[data-page=home] .kp-fold>summary{font-size:15px!important;padding:0 16px!important}
 html.kp-app .ah-tile small{font-size:12.5px!important;line-height:1.5!important;font-weight:500!important;display:block}
 html.kp-app .ah-tile b{font-size:15px!important}
+/* ═══════════ VIP · phone (design C): ask first, then show the buses that fit ═══════════ */
+.kxv-q{display:none}.kxv-ic{display:none}
+html.kp-app[data-page=vip] .kxv-q{display:grid;gap:12px;background:#2E2C78;color:#fff;border-radius:20px;padding:16px;margin:0 0 14px}
+html.kp-app[data-page=vip] .kxv-qt{font-size:16px;font-weight:800}
+html.kp-app[data-page=vip] .kxv-pax{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.1);border-radius:14px;padding:6px 12px;font-weight:700}
+html.kp-app[data-page=vip] .kxv-pax div{display:flex;align-items:center;gap:12px}
+html.kp-app[data-page=vip] .kxv-pax output{min-width:30px;text-align:center;font-size:1.3rem;font-weight:800;font-variant-numeric:tabular-nums;color:#FFC93C}
+html.kp-app[data-page=vip] .kxv-b{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#2E2C78;font-size:1.4rem;font-weight:700;line-height:1;display:grid;place-items:center;padding:0}
+html.kp-app[data-page=vip] .kxv-hrs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+html.kp-app[data-page=vip] .kxv-hrs button{border:0;border-radius:12px;min-height:48px;background:rgba(255,255,255,.1);color:#fff;font-weight:700;font-size:13.5px;padding:0 4px}
+html.kp-app[data-page=vip] .kxv-hrs button[aria-pressed=true]{background:#FFC93C;color:#14133A}
+html.kp-app[data-page=vip] .kxv-q small{color:#C9C8E6;font-size:12px;line-height:1.6}
+html.kp-app[data-page=vip] #vbFilter,html.kp-app[data-page=vip] #tab-domestic .vb-sub{display:none!important}
+html.kp-app[data-page=vip] .kxv-ic{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#ECEBF6;color:#2E2C78;margin-inline-end:10px;vertical-align:middle}
+html.kp-app[data-page=vip] .kxv-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html.kp-app[data-page=vip] .vb-card .vb-ph{min-height:130px!important}
+html.kp-app[data-page=vip] #vbFleet .vb-spec li:nth-child(n+2),html.kp-app[data-page=vip] #vbFleet .vb-tar{display:none!important}
+html.kp-app[data-page=vip] #vbFleet .vb-bd{padding:14px!important;gap:8px!important}
+html.kp-app[data-page=vip] .kxv-none{background:#fff;border-radius:16px;padding:16px;font-weight:700;line-height:1.7;margin:0}
+html.kp-app[data-page=vip] #tab-domestic.kxv-s0 .vb-nav,html.kp-app[data-page=vip] #tab-domestic.kxv-s0 .vb-aside{display:none!important}
+html.kp-app[data-page=vip] .hero-sub,html.kp-app[data-page=vip] .vip-label{display:none!important}
+html.kp-app[data-page=vip] .vb-hero h1{font-size:clamp(24px,7vw,28px)!important;margin-bottom:10px!important}
 </style><!--/kptc:app-css-->
 </head>
 <body>
@@ -2799,6 +2821,8 @@ html.kp-app .ah-tile b{font-size:15px!important}
 <symbol id="vi-plane" viewBox="0 0 24 24"><path d="M2.5 13.5l19-8-5 14-4-6z"/></symbol>
 <symbol id="vi-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-5h4v5"/></symbol>
 <symbol id="vi-corp" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 8h2M13 8h2M9 12h2M13 12h2M10 21v-4h4v4"/></symbol>
+<symbol id="vi-van" viewBox="0 0 24 24"><path d="M2 16V8a2 2 0 0 1 2-2h9l5 5h2a2 2 0 0 1 2 2v3M2 16h3M9 16h6M19 16h3"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M13 6v5h5"/></symbol>
+<symbol id="vi-group" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.7.4 5 2.8 5 5.8"/></symbol>
 <symbol id="vi-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
 <symbol id="vi-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 00-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
 <symbol id="vi-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></symbol>
@@ -2839,7 +2863,7 @@ html.kp-app .ah-tile b{font-size:15px!important}
 <div class="main-content vb-main">
 
   <!-- ── DOMESTIC ── -->
-  <div class="tab-content active" id="tab-domestic">
+  <div class="tab-content active kxv-s0" id="tab-domestic">
     <div class="vb-stepper" id="vbs-domestic" aria-label="خطوات الحجز"></div>
     <div class="booking-layout">
       <div class="vb-col">
@@ -3258,14 +3282,20 @@ function renderFleet(){
   const pax = parseInt(latin(byId('d-pax') && byId('d-pax').value), 10) || 0;
   const best = pax <= 25 ? 'mini' : pax <= 40 ? 'mid' : 'large';
   const keep = {'0':null, '25':'mini', '40':'mid', '45':'large'}[fleetFilter];
-  byId('vbFleet').innerHTML = Object.keys(BUSES).filter(k => !keep || keep === k).map(k => {
+  const app = document.documentElement.classList.contains('kp-app');
+  const hi = {oneway:0, 'return':1, fullday:2}[(byId('d-triptype') || {}).value] || 0, hh = [8,12,24][hi];
+  const ICN = {mini:'van', mid:'group', large:'crown'};
+  if (app && typeof kxvSync === 'function') kxvSync(pax, hi);
+  const list = Object.keys(BUSES).filter(k => !keep || keep === k).filter(k => !app || !pax || pax <= BUSES[k].max);
+  if (app && !list.length) { byId('vbFleet').innerHTML = '<p class="kxv-none">أكبر حافلة تتسع لـ 45 راكباً. لأكثر من ذلك تواصل معنا على 1880001 لترتيب أكثر من حافلة.</p>'; return; }
+  byId('vbFleet').innerHTML = list.map(k => {
     const b = BUSES[k], p = RENT_RES[k];
     return '<article class="vb-card' + (k === selectedBusType ? ' sel' : '') + '" id="bt-' + k + '">' +
       '<div class="vb-ph" data-vimg="bus.' + k + '" role="img" aria-label="' + b.name + '">' + (k === best && pax ? '<span class="vb-tag">الأنسب لعدد ركابك</span>' : '') + '</div>' +
-      '<div class="vb-bd"><h3>' + b.name + '</h3>' +
+      '<div class="vb-bd"><h3><span class="kxv-ic" aria-hidden="true">' + ICON(ICN[k]) + '</span>' + b.name + '</h3>' +
       '<ul class="vb-spec"><li>' + ICON('check') + b.cap + '</li><li>' + ICON('check') + 'سائق بروتوكولي معتمد</li><li>' + ICON('check') + 'اختيار المقاعد من الخريطة</li></ul>' +
       '<div class="vb-tar"><span>8 ساعات <b>' + p[0] + '</b></span><span>12 ساعة <b>' + p[1] + '</b></span><span>24 ساعة <b>' + p[2] + '</b></span></div>' +
-      '<div class="vb-buy"><div class="vb-pr"><small>من</small><b>' + p[0] + ' د.ك</b><small>لـ 8 ساعات</small></div>' +
+      '<div class="vb-buy"><div class="vb-pr">' + (app ? '<b>' + p[hi] + ' د.ك</b><small>لـ ' + (hh === 8 ? '8 ساعات' : hh + ' ساعة') + '</small>' : '<small>من</small><b>' + p[0] + ' د.ك</b><small>لـ 8 ساعات</small>') + '</div>' +
       '<button type="button" class="vb-btn" onclick="chooseBus(\'' + k + '\')">' + (k === selectedBusType ? 'مختارة · أكمل الحجز' : 'احجز هذه الحافلة') + '</button></div></div></article>';
   }).join('');
   paintImgs();
@@ -3305,6 +3335,7 @@ function goStep(tab, i, quiet){
   const st = stepsOf(tab); STEP[tab] = Math.max(0, Math.min(st.length - 1, i));
   st.forEach((s, k) => s.classList.toggle('on', k === STEP[tab]));
   drawStepper(tab); drawNav(tab);
+  if (tab === 'domestic') { const dt = byId('tab-domestic'); if (dt) dt.classList.toggle('kxv-s0', STEP[tab] === 0); }
   if (tab === 'domestic' && st[STEP[tab]].getAttribute('data-label') === 'المقاعد') { buildVipSeats(selectedBusType); renderSeatPanel(); }
   if (tab === 'domestic' && STEP[tab] === 0) renderFleet();
   if (!quiet) { const t = byId('vbs-' + tab); if (t) window.scrollTo({top: Math.max(0, t.getBoundingClientRect().top + window.scrollY - 96), behavior:'smooth'}); }
@@ -3546,6 +3577,31 @@ function showToast(msg) {
   renderSums();
   paintImgs();
   try { window.KPTC && KPTC.onChange && KPTC.onChange(paintImgs); } catch(e){}
+})();
+</script>
+<script>
+/* phone (design C): ask for passengers and hours first, then show the buses that fit with their price */
+function kxvSync(pax, hi){
+  var v = document.getElementById('kxvPax'); if (v) v.textContent = pax || 0;
+  [].forEach.call(document.querySelectorAll('#kxvHrs button'), function(b){ b.setAttribute('aria-pressed', String(+b.getAttribute('data-i') === hi)); });
+}
+(function(){
+  var host = document.getElementById('vbFilter'); if (!host) return;
+  var q = document.createElement('div'); q.className = 'kxv-q';
+  q.innerHTML = '<b class="kxv-qt">كم عدد ركابك؟ وكم ساعة؟</b>'
+    + '<div class="kxv-pax"><span>الركاب</span><div><button type="button" class="kxv-b" data-p="5" aria-label="زيادة">+</button><output id="kxvPax" aria-live="polite">10</output><button type="button" class="kxv-b" data-p="-5" aria-label="إنقاص">−</button></div></div>'
+    + '<div class="kxv-hrs" id="kxvHrs"><button type="button" data-i="0" data-v="oneway">8 ساعات</button><button type="button" data-i="1" data-v="return">12 ساعة</button><button type="button" data-i="2" data-v="fullday">24 ساعة</button></div>'
+    + '<small>الأسعار للمناطق السكنية. أسعار المناطق الحدودية تظهر في ملخص الحجز.</small>';
+  host.parentNode.insertBefore(q, host);
+  q.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    var px = document.getElementById('d-pax'), tt = document.getElementById('d-triptype');
+    if (b.hasAttribute('data-p') && px) { px.value = Math.min(50, Math.max(5, (parseInt(px.value, 10) || 10) + (+b.getAttribute('data-p')))); }
+    if (b.hasAttribute('data-v') && tt) { tt.value = b.getAttribute('data-v'); }
+    if (typeof updateOrderPanel === 'function') updateOrderPanel();
+    renderFleet();
+  });
+  renderFleet();
 })();
 </script>
 <footer class="k2-foot"><div class="k2-w"><div class="k2-fg">
