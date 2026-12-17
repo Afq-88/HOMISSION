@@ -1614,3 +1614,22 @@ html.kp-app[data-page=tenant] .td-fold>.card{margin:0!important;border:0!importa
 html.kp-app[data-page=tenant] .td-fold .card-h .card-t{display:none}
 html.kp-app[data-page=tenant] .td-r{flex-wrap:wrap}
 html.kp-app[data-page=tenant] .td-r b{white-space:nowrap}
+
+/* v148 tenant: one spacing scale (16 gutter / 12 groups / 8 inside) */
+html.kp-app[data-page=tenant] section{padding-block:16px 8px!important}
+html.kp-app[data-page=tenant] .sh{margin:0 0 12px!important;padding:0 16px!important;display:grid;gap:4px}
+html.kp-app[data-page=tenant] .sh h2{margin:0!important;font-size:22px;line-height:1.3}
+html.kp-app[data-page=tenant] .sh p{margin:0!important;font-size:13.5px;line-height:1.6}
+html.kp-app[data-page=tenant] .sh .sh-label{margin:0!important}
+html.kp-app[data-page=tenant] section .wrap>:is(.card,.g2,.hero-card,.ct-card,.us-grid,.rq-wrap,form){margin-inline:16px!important;max-width:calc(100% - 32px)!important}
+html.kp-app[data-page=tenant] .g2>.card,html.kp-app[data-page=tenant] section .wrap>.card{margin-inline:0!important;border-radius:16px!important;margin-bottom:12px!important}
+html.kp-app[data-page=tenant] .g2{margin-inline:16px!important;gap:12px!important}
+html.kp-app[data-page=tenant] #overview .wrap>div:not(.td-due):not(.td-tasks):not(.td-h):not(.kpi-strip):not(.td-fold){margin-inline:16px;border-radius:16px;overflow:hidden}
+html.kp-app[data-page=tenant] .td-tasks .svc-ar,html.kp-app[data-page=tenant] .td-tasks .svc>:is(i,span.ar,.arr){display:none!important}
+html.kp-app[data-page=tenant] .card-h{padding:14px 16px!important;gap:8px}
+html.kp-app[data-page=tenant] .card-b{padding:16px!important}
+html.kp-app[data-page=tenant] .card-a{min-height:44px;border-radius:12px!important;padding:0 14px!important}
+html.kp-app[data-page=tenant] #notifications .wrap>*,html.kp-app[data-page=tenant] .kp-fold{margin-inline:16px}
+html.kp-app[data-page=tenant] .btn.bn{min-height:52px!important;border-radius:14px!important}
+html.kp-app[data-page=tenant] .pay-opt{border-radius:14px!important;min-height:60px}
+html.kp-app[data-page=tenant] .svc-arrow{display:none!important}
