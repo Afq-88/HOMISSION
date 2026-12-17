@@ -2505,6 +2505,43 @@ html.kp-app[data-page=routes] body.kxr-map .kxr-x{display:block;position:fixed;t
 
 /* routes: nothing from the list may show through the full-screen map */
 html.kp-app body.kxr-map .kxr{visibility:hidden}
+
+/* subs: phone quick-buy (design C) */
+html.kp-app[data-page=subs] .kp-hero{padding-block:14px 8px!important}
+html.kp-app[data-page=subs] .kp-hero .hero-tag,html.kp-app[data-page=subs] .kp-hero .hero-inner>p{display:none!important}
+html.kp-app[data-page=subs] .kp-hero h1{font-size:22px!important;line-height:1.3!important;margin:0 0 10px!important}
+html.kp-app[data-page=subs] .hero-tab{min-height:44px;padding:8px 6px!important;display:flex!important;align-items:center;justify-content:center;text-align:center;font-size:13px!important;line-height:1.2}
+.kxs{display:none}
+html.kp-app[data-page=subs] .kxs{display:grid;gap:12px;padding:14px 4px 92px}
+.kxs-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#fff;border:1px solid #E2E1EC;border-radius:16px;padding:4px}
+.kxs-b{border:0;border-radius:12px;background:none;min-height:44px;font:700 14px var(--f-display,inherit);color:#14133A;min-width:0}
+.kxs-b[aria-pressed=true]{background:#2E2C78;color:#fff}
+.kxs-card{background:#fff;border:2px solid #2E2C78;border-radius:22px;padding:20px 16px;text-align:center;display:grid;gap:8px;justify-items:center;min-width:0}
+.kxs-in{animation:kxsin .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes kxsin{from{opacity:.3;transform:scale(.96)}}
+.kxs-n{font-size:16px}
+.kxs-pr{font-size:54px;font-weight:800;line-height:1;color:#2E2C78;font-variant-numeric:tabular-nums}
+.kxs-pr small{font-size:16px;font-weight:700;color:#65648C}
+.kxs-card p{margin:0;font-size:13.5px;color:#65648C;line-height:1.7}
+.kxs-tag{background:#FFC93C;color:#14133A;border-radius:99px;padding:2px 12px;font-size:12px;font-weight:700}
+.kxs-hint{margin:0;font-size:12.5px;color:#65648C;line-height:1.7;text-align:center}
+.kxs-bar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid #E2E1EC;border-radius:18px;padding:10px 12px 10px 10px;box-shadow:0 10px 30px rgba(20,19,58,.18)}
+.kxs-bar b{font-variant-numeric:tabular-nums}
+.kxs-pay{border:0;border-radius:14px;background:#FFC93C;color:#14133A;font:700 15px var(--f-display,inherit);min-height:46px;padding:0 20px}
+.kxs-more{border:1px solid #E2E1EC;border-radius:16px;background:#fff;margin:0 4px 90px;padding:0 12px}
+.kxs-more>summary{min-height:48px;display:flex;align-items:center;font-weight:700;font-size:14px;cursor:pointer}
+html.kp-app[data-page=subs] .kxs-demo{background:#FFF3CF;border-radius:12px;padding:8px 12px;font-size:12.5px;margin:0 4px 10px}
+.kxs-demo{display:none}
+html.kp-app[data-page=subs] #page-ticket.active~*,html.kp-app[data-page=subs] #page-mytickets.active~*{}
+html.kp-app[data-page=subs]:has(#page-subs:not(.active)) .kxs-bar{display:none}
+@media(prefers-reduced-motion:reduce){.kxs-in{animation:none}}
+html.kp-app[data-page=subs] .kxs{padding-bottom:10px;margin-top:-26px}
+html.kp-app[data-page=subs] .kxs .kxs-pr small{font-size:16px!important;display:inline!important;font-weight:700!important;color:#65648C!important}
+html.kp-app[data-page=subs] .hero-tab .tab-badge{display:none!important}
+html.kp-app[data-page=subs] .kp-hero h1{font-size:20px!important}
+html.kp-app.kp-app[data-page=subs] .page-hero h1,html.kp-app.kp-app[data-page=subs] .kp-hero .hero-inner h1{font-size:19px!important;line-height:1.35!important;margin:0 0 6px!important}
+html.kp-app.kp-app[data-page=subs] .kp-hero{padding-block:12px 6px!important;min-height:0!important}
+html.kp-app[data-page=subs] .kxs-bar{padding-inline-start:64px}
 </style><!--/kptc:app-css-->
 </head>
 <body>
@@ -2819,7 +2856,7 @@ html.kp-app body.kxr-map .kxr{visibility:hidden}
           <div class="ticket-info-grid">
             <div class="ti-item">
               <small>اسم الراكب</small>
-              <strong>أحمد القطان</strong>
+              <strong>اسم الراكب (مثال)</strong>
             </div>
             <div class="ti-item">
               <small>رقم البطاقة</small>
@@ -2852,9 +2889,9 @@ html.kp-app body.kxr-map .kxr{visibility:hidden}
       <div class="ticket-actions">
         <div class="account-card">
           <div class="ac-top">
-            <div class="ac-avatar">أ</div>
+            <div class="ac-avatar">ر</div>
             <div>
-              <div class="ac-name">أحمد القطان</div>
+              <div class="ac-name">اسم الراكب (مثال)</div>
               <div class="ac-id">ID: KPTC-48219</div>
             </div>
           </div>
@@ -3281,7 +3318,49 @@ generateQR();
 <div><h4>خدمة العملاء</h4><ul><li><a href="KPTC_LostFound.html">المفقودات</a></li><li><a href="KPTC_AI_Assistant.html">كابتن K</a></li><li><a href="KPTC_Home.html#contact">الشكاوى</a></li><li><a href="KPTC_Home.html#contact">تواصل معنا</a></li></ul></div>
 <div><h4>الشركة</h4><ul><li><a href="KPTC_Home.html#about">عن KPTC</a></li><li><a href="KPTC_Advertising.html">أعلن معنا</a></li><li><a href="KPTC_RE_Client.html">مساحات للإيجار</a></li><li><a href="KPTC_Portal.html">بوابة الموظفين</a></li></ul></div>
 </div><div class="k2-fb"><span>© 2026 شركة النقل العام الكويتية. جميع الحقوق محفوظة.</span><span>kptc.com.kw</span></div></div></footer>
-<script>(function(){var M={"KPTC_Executive_Landing.html": "exec", "KPTC_Home.html": "home", "KPTC_Routes.html": "routes", "KPTC_Subscriptions.html": "subs", "KPTC_Umrah.html": "umrah", "KPTC_VIP.html": "vip", "KPTC_Winch.html": "winch", "KPTC_LostFound.html": "lost", "KPTC_Advertising.html": "ads", "KPTC_AI_Assistant.html": "assistant", "KPTC_Admin_Dashboard_v3.html": "dashboard", "KPTC_Admin_AI.html": "adminai", "KPTC_Portal.html": "portal", "KPTC_RealEstate.html": "realestate", "KPTC_RE_AI.html": "reai", "KPTC_RE_Client.html": "reclient", "KPTC_Client_Portal.html": "tenant", "KPTC_Website_Prototype.html": "home", "KPTC_Subscriptions_v2.html": "subs"};document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var raw=a.getAttribute('href');var h=raw.split('#')[0].split('/').pop();if(M[h]&&window.parent!==window){e.preventDefault();try{parent.postMessage({kptcNav:M[h]},'*')}catch(x){}}},true);})();</script><!--kptc:core-js--><script id="kptc-core-js">
+<script>(function(){var M={"KPTC_Executive_Landing.html": "exec", "KPTC_Home.html": "home", "KPTC_Routes.html": "routes", "KPTC_Subscriptions.html": "subs", "KPTC_Umrah.html": "umrah", "KPTC_VIP.html": "vip", "KPTC_Winch.html": "winch", "KPTC_LostFound.html": "lost", "KPTC_Advertising.html": "ads", "KPTC_AI_Assistant.html": "assistant", "KPTC_Admin_Dashboard_v3.html": "dashboard", "KPTC_Admin_AI.html": "adminai", "KPTC_Portal.html": "portal", "KPTC_RealEstate.html": "realestate", "KPTC_RE_AI.html": "reai", "KPTC_RE_Client.html": "reclient", "KPTC_Client_Portal.html": "tenant", "KPTC_Website_Prototype.html": "home", "KPTC_Subscriptions_v2.html": "subs"};document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var raw=a.getAttribute('href');var h=raw.split('#')[0].split('/').pop();if(M[h]&&window.parent!==window){e.preventDefault();try{parent.postMessage({kptcNav:M[h]},'*')}catch(x){}}},true);})();</script><script>
+/* phone quick-buy (design C): one card, one price, one pay button. Prices are the published ones only. */
+(function(){
+  var de=document.documentElement;
+  function ready(f){ if(document.readyState!=='loading') f(); else document.addEventListener('DOMContentLoaded',f); }
+  ready(function(){
+    var pg=document.getElementById('page-subs'); if(!pg||document.getElementById('kxs')) return;
+    var PL={t:{n:'تذكرة فردية',p:'0.250',u:'د.ك',d:'رحلة واحدة. تختار المسار والتاريخ في الخطوة التالية.',b:'اختر المسار'},
+            m:{n:'بطاقة التوفير 31 يوماً',p:'10',u:'د.ك',d:'رحلات بلا حدود على جميع الخطوط لمدة 31 يوماً.',b:'أضف وادفع',k:'basic',tag:'الأكثر اختياراً'},
+            q:{n:'بطاقة التوفير 91 يوماً',p:'25',u:'د.ك',d:'رحلات بلا حدود على جميع الخطوط لمدة 91 يوماً. نحو 0.27 د.ك في اليوم.',b:'أضف وادفع',k:'premium',tag:'الأوفر للمنتظمين'}};
+    var cur='m', box=document.createElement('section'); box.id='kxs'; box.className='kxs';
+    box.innerHTML='<div class="kxs-seg" role="group" aria-label="نوع الباقة"><button type="button" class="kxs-b" data-k="t">تذكرة</button><button type="button" class="kxs-b" data-k="m">31 يوماً</button><button type="button" class="kxs-b" data-k="q">91 يوماً</button></div>'+
+      '<div class="kxs-card" id="kxsCard"></div>'+
+      '<p class="kxs-hint">التذكرة الفردية 0.250 د.ك. بطاقة 31 يوماً أوفر إن ركبت أكثر من 40 رحلة في الشهر، وبطاقة 91 يوماً أوفر إن ركبت أكثر من 100 رحلة في 91 يوماً.</p>'+
+      '<div class="kxs-bar"><span>المجموع <b id="kxsTot">10</b> د.ك</span><button type="button" class="kxs-pay" id="kxsGo">أضف وادفع</button></div>';
+    var first=pg.firstElementChild; pg.insertBefore(box,first);
+    // keep every original plan card, folded under one summary
+    var det=document.createElement('details'); det.className='kxs-more'; det.innerHTML='<summary>كل الباقات وخصم الجهات والشركات</summary>';
+    var wrap=pg.firstElementChild.nextElementSibling; // original max-width wrapper
+    if(wrap && wrap.firstElementChild){ det.appendChild(wrap); pg.insertBefore(det,box.nextSibling); }
+    function draw(){
+      var x=PL[cur]; box.querySelectorAll('.kxs-b').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.k===cur); });
+      var c=document.getElementById('kxsCard'); c.className='kxs-card'; void c.offsetWidth; c.className='kxs-card kxs-in';
+      c.innerHTML='<b class="kxs-n">'+x.n+'</b><div class="kxs-pr">'+x.p+'<small> '+x.u+'</small></div><p>'+x.d+'</p>'+(x.tag?'<span class="kxs-tag">'+x.tag+'</span>':'');
+      document.getElementById('kxsTot').textContent=x.p; document.getElementById('kxsGo').textContent=x.b;
+    }
+    box.addEventListener('click',function(e){ var b=e.target.closest('.kxs-b'); if(b){ cur=b.dataset.k; draw(); } });
+    document.getElementById('kxsGo').addEventListener('click',function(){
+      var x=PL[cur];
+      if(cur==='t'){ var t=document.querySelectorAll('.hero-tab')[1]; try{ switchHeroTab('ticket',t); window.scrollTo(0,0); }catch(e){} return; }
+      try{ addToCart(x.k); }catch(e){}
+      setTimeout(function(){ try{ switchHeroTab('subs',document.querySelectorAll('.hero-tab')[0]); }catch(e){} try{ openModal(); }catch(e){} },700);
+    });
+    draw();
+    // example data on the ticket tab must read as an example
+    var my=document.getElementById('page-mytickets');
+    if(my && !my.querySelector('.kxs-demo')){ var d=document.createElement('div'); d.className='kxs-demo'; d.textContent='بيانات هذه التذكرة مثال توضيحي. تظهر تذكرتك الحقيقية هنا بعد تسجيل الدخول.'; my.insertBefore(d,my.firstChild); }
+    // tab labels: no emoji, no crowding badge
+    document.querySelectorAll('.hero-tab').forEach(function(t){ t.innerHTML=t.innerHTML.replace(/<span class="tab-badge">[^<]*<\/span>/,'').replace(/[\u{1F300}-\u{1FAFF}]\uFE0F?\s*/gu,''); });
+  });
+})();
+</script>
+<!--kptc:core-js--><script id="kptc-core-js">
 /* KPTC design-system runtime.
    1) Replaces emoji pictographs with one consistent line-icon set (presentation only:
       no ids, handlers or data are touched; form values/options are left as data).
