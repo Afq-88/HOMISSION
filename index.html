@@ -418,6 +418,15 @@ body.app.ux4 .cm-ask .cm-go{background:var(--sign);color:var(--ink)}
 body.app.ux4.sheet .cm-ask .cm-menu{background:var(--sign);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){body.app.ux4 .cm-chips button,body.app.ux4 .cm-ask button{transition:none}}
 @media(max-width:340px){.sg{grid-template-columns:repeat(2,1fr)}.tb button{font-size:10.5px}}
+/* design A: floating Captain K, folding/landscape sizes */
+.k-fab{display:none}
+body.app.ux1 .k-fab{display:flex;position:fixed;inset-inline-start:max(14px,env(safe-area-inset-left));bottom:calc(var(--tbh) + 12px);z-index:49;align-items:center;gap:8px;height:48px;padding:0 16px 0 14px;border:0;border-radius:999px;background:var(--indigo);color:#fff;font:700 13.5px var(--f-body);box-shadow:0 10px 24px -8px rgba(20,19,58,.6);cursor:pointer;transition:scale .15s,opacity .2s,translate .25s}
+body.app.ux1 .k-fab .i{width:20px;height:20px;color:var(--sign)}
+body.app.ux1 .k-fab:active{scale:.94}
+body.app.ux1.sheet .k-fab,body.app.ux1.nofab .k-fab,body.app.ux1:not(.tabroot) .k-fab{opacity:0;pointer-events:none;translate:0 12px}
+@media(max-width:430px){body.app.ux1 .k-fab span{display:none}body.app.ux1 .k-fab{width:48px;padding:0;justify-content:center}}@media(max-width:359px){.tb button{font-size:10.5px}.tb .ic{width:44px}}
+@media(max-height:480px) and (orientation:landscape){body.app{--abh:calc(44px + env(safe-area-inset-top));--tbh:calc(52px + env(safe-area-inset-bottom))}body.app .tb button{flex-direction:row;gap:6px;font-size:11px}body.app .tb .ic{width:30px;height:28px}body.app .tb .ic .i{width:20px;height:20px}body.app.ux1 .k-fab{height:40px;bottom:calc(var(--tbh) + 8px)}}
+
 @media(prefers-reduced-motion:reduce){body.app .viewer iframe.on,body.app .viewer.push iframe.on,body.app .viewer.back iframe.on{animation:none}.sh{transition-duration:.01ms!important}}
 </style>
 </head>
@@ -492,6 +501,7 @@ body.app.ux4.sheet .cm-ask .cm-menu{background:var(--sign);color:var(--ink)}
   <button class="ab-b" id="abK" aria-label="اسأل كابتن K"><svg class="i" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 0 1-12.3 7.6L3.5 21l1.4-4.6A8.5 8.5 0 1 1 20.5 12z"/></svg></button>
 </header>
 <nav class="tb" id="tb" aria-label="التنقل الرئيسي"></nav>
+<button type="button" class="k-fab" id="kFab" data-go="assistant" aria-label="اسأل كابتن K"><svg class="i" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 0 1-12.3 7.6L3.5 21l1.4-4.6A8.5 8.5 0 1 1 20.5 12z"/></svg><span>اسأل كابتن K</span></button>
 <div class="sh-scrim" id="shScrim"></div>
 <section class="sh" id="sh" role="dialog" aria-label="كل الخدمات"><div class="sh-grab" id="shGrab"><i></i></div><div style="padding:0 16px"><label class="sh-q"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20.5 20.5-4.8-4.8"/></svg><input id="shQ" type="search" placeholder="ابحث عن خدمة أو صفحة…" autocomplete="off" enterkeyhint="search" aria-label="بحث"></label></div><div class="sh-sc" id="shSc"></div></section>
 <div class="toast-a" id="toastA" role="status" aria-live="polite"></div>
@@ -673,7 +683,7 @@ var SERV = [['umrah', '#FFF1CF', '#8A5A00'], ['vip', '#E8E6FF', '#2E2C78'], ['wi
 var STAFF = [['portal', 'للموظفين'], ['siteadmin', 'للشاشات الأكبر'], ['realestate', 'إدارة التأجير'], ['tenant', 'للمستأجرين'], ['adminai', 'ذكاء اصطناعي'], ['exec', 'عرض الإدارة العليا']];
 var UXN = [['1', 'تطبيق الركّاب', 'شريط تبويبات سفلي واضح وبطاقات هادئة. الأسرع لإنجاز المهام.'], ['2', 'خريطة الشارع', 'مشهد المدينة بملء الشاشة، وشريط عائم صغير، ولوحة تنزلق فوق المشهد.'], ['3', 'منصة الخدمات', 'شبكة خدمات كبيرة وبحث في الأعلى، وزر كابتن K في المنتصف.'], ['4', 'شريط الأوامر', 'شريط واحد في الأسفل لكابتن K والبحث، وفوقه الخدمات الأكثر استخداماً.']];
 var TAB_IDS = ['home', 'routes', 'subs', 'account'];
-function detectApp(){ var q = location.search; if (/[?&]app=0/.test(q)) return false; if (/[?&]app=1/.test(q)) return true; return window.matchMedia('(max-width:700px)').matches; }
+function detectApp(){ var q = location.search; if (/[?&]app=0/.test(q)) return false; if (/[?&]app=1/.test(q)) return true; return window.matchMedia('(max-width:700px), (max-height:480px) and (max-width:960px) and (pointer:coarse)').matches; }
 function probeSafe(){ var d = document.createElement('div'); d.style.cssText = 'position:fixed;top:0;left:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);visibility:hidden;pointer-events:none'; document.body.appendChild(d); var c = getComputedStyle(d); SAT = parseFloat(c.paddingTop) || 0; SAB = parseFloat(c.paddingBottom) || 0; d.remove(); }
 function frameUrl(id){ return 'pages/' + id + '.html' + (APP ? '?app=1&ux=' + UX + '&sat=' + Math.round(SAT) + '&sab=' + Math.round(SAB) : ''); }
 var CHIPS = ['home', 'routes', 'subs', 'winch', 'umrah', 'vip', 'workshop', 'ads', 'lost'];
@@ -684,7 +694,7 @@ function setUX(n, quiet){
   n = +n; if (!(n >= 1 && n <= 4)) n = 1; var ch = n !== UX; UX = n;
   ['ux1', 'ux2', 'ux3', 'ux4'].forEach(function(c){ document.body.classList.remove(c); document.documentElement.classList.remove(c); });
   document.body.classList.add('ux' + UX); document.documentElement.classList.add('ux' + UX);
-  try { localStorage.setItem('kptc.uxv2', String(UX)); } catch(x){}
+  try { localStorage.setItem('kptc.uxv3', String(UX)); } catch(x){}
   renderTabs(); renderSheet();
   if (ch && APP){ Object.keys(frames).forEach(function(k){ frames[k].remove(); delete frames[k]; }); if (cur) show(cur); }
   if (ch && !quiet) appToast('تم اختيار شكل «' + UXN[UX - 1][1] + '»');
@@ -696,14 +706,14 @@ function renderTabs(){
     tb.innerHTML = '<div class="cm-chips" id="cmChips">' + cm + '</div><div class="cm-ask"><button type="button" class="cm-menu" data-tab="more" aria-label="كل الخدمات"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><button type="button" class="cm-in" data-go="assistant"><svg class="i" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 0 1-12.3 7.6L3.5 21l1.4-4.6A8.5 8.5 0 1 1 20.5 12z"/></svg><span>اسأل كابتن K</span></button><button type="button" class="cm-go" data-tab="find" aria-label="بحث في الخدمات"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20.5 20.5-4.8-4.8"/></svg></button></div>';
     markTabs(); return;
   }
-  var T = UX === 3 ? [['home', 'الرئيسية'], ['routes', 'الخطوط'], ['assistant', 'كابتن K'], ['subs', 'الاشتراكات'], ['more', 'المزيد']] : [['home', 'الرئيسية'], ['routes', 'الخطوط'], ['subs', 'الاشتراكات'], ['account', 'حسابي'], ['more', 'المزيد']];
+  var T = UX === 1 ? [['home', 'الرئيسية'], ['routes', 'الخطوط'], ['subs', 'تذاكري'], ['more', 'الخدمات'], ['account', 'حسابي']] : UX === 3 ? [['home', 'الرئيسية'], ['routes', 'الخطوط'], ['assistant', 'كابتن K'], ['subs', 'الاشتراكات'], ['more', 'المزيد']] : [['home', 'الرئيسية'], ['routes', 'الخطوط'], ['subs', 'الاشتراكات'], ['account', 'حسابي'], ['more', 'المزيد']];
   var MORE = '<svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>';
   tb.innerHTML = T.map(function(t){ var ic = t[0] === 'more' ? MORE : svg(t[0] === 'home' ? 'home' : t[0]); return '<button type="button" data-tab="' + t[0] + '"' + (t[0] === 'assistant' ? ' class="k"' : '') + ' aria-label="' + t[1] + '"><span class="ic">' + ic + '</span><span class="lb">' + t[1] + '</span></button>'; }).join('');
   markTabs();
 }
 function markTabs(){
   [].forEach.call(document.querySelectorAll('#tb .cm-chips [data-go]'), function(b){ var on = b.getAttribute('data-go') === cur; b.classList.toggle('on', on); if (on && b.scrollIntoView){ try { b.scrollIntoView({inline: 'center', block: 'nearest', behavior: 'smooth'}); } catch(x){} } });
-  [].forEach.call(document.querySelectorAll('#tb button'), function(b){ var t = b.getAttribute('data-tab'); b.classList.toggle('on', t === cur || (t === 'more' && sheetOn) || (t !== 'more' && !isTab(cur) && false)); });
+  [].forEach.call(document.querySelectorAll('#tb button'), function(b){ var t = b.getAttribute('data-tab'); b.classList.toggle('on', sheetOn ? t === 'more' : (t === cur || (UX === 1 && t === 'more' && !isTab(cur) && cur !== 'assistant'))); });
 }
 function renderSheet(){
   var sc = document.getElementById('shSc'); if (!sc) return;
@@ -730,11 +740,11 @@ function appToast(m){ var t = document.getElementById('toastA'); if (!t) return;
 function appBar(id){
   var root = !id || id === 'home';
   document.body.classList.toggle('root', root);
-  document.body.classList.toggle('tabroot', isTab(id));
+  document.body.classList.toggle('tabroot', isTab(id)); document.body.classList.toggle('nofab', id === 'assistant');
   var p = byId[id] || {}; var t = document.getElementById('abT'); if (t) t.textContent = SHORT[id] || p.t || '';
   var back = document.getElementById('abBack'); if (back) back.hidden = isTab(id) || root;
   var acc = document.getElementById('abAcc'); if (acc) acc.hidden = !(UX === 3 || UX === 4);
-  var kb = document.getElementById('abK'); if (kb) kb.hidden = (UX === 3 || UX === 4);
+  var kb = document.getElementById('abK'); if (kb) kb.hidden = (UX === 1 || UX === 3 || UX === 4);
   var sr = document.getElementById('abSearch'); if (sr) sr.hidden = (UX === 4);
   document.body.classList.toggle('loading', !frames[id] || !frames[id].__ld);
   markTabs();
@@ -784,12 +794,12 @@ show=function(id){
 };
 (function(){
   APP=detectApp();
-  var m=location.search.match(/[?&]ux=(\d)/),sv='';try{sv=localStorage.getItem('kptc.uxv2')||''}catch(x){}
-  var want=+(m&&m[1])||+sv||4;
+  var m=location.search.match(/[?&]ux=(\d)/),sv='';try{sv=localStorage.getItem('kptc.uxv3')||''}catch(x){}
+  var want=+(m&&m[1])||+sv||1;
   document.body.classList.toggle('app',APP);document.documentElement.classList.toggle('app',APP);
   if(APP)probeSafe();
   setUX(want,true);
-  window.matchMedia('(max-width:700px)').addEventListener('change',function(){if(!/[?&]app=/.test(location.search))location.reload()});
+  window.matchMedia('(max-width:700px), (max-height:480px) and (max-width:960px) and (pointer:coarse)').addEventListener('change',function(){if(!/[?&]app=/.test(location.search))location.reload()});
 })();
 
 renderHome();

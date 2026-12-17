@@ -2071,6 +2071,47 @@ html.kp-app img:not([src]),html.kp-app img[data-lazy]{opacity:0}
 @media (prefers-reduced-motion:reduce){
   html.kp-app,html.kp-app *{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* ===== home: design A, all phone sizes (narrow cover screens, foldable inner screens, landscape) ===== */
+.kx-sos{display:none}
+html.kp-app[data-page=home] .kx-sos{order:1;display:flex;align-items:center;gap:12px;margin:14px 16px 0;padding:12px 14px;border-radius:18px;background:#C2352E;color:#fff;text-decoration:none;min-width:0}
+html.kp-app[data-page=home] .kx-sos i{flex:none;width:40px;height:40px;border-radius:13px;background:rgba(255,255,255,.18);display:grid;place-items:center}
+html.kp-app[data-page=home] .kx-sos svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html.kp-app[data-page=home] .kx-sos span{min-width:0;display:block}
+html.kp-app[data-page=home] .kx-sos b{display:block;font:800 15.5px var(--f-display)}
+html.kp-app[data-page=home] .kx-sos small{display:block;font-size:12.5px;opacity:.9;line-height:1.45}
+html.kp-app[data-page=home] .hero .wrap,html.kp-app[data-page=home] .hero-main,html.kp-app[data-page=home] .finder,html.kp-app[data-page=home] .finder-row,html.kp-app[data-page=home] .field,html.kp-app[data-page=home] .finder-foot{min-width:0;max-width:100%}
+html.kp-app[data-page=home] .hero-main{width:100%}
+@media(max-width:359px){
+ html.kp-app[data-page=home] .hero h1{font-size:21px;right:12px;left:12px}
+ html.kp-app[data-page=home] .hero .lead{right:12px;left:12px;font-size:13px}
+ html.kp-app[data-page=home] .finder,html.kp-app[data-page=home] .hero-side,html.kp-app[data-page=home] .kx-sos{margin-inline:12px!important}
+ html.kp-app[data-page=home] .kx-task-grid{margin-inline:12px;gap:8px}
+ html.kp-app[data-page=home] .kx-tasks h2{margin-inline:12px}
+ html.kp-app[data-page=home] .when button{font-size:12.5px;padding:0 2px}
+ html.kp-app[data-page=home] .field select{font-size:16.5px}
+ html.kp-app[data-page=home] .led-route{font-size:36px}
+}
+@media(max-width:299px){
+ html.kp-app[data-page=home] .kx-task-grid{grid-template-columns:1fr}
+ html.kp-app[data-page=home] .kx-task{min-height:0;flex-direction:row;align-items:center;gap:10px}
+ html.kp-app[data-page=home] .kx-task .ki{margin:0;flex:none}
+ html.kp-app[data-page=home] .kx-task span{display:none}
+ html.kp-app[data-page=home] .quick{gap:6px}
+}
+@media(min-width:560px){
+ html.kp-app[data-page=home] .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 16px;padding-inline:16px!important;align-items:start}
+ html.kp-app[data-page=home] .finder,html.kp-app[data-page=home] .hero-side{margin:0!important}
+ html.kp-app[data-page=home] .hero h1{right:16px;left:16px}
+ html.kp-app[data-page=home] .kx-task-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ html.kp-app[data-page=home] .kx-sos{margin-inline:16px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ html.kp-app[data-page=home] .hero[data-street]{--sceneH:120px}
+ html.kp-app[data-page=home] .hero h1{font-size:20px;top:10px}
+ html.kp-app[data-page=home] .hero .lead{top:40px;font-size:12.5px}
+ html.kp-app[data-page=home] .hero .wrap{padding-top:calc(var(--sceneH) + 8px)!important}
+}
 </style><!--/kptc:app-css-->
 </head>
 <body><div class="topbar">
