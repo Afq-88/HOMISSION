@@ -2971,6 +2971,32 @@ html.kp-app[data-page=pdi] .pdo>summary::-webkit-details-marker{display:none}
 html.kp-app[data-page=pdi] .pdo>summary::after{content:"+";margin-inline-start:auto;font-size:20px}
 html.kp-app[data-page=pdi] .pdo[open]>summary::after{content:"−"}
 html.kp-app[data-page=pdi] #pGo{justify-self:stretch!important;width:100%;min-height:52px;border-radius:14px!important;position:sticky;bottom:8px;z-index:3;box-shadow:0 10px 22px -10px rgba(20,19,58,.5)}
+
+/* v147 tenant: due bar + tasks first (phone) */
+html.kp-app[data-page=tenant] .td-due{display:grid!important;gap:6px;margin:0 16px 12px;padding:14px 16px;border-radius:16px;background:#FDECEA;border:1px solid #F0B8B3;color:#14133A}
+html.kp-app[data-page=tenant] .td-r{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;color:#65648C}
+html.kp-app[data-page=tenant] .td-r b{font:800 26px var(--f-body);color:#C2352E}
+html.kp-app[data-page=tenant] .td-r b small{font-size:13px;color:#65648C;font-weight:600}
+html.kp-app[data-page=tenant] .td-pay{min-height:50px;border:0;border-radius:14px!important;background:#C2352E;color:#fff;font:800 16px var(--f-body);margin-top:4px}
+html.kp-app[data-page=tenant] .td-tasks{display:grid!important;gap:8px;margin:0 16px 12px}
+html.kp-app[data-page=tenant] .td-h{font:800 15px var(--f-body);color:#14133A;margin:4px 16px 0}
+html.kp-app[data-page=tenant] .td-tasks .td-h{margin:4px 0 0}
+html.kp-app[data-page=tenant] .td-kh{display:block!important;margin:6px 16px 8px}
+html.kp-app[data-page=tenant] .td-tasks .svc{display:grid!important;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;min-height:72px;padding:12px 14px!important;border-radius:16px!important;background:#fff!important;border:1px solid #E2E1EC!important;box-shadow:none!important;text-align:start}
+html.kp-app[data-page=tenant] .td-tasks .svc::before,html.kp-app[data-page=tenant] .td-tasks .svc::after{display:none!important}
+html.kp-app[data-page=tenant] .td-tasks .svc-ic{grid-row:1/3;width:44px!important;height:44px!important;border-radius:14px!important;margin:0!important;display:grid!important;place-items:center;font-size:20px;position:static!important}
+html.kp-app[data-page=tenant] .td-tasks .svc-name{font:800 15px var(--f-body)!important;margin:0!important}
+html.kp-app[data-page=tenant] .td-tasks .svc-desc{font-size:12.5px!important;color:#65648C!important;margin:0!important;line-height:1.5}
+html.kp-app[data-page=tenant] #services{display:none!important}
+html.kp-app[data-page=tenant] .td-fold{margin:0 16px 12px;border:1px solid #E2E1EC;border-radius:16px;background:#fff;overflow:hidden}
+html.kp-app[data-page=tenant] .td-fold>summary{display:flex!important;align-items:center;min-height:56px;padding:0 16px;font:800 15px var(--f-body);color:#14133A;cursor:pointer;list-style:none}
+html.kp-app[data-page=tenant] .td-fold>summary::-webkit-details-marker{display:none}
+html.kp-app[data-page=tenant] .td-fold>summary::after{content:"+";margin-inline-start:auto;font-size:22px;color:#2E2C78}
+html.kp-app[data-page=tenant] .td-fold[open]>summary::after{content:"−"}
+html.kp-app[data-page=tenant] .td-fold>.card{margin:0!important;border:0!important;box-shadow:none!important;border-top:1px solid #E2E1EC!important;border-radius:0!important}
+html.kp-app[data-page=tenant] .td-fold .card-h .card-t{display:none}
+html.kp-app[data-page=tenant] .td-r{flex-wrap:wrap}
+html.kp-app[data-page=tenant] .td-r b{white-space:nowrap}
 </style><!--/kptc:app-css-->
 </head>
 <body>
@@ -3550,7 +3576,28 @@ var style=document.createElement('style');style.textContent='@keyframes spin{to{
 // Auto show badge after 4s
 setTimeout(function(){if(!opened){document.getElementById('aiBadge').style.animation='blink 1.5s ease 3'}},4000);
 </script>
-<script>(function(){var M={"KPTC_Executive_Landing.html": "exec", "KPTC_Home.html": "home", "KPTC_Routes.html": "routes", "KPTC_Subscriptions.html": "subs", "KPTC_Umrah.html": "umrah", "KPTC_VIP.html": "vip", "KPTC_Winch.html": "winch", "KPTC_LostFound.html": "lost", "KPTC_Advertising.html": "ads", "KPTC_AI_Assistant.html": "assistant", "KPTC_Admin_Dashboard_v3.html": "dashboard", "KPTC_Admin_AI.html": "adminai", "KPTC_Portal.html": "portal", "KPTC_RealEstate.html": "realestate", "KPTC_RE_AI.html": "reai", "KPTC_RE_Client.html": "reclient", "KPTC_Client_Portal.html": "tenant", "KPTC_Website_Prototype.html": "home", "KPTC_Subscriptions_v2.html": "subs"};document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var raw=a.getAttribute('href');var h=raw.split('#')[0].split('/').pop();if(M[h]&&window.parent!==window){e.preventDefault();try{parent.postMessage({kptcNav:M[h]},'*')}catch(x){}}},true);})();</script><!--kptc:core-js--><script id="kptc-core-js">
+<script>(function(){var M={"KPTC_Executive_Landing.html": "exec", "KPTC_Home.html": "home", "KPTC_Routes.html": "routes", "KPTC_Subscriptions.html": "subs", "KPTC_Umrah.html": "umrah", "KPTC_VIP.html": "vip", "KPTC_Winch.html": "winch", "KPTC_LostFound.html": "lost", "KPTC_Advertising.html": "ads", "KPTC_AI_Assistant.html": "assistant", "KPTC_Admin_Dashboard_v3.html": "dashboard", "KPTC_Admin_AI.html": "adminai", "KPTC_Portal.html": "portal", "KPTC_RealEstate.html": "realestate", "KPTC_RE_AI.html": "reai", "KPTC_RE_Client.html": "reclient", "KPTC_Client_Portal.html": "tenant", "KPTC_Website_Prototype.html": "home", "KPTC_Subscriptions_v2.html": "subs"};document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var raw=a.getAttribute('href');var h=raw.split('#')[0].split('/').pop();if(M[h]&&window.parent!==window){e.preventDefault();try{parent.postMessage({kptcNav:M[h]},'*')}catch(x){}}},true);})();</script><script>
+(function(){
+  function build(){
+    var ov=document.querySelector('#overview .wrap'); if(!ov||document.getElementById('tdDue')) return;
+    var due=document.createElement('div'); due.id='tdDue'; due.className='td-due';
+    due.innerHTML='<div class="td-r"><span>إيجار مايو 2026 · متأخر 12 يوماً</span></div><div class="td-r"><b>1,224 <small>د.ك</small></b><small dir="rtl">إيجار 1,200 د.ك وغرامة 24 د.ك</small></div><button type="button" class="td-pay" onclick="scrollToSec(\'payments\')">ادفع الآن</button>';
+    var tk=document.createElement('div'); tk.id='tdTasks'; tk.className='td-tasks';
+    tk.innerHTML='<div class="td-h">ماذا تريد اليوم؟</div>';
+    document.querySelectorAll('#services .svc').forEach(function(x){ tk.appendChild(x.cloneNode(true)); });
+    var ks=ov.querySelector('.kpi-strip'); ov.insertBefore(tk,ks); ov.insertBefore(due,tk);
+    var kh=document.createElement('div'); kh.className='td-h td-kh'; kh.textContent='نظرة سريعة'; ov.insertBefore(kh,ks);
+    ['تفاصيل العقد','سجل الدفعات الأخيرة','ملخص سجل الدفعات'].forEach(function(t){
+      var cards=document.querySelectorAll('.card .card-t'); for(var i=0;i<cards.length;i++){ if(cards[i].textContent.indexOf(t)>-1){ var c=cards[i].closest('.card'); if(c.parentNode.classList.contains('td-fold')) break;
+        var d=document.createElement('details'); d.className='td-fold'; d.open=true; d.innerHTML='<summary>'+t+'</summary>'; c.parentNode.insertBefore(d,c); d.appendChild(c); break; } }
+    });
+  }
+  function fold(){ if(!document.documentElement.classList.contains('kp-app')) return; document.querySelectorAll('.td-fold').forEach(function(d){ d.open=false; }); }
+  build(); setTimeout(fold,500); setTimeout(fold,1500);
+})();
+</script>
+<style>.td-due,.td-tasks,.td-kh{display:none}.td-fold>summary{display:none}</style>
+<!--kptc:core-js--><script id="kptc-core-js">
 /* KPTC design-system runtime.
    1) Replaces emoji pictographs with one consistent line-icon set (presentation only:
       no ids, handlers or data are touched; form values/options are left as data).
