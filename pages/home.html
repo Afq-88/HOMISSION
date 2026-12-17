@@ -2697,7 +2697,7 @@ html.kp-app[data-page=routes] body.kxr-map .kxr-x{display:block;position:fixed;t
 .kxr-c{margin:0;font-size:12.5px;color:#65648C}
 .kxr-s{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E2E1EC;border-radius:16px;padding:6px 8px 6px 14px;min-width:0}
 .kxr-s>svg{flex:none;color:#2E2C78}
-.kxr-s input{flex:1;min-width:0;border:0;outline:0;background:none;font:500 16px var(--f-body,inherit);color:#14133A;height:40px}
+.kxr-s input{flex:1;min-width:0;border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;padding:0 6px!important;margin:0!important;background:none!important;letter-spacing:0;word-spacing:normal;font:500 16px var(--f-body,inherit);color:#14133A;height:40px}
 .kxr-mb{flex:none;display:flex;align-items:center;gap:6px;height:40px;padding:0 14px;border:0;border-radius:12px;background:#ECEBF6;color:#2E2C78;font:700 13.5px var(--f-body,inherit)}
 .kxr-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}
 .kxr-chips::-webkit-scrollbar{display:none}
@@ -2729,6 +2729,9 @@ html.kp-app[data-page=routes] body.kxr-map .kxr-x{display:block;position:fixed;t
 @media(prefers-reduced-motion:reduce){.kxr-r,.kxr-r[data-open=true] .kxr-ex{animation:none}}
 
 .kxr{padding-bottom:84px}
+
+/* routes: nothing from the list may show through the full-screen map */
+html.kp-app body.kxr-map .kxr{visibility:hidden}
 </style><!--/kptc:app-css-->
 </head>
 <body>

@@ -251,7 +251,7 @@
     dom.addEventListener('pointerup', up); dom.addEventListener('pointercancel', up);
     dom.addEventListener('wheel', function(e){ e.preventDefault(); cam3(e.deltaY > 0 ? 1.1 : .9); idle = 0; }, {passive:false});
 
-    function size(){ var w = stage.clientWidth || 600, h = stage.clientHeight || 420; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); goal.fit = w < 560 ? 1.45 : 1; }
+    function size(){ var w = stage.clientWidth || 600, h = stage.clientHeight || 420; renderer.setSize(w, h, false); Object.keys(hubs).forEach(function(k){ hubs[k].lw = 0; }); camera.aspect = w / h; camera.updateProjectionMatrix(); goal.fit = w < 560 ? 1.45 : 1; }
     size(); window.addEventListener('resize', size); if (window.ResizeObserver) new ResizeObserver(size).observe(stage);
 
     var trip = null; // {segs:[{c,rev}], t}
@@ -291,7 +291,20 @@
       }
       renderer.render(scene, camera);
       var w = stage.clientWidth, hh = stage.clientHeight;
-      Object.keys(hubs).forEach(function(h){ var o = hubs[h]; v3.copy(o.top).project(camera); var vis = v3.z < 1; o.lab.style.display = vis ? '' : 'none'; if (vis) o.lab.style.transform = 'translate(' + ((v3.x * .5 + .5) * w).toFixed(1) + 'px,' + ((-v3.y * .5 + .5) * hh).toFixed(1) + 'px) translate(-50%,-100%)'; });
+      var placed = [], items = [];
+      Object.keys(hubs).forEach(function(h){ var o = hubs[h]; v3.copy(o.top).project(camera); var vis = v3.z < 1; o.lab.style.display = vis ? '' : 'none'; if (vis){ if (!o.lw){ o.lw = o.lab.offsetWidth || 70; o.lh = o.lab.offsetHeight || 22; } items.push({o:o, x:(v3.x * .5 + .5) * w, y:(-v3.y * .5 + .5) * hh}); } });
+      // keep names readable: important labels first, nudge the rest up/down, hide what still collides
+      items.sort(function(a, b){ return (b.o.on ? 4 : 0) + (b.o.lab.classList.contains('main') ? 2 : 0) - (a.o.on ? 4 : 0) - (a.o.lab.classList.contains('main') ? 2 : 0) || b.y - a.y; });
+      items.forEach(function(it){
+        var o = it.o, W = o.lw + 6, H = o.lh + 4, tries = [0, -1, 1, -2, 2, -3], ok = false, ty = it.y;
+        for (var k = 0; k < tries.length && !ok; k++){
+          ty = it.y + tries[k] * H; var L = it.x - W / 2, R = it.x + W / 2, T = ty - H, B = ty, hit = false;
+          for (var j = 0; j < placed.length; j++){ var q = placed[j]; if (L < q[2] && R > q[0] && T < q[3] && B > q[1]){ hit = true; break; } }
+          if (!hit){ ok = true; placed.push([L, T, R, B]); }
+        }
+        if (ok){ o.lab.style.opacity = ''; o.lab.style.pointerEvents = ''; o.lab.style.transform = 'translate(' + it.x.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) translate(-50%,-100%)'; }
+        else { o.lab.style.opacity = '0'; o.lab.style.pointerEvents = 'none'; }
+      });
     }
     three = {wake:function(){ size(); if (!on){ on = true; last = performance.now(); requestAnimationFrame(frame); } }, sleep:function(){ on = false; }};
     booting = false; requestAnimationFrame(frame);
