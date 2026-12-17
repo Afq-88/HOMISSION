@@ -461,3 +461,4 @@ v118: account - stats strip moved under the name, avatar/ring/date spacing fixed
 v119: account card - removed flip/tilt/shine on phone, calmer letter/number spacing in greeting + card
 v120: account requests list - formal ledger rows (status stripe, ref no, expandable with stage bar + named action), original table kept for desktop
 v121: services sheet redesigned - emergency tow strip, 5 task cards in rider words, company pages / staff / display tools folded, synonym search (length 1676 -> 784px)
+v122: Umrah on phone (design A) - choosing a trip opens the form at once, seats optional, live total in the bottom bar, demo trip dates now counted from today and labelled illustrative; ticket prices corrected to the real ones (single 250 fils; passes 10 KD/31d and 25 KD/91d only) in subs and assistant; membership QR panel on the account page (phone)
