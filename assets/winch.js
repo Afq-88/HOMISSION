@@ -72,7 +72,7 @@
     for (var i = 1; i <= 7; i++){ var d = new Date(); d.setDate(d.getDate() + i); days.push(d); }
     var iso = function(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
     var pick = el('div', 'wk-when', '<label>اختر اليوم</label><div class="wk-days">' + days.map(function(d, i){ return '<button type="button" data-day="' + i + '"' + (i ? '' : ' class="on"') + '><small>' + (i ? DN[d.getDay()] : 'غداً') + '</small><b>' + d.getDate() + '</b><small>' + MN[d.getMonth()] + '</small></button>'; }).join('') + '</div>' +
-      '<label>اختر الوقت</label><div class="wk-slots">' + [].map.call(slotSel.options, function(o, i){ return '<button type="button" data-slot="' + i + '"' + (i ? '' : ' class="on"') + '>' + o.textContent.replace(' — ', ' – ') + '</button>'; }).join('') + '</div>');
+      '<label>اختر الوقت</label><div class="wk-slots">' + [].map.call(slotSel.options, function(o, i){ return '<button type="button" data-slot="' + i + '"' + (i ? '' : ' class="on"') + '>' + (function(t){ var q = t.split('—'); return q.length === 2 ? '<span>' + q[0].trim() + '</span><span>' + q[1].trim() + '</span>' : t; })(o.textContent) + '</button>'; }).join('') + '</div>');
     var body = dateCard.querySelector('.fcard-body'); body.insertBefore(pick, body.firstChild);
     dateIn.closest('.ff').classList.add('wk-hide'); slotSel.closest('.ff').classList.add('wk-hide'); dateIn.value = iso(days[0]);
     pick.addEventListener('click', function(e){
@@ -103,6 +103,36 @@
     c1.classList.toggle('done', !!list.length);
   }
   paint();
+
+  /* ---------- phone wizard: one section per screen, progress dots, sticky total bar ---------- */
+  if (document.documentElement.classList.contains('kp-app') && carCard && dateCard){
+    var WS = [c1, c2, carCard, dateCard], WT = ['الخدمة', 'الوصول', 'المركبة', 'الموعد'], cur = 1;
+    pane.classList.add('wz');
+    var dots = el('div', 'wz-dots', WT.map(function(t, i){ return '<button type="button" class="wz-dot" data-i="' + (i + 1) + '" aria-label="' + t + '"><i></i><span>' + t + '</span></button>'; }).join(''));
+    layout.parentNode.insertBefore(dots, layout);
+    var wbar = el('div', 'wz-bar', '<div class="wz-tot"><small>الإجمالي التقديري</small><b id="wzTot">0.000 د.ك</b></div><button type="button" class="wz-back">رجوع</button><button type="button" class="wz-next">التالي</button>');
+    layout.parentNode.appendChild(wbar);
+    var bk = wbar.querySelector('.wz-back'), nx = wbar.querySelector('.wz-next');
+    var wtot = function(){ var t = $('wzTot'), n = sum.querySelector('.wk-total b'); if (t && n) t.textContent = n.textContent; };
+    var go = function(n, noScroll){
+      cur = Math.max(1, Math.min(4, n)); document.documentElement.setAttribute('data-wz', cur);
+      WS.forEach(function(c, i){ c.classList.toggle('wz-on', i === cur - 1); });
+      dots.querySelectorAll('.wz-dot').forEach(function(d){ var i = +d.getAttribute('data-i'); d.classList.toggle('on', i === cur); d.classList.toggle('past', i < cur); d.disabled = i > cur; });
+      bk.style.visibility = cur === 1 ? 'hidden' : 'visible'; nx.textContent = cur === 4 ? 'تأكيد الحجز' : 'التالي'; wtot();
+      if (!noScroll){ var t = dots.getBoundingClientRect().top + window.scrollY - 70; window.scrollTo({top: Math.max(0, t), behavior: 'smooth'}); }
+    };
+    var need = function(node, msg){ toast(msg); node.classList.add('shake'); setTimeout(function(){ node.classList.remove('shake'); }, 600); };
+    dots.addEventListener('click', function(e){ var b = e.target.closest('.wz-dot'); if (b && !b.disabled) go(+b.getAttribute('data-i')); });
+    bk.onclick = function(){ go(cur - 1); };
+    nx.onclick = function(){
+      if (cur === 1 && !picked().length){ need(c1, 'اختر خدمة واحدة على الأقل'); return; }
+      if (cur === 2 && S.mode === 'tow' && !$('wkAddr').value.trim()){ need(c2, 'اكتب عنوان استلام المركبة ليصلك الونش'); $('wkAddr').focus(); return; }
+      if (cur === 4){ if (window.submitWorkshop) window.submitWorkshop(); return; }
+      go(cur + 1);
+    };
+    pane.addEventListener('click', function(){ setTimeout(wtot, 40); }); pane.addEventListener('change', function(){ setTimeout(wtot, 40); }); pane.addEventListener('input', function(){ setTimeout(wtot, 40); });
+    go(1, true);
+  }
 
   var sw = window.submitWorkshop;
   if (typeof sw === 'function') window.submitWorkshop = function(){

@@ -2803,6 +2803,57 @@ html.kp-app.kp-app[data-page=vip] .service-tabs.service-tabs .stab.stab:not(.act
 html.kp-app.kp-app[data-page=vip] .service-tabs.service-tabs .stab.stab.active{background:#2E2C78!important;color:#fff!important;border-color:#2E2C78!important}
 html.kp-app[data-page=vip] .service-tabs .stab{overflow-wrap:normal!important;hyphens:manual!important}
 @media(max-width:340px){html.kp-app.kp-app[data-page=vip] .service-tabs.service-tabs .stab.stab{grid-template-columns:20px minmax(0,1fr)!important;padding:6px 6px!important;gap:5px!important;font-size:11.5px!important}html.kp-app[data-page=vip] .service-tabs .stab .stab-icon{width:20px!important;height:20px!important}}
+
+/* workshop phone wizard (wz) */
+html.kp-app #pane-workshop.wz{padding:0!important}
+html.kp-app #pane-workshop.wz .btn-book-ws{display:none!important}
+html.kp-app[data-page=workshop] body{padding-bottom:14px!important}
+html.kp-app[data-page=workshop] .wz-dots{display:flex;gap:8px;margin:4px 0 12px}
+html.kp-app[data-page=workshop] .wz-dot{appearance:none;flex:1;border:0!important;background:none!important;padding:0!important;display:grid;gap:5px;text-align:center;font:600 12px var(--f-body);color:#6F6E96;min-height:40px!important;min-width:0!important;border-radius:0!important}
+html.kp-app[data-page=workshop] .wz-dot i{display:block;height:5px;border-radius:9px;background:#D3D2E4}
+html.kp-app[data-page=workshop] .wz-dot.past i{background:#1E7B4B}
+html.kp-app[data-page=workshop] .wz-dot.on i{background:#2E2C78}
+html.kp-app[data-page=workshop] .wz-dot.on{color:#14133A}
+html.kp-app[data-page=workshop] .wz-dot:disabled{opacity:.75}
+html.kp-app[data-page=workshop] .wz.wz .wk-step:not(.wz-on){display:none!important}
+html.kp-app[data-page=workshop] .wz.wz .booking-layout{display:block!important;margin:0}
+html.kp-app[data-page=workshop] .wz.wz .booking-layout>div:first-child{display:grid;gap:14px}
+html.kp-app[data-page=workshop] .wz.wz .wk-step{margin:0!important;border-radius:16px!important}
+html.kp-app[data-page=workshop] .wz.wz .wk-step .fcard-body{padding:14px!important}
+html.kp-app[data-page=workshop] .wz.wz .services-grid{display:grid!important;grid-template-columns:1fr!important;gap:10px!important}
+html.kp-app[data-page=workshop] .wz.wz .service-card{min-height:64px;border-radius:14px!important;padding:10px 14px!important}
+html.kp-app[data-page=workshop] .wz.wz .service-card .sc-icon{display:none!important}
+html.kp-app[data-page=workshop] .wz.wz .service-card{grid-template-columns:1fr auto!important;grid-template-areas:"n p" "t p"!important;align-items:center}
+html.kp-app[data-page=workshop] .wz.wz .service-card .sc-price{align-self:center}
+html.kp-app[data-page=workshop] .wz.wz .wk-modes{grid-template-columns:1fr!important;gap:10px}
+html.kp-app[data-page=workshop] .wz.wz .wk-modes button{min-height:64px;border-radius:14px!important;padding:10px 14px}
+html.kp-app[data-page=workshop] .wz.wz .wk-ic{width:40px;height:40px}
+html.kp-app[data-page=workshop] .wz.wz .fg{grid-template-columns:1fr!important;gap:12px}
+html.kp-app[data-page=workshop] .wz.wz .fg .ff{grid-column:auto!important}
+html.kp-app[data-page=workshop] .wz.wz .ff input:not([type=checkbox]),html.kp-app[data-page=workshop] .wz.wz .ff select{min-height:52px;border-radius:14px!important;border:1.5px solid #B9B8D6!important;padding:0 14px;width:100%;box-sizing:border-box}
+html.kp-app[data-page=workshop] .wz.wz .wk-days{display:flex!important;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 0 6px;scrollbar-width:none}
+html.kp-app[data-page=workshop] .wz.wz .wk-days button{flex:0 0 58px;scroll-snap-align:start;min-height:72px!important;min-width:0!important;width:58px;border-radius:14px!important;padding:6px 0!important}
+html.kp-app[data-page=workshop] .wz.wz .wk-days small{font-size:10.5px;white-space:nowrap}
+html.kp-app[data-page=workshop] .wz.wz .wk-days b{font-size:18px}
+html.kp-app[data-page=workshop] .wz.wz .wk-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html.kp-app[data-page=workshop] .wz.wz .wk-slots button{min-height:46px!important;min-width:0!important;border-radius:14px!important;padding:4px 2px!important;font-size:12px}
+html.kp-app[data-page=workshop] .wz:not([data-wz]) .order-panel{display:none}
+html.kp-app[data-wz]:not([data-wz="4"]) #pane-workshop .order-panel{display:none!important}
+html.kp-app[data-wz="4"] #pane-workshop .order-panel{margin-top:14px;border-radius:16px!important;position:static!important}
+html.kp-app[data-wz="4"] #pane-workshop .order-panel .btn-book-ws{display:none!important}
+html.kp-app[data-page=workshop] .wz-bar{position:sticky;bottom:10px;z-index:20;margin:16px 0 0;display:flex;align-items:center;gap:8px;padding:10px;background:#fff;border:1.5px solid #14133A;border-radius:18px;box-shadow:0 8px 22px rgba(20,19,58,.18)}
+html.kp-app[data-page=workshop] .wz-tot{flex:1;min-width:0;display:grid;line-height:1.2}
+html.kp-app[data-page=workshop] .wz-tot small{font-size:11px;color:#6F6E96}
+html.kp-app[data-page=workshop] .wz-tot b{font:700 16px var(--f-display);color:#14133A}
+html.kp-app[data-page=workshop] .wz-bar button{min-height:48px!important;min-width:0!important;border-radius:14px!important;font-weight:700;font-size:14.5px;padding:0 16px!important}
+html.kp-app[data-page=workshop] .wz-back{background:#fff;color:#14133A;border:1.5px solid #14133A!important}
+html.kp-app[data-page=workshop] .wz-next{background:#FFC93C;color:#14133A;border:1.5px solid #14133A!important;min-width:104px!important}
+@media(max-width:340px){html.kp-app[data-page=workshop] .wz-bar button{padding:0 10px!important}html.kp-app[data-page=workshop] .wz-next{min-width:84px!important}html.kp-app[data-page=workshop] .wz.wz .wk-days b{font-size:16px}}
+html.kp-app[data-wz="2"] #wkPrices,html.kp-app[data-wz="3"] #wkPrices{display:none!important}
+html.kp-app[data-page=workshop] .wz.wz .wk-slots button{direction:ltr!important;unicode-bidi:isolate;line-height:1.35;text-align:center}
+html.kp-app[data-page=workshop] .wz.wz .wk-slots button span{display:block;white-space:nowrap}
+html.kp-app[data-page=workshop] .wz.wz .wk-slots button span:first-child::before{content:'من ';font-weight:500}html.kp-app[data-page=workshop] .wz.wz .wk-slots button span:last-child::before{content:'إلى ';font-weight:500}
+@media(max-width:340px){html.kp-app[data-page=workshop] .wz.wz .wk-slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style><!--/kptc:app-css-->
 </head>
 <body>
