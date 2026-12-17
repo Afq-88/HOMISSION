@@ -464,3 +464,4 @@ v121: services sheet redesigned - emergency tow strip, 5 task cards in rider wor
 v122: Umrah on phone (design A) - choosing a trip opens the form at once, seats optional, live total in the bottom bar, demo trip dates now counted from today and labelled illustrative; ticket prices corrected to the real ones (single 250 fils; passes 10 KD/31d and 25 KD/91d only) in subs and assistant; membership QR panel on the account page (phone)
 v123: Umrah form on phone - round 44px +/- steppers placed next to their labels, select with a visible arrow, rounded date/text fields, bottom-bar buttons sized 48px
 v124: Home trip planner on phone - swap button now sits beside the two fields (no overlap), time selector is one even 3-part control, full-width 52px search button, 40px+ quick chips, departures board bar full width
+v125: Home "other services" section (design A) - six equal cards in a 2x3 grid with icon, title and one-line description; Ask Captain K as the dark sixth card

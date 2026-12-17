@@ -1374,6 +1374,15 @@ html.kp-app .ah-h{font:800 18px var(--f-display);margin:0 16px 12px;color:var(--
 .ah-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 16px}
 .ah-chips a{min-height:46px;display:inline-flex;align-items:center;padding:0 18px;border-radius:23px;background:#fff;border:1.5px solid var(--line);color:var(--indigo);font:700 14.5px var(--f-body);text-decoration:none}
 .ah-chips a:active{background:#FFF6D6;border-color:var(--sign)}
+.ah-svc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 16px}
+.ah-tile{display:grid;gap:8px;align-content:start;background:#fff;border:1px solid #E2E1EC;border-radius:18px;padding:14px;min-height:116px;text-decoration:none;color:#14133A;min-width:0;transition:background .15s,border-color .15s}
+.ah-tile:active{background:#FFF6D6;border-color:#FFC93C}
+.ah-i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--t,#ECEBF6);color:var(--c,#2E2C78);font-style:normal}
+.ah-i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ah-tile b{display:block;font:700 15px/1.35 var(--f-body);margin-bottom:2px}
+.ah-tile small{display:block;font-size:12.5px;line-height:1.5;color:#65648C}
+.ah-tile.ah-cap{background:#2E2C78;border-color:#2E2C78;color:#fff}
+.ah-tile.ah-cap small{color:#C9C8E6}.ah-tile.ah-cap .ah-i{background:#FFC93C;color:#14133A}
 .ah-call{display:none;align-items:center;justify-content:space-between;gap:14px;background:#14133A;color:#fff;border-radius:22px;padding:16px 16px 16px 14px}
 html.kp-app .ah-call{display:flex}
 .ah-call small{display:block;font-size:12.5px;opacity:.75}
@@ -2458,6 +2467,8 @@ html.kp-app[data-page=home] .finder-row .field select{display:block;width:100%!i
 html.kp-app[data-page=home] .hero-side{align-self:stretch!important;width:auto!important;max-width:none!important}
 html.kp-app[data-page=home] .hero-side>details.kp-fold,html.kp-app[data-page=home] details.kp-fold{align-self:stretch;width:auto}
 html.kp-app[data-page=home] .kp-fold>summary{font-size:15px!important;padding:0 16px!important}
+html.kp-app .ah-tile small{font-size:12.5px!important;line-height:1.5!important;font-weight:500!important;display:block}
+html.kp-app .ah-tile b{font-size:15px!important}
 </style><!--/kptc:app-css-->
 </head>
 <body>

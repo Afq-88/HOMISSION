@@ -1919,6 +1919,15 @@ html.kp-app .ah-h{font:800 18px var(--f-display);margin:0 16px 12px;color:var(--
 .ah-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 16px}
 .ah-chips a{min-height:46px;display:inline-flex;align-items:center;padding:0 18px;border-radius:23px;background:#fff;border:1.5px solid var(--line);color:var(--indigo);font:700 14.5px var(--f-body);text-decoration:none}
 .ah-chips a:active{background:#FFF6D6;border-color:var(--sign)}
+.ah-svc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 16px}
+.ah-tile{display:grid;gap:8px;align-content:start;background:#fff;border:1px solid #E2E1EC;border-radius:18px;padding:14px;min-height:116px;text-decoration:none;color:#14133A;min-width:0;transition:background .15s,border-color .15s}
+.ah-tile:active{background:#FFF6D6;border-color:#FFC93C}
+.ah-i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--t,#ECEBF6);color:var(--c,#2E2C78);font-style:normal}
+.ah-i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ah-tile b{display:block;font:700 15px/1.35 var(--f-body);margin-bottom:2px}
+.ah-tile small{display:block;font-size:12.5px;line-height:1.5;color:#65648C}
+.ah-tile.ah-cap{background:#2E2C78;border-color:#2E2C78;color:#fff}
+.ah-tile.ah-cap small{color:#C9C8E6}.ah-tile.ah-cap .ah-i{background:#FFC93C;color:#14133A}
 .ah-call{display:none;align-items:center;justify-content:space-between;gap:14px;background:#14133A;color:#fff;border-radius:22px;padding:16px 16px 16px 14px}
 html.kp-app .ah-call{display:flex}
 .ah-call small{display:block;font-size:12.5px;opacity:.75}
@@ -3003,6 +3012,8 @@ html.kp-app[data-page=home] .finder-row .field select{display:block;width:100%!i
 html.kp-app[data-page=home] .hero-side{align-self:stretch!important;width:auto!important;max-width:none!important}
 html.kp-app[data-page=home] .hero-side>details.kp-fold,html.kp-app[data-page=home] details.kp-fold{align-self:stretch;width:auto}
 html.kp-app[data-page=home] .kp-fold>summary{font-size:15px!important;padding:0 16px!important}
+html.kp-app .ah-tile small{font-size:12.5px!important;line-height:1.5!important;font-weight:500!important;display:block}
+html.kp-app .ah-tile b{font-size:15px!important}
 </style><!--/kptc:app-css-->
 </head>
 <body>
@@ -3137,8 +3148,13 @@ html.kp-app[data-page=home] .kp-fold>summary{font-size:15px!important;padding:0 
 </section>
 <section class="ah-more" aria-label="خدمات أخرى">
   <h2 class="ah-h">خدمات أخرى</h2>
-  <div class="ah-chips">
-    <a href="KPTC_VIP.html">باصات VIP</a><a href="KPTC_Advertising.html">الإعلان على الحافلات</a><a href="KPTC_RE_Client.html">مساحات للإيجار</a><a href="KPTC_Media.html">المركز الإعلامي</a><a href="KPTC_Careers.html">الوظائف</a><a href="KPTC_AI_Assistant.html">اسأل كابتن K</a>
+  <div class="ah-svc">
+    <a class="ah-tile" href="KPTC_VIP.html" style="--t:#E8E6FF;--c:#2E2C78"><i class="ah-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 16V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9M3 16h16M3 16v2M19 16v2"/><circle cx="7" cy="19" r="1.4"/><circle cx="15" cy="19" r="1.4"/><path d="M7 9h8"/></svg></i><span><b>باصات VIP</b><small>استأجر باصاً لرحلتك</small></span></a>
+    <a class="ah-tile" href="KPTC_Advertising.html" style="--t:#E3EEFF;--c:#1F5FB0"><i class="ah-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11v3l11 4V7L3 11zM14 9.5c2.5.5 4 1.4 4 2.5s-1.5 2-4 2.5"/></svg></i><span><b>الإعلان على الحافلات</b><small>باقات للمعلنين</small></span></a>
+    <a class="ah-tile" href="KPTC_RE_Client.html" style="--t:#DDF3E8;--c:#1E7F55"><i class="ah-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 21V4.5A1.5 1.5 0 0 1 6 3h8a1.5 1.5 0 0 1 1.5 1.5V21M15.5 9h3a1.5 1.5 0 0 1 1.5 1.5V21M3 21h18M8 7h4M8 11h4M8 15h4"/></svg></i><span><b>مساحات للإيجار</b><small>اطّلع على المساحات</small></span></a>
+    <a class="ah-tile" href="KPTC_Media.html" style="--t:#FFF1CF;--c:#8A5A00"><i class="ah-i" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 16h6"/></svg></i><span><b>المركز الإعلامي</b><small>أخبار الشركة وصورها</small></span></a>
+    <a class="ah-tile" href="KPTC_Careers.html" style="--t:#FFE3DC;--c:#B42318"><i class="ah-i" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/></svg></i><span><b>الوظائف</b><small>الشواغر والتقديم</small></span></a>
+    <a class="ah-tile ah-cap" href="KPTC_AI_Assistant.html"><i class="ah-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/></svg></i><span><b>اسأل كابتن K</b><small>اسأل عن أي خدمة</small></span></a>
   </div>
 </section>
 <section class="ah-call" aria-label="الخط الساخن">
