@@ -398,3 +398,10 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),
 
 /* numbers keep their Latin digits but sit on the reading side: right in Arabic / RTL, left in LTR */
 html[dir="rtl"] :where(b,strong,div,p,td,th,li,dd,h1,h2,h3,h4).num{text-align:right}
+.kp-crop{position:relative;margin:8px auto 0;border-radius:12px;overflow:hidden;background:#14133A;border:2px solid #B9B8D6;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.kp-crop canvas{display:block;width:100%;height:100%;pointer-events:none}
+.kp-crop span{position:absolute;inset-inline:0;bottom:0;padding:5px 8px;background:rgba(20,19,58,.78);color:#fff;font:600 11.5px/1.4 var(--f-body,inherit);text-align:center;pointer-events:none}
+.kp-crop.on{border-color:#FFC93C;box-shadow:0 0 0 3px rgba(255,201,60,.45);cursor:grabbing}
+.kp-crop.on span{background:#FFC93C;color:#14133A}
+.kp-crop:focus-visible{outline:3px solid #FFC93C;outline-offset:2px}
+.kp-crop-h{display:block;margin-top:5px;font-size:11.5px;color:#5C5B82;text-align:center}

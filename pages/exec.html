@@ -1102,6 +1102,13 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),
 
 /* numbers keep their Latin digits but sit on the reading side: right in Arabic / RTL, left in LTR */
 html[dir="rtl"] :where(b,strong,div,p,td,th,li,dd,h1,h2,h3,h4).num{text-align:right}
+.kp-crop{position:relative;margin:8px auto 0;border-radius:12px;overflow:hidden;background:#14133A;border:2px solid #B9B8D6;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.kp-crop canvas{display:block;width:100%;height:100%;pointer-events:none}
+.kp-crop span{position:absolute;inset-inline:0;bottom:0;padding:5px 8px;background:rgba(20,19,58,.78);color:#fff;font:600 11.5px/1.4 var(--f-body,inherit);text-align:center;pointer-events:none}
+.kp-crop.on{border-color:#FFC93C;box-shadow:0 0 0 3px rgba(255,201,60,.45);cursor:grabbing}
+.kp-crop.on span{background:#FFC93C;color:#14133A}
+.kp-crop:focus-visible{outline:3px solid #FFC93C;outline-offset:2px}
+.kp-crop-h{display:block;margin-top:5px;font-size:11.5px;color:#5C5B82;text-align:center}
 </style><!--/kptc:core-css-->
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -4152,15 +4159,55 @@ document.querySelectorAll('.projects').forEach(function(el){observer.observe(el)
         if ((face === 'right' || face === 'left') && (sel.indexOf('side-full') > -1 || sel.indexOf('side-half') > -1 || sel.indexOf('wrap') > -1)) return;
         if (sel.indexOf(want) > -1 || sel.indexOf('wrap') > -1) return; el = pos(want); if (el && !el.classList.contains('selected')) el.click();
       }
+
+      /* ---- long-press the picture, then drag to choose which part of it shows ---- */
+      function cropGeo(c){
+        var f = c.closest('[data-f]').getAttribute('data-f'), im = IM[f]; if (!im) return null;
+        var z = M.zones(state().mode)[f], ratio = z.w / z.h, ir = im.el.width / im.el.height;
+        return {f:f, im:im, fw: ir > ratio ? ratio / ir : 1, fh: ir > ratio ? 1 : ir / ratio};
+      }
+      function drawCrop(c){
+        var g = cropGeo(c), cv = c.querySelector('canvas'); if (!g || !cv) return;
+        var w = c.clientWidth || 280, h = c.clientHeight || Math.round(w / 2), d = window.devicePixelRatio || 1, x = cv.getContext('2d');
+        cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+        x.drawImage(g.im.el, 0, 0, cv.width, cv.height);
+        var l = (1 - g.fw) * (g.im.ox == null ? .5 : g.im.ox) * cv.width, t = (1 - g.fh) * (g.im.oy == null ? .5 : g.im.oy) * cv.height, ww = g.fw * cv.width, hh = g.fh * cv.height;
+        x.fillStyle = 'rgba(20,19,58,.62)'; x.fillRect(0, 0, cv.width, t); x.fillRect(0, t + hh, cv.width, cv.height - t - hh); x.fillRect(0, t, l, hh); x.fillRect(l + ww, t, cv.width - l - ww, hh);
+        x.strokeStyle = '#FFC93C'; x.lineWidth = 3 * d; x.strokeRect(l + 1.5 * d, t + 1.5 * d, ww - 3 * d, hh - 3 * d);
+      }
+      function moveCrop(c, dx, dy){
+        var g = cropGeo(c); if (!g) return; var im = g.im, f = g.f, w = c.clientWidth, h = c.clientHeight, twin = sym && (f === 'right' || f === 'left') ? IM[f === 'right' ? 'left' : 'right'] : null;
+        var cl = function(v){ return Math.max(0, Math.min(1, v)); };
+        if (g.fw < .999){ im.ox = cl((im.ox == null ? .5 : im.ox) + dx / ((1 - g.fw) * w)); if (twin) twin.ox = im.ox; }
+        if (g.fh < .999){ im.oy = cl((im.oy == null ? .5 : im.oy) + dy / ((1 - g.fh) * h)); if (twin) twin.oy = im.oy; }
+        drawCrop(c); if (!moveCrop.q){ moveCrop.q = requestAnimationFrame(function(){ moveCrop.q = 0; api.refresh(); }); }
+      }
+      function drawCrops(){
+        [].forEach.call(upBox.querySelectorAll('.kp-crop'), function(c){
+          drawCrop(c);
+          var t = 0, on = false, sx = 0, sy = 0, lx = 0, ly = 0;
+          function off(){ clearTimeout(t); on = false; c.classList.remove('on'); }
+          c.addEventListener('pointerdown', function(e){ if (e.button) return; sx = lx = e.clientX; sy = ly = e.clientY; clearTimeout(t);
+            t = setTimeout(function(){ on = true; c.classList.add('on'); try { if (navigator.vibrate) navigator.vibrate(15); } catch(x){} try { c.setPointerCapture(e.pointerId); } catch(x){} }, 320); });
+          c.addEventListener('pointermove', function(e){
+            if (!on){ if (Math.hypot(e.clientX - sx, e.clientY - sy) > 8) clearTimeout(t); lx = e.clientX; ly = e.clientY; return; }
+            e.preventDefault(); moveCrop(c, e.clientX - lx, e.clientY - ly); lx = e.clientX; ly = e.clientY; });
+          c.addEventListener('touchmove', function(e){ if (on) e.preventDefault(); }, {passive:false});
+          c.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+          ['pointerup','pointercancel','pointerleave'].forEach(function(n){ c.addEventListener(n, off); });
+          c.addEventListener('keydown', function(e){ var k = {ArrowLeft:[-14,0],ArrowRight:[14,0],ArrowUp:[0,-14],ArrowDown:[0,14]}[e.key]; if (!k) return; e.preventDefault(); moveCrop(c, k[0], k[1]); });
+        });
+      }
       function paintUp(){
         var z = M.zones(state().mode);
         upBox.innerHTML = '<div class="kp-up-h"><b>ارفع تصميم إعلانك</b><small>اختر الجهة وارفع الصورة، وتظهر على الحافلة بمقاسها الحقيقي. تُختار المواضع والأسعار من البطاقات أعلاه.</small></div><div class="kp-up-g">' + FACES.map(function(f){
           var k = f[0], im = IM[k], zz = z[k], ratio = zz.w / zz.h, warn = '', ctl = '';
           if (im){ var ir = im.el.width / im.el.height, off = Math.abs(Math.log(ir / ratio));
             if (off > .15) warn = '<em>نسبة صورتك ' + ir.toFixed(1) + ':1 غير نسبة المساحة ' + ratio.toFixed(1) + ':1. ' + (im.fit === 'contain' ? 'تظهر كاملة بهوامش من لون الحملة.' : 'تُقصّ الأطراف الزائدة، حرّك موضع القص أو اختر «احتواء».') + '</em>';
-            ctl = '<div class="ac"><button type="button" data-a="fit">' + (im.fit === 'contain' ? 'ملء المساحة' : 'احتواء كامل') + '</button><button type="button" class="rmv" data-a="rm" aria-label="إزالة الصورة" title="إزالة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' + (im.fit !== 'contain' && off > .05 ? '<label class="rg">موضع القص<input type="range" min="0" max="100" value="' + Math.round((ir > ratio ? (im.ox == null ? .5 : im.ox) : (im.oy == null ? .5 : im.oy)) * 100) + '" data-a="pos" data-h="' + (ir > ratio ? 1 : 0) + '"></label>' : ''); }
+            ctl = '<div class="ac"><button type="button" data-a="fit">' + (im.fit === 'contain' ? 'ملء المساحة' : 'احتواء كامل') + '</button><button type="button" class="rmv" data-a="rm" aria-label="إزالة الصورة" title="إزالة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' + (im.fit !== 'contain' && off > .02 ? '<div class="kp-crop" data-a="crop" tabindex="0" role="group" aria-label="موضع الصورة داخل المساحة، اضغط مطولاً ثم اسحب، أو استخدم الأسهم" style="aspect-ratio:' + ir.toFixed(3) + ';width:min(100%,' + Math.round(170 * ir) + 'px)"><canvas></canvas></div><small class="kp-crop-h">اضغط مطولاً على الصورة ثم اسحب لتحريك موضع القص</small>' : ''); }
           return '<div class="kp-up-c' + (im ? ' has' : '') + '" data-f="' + k + '"><button type="button" class="th" data-a="up" aria-label="رفع صورة ' + f[1] + '">' + (im ? '<img src="' + im.thumb + '" alt="">' : '<span>+</span>') + '</button><b>' + f[1] + '</b><small>' + cm(zz.w) + '×' + cm(zz.h) + ' سم · ' + ratio.toFixed(1) + ':1<br>الأفضل ' + Math.round(zz.w * 250) + '×' + Math.round(zz.h * 250) + ' بكسل</small>' + warn + (im ? '' : '<button type="button" class="up" data-a="up">'+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>'+'<span>رفع صورة</span></button>') + ctl + '</div>'; }).join('') + '</div>' +
           '<label class="kp-up-s"><input type="checkbox" id="kpSym"' + (sym ? ' checked' : '') + '> الجانبان بالصورة نفسها (الأيمن والأيسر)</label>';
+        drawCrops();
       }
       upBox.addEventListener('click', function(e){
         var b = e.target.closest('[data-a]'); if (!b) return; var f = b.closest('[data-f]').getAttribute('data-f'), a = b.getAttribute('data-a');
