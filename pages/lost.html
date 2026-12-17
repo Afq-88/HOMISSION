@@ -304,7 +304,7 @@ setTimeout(soft,800);setTimeout(soft,2000)})();
         {id:'O-2', kind:'مولود', name:'زميلة من الشؤون المالية', dept:'الشؤون المالية', text:'رُزقت زميلتنا بمولود جديد، جعله الله من الصالحين. (مثال تجريبي)', date:today(-1), time:'', place:'', status:'منشور', by:'KPTC-3310', marks:{}, book:[]},
         {id:'O-1', kind:'ترقية', name:'زميل من الورشة المركزية', dept:'الورشة المركزية', text:'ترقية مستحقة إلى رئيس قسم. بالتوفيق في المهمة الجديدة. (مثال تجريبي)', date:today(-3), time:'', place:'', status:'منشور', by:'KPTC-2891', marks:{}, book:[]}
       ],
-      users: { 'u-demo': {id:'u-demo', name:'أحمد العلي', phone:'55501234', email:'demo@kptc.com.kw', pass:'123456', civil:'', joined:today(-190)} },
+      users: { 'u-demo': {id:'u-demo', name:'م. منصور السعد', phone:'55501234', email:'demo@kptc.com.kw', pass:'123456', civil:'', joined:today(-190)} },
       session: null,
       wallets: { 'u-demo': {balance:20, frozen:false, tx:[
         {id:'TX-1002', d:today(-9),  t:'خصم',  a:-10, note:'بطاقة التوفير — 31 يوماً', by:'النظام'},
@@ -2339,6 +2339,39 @@ html.kp-app[data-page=account] #vMe .me-av .cam{width:22px;height:22px;bottom:-4
 html.kp-app[data-page=account] #vMe .me-av::after{width:11px;height:11px;border-width:2px}
 html.kp-app.kp-app[data-page=account] #vMe .me-top{flex-direction:row!important;text-align:start!important;justify-content:flex-start!important}
 html.kp-app.kp-app[data-page=account] #vMe .me-id{justify-items:start!important;text-align:start!important}
+
+/* account v117b: spacing, avatar badges, ring, stats strip */
+html.kp-app[data-page=account] main{padding-top:4px!important}
+html.kp-app[data-page=account] .kp-hero{padding-block:10px 0!important}
+html.kp-app[data-page=account] #vMe .top{gap:10px}
+html.kp-app[data-page=account] #vMe .me-av{width:54px!important;height:54px!important;border-width:3px!important;overflow:visible}
+html.kp-app[data-page=account] #vMe .me-av .kp-av{font-size:22px!important;display:grid;place-items:center}
+html.kp-app[data-page=account] #vMe .me-av::after{bottom:-3px!important;inset-inline-end:-3px!important;inset-inline-start:auto!important}
+html.kp-app[data-page=account] #vMe .me-av .cam{bottom:-5px!important;inset-inline-start:-5px!important;inset-inline-end:auto!important}
+html.kp-app[data-page=account] #vMe .me-id h2{font-size:17px!important;line-height:1.3}
+html.kp-app[data-page=account] #vMe .me-since{font-size:12px!important;margin-top:2px}
+html.kp-app[data-page=account] #vMe .kpis{order:2!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important;padding:0!important;margin:0}
+html.kp-app[data-page=account] #vMe .kpis>div{padding:8px 6px!important;border-radius:12px;display:flex!important;flex-direction:column;align-items:center!important;justify-content:center;gap:2px!important;text-align:center!important;min-width:0;min-height:62px}
+html.kp-app[data-page=account] #vMe .kpis b{font-size:20px!important;text-align:center!important}
+html.kp-app[data-page=account] #vMe .kpis span{font-size:11px!important;line-height:1.3!important;text-align:center!important}
+html.kp-app[data-page=account] #vMe #wCard{order:3!important}
+html.kp-app[data-page=account] #vMe .mc{order:4!important}
+html.kp-app[data-page=account] #vMe .mc-act{order:5!important}
+html.kp-app[data-page=account] #vMe .me-act{order:6!important}
+html.kp-app[data-page=account] #vMe .kxa-more{order:7!important}
+html.kp-app[data-page=account] #vMe .mc-f{padding:16px!important}
+html.kp-app[data-page=account] #vMe .mc-mid{display:flex!important;align-items:center;gap:12px}
+html.kp-app[data-page=account] #vMe .mc-ph{width:56px!important;height:56px!important;flex:none}
+html.kp-app[data-page=account] #vMe .mc-bot{grid-template-columns:minmax(0,1fr) auto auto!important;gap:18px!important;align-items:end}
+html.kp-app[data-page=account] #vMe .mc-ring{margin-inline-start:6px;position:relative;z-index:2;background:rgba(20,19,58,.35);border-radius:50%}
+@media(max-width:320px){
+html.kp-app[data-page=account] #vMe .mc-bot{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!important;gap:8px!important}
+html.kp-app[data-page=account] #vMe .mc-ring{width:44px!important;height:44px!important;margin-inline-start:0}
+html.kp-app[data-page=account] #vMe .mc-act{grid-template-columns:1fr 1fr!important}
+html.kp-app[data-page=account] #vMe .mc-act .btn:first-child{grid-column:1/-1}
+}
+@media(max-width:320px){html.kp-app[data-page=account] #vMe .mc-ring{display:none!important}html.kp-app[data-page=account] #vMe .mc-bot{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}}
+@media(max-width:360px){html.kp-app[data-page=account] #vMe .mc-bot>div:nth-child(2){display:block!important}}
 </style><!--/kptc:app-css-->
 </head>
 <body>

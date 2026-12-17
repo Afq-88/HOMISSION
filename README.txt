@@ -457,3 +457,4 @@ v114: routes - fixed the K-Bus explorer chips overlap, 3D labels collision (prio
 v115: routes map - demo-labelled simulated buses on the corridors + demo departures panel on station tap (toggle, always badged); re-applied explorer-chip fix in src/pages/routes.css (v114 build had overwritten it)
 v116: subs (تذاكري) phone quick-buy: one price card + segmented plan + sticky pay bar (existing plans folded, nothing removed), compact hero/tabs, example-data label, placeholder passenger name
 v117: account (حسابي) phone one-screen layout: compact greeting, wallet first, card + actions, details folded, sticky balance bar, show/hide password
+v118: account - stats strip moved under the name, avatar/ring/date spacing fixed, small-width card, demo user renamed to م. منصور السعد
