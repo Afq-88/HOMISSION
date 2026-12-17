@@ -2767,6 +2767,36 @@ html.kp-app[data-page=careers] .opt>summary::-webkit-details-marker{display:none
 html.kp-app[data-page=careers] .opt>summary::after{content:"+";margin-inline-start:auto;font-size:20px}
 html.kp-app[data-page=careers] .opt[open]>summary::after{content:"−"}
 html.kp-app[data-page=careers] .opt>:not(summary){margin-bottom:10px}
+
+/* v143 careers: one spacing scale (16 gutter / 12 groups / 8 inside), ordered buttons */
+html.kp-app[data-page=careers] .kp-hero{padding-bottom:22px!important;min-height:0!important;margin-bottom:0!important}
+html.kp-app[data-page=careers] .kp-hero :is(p,.lead){margin-bottom:0!important}
+html.kp-app[data-page=careers] main>.w{padding-top:16px!important;display:grid;gap:12px;align-content:start}
+html.kp-app[data-page=careers] main>.w>*{margin:0!important}
+html.kp-app[data-page=careers] main>.w>div:has(>div>h2.st){display:grid!important;gap:12px!important;align-items:start!important}
+html.kp-app[data-page=careers] main>.w h2.st{margin:0!important;font-size:22px}
+html.kp-app[data-page=careers] main>.w p.sd{margin:2px 0 0!important}
+html.kp-app[data-page=careers] #trkBtn{width:100%!important;min-height:48px!important;border-radius:14px!important;margin:0!important;justify-content:center}
+html.kp-app[data-page=careers] #jF{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:8px!important;margin:0 -16px!important;padding:2px 16px 6px!important;scrollbar-width:none;scroll-snap-type:x proximity}
+html.kp-app[data-page=careers] #jF::-webkit-scrollbar{display:none}
+html.kp-app[data-page=careers] #jF button{flex:none!important;min-height:44px!important;padding:0 16px!important;margin:0!important;white-space:nowrap;scroll-snap-align:start}
+html.kp-app[data-page=careers] #jL{display:grid!important;gap:12px!important;margin:0!important}
+html.kp-app[data-page=careers] .job{padding:16px!important;display:grid!important;gap:12px!important;margin:0!important}
+html.kp-app[data-page=careers] .job>div:first-child{display:grid;gap:8px}
+html.kp-app[data-page=careers] .job h3{margin:0!important;font-size:19px;line-height:1.35}
+html.kp-app[data-page=careers] .job .meta{display:flex!important;flex-wrap:wrap;gap:6px!important;margin:0!important}
+html.kp-app[data-page=careers] .job .meta .tag{margin:0!important;min-height:28px;display:inline-flex;align-items:center;padding:0 10px;font-size:12.5px;line-height:1}
+html.kp-app[data-page=careers] .job .jb-r{order:3;display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}
+html.kp-app[data-page=careers] .job .jb-r .btn{min-height:48px!important;padding:0 10px!important;border-radius:14px!important;font-size:15px}
+html.kp-app[data-page=careers] .job .jb-r .btn:not(.jb-d){order:-1}
+html.kp-app[data-page=careers] .job>p{order:2;margin:0!important;font-size:14px;line-height:1.7;color:#55547C}
+html.kp-app[data-page=careers] .kp-fold{margin:0!important}
+html.kp-app[data-page=careers] .kp-hero{padding-top:26px!important;padding-bottom:6px!important}
+html.kp-app[data-page=careers] main>.w{padding-top:12px!important}
+html.kp-app[data-page=careers] #jF{scroll-snap-type:none!important;scroll-padding-inline:16px}
+html.kp-app[data-page=careers] main{padding-top:0!important;padding-bottom:12px!important;margin:0!important}
+html.kp-app[data-page=careers] .job .meta .tag.warn{flex:0 0 100%;background:none!important;padding:0!important;min-height:0;color:#8A5A00;font-weight:700;border:0!important}
+html.kp-app[data-page=careers] .job .meta .tag.warn{display:flex!important;gap:5px;align-items:baseline}
 </style><!--/kptc:app-css-->
 </head>
 <body>

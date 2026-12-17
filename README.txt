@@ -482,3 +482,4 @@ v139: المركز الإعلامي على الهاتف: عاد مشهد أفق 
 v140: المركز الإعلامي على الهاتف مبسّط: ثلاث محطات بدل ثمان (ما الجديد، ملفات وتواصل، عن الشركة) على الشريط نفسه، وكشك المطبوعات صار بطاقات بصور بدل الرفّ، والخط الساخن وجهة الصحفيين في المحطة الثانية، وأُخفي زر الرحلة التلقائية على الهاتف.
 v141: careers apply form on phone: bottom sheet, styled CV picker, placeholders, input types, status line
 v142: careers quick apply: only name+phone shown, optional CV/email folded, job details toggle
+v143: careers phone layout: one spacing scale, chips scroller, full-width track button, ordered card buttons, deadline line
