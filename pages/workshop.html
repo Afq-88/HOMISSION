@@ -2929,6 +2929,37 @@ html.kp-app[data-page=lost] .lf-filt summary{color:#14133A!important}
 html.kp-app[data-page=lost] .lf-filt summary::after{content:"";width:9px;height:9px;border:solid #14133A;border-width:0 2px 2px 0;rotate:45deg;margin-inline-start:auto;margin-top:-4px;flex:none;transition:rotate .2s}
 html.kp-app[data-page=lost] .lf-filt[open] summary::after{rotate:225deg;margin-top:4px}
 html.kp-app[data-page=lost] .lf-filt summary em{margin-inline-start:8px}
+/* subs (tickets) on the phone: one rhythm, no clash between the cart bar and the chat button */
+html.kp-app[data-page=subs] #kpCartBar.on{inset-inline:12px auto!important;left:12px!important;right:auto!important;width:calc(100% - 88px);bottom:10px!important;border-radius:18px;padding:8px 8px 8px 14px;gap:8px}
+html.kp-app[data-page=subs] #kpCartBar span{display:none}
+html.kp-app[data-page=subs] #kpCartBar b{font-size:15px;white-space:nowrap}
+html.kp-app[data-page=subs] #kpCartBar button{min-height:46px;padding:0 16px;border-radius:14px;font-size:15px;white-space:nowrap}
+html.kp-app[data-page=subs] .qty-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;min-height:68px}
+html.kp-app[data-page=subs] .qty-label{font-size:14px;font-weight:600;min-width:0;flex:1}
+html.kp-app[data-page=subs] .qty-ctrl{grid-template-columns:48px 44px 48px!important;height:48px!important;border:1.5px solid #CFCDE3;border-radius:14px!important;overflow:hidden;background:#fff;flex:none}
+html.kp-app[data-page=subs] .qty-ctrl .qty-btn{border:0!important;border-radius:0!important;background:#F3F2FA!important;color:#2E2C78;font-size:22px!important;min-height:0;width:100%!important;padding:0}
+html.kp-app[data-page=subs] .qty-ctrl .qty-val{border:0!important;border-radius:0!important;background:#fff!important;text-align:center;font-weight:700;font-size:16px;min-height:0!important;padding:0!important;width:100%!important}
+html.kp-app[data-page=subs] .sel-input,html.kp-app[data-page=subs] .date-input{min-height:52px;border-radius:16px!important;font-size:15px;padding-inline:14px}
+html.kp-app[data-page=subs] .btn-checkout{width:100%!important;max-width:none!important;min-height:52px;border-radius:16px!important;font-size:16px}
+html.kp-app[data-page=subs] .promo-row{gap:10px;align-items:stretch}
+html.kp-app[data-page=subs] .promo-input{min-height:52px;border-radius:16px!important;padding:0 16px}
+html.kp-app[data-page=subs] .promo-btn{min-height:52px;min-width:84px;border-radius:16px!important;background:#2E2C78!important;color:#fff!important;border-color:#2E2C78!important;font-size:14px}
+html.kp-app[data-page=subs] .order-item{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:14px 0}
+html.kp-app[data-page=subs] .oi-info{display:grid;gap:2px;min-width:0}
+html.kp-app[data-page=subs] .oi-name{font-size:15px}html.kp-app[data-page=subs] .oi-detail{font-size:13px;line-height:1.5}
+html.kp-app[data-page=subs] .oi-remove{justify-self:start;min-height:44px;padding:0 2px;background:none;border:0;color:#C2352E;font-size:13px;font-weight:600}
+html.kp-app[data-page=subs] .oi-price{font-size:15px;white-space:nowrap}
+html.kp-app[data-page=subs] .summary-row{padding:6px 0;font-size:14px}
+html.kp-app[data-page=subs] .tab-page{padding-bottom:84px}
+@media(max-width:340px){html.kp-app[data-page=subs] .qty-row{flex-wrap:wrap}html.kp-app[data-page=subs] .qty-label{flex:1 1 100%}html.kp-app[data-page=subs] .qty-ctrl{margin-inline-start:auto}}
+html.kp-app[data-page=subs] .promo-input{min-width:0;flex:1 1 0}
+@media(max-width:340px){
+html.kp-app[data-page=subs] .qty-row{display:flex!important;flex-wrap:wrap;gap:8px}
+html.kp-app[data-page=subs] .qty-label{width:100%!important;max-width:none!important;flex:1 1 100%!important}
+html.kp-app[data-page=subs] #kpCartBar.on{width:calc(100% - 76px);padding:6px 6px 6px 10px}
+html.kp-app[data-page=subs] #kpCartBar b{font-size:12.5px}
+html.kp-app[data-page=subs] #kpCartBar button{padding:0 12px;font-size:13.5px;min-height:42px}
+}
 </style><!--/kptc:app-css-->
 </head>
 <body>
