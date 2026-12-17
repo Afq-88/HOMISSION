@@ -2644,6 +2644,43 @@ html.kp-app[data-page=home] .hero-main{width:100%}
  html.kp-app[data-page=home] .hero .lead{top:40px;font-size:12.5px}
  html.kp-app[data-page=home] .hero .wrap{padding-top:calc(var(--sceneH) + 8px)!important}
 }
+
+/* ===== home: living street scene (design A) ===== */
+.kx-scene{display:none}
+html.kp-app.ux1[data-page=home] .hero[data-street]{--sceneH:268px;--sky:linear-gradient(#8FC9E6,#DDF1F6 70%,#F6EAC8);--sun:#FFE08A;--bld:#B9B6DA;--bld2:#8E8BC4;--far:#C9C6E6;--roadc:#3B3A66;--sunx:16%;--suny:78px;--night:0;--hink:#14133A;--hsub:#3A3970;background:var(--sky);transition:background .6s}
+html.kp-app.ux1[data-page=home] .hero[data-t=noon]{--sky:linear-gradient(#F7B267,#FFD9A0 62%,#FFEFC9);--sun:#FFB020;--bld:#B2A3BF;--bld2:#8D7CA8;--far:#D9C3C3;--sunx:50%;--suny:132px}
+html.kp-app.ux1[data-page=home] .hero[data-t=night]{--sky:linear-gradient(#0E0D3A,#2A2872 75%,#4A3F8C);--sun:#F4F1D8;--bld:#262466;--bld2:#1B1A52;--far:#34327E;--roadc:#15143F;--sunx:12%;--suny:78px;--night:1;--hink:#fff;--hsub:#D8D7F2}
+html.kp-app.ux1[data-page=home] .hero h1{color:var(--hink);transition:color .6s}
+html.kp-app.ux1[data-page=home] .hero .lead{color:var(--hsub);transition:color .6s}
+html.kp-app.ux1[data-page=home] .hero[data-street]::before,html.kp-app.ux1[data-page=home] .hero[data-street]::after,html.kp-app.ux1[data-page=home] .hero-road{display:none!important}
+html.kp-app.kp-app.ux1[data-page=home] .hero[data-street] .wrap{padding-top:calc(var(--sceneH) - 14px)!important}
+html.kp-app.kp-app.ux1[data-page=home] .hero[data-street] h1{position:absolute!important;top:16px!important;right:16px!important;left:16px!important;font:800 26px/1.25 var(--f-display)!important;margin:0!important}
+html.kp-app.kp-app.ux1[data-page=home] .hero[data-street] .lead{position:absolute!important;top:56px!important;right:16px!important;left:16px!important;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
+html.kp-app.kp-app.ux1[data-page=home] .hero[data-street] .kx-eyebrow{display:none}
+html.kp-app.ux1[data-page=home] .kx-scene{display:block;position:absolute;inset:0 0 auto 0;height:var(--sceneH);overflow:hidden;container-type:inline-size;pointer-events:none;z-index:0}
+html.kp-app.ux1[data-page=home] .hero .wrap,html.kp-app.ux1[data-page=home] .hero h1,html.kp-app.ux1[data-page=home] .hero .lead{z-index:2}
+.kx-scene button{pointer-events:auto;border:0;background:none;padding:0;cursor:pointer}
+.kx-sun{position:absolute;width:46px;height:46px;border-radius:50%;background:var(--sun);inset-inline-end:var(--sunx);top:var(--suny);transition:inset-inline-end .8s cubic-bezier(.3,.8,.3,1),top .8s cubic-bezier(.3,.8,.3,1),background .6s;box-shadow:0 0 0 14px color-mix(in srgb,var(--sun) 30%,transparent),0 0 40px var(--sun)}
+.kx-stars{position:absolute;inset:0 0 45% 0;opacity:var(--night);transition:opacity .6s;background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 60% 18%,#fff,transparent),radial-gradient(1px 1px at 80% 45%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 60%,#fff,transparent),radial-gradient(1px 1px at 90% 12%,#fff,transparent)}
+.kx-cloud{position:absolute;height:16px;width:60px;border-radius:99px;background:#fff;opacity:calc(.85 - var(--night)*.7);animation:kxdrift 38s linear infinite}
+.kx-cloud::before{content:"";position:absolute;inset-inline-start:12px;top:-9px;width:28px;height:22px;border-radius:50%;background:#fff}
+@keyframes kxdrift{from{translate:-110px 0}to{translate:calc(100cqw + 60px) 0}}
+.kx-sk{position:absolute;inset-inline:0;bottom:46px;width:100%;height:auto;max-height:70%}
+.kx-road{position:absolute;inset-inline:0;bottom:0;height:46px;background:var(--roadc);transition:background .6s}
+.kx-road::before{content:"";position:absolute;inset-inline:0;top:22px;height:3px;background:repeating-linear-gradient(90deg,#FFC93C 0 22px,transparent 22px 44px);animation:kxdash 1.1s linear infinite}
+@keyframes kxdash{to{background-position:-44px 0}}
+.kx-bus{position:absolute;left:0;bottom:24px;width:132px;animation:kxdrive 11s linear infinite}
+.kx-bus.hop svg{animation:kxhop .5s}
+@keyframes kxhop{40%{translate:0 -8px}}
+@keyframes kxdrive{from{translate:-160px 0}to{translate:calc(100cqw + 30px) 0}}
+.kx-wh{transform-box:fill-box;transform-origin:center;animation:kxspin .5s linear infinite}
+@keyframes kxspin{to{rotate:-360deg}}
+.kx-hl{opacity:var(--night)}
+@media(prefers-reduced-motion:reduce){.kx-cloud,.kx-road::before,.kx-bus,.kx-wh{animation:none!important}.kx-bus{translate:30% 0}}
+@media(max-width:359px){html.kp-app.ux1[data-page=home] .hero[data-street]{--sceneH:244px}.kx-bus{width:108px}.kx-bus svg{width:108px;height:auto}}
+@media(max-height:480px) and (orientation:landscape){html.kp-app.ux1[data-page=home] .hero[data-street]{--sceneH:150px;--suny:58px}.kx-sk{max-height:62%}}
+html.kp-app.kp-app.ux1[data-page=home] .hero[data-street]{padding:0!important;margin:0!important;min-height:0!important}
+html.kp-app.kp-app.ux1[data-page=home] .hero[data-street] .lead{display:block!important}
 </style><!--/kptc:app-css-->
 </head>
 <body>
@@ -2668,6 +2705,7 @@ html.kp-app[data-page=home] .hero-main{width:100%}
 
 <main>
 <section class="hero" data-street>
+  <div class="kx-scene" aria-hidden="true"><div class="kx-stars"></div><button type="button" class="kx-sun" id="kxSun" tabindex="-1"></button><span class="kx-cloud" style="top:76px;animation-delay:-8s"></span><span class="kx-cloud" style="top:118px;animation-delay:-24s;scale:.7"></span><svg class="kx-sk" viewBox="0 0 390 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="var(--far)"><rect x="10" y="80" width="34" height="70"/><rect x="50" y="62" width="26" height="88"/><rect x="300" y="70" width="40" height="80"/><rect x="346" y="92" width="30" height="58"/></g><g fill="var(--bld)"><rect x="0" y="104" width="52" height="46"/><rect x="60" y="92" width="38" height="58"/><rect x="108" y="112" width="44" height="38"/><rect x="236" y="100" width="40" height="50"/><rect x="284" y="116" width="50" height="34"/><rect x="342" y="106" width="48" height="44"/></g><g fill="var(--bld2)"><path d="M182 150 L186 34 L190 150z"/><circle cx="186" cy="62" r="11"/><path d="M186 14v22" stroke="var(--bld2)" stroke-width="2"/><path d="M212 150 L215 74 L218 150z"/><circle cx="215" cy="92" r="8"/><path d="M200 150 L201.6 54 L203.2 150z"/></g><g fill="#FFC93C" opacity="var(--night)"><circle cx="186" cy="62" r="4"/><circle cx="215" cy="92" r="3"/><rect x="66" y="100" width="4" height="4"/><rect x="76" y="110" width="4" height="4"/><rect x="246" y="112" width="4" height="4"/><rect x="352" y="118" width="4" height="4"/><rect x="14" y="116" width="4" height="4"/></g></svg><div class="kx-road"></div><button type="button" class="kx-bus" id="kxBus" tabindex="-1"><svg viewBox="0 0 132 60" width="132" height="60" aria-hidden="true"><rect x="4" y="8" width="118" height="38" rx="9" fill="#2E2C78"/><rect x="4" y="30" width="118" height="6" fill="#FFC93C"/><g fill="#CFE9F5"><rect x="12" y="14" width="18" height="14" rx="3"/><rect x="34" y="14" width="18" height="14" rx="3"/><rect x="56" y="14" width="18" height="14" rx="3"/><rect x="78" y="14" width="18" height="14" rx="3"/><rect x="100" y="14" width="16" height="22" rx="3"/></g><g class="kx-hl"><rect x="118" y="34" width="8" height="5" rx="2" fill="#FFF3B0"/><path d="M126 34l30 -8v24z" fill="#FFF3B0" opacity=".35"/></g><circle cx="30" cy="48" r="8" fill="#14133A"/><g class="kx-wh"><circle cx="30" cy="48" r="4.5" fill="#B9B8D8"/><path d="M30 44v8M26 48h8" stroke="#14133A" stroke-width="1.5"/></g><circle cx="96" cy="48" r="8" fill="#14133A"/><g class="kx-wh"><circle cx="96" cy="48" r="4.5" fill="#B9B8D8"/><path d="M96 44v8M92 48h8" stroke="#14133A" stroke-width="1.5"/></g></svg></button></div>
   <div class="wrap">
     <div class="hero-main">
       <p class="kx-eyebrow">أكثر من <b class="num">400</b> حافلة · نحرّك الكويت منذ <b class="num">1962</b></p>
@@ -3131,6 +3169,16 @@ html.kp-app[data-page=home] .hero-main{width:100%}
 })();
 </script>
 <script>(function(){var M={"KPTC_Executive_Landing.html": "exec", "KPTC_Home.html": "home", "KPTC_Routes.html": "routes", "KPTC_Subscriptions.html": "subs", "KPTC_Umrah.html": "umrah", "KPTC_VIP.html": "vip", "KPTC_Winch.html": "winch", "KPTC_LostFound.html": "lost", "KPTC_Advertising.html": "ads", "KPTC_AI_Assistant.html": "assistant", "KPTC_Admin_Dashboard_v3.html": "dashboard", "KPTC_Admin_AI.html": "adminai", "KPTC_Portal.html": "portal", "KPTC_RealEstate.html": "realestate", "KPTC_RE_AI.html": "reai", "KPTC_RE_Client.html": "reclient", "KPTC_Client_Portal.html": "tenant", "KPTC_Website_Prototype.html": "home", "KPTC_Subscriptions_v2.html": "subs"};document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var raw=a.getAttribute('href');var h=raw.split('#')[0].split('/').pop();if(M[h]&&window.parent!==window){e.preventDefault();try{parent.postMessage({kptcNav:M[h]},'*')}catch(x){}}},true);})();</script><script>(function(){var d=document.documentElement;if(d.classList.contains('kp-app')&&d.classList.contains('ux3')){var g=document.querySelector('.ah-grid'),f=document.getElementById('finder');if(g&&f)f.parentNode.insertBefore(g,f)}})();</script>
+<script>
+(function(){var hero=document.querySelector('.hero[data-street]');if(!hero)return;
+var T=['morning','noon','night'];
+function auto(){var H=new Date().getHours()+new Date().getMinutes()/60;return H>=5&&H<15?'morning':H>=15&&H<18.5?'noon':'night'}
+function set(t){hero.dataset.t=t}
+set(auto());
+var s=document.getElementById('kxSun');if(s)s.addEventListener('click',function(){set(T[(T.indexOf(hero.dataset.t)+1)%3])});
+var b=document.getElementById('kxBus');if(b)b.addEventListener('click',function(){b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');var a=document.querySelector('.hero-side');if(a&&a.scrollIntoView)a.scrollIntoView({behavior:'smooth',block:'center'})});
+})();
+</script>
 <!--kptc:core-js--><script id="kptc-core-js">
 /* KPTC design-system runtime.
    1) Replaces emoji pictographs with one consistent line-icon set (presentation only:
