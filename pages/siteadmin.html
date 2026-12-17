@@ -2468,6 +2468,33 @@ html.kp-app[data-page=account] #vMe .mc-bot b{white-space:nowrap}
 html.kp-app[data-page=account] #vMe .mc-ring{margin-inline-start:10px!important}
 html.kp-app[data-page=account] #vMe .mc-top{margin-bottom:6px}
 html.kp-app[data-page=account] #vMe .mc-logo{letter-spacing:.1em!important;gap:10px}
+
+/* account: requests ledger (design A) */
+.kxa-ledger{display:none}
+html.kp-app[data-page=account] .kxa-ledger{display:block}
+html.kp-app[data-page=account] #pBook .tw{display:none!important}
+html.kp-app[data-page=account] #pBook .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-block:2px 10px}
+html.kp-app[data-page=account] #pBook .chips button{flex:none;min-height:36px;padding:0 14px;font-size:13px}
+.kxl-sum{display:flex;justify-content:space-between;font-size:12.5px;color:#65648C;margin-bottom:8px}
+.kxl{background:#fff;border:1px solid #E2E1EC;border-radius:14px;overflow:hidden}
+.kxl-r{border-top:1px solid #E2E1EC;border-inline-start:5px solid var(--sc,#2E2C78)}
+.kxl-r:first-child{border-top:0}
+.kxl-ok{--sc:#1E7B4B}.kxl-wa{--sc:#C0701B}.kxl-bad{--sc:#C2352E}
+.kxl-h{all:unset;box-sizing:border-box;display:grid;gap:5px;width:100%;padding:12px 14px 12px 12px;cursor:pointer;min-height:44px}
+.kxl-h:focus-visible{outline:2px solid #2E2C78;outline-offset:-2px}
+.kxl-l1,.kxl-l2,.kxl-l3{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.kxl-l1 b{font-size:14.5px;line-height:1.45;min-width:0;overflow-wrap:anywhere}
+.kxl-l2{font-size:12px;color:#65648C}
+.kxl-ref{font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em;direction:ltr}
+.kxl-l3{font-size:12.5px;color:#65648C}.kxl-l3 b{color:#14133A;font-size:13.5px}
+.kxl-x{display:grid;gap:8px;padding:0 14px 14px 12px}
+.kxl-st{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.kxl-st i{height:4px;border-radius:2px;background:#D3D2E4}.kxl-st i.on{background:#2E2C78}
+.kxl-sl{display:flex;justify-content:space-between;font-size:11px;color:#65648C}
+.kxl-x .btn{width:100%;justify-content:center;min-height:44px}
+.kxl-empty{margin:0;padding:18px;text-align:center;color:#65648C;font-size:14px}
+html.kp-app[data-page=account] .sub>div{gap:0}
+html.kp-app[data-page=account] .sub button{padding:12px 12px!important;font-size:13.5px!important;min-height:46px}
 </style><!--/kptc:app-css-->
 </head>
 <body>

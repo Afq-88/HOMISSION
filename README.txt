@@ -459,3 +459,4 @@ v116: subs (تذاكري) phone quick-buy: one price card + segmented plan + sti
 v117: account (حسابي) phone one-screen layout: compact greeting, wallet first, card + actions, details folded, sticky balance bar, show/hide password
 v118: account - stats strip moved under the name, avatar/ring/date spacing fixed, small-width card, demo user renamed to م. منصور السعد
 v119: account card - removed flip/tilt/shine on phone, calmer letter/number spacing in greeting + card
+v120: account requests list - formal ledger rows (status stripe, ref no, expandable with stage bar + named action), original table kept for desktop

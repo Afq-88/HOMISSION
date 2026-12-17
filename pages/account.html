@@ -2332,6 +2332,33 @@ html.kp-app[data-page=account] #vMe .mc-bot b{white-space:nowrap}
 html.kp-app[data-page=account] #vMe .mc-ring{margin-inline-start:10px!important}
 html.kp-app[data-page=account] #vMe .mc-top{margin-bottom:6px}
 html.kp-app[data-page=account] #vMe .mc-logo{letter-spacing:.1em!important;gap:10px}
+
+/* account: requests ledger (design A) */
+.kxa-ledger{display:none}
+html.kp-app[data-page=account] .kxa-ledger{display:block}
+html.kp-app[data-page=account] #pBook .tw{display:none!important}
+html.kp-app[data-page=account] #pBook .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-block:2px 10px}
+html.kp-app[data-page=account] #pBook .chips button{flex:none;min-height:36px;padding:0 14px;font-size:13px}
+.kxl-sum{display:flex;justify-content:space-between;font-size:12.5px;color:#65648C;margin-bottom:8px}
+.kxl{background:#fff;border:1px solid #E2E1EC;border-radius:14px;overflow:hidden}
+.kxl-r{border-top:1px solid #E2E1EC;border-inline-start:5px solid var(--sc,#2E2C78)}
+.kxl-r:first-child{border-top:0}
+.kxl-ok{--sc:#1E7B4B}.kxl-wa{--sc:#C0701B}.kxl-bad{--sc:#C2352E}
+.kxl-h{all:unset;box-sizing:border-box;display:grid;gap:5px;width:100%;padding:12px 14px 12px 12px;cursor:pointer;min-height:44px}
+.kxl-h:focus-visible{outline:2px solid #2E2C78;outline-offset:-2px}
+.kxl-l1,.kxl-l2,.kxl-l3{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.kxl-l1 b{font-size:14.5px;line-height:1.45;min-width:0;overflow-wrap:anywhere}
+.kxl-l2{font-size:12px;color:#65648C}
+.kxl-ref{font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em;direction:ltr}
+.kxl-l3{font-size:12.5px;color:#65648C}.kxl-l3 b{color:#14133A;font-size:13.5px}
+.kxl-x{display:grid;gap:8px;padding:0 14px 14px 12px}
+.kxl-st{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.kxl-st i{height:4px;border-radius:2px;background:#D3D2E4}.kxl-st i.on{background:#2E2C78}
+.kxl-sl{display:flex;justify-content:space-between;font-size:11px;color:#65648C}
+.kxl-x .btn{width:100%;justify-content:center;min-height:44px}
+.kxl-empty{margin:0;padding:18px;text-align:center;color:#65648C;font-size:14px}
+html.kp-app[data-page=account] .sub>div{gap:0}
+html.kp-app[data-page=account] .sub button{padding:12px 12px!important;font-size:13.5px!important;min-height:46px}
 </style><!--/kptc:app-css-->
 </head>
 <body>
@@ -2433,6 +2460,7 @@ html.kp-app[data-page=account] #vMe .mc-logo{letter-spacing:.1em!important;gap:1
     <div class="box" style="border-radius:0 0 6px 6px">
       <div class="pane on" id="pBook">
         <div class="chips" id="bFilter"></div>
+        <div id="kxaLedger" class="kxa-ledger"></div>
         <div class="tw"><table class="t"><thead><tr><th>الرقم</th><th>النوع</th><th>التفاصيل</th><th>التاريخ</th><th>المبلغ</th><th>الحالة</th><th></th></tr></thead><tbody id="bRows"></tbody></table></div>
       </div>
       <div class="pane" id="pWal">
@@ -2524,6 +2552,29 @@ html.kp-app[data-page=account] #vMe .mc-logo{letter-spacing:.1em!important;gap:1
     }
     if (d.u.photo){ var im = new Image(); im.onload = function(){ paintRest(im); }; im.onerror = function(){ paintRest(null); }; im.src = d.u.photo; } else paintRest(null);
   }
+  /* phone: formal ledger for requests (design A). Reads the same rows; actions delegate to the original buttons. */
+  var kxOpen = null;
+  function kxLedger(rows){
+    var box = $('kxaLedger'); if (!box) return;
+    var act = {subs:'عرض الاشتراك', umrah:'تفاصيل الرحلة', vip:'تفاصيل الحجز', winch:'تفاصيل الطلب', lost:'عرض البلاغ', ads:'عرض الإعلان'};
+    var nAct = rows.filter(function(b){ return !/مكتمل|ملغ|وُجد/.test(b.status); }).length;
+    if (!rows.length){ box.innerHTML = '<p class="kxl-empty">لا توجد طلبات بعد. احجز من أي خدمة وسيظهر طلبك هنا.</p>'; return; }
+    box.innerHTML = '<div class="kxl-sum"><span>' + rows.length + ' من الطلبات</span><span>نشطة: <b class="num">' + nAct + '</b></span></div><div class="kxl">' + rows.map(function(b, i){
+      var ok = /فعّال|مؤكد|مدفوع|مكتمل|وُجد/.test(b.status), bad = /ملغ|مرفوض/.test(b.status), c = bad ? 'bad' : ok ? 'ok' : 'wa';
+      var st = /مكتمل|وُجد/.test(b.status) ? 3 : ok ? 2 : 1, canPay = b.amount > 0 && /قيد المعالجة/.test(b.status), o = kxOpen === b.id;
+      return '<div class="kxl-r kxl-' + c + (o ? ' open' : '') + '"><button type="button" class="kxl-h" data-kx="' + K.esc(b.id) + '" aria-expanded="' + o + '">' +
+        '<span class="kxl-l1"><b>' + K.esc(b.title) + '</b><span class="tag ' + c + '">' + K.esc(b.status) + '</span></span>' +
+        '<span class="kxl-l2"><span class="kxl-ref num">' + K.esc(b.id) + '</span><span>' + K.esc(b.type) + '</span></span>' +
+        '<span class="kxl-l3"><span class="num">' + K.date(b.d) + '</span><b class="num">' + (b.amount ? K.money(b.amount) : '—') + '</b></span></button>' +
+        (o ? '<div class="kxl-x"><div class="kxl-st"><i class="on"></i><i class="' + (st >= 2 ? 'on' : '') + '"></i><i class="' + (st >= 3 ? 'on' : '') + '"></i></div><div class="kxl-sl"><span>تم الاستلام</span><span>مؤكد</span><span>مكتمل</span></div>' +
+          (canPay ? '<button type="button" class="btn y" data-kxpay="' + K.esc(b.id) + '">ادفع من المحفظة</button>' : '') +
+          (PG[b.page] ? '<a class="btn o" href="' + PG[b.page] + '">' + (act[b.page] || 'فتح الخدمة') + '</a>' : '') + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
+  document.addEventListener('click', function(e){
+    var h = e.target.closest('[data-kx]'); if (h){ var id = h.getAttribute('data-kx'); kxOpen = kxOpen === id ? null : id; render(); return; }
+    var p = e.target.closest('[data-kxpay]'); if (p){ var t = document.querySelector('#bRows [data-pay="' + p.getAttribute('data-kxpay') + '"]'); if (t) t.click(); }
+  });
   function render(){
     var u = K.user(); $('vAuth').hidden = !!u; $('vMe').hidden = !u;
     if (!u){ $('acTitle').textContent = 'كل ما يخصّك في مكان واحد'; return; }
@@ -2542,6 +2593,7 @@ html.kp-app[data-page=account] #vMe .mc-logo{letter-spacing:.1em!important;gap:1
       return '<tr><td class="num"><b>' + K.esc(b.id) + '</b></td><td><span class="tag in">' + K.esc(b.type) + '</span></td><td>' + K.esc(b.title) + '</td><td class="num">' + K.date(b.d) + '</td><td class="num">' + (b.amount ? K.money(b.amount) : '—') + '</td><td>' + stTag(b.status) + '</td><td style="white-space:nowrap">' +
         (canPay ? '<button class="btn sm y" data-pay="' + K.esc(b.id) + '">ادفع من المحفظة</button> ' : '') + (PG[b.page] ? '<a class="btn sm o" href="' + PG[b.page] + '">الخدمة</a>' : '') + '</td></tr>';
     }).join('') : '<tr><td colspan="7" class="empty">لا توجد طلبات بعد. احجز من أي خدمة وسيظهر طلبك هنا.</td></tr>';
+    kxLedger(rows);
     $('tRows').innerHTML = w.tx.length ? w.tx.map(function(t){ return '<tr><td class="num">' + K.esc(t.id) + '</td><td class="num">' + K.date(t.d) + '</td><td><span class="tag ' + (t.a > 0 ? 'ok' : 'in') + '">' + K.esc(t.t) + '</span></td><td>' + K.esc(t.note) + '</td><td class="num" style="font-weight:700;color:' + (t.a > 0 ? 'var(--kp-ok)' : 'var(--kp-ink)') + '">' + (t.a > 0 ? '+' : '−') + K.money(Math.abs(t.a)) + '</td></tr>'; }).join('') : '<tr><td colspan="5" class="empty">لا توجد حركات بعد.</td></tr>';
     $('pfName').value = u.name; $('pfPhone').value = u.phone; $('pfEmail').value = u.email || ''; $('pfCivil').value = u.civil || '';
   }
