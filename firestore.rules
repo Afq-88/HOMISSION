@@ -1,11 +1,11 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Public site content: anyone may read; only the named staff account may write.
+    // Public site content: anyone may read; only the staff account whose UID is listed may write.
     match /public/{key} {
       allow read: if true;
       allow write: if request.auth != null
-        && request.auth.token.email in ['ضع_بريد_النشر_هنا']
+        && request.auth.uid in ['ضع_معرّف_المستخدم_هنا']
         && key in ['news','tenders','jobs','site','pages','notice']
         && request.resource.data.keys().hasOnly(['v','t'])
         && request.resource.data.v is string
