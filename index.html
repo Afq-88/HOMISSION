@@ -482,6 +482,9 @@ body.app.ux1.sheet .k-fab,body.app.ux1.nofab .k-fab,body.app.ux1:not(.tabroot) .
 @media(max-width:430px){body.app.ux1 .k-fab span{display:none}body.app.ux1 .k-fab{width:48px;padding:0;justify-content:center}}@media(max-width:359px){.tb button{font-size:10.5px}.tb .ic{width:44px}}
 @media(max-height:480px) and (orientation:landscape){body.app{--abh:calc(44px + env(safe-area-inset-top));--tbh:calc(52px + env(safe-area-inset-bottom))}body.app .tb button{flex-direction:row;gap:6px;font-size:11px}body.app .tb .ic{width:30px;height:28px}body.app .tb .ic .i{width:20px;height:20px}body.app.ux1 .k-fab{height:40px;bottom:calc(var(--tbh) + 8px)}}
 
+/* staff and tenant pages are separate apps: the rider tab bar, search and Captain K button do not apply */
+body.app.staffpg.staffpg{--tbh:0px}
+body.app.staffpg .tb,body.app.staffpg .k-fab,body.app.staffpg #abSearch,body.app.staffpg #abAcc,body.app.staffpg #abK{display:none!important}
 @media(prefers-reduced-motion:reduce){body.app .viewer iframe.on,body.app .viewer.push iframe.on,body.app .viewer.back iframe.on{animation:none}.sh{transition-duration:.01ms!important}}
 </style>
 </head>
@@ -738,6 +741,7 @@ var SERV = [['umrah', '#FFF1CF', '#8A5A00'], ['vip', '#E8E6FF', '#2E2C78'], ['wi
 var STAFF = [['portal', 'للموظفين'], ['siteadmin', 'للشاشات الأكبر'], ['realestate', 'إدارة التأجير'], ['tenant', 'للمستأجرين'], ['adminai', 'ذكاء اصطناعي'], ['exec', 'عرض الإدارة العليا']];
 var UXN = [['1', 'تطبيق الركّاب', 'شريط تبويبات سفلي واضح وبطاقات هادئة. الأسرع لإنجاز المهام.'], ['2', 'خريطة الشارع', 'مشهد المدينة بملء الشاشة، وشريط عائم صغير، ولوحة تنزلق فوق المشهد.'], ['3', 'منصة الخدمات', 'شبكة خدمات كبيرة وبحث في الأعلى، وزر كابتن K في المنتصف.'], ['4', 'شريط الأوامر', 'شريط واحد في الأسفل لكابتن K والبحث، وفوقه الخدمات الأكثر استخداماً.']];
 var TAB_IDS = ['home', 'routes', 'subs', 'account'];
+var STAFFPG = ['portal', 'siteadmin', 'adminai', 'realestate', 'reai', 'tenant', 'exec'];
 function detectApp(){ var q = location.search; if (/[?&]app=0/.test(q)) return false; if (/[?&]app=1/.test(q)) return true; return window.matchMedia('(max-width:700px), (max-height:480px) and (max-width:960px) and (pointer:coarse)').matches; }
 function probeSafe(){ var d = document.createElement('div'); d.style.cssText = 'position:fixed;top:0;left:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);visibility:hidden;pointer-events:none'; document.body.appendChild(d); var c = getComputedStyle(d); SAT = parseFloat(c.paddingTop) || 0; SAB = parseFloat(c.paddingBottom) || 0; d.remove(); }
 function frameUrl(id){ return 'pages/' + id + '.html' + (APP ? '?app=1&ux=' + UX + '&sat=' + Math.round(SAT) + '&sab=' + Math.round(SAB) : ''); }
@@ -817,6 +821,7 @@ function appBar(id){
   var root = !id || id === 'home';
   document.body.classList.toggle('root', root);
   document.body.classList.toggle('tabroot', isTab(id)); document.body.classList.toggle('nofab', id === 'assistant');
+  document.body.classList.toggle('staffpg', STAFFPG.indexOf(id) > -1);
   var p = byId[id] || {}; var t = document.getElementById('abT'); if (t) t.textContent = SHORT[id] || p.t || '';
   var back = document.getElementById('abBack'); if (back) back.hidden = isTab(id) || root;
   var acc = document.getElementById('abAcc'); if (acc) acc.hidden = !(UX === 3 || UX === 4);

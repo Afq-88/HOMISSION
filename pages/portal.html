@@ -3221,6 +3221,66 @@ html.kp-app[data-page=ads] .ad-g[data-g="3"] .field-row{grid-template-columns:mi
 html.kp-app[data-page=ads] .ad-g[data-g="3"] .field-row.triple{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
 html.kp-app[data-page=ads] .ad-g[data-g="3"] .field-row>*{min-width:0}
 @media(max-width:340px){html.kp-app[data-page=ads] .ad-g[data-g="3"] .field-row.triple{grid-template-columns:minmax(0,1fr)!important}}
+
+/* v154 staff portal home (morning briefing): order by importance, strips instead of tall grids */
+html.kp-app[data-page=portal] #view-dashboard{display:flex!important;flex-direction:column;gap:12px}
+html.kp-app[data-page=portal] #view-dashboard>*{margin:0!important;min-width:0}
+html.kp-app[data-page=portal] #view-dashboard>.welcome-banner{display:none!important}
+html.kp-app[data-page=portal] #view-dashboard>.in-hero{order:1}
+html.kp-app[data-page=portal] #view-dashboard>div:has(>.ds-g){order:2}
+html.kp-app[data-page=portal] #view-dashboard>.kpi-grid{order:3}
+html.kp-app[data-page=portal] #view-dashboard>.quick-actions{order:4}
+html.kp-app[data-page=portal] #view-dashboard>#ptStrip{order:5}
+html.kp-app[data-page=portal] #view-dashboard>.in-tabs{order:6}
+html.kp-app[data-page=portal] #view-dashboard>.in-more{order:7}
+html.kp-app[data-page=portal] #view-dashboard>details.in-fold{order:8}
+html.kp-app[data-page=portal] #view-dashboard>*:not(.in-hero):not(div:has(>.ds-g)):not(.kpi-grid):not(.quick-actions):not(#ptStrip):not(.in-tabs):not(.in-more):not(.in-fold):not(.welcome-banner){order:9}
+html.kp-app[data-page=portal] .ds-r.dn{display:none!important}
+html.kp-app[data-page=portal] .ds-g{gap:12px!important}
+/* KPIs: one swipeable strip */
+html.kp-app[data-page=portal] .kpi-grid{display:grid!important;grid-auto-flow:column;grid-template-columns:none!important;grid-auto-columns:minmax(138px,42%);gap:8px!important;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;scroll-padding-inline:2px}
+html.kp-app[data-page=portal] .kpi-grid::-webkit-scrollbar{display:none}
+html.kp-app[data-page=portal] .kpi-card{flex-direction:column!important;align-items:flex-start!important;gap:6px!important;padding:12px!important;min-height:0!important;border-radius:16px!important}
+html.kp-app[data-page=portal] .kpi-card .kpi-icon{display:none!important}
+html.kp-app[data-page=portal] .kpi-card .kpi-val{font-size:24px!important;line-height:1.1}
+html.kp-app[data-page=portal] .kpi-card .kpi-label{font-size:12px!important;line-height:1.4}
+html.kp-app[data-page=portal] .kpi-card .kpi-change{font-size:11.5px!important}
+/* quick actions: four icons in a row */
+html.kp-app[data-page=portal] #view-dashboard .quick-actions{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+html.kp-app[data-page=portal] #view-dashboard .quick-actions .qa-card{min-height:92px!important;padding:10px 4px!important;display:grid!important;justify-items:center;align-content:center;gap:6px;text-align:center;border-radius:16px!important}
+html.kp-app[data-page=portal] .qa-card .qa-desc{display:none!important}
+html.kp-app[data-page=portal] .qa-card .qa-name{font-size:12.5px!important;line-height:1.3;padding:0!important}
+html.kp-app[data-page=portal] #fxQa{grid-column:1/-1;grid-template-columns:auto 1fr;justify-items:start;align-items:center;column-gap:12px;min-height:56px!important;padding:8px 14px!important;text-align:start}
+html.kp-app[data-page=portal] #fxQa .qa-icon{grid-row:1/3}
+html.kp-app[data-page=portal] #fxQa .qa-desc{display:block!important;font-size:12px!important}
+@media(max-width:340px){html.kp-app[data-page=portal] .quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+/* decisions: compact rows, first three, then a link to the full list */
+html.kp-app[data-page=portal] #inPd .in-card>div:last-child{overflow:visible!important}
+html.kp-app[data-page=portal] #inPd table.kp-st thead{display:none!important}
+html.kp-app[data-page=portal] #inPd table.kp-st tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:12px 14px!important;margin:0 0 8px!important;border:1.5px solid #E2E1EC!important;border-radius:16px!important;background:#fff!important}
+html.kp-app[data-page=portal] #inPd table.kp-st tbody tr:nth-child(n+4){display:none!important}
+html.kp-app[data-page=portal] #inPd table.kp-st td{display:block!important;padding:0!important;border:0!important;font-size:12px!important;color:#65648C}
+html.kp-app[data-page=portal] #inPd table.kp-st td::before{display:none!important;content:none!important}
+html.kp-app[data-page=portal] #inPd table.kp-st td[data-l="رقم الوثيقة"]{display:none!important}
+html.kp-app[data-page=portal] #inPd table.kp-st td[data-l="الموضوع"]{grid-column:1/-1;order:1;font-size:14px!important;font-weight:700;color:#14133A;line-height:1.5}
+html.kp-app[data-page=portal] #inPd table.kp-st td[data-l="التصنيف"]{order:2}
+html.kp-app[data-page=portal] #inPd table.kp-st td[data-l="التاريخ"]{order:3;text-align:end}
+html.kp-app[data-page=portal] .in-more{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;border:1.5px solid #14133A;background:#fff;color:#14133A;font:700 14px var(--f-body);cursor:pointer;width:100%}
+html.kp-app[data-page=portal] details.in-fold{background:#fff;border:1.5px solid #E2E1EC;border-radius:16px;padding:0 14px}
+html.kp-app[data-page=portal] details.in-fold>summary{min-height:52px;display:flex;align-items:center;font:700 14px var(--f-body);cursor:pointer}
+html.kp-app[data-page=portal] details.in-fold[open]{padding-bottom:12px}
+/* top bar: title, bell and exit only; bottom bar sits on the screen edge */
+html.kp-app[data-page=portal] .topbar .tb-btn:nth-of-type(2),html.kp-app[data-page=portal] .topbar .tb-search{display:none!important}
+html.kp-app[data-page=portal] #inTabs{padding-bottom:calc(10px + var(--sab,0px))!important}
+html.kp-app[data-page=portal] #view-dashboard .quick-actions .qa-card:last-child:nth-child(odd):not(#fxQa){grid-column:auto!important}
+html.kp-app[data-page=portal] #view-dashboard .quick-actions .qa-card .qa-icon{margin:0!important}
+html.kp-app[data-page=portal] #view-dashboard .quick-actions .qa-card .qa-desc{display:none!important}
+html.kp-app[data-page=portal] #view-dashboard .quick-actions #fxQa .qa-desc{display:block!important;font-size:12px!important}
+html.kp-app[data-page=portal] #view-dashboard .quick-actions .qa-card .qa-name{font:700 12.5px/1.3 var(--f-display,inherit)!important;text-align:center!important;margin:0!important}
+html.kp-app[data-page=portal] #view-dashboard .quick-actions .qa-card .qa-icon{width:36px!important;height:36px!important;border-radius:11px!important;margin:0!important;display:grid!important;place-items:center}
+html.kp-app[data-page=portal] #view-dashboard .quick-actions .qa-card .qa-icon .ki,html.kp-app[data-page=portal] #view-dashboard .quick-actions .qa-card .qa-icon svg{width:18px!important;height:18px!important}
+html.kp-app[data-page=portal] #view-dashboard .quick-actions .qa-card{align-items:center!important;flex-direction:column!important;min-height:84px!important}
+html.kp-app[data-page=portal] #view-dashboard .quick-actions #fxQa .qa-name{text-align:start!important;font-size:14px!important}
 </style><!--/kptc:app-css-->
 </head>
 <body>
@@ -3866,7 +3926,30 @@ function showToast(msg){
 // init
 renderRequests('all');
 </script>
-<script>(function(){var M={"KPTC_Executive_Landing.html": "exec", "KPTC_Home.html": "home", "KPTC_Routes.html": "routes", "KPTC_Subscriptions.html": "subs", "KPTC_Umrah.html": "umrah", "KPTC_VIP.html": "vip", "KPTC_Winch.html": "winch", "KPTC_LostFound.html": "lost", "KPTC_Advertising.html": "ads", "KPTC_AI_Assistant.html": "assistant", "KPTC_Admin_Dashboard_v3.html": "dashboard", "KPTC_Admin_AI.html": "adminai", "KPTC_Portal.html": "portal", "KPTC_RealEstate.html": "realestate", "KPTC_RE_AI.html": "reai", "KPTC_RE_Client.html": "reclient", "KPTC_Client_Portal.html": "tenant", "KPTC_Website_Prototype.html": "home", "KPTC_Subscriptions_v2.html": "subs"};document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var raw=a.getAttribute('href');var h=raw.split('#')[0].split('/').pop();if(M[h]&&window.parent!==window){e.preventDefault();try{parent.postMessage({kptcNav:M[h]},'*')}catch(x){}}},true);})();</script><!--kptc:core-js--><script id="kptc-core-js">
+<script>(function(){var M={"KPTC_Executive_Landing.html": "exec", "KPTC_Home.html": "home", "KPTC_Routes.html": "routes", "KPTC_Subscriptions.html": "subs", "KPTC_Umrah.html": "umrah", "KPTC_VIP.html": "vip", "KPTC_Winch.html": "winch", "KPTC_LostFound.html": "lost", "KPTC_Advertising.html": "ads", "KPTC_AI_Assistant.html": "assistant", "KPTC_Admin_Dashboard_v3.html": "dashboard", "KPTC_Admin_AI.html": "adminai", "KPTC_Portal.html": "portal", "KPTC_RealEstate.html": "realestate", "KPTC_RE_AI.html": "reai", "KPTC_RE_Client.html": "reclient", "KPTC_Client_Portal.html": "tenant", "KPTC_Website_Prototype.html": "home", "KPTC_Subscriptions_v2.html": "subs"};document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var raw=a.getAttribute('href');var h=raw.split('#')[0].split('/').pop();if(M[h]&&window.parent!==window){e.preventDefault();try{parent.postMessage({kptcNav:M[h]},'*')}catch(x){}}},true);})();</script><script>
+/* phone dashboard: three decisions then "show all", and the calendar + links block folded */
+(function(){
+  var de = document.documentElement;
+  function setup(){
+    if (!de.classList.contains('kp-app')) return;
+    var d = document.getElementById('view-dashboard'); if (!d) return;
+    var tabs = d.querySelector(':scope > .in-tabs');
+    if (tabs && !d.querySelector('.in-more')){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'in-more'; b.textContent = 'عرض كل القرارات والتعاميم';
+      b.addEventListener('click', function(){ try { goTo('decisions', null); } catch(x){} });
+      tabs.insertAdjacentElement('afterend', b);
+    }
+    var r2 = d.querySelector(':scope > .in-2');
+    if (r2 && !d.querySelector('details.in-fold')){
+      var dt = document.createElement('details'); dt.className = 'in-fold';
+      dt.innerHTML = '<summary>التقويم وأوقات الصلاة والروابط الهامة</summary>';
+      r2.insertAdjacentElement('beforebegin', dt); dt.appendChild(r2);
+    }
+  }
+  setup(); [400, 1000, 2200, 4000].forEach(function(t){ setTimeout(setup, t); });
+})();
+</script>
+<!--kptc:core-js--><script id="kptc-core-js">
 /* KPTC design-system runtime.
    1) Replaces emoji pictographs with one consistent line-icon set (presentation only:
       no ids, handlers or data are touched; form values/options are left as data).
