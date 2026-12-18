@@ -1738,7 +1738,7 @@ html.kp-app[data-page=ads] .ad-g[data-g="3"] .field-row>*{min-width:0}
 @media(max-width:340px){html.kp-app[data-page=ads] .ad-g[data-g="3"] .field-row.triple{grid-template-columns:minmax(0,1fr)!important}}
 
 /* v154 staff portal home (morning briefing): order by importance, strips instead of tall grids */
-html.kp-app[data-page=portal] #view-dashboard{display:flex!important;flex-direction:column;gap:12px}
+html.kp-app[data-page=portal] #view-dashboard.active{display:flex!important;flex-direction:column;gap:12px}
 html.kp-app[data-page=portal] #view-dashboard>*{margin:0!important;min-width:0}
 html.kp-app[data-page=portal] #view-dashboard>.welcome-banner{display:none!important}
 html.kp-app[data-page=portal] #view-dashboard>.in-hero{order:1}
@@ -1796,3 +1796,44 @@ html.kp-app[data-page=portal] #view-dashboard .quick-actions .qa-card .qa-icon{w
 html.kp-app[data-page=portal] #view-dashboard .quick-actions .qa-card .qa-icon .ki,html.kp-app[data-page=portal] #view-dashboard .quick-actions .qa-card .qa-icon svg{width:18px!important;height:18px!important}
 html.kp-app[data-page=portal] #view-dashboard .quick-actions .qa-card{align-items:center!important;flex-direction:column!important;min-height:84px!important}
 html.kp-app[data-page=portal] #view-dashboard .quick-actions #fxQa .qa-name{text-align:start!important;font-size:14px!important}
+/* v155 staff portal home: status circles (one block at a time) */
+html.kp-app[data-page=portal] #view-dashboard>.sc-bar{order:2!important;display:flex;gap:6px;padding:4px 2px 0}
+html.kp-app[data-page=portal] #view-dashboard>.in-hero{order:1}
+html.kp-app[data-page=portal] #view-dashboard .in-hero .in-chips,html.kp-app[data-page=portal] #view-dashboard .in-hero .dh-pr{display:none!important}
+html.kp-app[data-page=portal] #view-dashboard .in-hero{padding-bottom:6px!important}
+html.kp-app[data-page=portal] #view-dashboard .in-hero .dh p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.kp-app[data-page=portal] .sc-bar button{all:unset;cursor:pointer;box-sizing:border-box;flex:1 1 0;min-width:0;display:grid;justify-items:center;align-content:start;gap:6px;text-align:center;-webkit-tap-highlight-color:transparent}
+html.kp-app[data-page=portal] .sc-bar .rg{width:100%;max-width:58px;aspect-ratio:1;box-sizing:border-box;border-radius:50%;background:#fff;border:2.5px solid #D3D2E4;display:grid;place-items:center;position:relative;color:#2E2C78}
+html.kp-app[data-page=portal] .sc-bar .rg svg{width:42%;height:42%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.kp-app[data-page=portal] .sc-bar .rg i{position:absolute;top:-6px;inset-inline-end:-6px;min-width:21px;height:21px;border-radius:99px;background:#2E2C78;color:#fff;font:700 11px/1 var(--f-body,inherit);font-style:normal;display:grid;place-items:center;padding:0 5px;font-variant-numeric:tabular-nums}
+html.kp-app[data-page=portal] .sc-bar .rg i[hidden]{display:none}
+html.kp-app[data-page=portal] .sc-bar .hot .rg{border-color:#C2352E}
+html.kp-app[data-page=portal] .sc-bar .hot .rg i{background:#C2352E}
+html.kp-app[data-page=portal] .sc-bar .on .rg{background:#2E2C78;color:#fff;border-color:#2E2C78}
+html.kp-app[data-page=portal] .sc-bar .on .rg i{background:#FFC93C;color:#14133A}
+html.kp-app[data-page=portal] .sc-bar .nm{font:700 11.5px/1.25 var(--f-body,inherit);color:#14133A}
+html.kp-app[data-page=portal] .sc-bar button:focus-visible .rg{outline:3px solid #FFC93C;outline-offset:2px}
+/* show only the selected block */
+html.kp-app[data-page=portal] #view-dashboard:not([data-sc=a]):not([data-sc=r]) div:has(>.ds-g){display:none!important}
+html.kp-app[data-page=portal] #view-dashboard[data-sc=a] .ds-g>.ds-c:nth-child(2){display:none!important}
+html.kp-app[data-page=portal] #view-dashboard[data-sc=r] .ds-g>.ds-c:nth-child(1){display:none!important}
+html.kp-app[data-page=portal] #view-dashboard:not([data-sc=d])>.in-tabs,html.kp-app[data-page=portal] #view-dashboard:not([data-sc=d])>.in-more{display:none!important}
+html.kp-app[data-page=portal] #view-dashboard:not([data-sc=w])>#ptStrip{display:none!important}
+html.kp-app[data-page=portal] #view-dashboard>div:has(>.ds-g){order:3}
+html.kp-app[data-page=portal] #view-dashboard>#ptStrip,html.kp-app[data-page=portal] #view-dashboard>.in-tabs{order:3}
+html.kp-app[data-page=portal] #view-dashboard>.in-more{order:3}
+html.kp-app[data-page=portal] #view-dashboard>.quick-actions{order:4}
+html.kp-app[data-page=portal] #view-dashboard>details.in-fold{order:5}
+html.kp-app[data-page=portal] details.in-fold>.kpi-grid{display:grid!important;grid-template-columns:1fr 1fr!important;overflow:visible!important;margin:0 0 10px!important}
+html.kp-app[data-page=portal] details.in-fold>.kpi-grid>*{min-width:0}
+html.kp-app[data-page=portal] #view-dashboard>.in-hero{margin-bottom:0!important;min-height:0!important}
+html.kp-app[data-page=portal] #view-dashboard>.sc-bar{margin-top:-8px}
+html.kp-app[data-page=portal] #view-dashboard>#ptStrip{grid-template-columns:auto minmax(0,1fr) auto!important;gap:10px!important;padding:12px!important;border-radius:16px!important;border:1.5px solid #E2E1EC!important}
+html.kp-app[data-page=portal] #ptStrip i{width:36px!important;height:36px!important;font-size:15px!important}
+html.kp-app[data-page=portal] #ptStrip b{font-size:14px!important;line-height:1.4!important}
+html.kp-app[data-page=portal] #ptStrip small{font-size:12px!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.kp-app[data-page=portal] #ptStrip span{font-size:11.5px!important;white-space:nowrap}
+html.kp-app[data-page=portal] .sc-bar .nm{white-space:nowrap}
+@media(max-width:340px){html.kp-app[data-page=portal] .sc-bar .nm{font-size:10px!important;letter-spacing:-.2px}html.kp-app[data-page=portal] .sc-bar{gap:3px!important}html.kp-app[data-page=portal] #ptStrip span{display:none!important}}
+html.kp-app[data-page=portal] #view-dashboard>.in-hero{margin-bottom:-6px!important}html.kp-app[data-page=portal] .in-hero .dh{margin-bottom:0!important}
+@media(max-width:340px){html.kp-app[data-page=portal] #view-dashboard .quick-actions .qa-card .qa-name{font-size:11px!important;letter-spacing:-.2px}}

@@ -494,3 +494,4 @@ v151: site-wide review at 280/390: restored hero on umrah, home, tenant, vip (ph
 v152: services sheet redesigned as transit lines (سفري، مركبتي وأغراضي، أعمالي، الشركة) with pinned Captain K and emergency tow; tested 280 to 673 wide and landscape
 v153: decisions applied (KPTC10 labelled demo, workshop report no longer "free", tow confirmation demo note, PDI scope open); umrah/board/reclient compact on phone; org at 280; selects show chevron; ads campaign step folded to single-column
 v154: بوابة الموظفين على الهاتف: موجز الصباح (قرارات تحتاج انتباهك أولاً، إجراءات سريعة 4 أيقونات، مؤشرات بالتمرير، طي التقويم)، وإخفاء شريط خدمات الموقع عن صفحات الموظفين والمستأجرين
+v155: بوابة الموظفين: دوائر الحالة (المطلوب، القرارات، طلباتي، الواجب، الإشعارات) تعرض كتلة واحدة فقط، المؤشرات والتقويم داخل قسم مطوي، وإصلاح ظهور اللوحة تحت الصفحات الأخرى
