@@ -71,7 +71,7 @@ if(document.readyState!=='loading')sched();else document.addEventListener('DOMCo
 try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(x){}})();
 /* v41: secondary sections fold into "more" accordions (content stays in the DOM) */
 (function(){var de=document.documentElement;if(!de.classList.contains('kp-app'))return;
-var F={reclient:[['#locations','مواقع المساحات'],['#why','لماذا KPTC؟'],['.cta-sec','تواصل معنا']],ads:[['.stats-section','أرقام الإعلان على الحافلات'],['.brands-section','علامات تعلن معنا']],tenant:[['#notifications','إشعاراتي']],pdi:[['#scope','ما يشمله الفحص'],['#how','كيف يتم الفحص']],careers:[['.why','لماذا تعمل معنا؟']],media:[['#gallery','نوافذ الحافلة'],['#video','شاشات الحافلة'],['#pubs','كشك المطبوعات'],['#about','عدّاد السنين'],['#csr','إشارات الطريق'],['#gov','حق الاطلاع'],['#press','للصحفيين']],tenders:[['ol.how','كيف تشارك في مناقصة؟']],home:[['.hero-side','لوحة الحافلات القادمة']],subs:[['.compare-section','مقارنة البطاقات']],lost:[['.lf-info','كيف تعمل خدمة المفقودات؟']]};
+var F={reclient:[['#locations','مواقع المساحات'],['#why','لماذا KPTC؟'],['.cta-sec','تواصل معنا']],ads:[['.stats-section','أرقام الإعلان على الحافلات'],['.brands-section','علامات تعلن معنا']],tenant:[['#notifications','إشعاراتي']],pdi:[['#how','كيف يتم الفحص']],careers:[['.why','لماذا تعمل معنا؟']],media:[['#gallery','نوافذ الحافلة'],['#video','شاشات الحافلة'],['#pubs','كشك المطبوعات'],['#about','عدّاد السنين'],['#csr','إشارات الطريق'],['#gov','حق الاطلاع'],['#press','للصحفيين']],tenders:[['ol.how','كيف تشارك في مناقصة؟']],home:[['.hero-side','لوحة الحافلات القادمة']],subs:[['.compare-section','مقارنة البطاقات']],lost:[['.lf-info','كيف تعمل خدمة المفقودات؟']]};
 function title(el){var h=el.querySelector('h2,h3,.sec-title,.stn-t,summary');var t=h&&h.textContent.trim();return t||'المزيد'}
 function run(){var L=F[de.dataset.page];if(!L)return;L.forEach(function(pr){var s=pr[0];document.querySelectorAll(s).forEach(function(el){if(el.dataset.kf||el.closest('.kp-fold'))return;var d=document.createElement('details');d.className='kp-fold';var m=document.createElement('summary');m.textContent=pr[1]||title(el);el.parentNode.insertBefore(d,el);d.appendChild(m);d.appendChild(el);el.dataset.kf='1'})})}
 function openFor(){var id=(location.hash||'').slice(1);if(!id)return;var t=document.getElementById(id);var d=t&&t.closest('.kp-fold');if(d)d.open=true}
@@ -3286,7 +3286,51 @@ html.kp-app[data-page=reai] .fab-badge{left:52px!important;right:auto!important}
 html.kp-app[data-page=realestate] .krow{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 html.kp-app[data-page=realestate] .kpi{min-width:0}
 @media(max-width:340px){html.kp-app[data-page=realestate] .krow{grid-template-columns:minmax(0,1fr)!important}}
-html.kp-app :is([data-page=pdi],[data-page=workshop]) a[href*="Winch"]{display:inline-block;padding:11px 4px;margin:-11px 0}
+html.kp-app:is([data-page=pdi],[data-page=workshop]) a[href*="Winch"]{display:inline-block;padding:11px 4px;margin:-11px 0}
+html.kp-app[data-page=board] a[data-org]:not(.btn){display:inline-flex;align-items:center;min-height:44px}
+
+/* v153 review pass 2 */
+html.kp-app[data-page=umrah] .hero-stats{margin-bottom:10px!important}
+html.kp-app[data-page=umrah] .hero-content{padding-bottom:4px!important}
+html.kp-app[data-page=umrah] .hero-stats::before{content:"أسعار الرحلات";grid-column:1/-1;text-align:start;font:700 13px var(--f-display);color:#14133A;margin-bottom:-2px}
+html.kp-app[data-page=board] .sp{display:grid!important;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center;padding:12px!important}
+html.kp-app[data-page=board] .sp .im{width:112px!important;height:112px!important;min-height:0!important;border-radius:18px;overflow:hidden}
+html.kp-app[data-page=board] .sp .im img{width:100%!important;height:100%!important;object-fit:cover;object-position:50% 22%}
+html.kp-app[data-page=board] .sp .tx{min-width:0;padding:0!important}
+html.kp-app[data-page=board] .sp .tx h2{font-size:19px!important;line-height:1.35;margin:2px 0 8px!important}
+html.kp-app[data-page=reclient] .uc-banner{padding:6px 12px!important;min-height:0!important;gap:8px}
+html.kp-app[data-page=reclient] .uc-banner>.ki{display:none!important}
+html.kp-app[data-page=reclient] .uc-body{padding:10px 14px 12px!important;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:6px;align-items:center}
+html.kp-app[data-page=reclient] .uc-body>:is(.uc-type,.uc-name,.uc-meta){grid-column:1/-1;margin:0!important}
+html.kp-app[data-page=reclient] .uc-price{grid-column:1;margin:0!important;align-self:center;min-width:0;flex-wrap:wrap}
+html.kp-app[data-page=reclient] .uc-actions{grid-column:2;margin:0!important;gap:8px}
+html.kp-app[data-page=reclient] .uc-actions .ua-btn{min-height:44px;padding-inline:11px;white-space:nowrap;font-size:13.5px}
+@media(max-width:360px){html.kp-app[data-page=reclient] .uc-body{grid-template-columns:minmax(0,1fr)}html.kp-app[data-page=reclient] .uc-actions{grid-column:1}html.kp-app[data-page=reclient] .uc-actions .ua-btn{flex:1}}
+@media(max-width:340px){
+html.kp-app[data-page=org] .lt{padding:6px!important}
+html.kp-app[data-page=org] .lt ul ul{margin-inline-start:6px!important;padding-inline-start:6px!important}
+html.kp-app[data-page=org] .lr{grid-template-columns:1fr 38px!important}
+html.kp-app[data-page=org] .lr .cr{width:38px!important}
+html.kp-app[data-page=org] .lr .n{grid-template-columns:32px minmax(0,1fr)!important;column-gap:8px!important;padding:8px!important}
+html.kp-app[data-page=org] .lr .n .av,html.kp-app[data-page=org] .lr .n .ic{width:32px!important;height:32px!important;border-radius:10px!important}
+html.kp-app[data-page=org] .lr .n .t b{font-size:13px!important;line-height:1.35}
+html.kp-app[data-page=org] .lr .n .t small{font-size:11.5px!important}
+}
+/* v153: every select shows a chevron (the white background shorthand above hid the native one) */
+html.kp-app select:not([multiple]):not(#_s1){-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232E2C78' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat left 14px center/18px 18px!important;padding-left:42px!important}
+/* v153 ads: fold the three campaign cards on phone */
+html.kp-app[data-page=ads] .ad-g[data-g="3"].ad-on{display:grid!important;gap:12px;align-content:start}
+html.kp-app[data-page=ads] .ad-g[data-g="3"] #previewCard{order:3}
+html.kp-app[data-page=ads] .ad-g[data-g="3"] .builder-card{margin:0!important}
+html.kp-app[data-page=ads] .ad-g[data-g="3"] .builder-card:not(.fo) .bc-body{display:none!important}
+html.kp-app[data-page=ads] .ad-g[data-g="3"] .bc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;cursor:pointer}
+html.kp-app[data-page=ads] .ad-g[data-g="3"] .bc-head::after{content:"";flex:none;width:18px;height:18px;background:center/18px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232E2C78' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");transition:rotate .2s}
+html.kp-app[data-page=ads] .ad-g[data-g="3"] .builder-card.fo .bc-head::after{rotate:180deg}
+/* v153 ads: single-column fields on phone */
+html.kp-app[data-page=ads] .ad-g[data-g="3"] .field-row{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+html.kp-app[data-page=ads] .ad-g[data-g="3"] .field-row.triple{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+html.kp-app[data-page=ads] .ad-g[data-g="3"] .field-row>*{min-width:0}
+@media(max-width:340px){html.kp-app[data-page=ads] .ad-g[data-g="3"] .field-row.triple{grid-template-columns:minmax(0,1fr)!important}}
 </style><!--/kptc:app-css-->
 </head>
 <body>
@@ -3525,7 +3569,7 @@ html.kp-app :is([data-page=pdi],[data-page=workshop]) a[href*="Winch"]{display:i
             <div class="order-items" id="orderItems" style="display:none"></div>
             <div id="orderSummary" style="display:none">
               <div class="promo-row">
-                <input type="text" class="promo-input" id="promoInput" placeholder="رمز الخصم (جرّب: KPTC10)">
+                <input type="text" class="promo-input" id="promoInput" placeholder="رمز الخصم (عرض توضيحي، جرّب KPTC10)">
                 <button class="promo-btn" onclick="applyPromo()">تطبيق</button>
               </div>
               <div class="order-summary" id="summaryBox"></div>
@@ -3808,14 +3852,14 @@ function updateCartUI() {
 
   document.getElementById('summaryBox').innerHTML = `
     <div class="summary-row"><span>المجموع</span><span>${subtotal.toFixed(3)} د.ك</span></div>
-    ${promoApplied?`<div class="summary-row"><span>خصم 10% (KPTC10)</span><span style="color:var(--green)">-${discount.toFixed(3)} د.ك</span></div>`:''}
+    ${promoApplied?`<div class="summary-row"><span>خصم 10% (KPTC10، عرض توضيحي)</span><span style="color:var(--green)">-${discount.toFixed(3)} د.ك</span></div>`:''}
     <div class="summary-row"><span>رسوم الخدمة</span><span>مجاناً</span></div>
     <div class="summary-row"><span>الإجمالي</span><span>${total.toFixed(3)} د.ك</span></div>`;
 }
 
 function applyPromo() {
   const code = document.getElementById('promoInput').value.trim().toUpperCase();
-  if (code==='KPTC10') { promoApplied=true; updateCartUI(); showToast('🎉 تم تطبيق خصم 10%'); }
+  if (code==='KPTC10') { promoApplied=true; updateCartUI(); showToast('تم تطبيق خصم 10% (عرض توضيحي)'); }
   else showToast('⚠️ رمز الخصم غير صحيح');
 }
 
@@ -3876,7 +3920,7 @@ function renderStep() {
     document.getElementById('modalTitle').textContent = '📋 مراجعة الطلب';
     c.innerHTML = `
       ${cart.map(i=>`<div class="pay-review-item"><span>${i.icon} ${i.name}<br><small style="color:var(--gray)">${i.detail}</small></span><span>${i.price.toFixed(3)} د.ك</span></div>`).join('')}
-      ${promoApplied?`<div class="pay-review-item"><span>🎉 خصم KPTC10 (10%)</span><span style="color:var(--green)">-${discount.toFixed(3)} د.ك</span></div>`:''}
+      ${promoApplied?`<div class="pay-review-item"><span>خصم KPTC10 (10%، عرض توضيحي)</span><span style="color:var(--green)">-${discount.toFixed(3)} د.ك</span></div>`:''}
       <div class="pay-total-box">
         <div><div class="pay-total-label">الإجمالي المستحق</div></div>
         <div class="pay-total-amount">${total} <span style="font-family:inherit;font-size:1rem;font-weight:400">د.ك</span></div>
