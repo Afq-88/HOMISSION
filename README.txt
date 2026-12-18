@@ -491,3 +491,4 @@ v148: tenant portal phone spacing: 16/12/8 scale, equal gutters for cards and fo
 v149: org chart on phone: compact tree rows with chevron inside the row, list no longer shows the map above it, even control rows, shorter page
 v150: Captain K on phone: full-screen chat, one-row quick questions, 48px send button, compact header and welcome; removed unverified 50% discount line from subscription answer
 v151: site-wide review at 280/390: restored hero on umrah, home, tenant, vip (phone rule was unscoped); AI button inside screen on RE assistant; realestate KPI grid fits 280px; larger tap area for winch links
+v152: services sheet redesigned as transit lines (سفري، مركبتي وأغراضي، أعمالي، الشركة) with pinned Captain K and emergency tow; tested 280 to 673 wide and landscape

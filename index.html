@@ -365,6 +365,43 @@ body.app.sheet .sh-scrim{opacity:1;pointer-events:auto}
 .sv-d[open]{padding-bottom:12px}.sv-d[open]>summary{margin-bottom:6px}
 .sv-sm>summary{min-height:48px;font-size:13.5px;color:var(--muted)}
 .sh-none{padding:26px 8px;color:var(--muted);text-align:center;font-size:14.5px}
+/* v152 services sheet: transit lines (all phone sizes, folds, landscape) */
+.sh-sc{flex:1 1 auto;min-height:0}
+.sx-ln{--c:#2E2C78;display:grid;margin-bottom:14px}
+.sx-lh{justify-self:start;background:var(--c);color:#fff;border-radius:9px;padding:3px 12px;font:700 12.5px var(--f-display);margin-bottom:2px}
+.sx-st{position:relative;padding-inline-start:34px}
+.sx-st::before{content:"";position:absolute;inset-inline-start:10px;width:5px;background:var(--c);top:0;bottom:0;border-radius:3px}
+.sx-st:first-of-type::before{top:50%}
+.sx-st:last-of-type::before{bottom:50%}
+.sx-st::after{content:"";position:absolute;inset-inline-start:5px;top:50%;margin-top:-8px;width:15px;height:15px;border-radius:50%;background:var(--paper-2,#F8F7FC);border:4px solid var(--c)}
+.sx-row{display:flex;align-items:center;gap:12px;width:100%;min-width:0;min-height:58px;padding:6px 0;border:0;background:none;color:var(--ink);text-align:start;cursor:pointer;font-family:var(--f-body)}
+.sx-row .ti{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--tint,#EFEEFB);color:var(--ink2,var(--indigo));flex:none}
+.sx-row .ti .i{width:22px;height:22px}
+.sx-tx{flex:1;min-width:0}
+.sx-tx b{display:block;font:700 15px/1.35 var(--f-body)}
+.sx-tx small{display:block;font-weight:500;font-size:12px;color:var(--muted);margin-top:1px;line-height:1.4}
+.sx-row .ch{color:var(--line-2);flex:none}
+.sx-row:active{background:#FFF6D6;border-radius:12px}
+.sx-ln.sx-co{--c:#8D8CB0}
+.sx-cg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+.sx-cg .sx-row{background:#fff;border:1.5px solid var(--line);border-radius:14px;min-height:50px;padding:6px 10px;gap:8px}
+.sx-cg .ti{width:30px;height:30px;border-radius:10px}
+.sx-cg .ti .i{width:17px;height:17px}
+.sx-cg .sx-tx b{font-size:13.5px}
+.sx-ft{flex:none;display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px 12px;background:linear-gradient(rgba(248,247,252,0),var(--paper-2,#F8F7FC) 26%)}
+.sx-kb,.sx-sos{display:flex;align-items:center;gap:10px;min-height:50px;border:0;border-radius:16px;padding:0 14px;font:700 14.5px var(--f-body);cursor:pointer;text-align:start}
+.sx-kb{flex:1 1 150px;min-width:0;background:#14133A;color:#fff}
+.sx-kb .i{color:#FFC93C;flex:none}
+.sx-kb small{display:block;font-weight:400;font-size:11.5px;color:#C8C7E6;line-height:1.3}
+.sx-sos{flex:none;background:#C2352E;color:#fff}
+.sx-sos .i{flex:none}
+.sx-kb:active,.sx-sos:active{scale:.97}
+@media(max-width:340px){.sx-sos span{display:none}.sx-sos{padding:0;width:50px;justify-content:center}.sx-cg{grid-template-columns:minmax(0,1fr)}.sx-kb small{display:none}.sx-kb,.sx-sos{font-size:13.5px;padding:0 12px}.sh-sc{padding-inline:12px}.sx-ft{padding-inline:12px}}
+@media(min-width:600px){body.app .sh{left:max(0px,calc(50% - 300px));right:max(0px,calc(50% - 300px))}.sx-cg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-height:480px){.sx-ft{padding-block:6px 8px}.sx-kb,.sx-sos{min-height:44px}.sx-kb small{display:none}.sx-row{min-height:50px}.sh-grab{height:18px}}
+@media(max-height:480px) and (min-width:560px){.sh-sc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-content:start}.sh-sc>details,.sh-sc>.sh-none,.sh-sc>h4,.sh-sc>.sg,.sh-sc>.sl,.sh-sc>.uxs{grid-column:1/-1}.sx-ln{margin-bottom:8px}}
+@media(prefers-reduced-motion:reduce){.sx-kb:active,.sx-sos:active{scale:1}}
+
 .toast-a{position:fixed;left:16px;right:16px;bottom:calc(var(--tbh) + 14px);z-index:90;background:var(--ink);color:#fff;border-radius:16px;padding:13px 16px;font:600 14px/1.5 var(--f-body);text-align:center;opacity:0;translate:0 12px;transition:opacity .25s,translate .25s;pointer-events:none}
 .toast-a.on{opacity:1;translate:0 0}
 /* page transitions: tabs cross-fade, deeper pages slide in from the leading edge, back slides the other way */
@@ -521,7 +558,7 @@ body.app.ux1.sheet .k-fab,body.app.ux1.nofab .k-fab,body.app.ux1:not(.tabroot) .
 <nav class="tb" id="tb" aria-label="التنقل الرئيسي"></nav>
 <button type="button" class="k-fab" id="kFab" data-go="assistant" aria-label="اسأل كابتن K"><svg class="i" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 0 1-12.3 7.6L3.5 21l1.4-4.6A8.5 8.5 0 1 1 20.5 12z"/></svg><span>اسأل كابتن K</span></button>
 <div class="sh-scrim" id="shScrim"></div>
-<section class="sh" id="sh" role="dialog" aria-label="كل الخدمات"><div class="sh-grab" id="shGrab"><i></i></div><div style="padding:0 16px"><label class="sh-q"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20.5 20.5-4.8-4.8"/></svg><input id="shQ" type="search" placeholder="ابحث عن خدمة أو صفحة…" autocomplete="off" enterkeyhint="search" aria-label="بحث"></label></div><div class="sh-sc" id="shSc"></div></section>
+<section class="sh" id="sh" role="dialog" aria-label="كل الخدمات"><div class="sh-grab" id="shGrab"><i></i></div><div style="padding:0 16px"><label class="sh-q"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20.5 20.5-4.8-4.8"/></svg><input id="shQ" type="search" placeholder="ابحث عن خدمة أو صفحة…" autocomplete="off" enterkeyhint="search" aria-label="بحث"></label></div><div class="sh-sc" id="shSc"></div><div class="sx-ft" id="shFt"><button type="button" class="sx-kb" data-go="assistant"><svg class="i" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 0 1-12.3 7.6L3.5 21l1.4-4.6A8.5 8.5 0 1 1 20.5 12z"/></svg><span>اسأل كابتن K<small>يجيب عن الخطوط والأسعار والخدمات</small></span></button><button type="button" class="sx-sos" data-go="winch" aria-label="ونش طارئ"><svg class="i" viewBox="0 0 24 24"><path d="M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3v3h-7zM6.5 18.2h.01M16.5 18.2h.01"/></svg><span>ونش طارئ</span></button></div></section>
 <div class="toast-a" id="toastA" role="status" aria-live="polite"></div>
 <script>
 var PAGES=[{"id": "exec", "t": "العرض التنفيذي", "g": "exec", "ic": "🎯", "d": "خطة التحول الرقمي — 90 يوماً"}, {"id": "home", "t": "الصفحة الرئيسية", "g": "site", "ic": "🏠", "d": "واجهة الموقع الرسمي"}, {"id": "routes", "t": "الخطوط والمسارات", "g": "site", "ic": "🗺️", "d": "26 مساراً"}, {"id": "subs", "t": "الاشتراكات والتذاكر", "g": "site", "ic": "💳", "d": "الباقات والدفع الإلكتروني"}, {"id": "umrah", "t": "رحلات العمرة", "g": "site", "ic": "🕌", "d": "الحجز والمقاعد المتاحة"}, {"id": "vip", "t": "باصات VIP", "g": "site", "ic": "👑", "d": "داخلية وخارجية وديوانيات"}, {"id": "winch", "t": "الونش", "g": "site", "ic": "🔧", "d": "طلب طارئ وتتبع"}, {"id": "workshop", "t": "ورشة التصليح", "g": "site", "ic": "🔩", "d": "حجز موعد الإصلاح"}, {"id": "lost", "t": "المفقودات", "g": "site", "ic": "🔍", "d": "بلاغ وتتبع الأغراض"}, {"id": "ads", "t": "الإعلانات على الحافلات", "g": "site", "ic": "📢", "d": "باقات المعلنين"}, {"id": "assistant", "t": "كابتن K — Captain-K", "g": "site", "ic": "💬", "d": "كابتن K"}, {"id": "account", "t": "حسابي والمحفظة", "g": "site", "ic": "", "d": "حجوزات العميل ومحفظته"}, {"id": "media", "t": "المركز الإعلامي", "g": "site", "ic": "", "d": "الأخبار، الصور، الحوكمة"}, {"id": "tenders", "t": "المناقصات", "g": "site", "ic": "", "d": "الفرص وتسجيل الاهتمام"}, {"id": "careers", "t": "الوظائف", "g": "site", "ic": "", "d": "الشواغر والتقديم الإلكتروني"}, {"id": "pdi", "t": "فحص PDI", "g": "site", "ic": "", "d": "فحص ما قبل التسليم — الإدارة الهندسية"}, {"id": "board", "t": "مجلس الإدارة", "g": "site", "ic": "🏛️", "d": "أعضاء المجلس والإدارة التنفيذية"}, {"id": "org", "t": "الهيكل التنظيمي", "g": "site", "ic": "🧭", "d": "خريطة تفاعلية للإدارات"}, {"id": "siteadmin", "t": "مركز التحكم", "g": "admin", "ic": "", "d": "لوحة القيادة والحسابات والموقع والعمليات في مكان واحد"}, {"id": "adminai", "t": "المساعد الإداري الذكي", "g": "admin", "ic": "🧠", "d": "ملخصات وتقارير وتنبيهات"}, {"id": "portal", "t": "بوابة الموظفين", "g": "admin", "ic": "👥", "d": "الإجازات والطلبات"}, {"id": "realestate", "t": "إدارة الأصول العقارية", "g": "re", "ic": "🏢", "d": "8 مواقع — 54 وحدة"}, {"id": "reai", "t": "المساعد العقاري", "g": "re", "ic": "🏗️", "d": "تحليلات وتوصيات الإيجار"}, {"id": "reclient", "t": "مساحات للإيجار", "g": "re", "ic": "🏪", "d": "الصفحة العامة للمستأجرين"}, {"id": "tenant", "t": "بوابة المستأجر", "g": "re", "ic": "🔑", "d": "خدمات المستأجر الحالي"}];var MODE="files";var DATA={};
@@ -737,12 +774,17 @@ function markTabs(){
 /* services sheet: tasks in the rider's own words; company pages, staff and display tools are folded */
 var TASKS = [['umrah','أحجز رحلة عمرة','الحجز والمقاعد المتاحة','#FFF1CF','#8A5A00'], ['vip','أستأجر باصاً VIP','داخلي وخارجي وديوانيات','#E8E6FF','#2E2C78'], ['lost','فقدت غرضاً','بلاغ وتتبع الأغراض','#DDF3E8','#1E7F55'], ['workshop','أحجز موعد إصلاح','ورشة التصليح','#E8E6FF','#2E2C78'], ['ads','أعلن على الحافلات','باقات المعلنين','#E3EEFF','#1F5FB0']];
 var COMP = [['media','المركز الإعلامي','الأخبار والصور والحوكمة'], ['tenders','المناقصات','الفرص وتسجيل الاهتمام'], ['careers','الوظائف','الشواغر والتقديم'], ['reclient','مساحات للإيجار','العقارات المتاحة'], ['pdi','فحص PDI','الإدارة الهندسية'], ['board','مجلس الإدارة','الأعضاء والإدارة التنفيذية'], ['org','الهيكل التنظيمي','خريطة الإدارات']];
+var TINT = {}; SERV.forEach(function(x){ TINT[x[0]] = [x[1], x[2]]; });
+var NAMES = {umrah:['أحجز رحلة عمرة','الحجز والمقاعد المتاحة'], vip:['أستأجر باصاً VIP','داخلي وخارجي وديوانيات'], lost:['فقدت غرضاً','بلاغ وتتبع الأغراض'], workshop:['أحجز موعد إصلاح','ورشة التصليح'], ads:['أعلن على الحافلات','باقات المعلنين'], reclient:['مساحات للإيجار','العقارات المتاحة']};
+var LINES = [['#2E2C78','خط سفري',['umrah','vip']], ['#E0A800','خط مركبتي وأغراضي',['workshop','lost']], ['#1F5FB0','خط أعمالي',['ads','reclient']]];
+var COMP2 = ['media','tenders','careers','pdi','board','org'];
 function sheetHome(){
   var chv = '<svg class="i ch" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>';
-  var h = '<button type="button" class="sv-sos" data-go="winch"><span class="sv-sosi">' + svg('winch') + '</span><span class="sv-sost">حالة طارئة؟ اطلب الونش الآن<small>عطل أو حادث على الطريق</small></span>' + chv + '</button>';
-  h += '<div class="sv-tg">' + TASKS.map(function(t){ return '<button type="button" class="sv-tk" data-go="' + t[0] + '"><span class="ti" style="--tint:' + t[3] + ';--ink2:' + t[4] + '">' + svg(t[0]) + '</span><span class="sv-tx"><b>' + t[1] + '</b><small>' + t[2] + '</small></span></button>'; }).join('') + '</div>';
-  h += '<div class="sl" style="margin-top:12px"><button type="button" data-go="assistant"><span class="ti" style="width:38px;height:38px;border-radius:12px;background:#FFF1CF;display:grid;place-items:center;color:#8A5A00">' + svg('assistant') + '</span><span>اسأل كابتن K<small>يجيب عن الخطوط والأسعار والخدمات</small></span>' + chv + '</button></div>';
-  h += '<h4>عن الشركة</h4><details class="sv-d"><summary>الأخبار والوظائف والمناقصات وغيرها<small>' + COMP.length + ' صفحات</small></summary><div class="sl">' + COMP.map(function(c){ return '<button type="button" data-go="' + c[0] + '">' + svg(c[0]) + '<span>' + c[1] + '<small>' + c[2] + '</small></span>' + chv + '</button>'; }).join('') + '</div></details>';
+  var h = '';
+  LINES.forEach(function(L){
+    h += '<section class="sx-ln" style="--c:' + L[0] + '"><span class="sx-lh">' + L[1] + '</span>' + L[2].map(function(id){ var n = NAMES[id], c = TINT[id]; return '<div class="sx-st"><button type="button" class="sx-row" data-go="' + id + '"><span class="ti" style="--tint:' + c[0] + ';--ink2:' + c[1] + '">' + svg(id) + '</span><span class="sx-tx"><b>' + n[0] + '</b><small>' + n[1] + '</small></span>' + chv + '</button></div>'; }).join('') + '</section>';
+  });
+  h += '<section class="sx-ln sx-co"><span class="sx-lh">خط الشركة</span><div class="sx-cg">' + COMP2.map(function(id){ var c = COMP.filter(function(x){ return x[0] === id; })[0], t = TINT[id]; return '<button type="button" class="sx-row" data-go="' + id + '" aria-label="' + c[1] + ': ' + c[2] + '"><span class="ti" style="--tint:' + t[0] + ';--ink2:' + t[1] + '">' + svg(id) + '</span><span class="sx-tx"><b>' + c[1] + '</b></span></button>'; }).join('') + '</div></section>';
   h += '<details class="sv-d sv-sm"><summary>للموظفين والإدارة</summary><div class="sl">' + STAFF.map(function(s){ return '<button type="button" data-go="' + s[0] + '">' + svg(s[0]) + '<span>' + esc(SHORT[s[0]]) + '<small>' + s[1] + '</small></span>' + chv + '</button>'; }).join('') + '</div></details>';
   h += '<details class="sv-d sv-sm"><summary>إعدادات العرض</summary><div class="uxs">' + UXN.map(function(u){ return '<button type="button" data-ux="' + u[0] + '" class="' + (+u[0] === UX ? 'on' : '') + '"><span class="nm">' + u[0] + '</span><span>' + u[1] + '<small>' + u[2] + '</small></span><span class="ck"><svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="m5 12.5 4.5 4.5L19 7.5" stroke-width="3"/></svg></span></button>'; }).join('') + '</div><div class="sl" style="margin-top:8px"><button type="button" data-desk><svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="12.5" rx="1.5"/><path d="M8 20.5h8M12 16.5v4"/></svg><span>عرض المنظومة كاملة<small>خريطة الصفحات وجولة العرض (تصميم الشاشات الكبيرة)</small></span>' + chv + '</button></div></details>';
   return h;
