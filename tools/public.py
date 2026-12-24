@@ -8,6 +8,10 @@ OUT = os.path.join(ROOT, 'public')
 # control / staff pages that must not exist in the public edition
 HIDE = ['portal', 'siteadmin', 'adminai', 'realestate', 'reai', 'tenant', 'staffid', 'exec']
 if '--keep-exec' in sys.argv: HIDE.remove('exec')
+for a in sys.argv:
+    if a.startswith('--keep='):
+        for k in a[7:].split(','):
+            if k in HIDE: HIDE.remove(k)
 FILES = {'portal':'KPTC_Portal.html','exec':'KPTC_Executive_Landing.html','siteadmin':'KPTC_SiteAdmin.html',
          'adminai':'KPTC_AdminAI.html','realestate':'KPTC_RealEstate.html','reai':'KPTC_RE_AI.html','tenant':'KPTC_Tenant.html','staffid':'KPTC_StaffID.html'}
 SKIP_TOP = {'.git','public','tools','worker','deploy','node_modules','src','FIREBASE.txt','WALLET.txt','README.txt','firebase.json','firestore.rules','.firebaserc','firebase.public.json'}
@@ -38,7 +42,7 @@ for fn in os.listdir(os.path.join(OUT, 'pages')):
     p = os.path.join(OUT, 'pages', fn); t = open(p, encoding='utf-8').read(); o = t
     t = re.sub(r'<li>\s*<a\b[^>]*href="(?:%s)[^"]*"[^>]*>.*?</a>\s*</li>' % pat_name, '', t, flags=re.S)
     t = re.sub(r'<a\b[^>]*href="(?:%s)[^"]*"[^>]*>.*?</a>' % pat_name, '', t, flags=re.S)
-    hide = '<style>.kp-staff,a[href^="KPTC_Portal"],a[href^="KPTC_SiteAdmin"],a[href^="KPTC_Tenant"],a[href^="KPTC_RealEstate"],a[href^="KPTC_Admin_AI"],a[href^="KPTC_Client_Portal"]{display:none!important}</style>'
+    hide = '<style>' + ('' if 'portal' not in HIDE else '.kp-staff,a[href^="KPTC_Portal"],') + '#sbAdmin,html body a[href^="KPTC_SiteAdmin"],a[href^="KPTC_Tenant"],a[href^="KPTC_RealEstate"],a[href^="KPTC_Admin_AI"],a[href^="KPTC_Client_Portal"]{display:none!important}</style>'
     t = t.replace('</head>', hide + '</head>', 1)
     if t != o: open(p, 'w', encoding='utf-8').write(t)
 open(os.path.join(OUT, 'robots.txt'), 'w').write('User-agent: *\nDisallow: /\n')
