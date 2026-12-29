@@ -495,3 +495,4 @@ v152: services sheet redesigned as transit lines (سفري، مركبتي وأغ
 v153: decisions applied (KPTC10 labelled demo, workshop report no longer "free", tow confirmation demo note, PDI scope open); umrah/board/reclient compact on phone; org at 280; selects show chevron; ads campaign step folded to single-column
 v154: بوابة الموظفين على الهاتف: موجز الصباح (قرارات تحتاج انتباهك أولاً، إجراءات سريعة 4 أيقونات، مؤشرات بالتمرير، طي التقويم)، وإخفاء شريط خدمات الموقع عن صفحات الموظفين والمستأجرين
 v155: بوابة الموظفين: دوائر الحالة (المطلوب، القرارات، طلباتي، الواجب، الإشعارات) تعرض كتلة واحدة فقط، المؤشرات والتقويم داخل قسم مطوي، وإصلاح ظهور اللوحة تحت الصفحات الأخرى
+v155b: إصلاح تداخل القائمة الرئيسية (المزيد والعقارات والشارات) على الآيباد وعروض 820-1366، وإعادة ضبط القائمة بعد أي تغيير من الاستوديو

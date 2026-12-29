@@ -4505,6 +4505,8 @@ document.getElementById('cardFields').style.display='none';
     // main navigation: order, presence, label and badge come from the studio
     var nav = document.querySelector('.k2-nav, header nav.main');
     if (nav){
+      // un-fold «المزيد» first so order, labels and badges apply to every item; fitNav() folds again below
+      var oldMore = nav.querySelector('.kp-more'); if (oldMore){ [].slice.call(oldMore.querySelectorAll('.kp-more-p a[data-own]')).forEach(function(x){ x.removeAttribute('data-own'); nav.insertBefore(x, oldMore); }); oldMore.remove(); }
       var items = {}; nav.querySelectorAll('a[href]').forEach(function(a){ var id = MAP[a.getAttribute('href').split('#')[0].split('/').pop()]; if (id){ items[id] = a; if (!a.hasAttribute('data-label')) a.setAttribute('data-label', a.textContent.trim()); } });
       var anchor = nav.querySelector('a[href^="#"]');
       var want = (S.navOrder || []).map(function(id){ return items[id]; }).filter(Boolean), kidsA = [].slice.call(nav.children), ix = anchor ? kidsA.indexOf(anchor) : kidsA.length, curSeq = kidsA.slice(Math.max(0, ix - want.length), ix);
@@ -4515,7 +4517,7 @@ document.getElementById('cardFields').style.display='none';
         var b = a.querySelector('.kp-navb'), lab = p.label || a.getAttribute('data-label');
         if (a.firstChild.nodeValue !== lab) a.firstChild.nodeValue = lab;
         if (p.badge){ if (!b){ b = document.createElement('em'); b.className = 'kp-navb'; a.appendChild(b); } if (b.textContent !== p.badge) b.textContent = p.badge; } else if (b) b.remove();
-      });
+      });      try { fitNav(); } catch(x){}
     }
     // home sections and ticker
     if (OWN === 'home'){
